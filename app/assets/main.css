@@ -1,0 +1,89 @@
+/* Bảng màu và quy tắc theo app Duolingo (nút có gờ 4px, bo 16px, chữ nút in hoa đậm). */
+:root {
+  --bg: #ffffff;
+  --surface: #f7f7f7;
+  --text: #4b4b4b;
+  --heading: #3c3c3c;
+  --muted: #777777;
+  --faint: #afafaf;
+  --border: #e5e5e5;
+  --green: #58cc02;   --green-lip: #58a700;  --green-soft: #d7ffb8;
+  --blue: #1cb0f6;    --blue-lip: #1899d6;   --blue-soft: #ddf4ff;
+  --red: #ff4b4b;     --red-lip: #ea2b2b;    --red-soft: #ffdfe0;
+  --gold: #ffc800;    --gold-lip: #e5b400;
+  --orange: #ff9600;  --purple: #ce82ff;
+  --locked: #e5e5e5;  --locked-lip: #b7b7b7; --locked-ink: #afafaf;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --fs: 17px;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #131f24; --surface: #202f36; --text: #f1f7fb; --heading: #f1f7fb;
+    --muted: #8fa3ad; --faint: #52656d; --border: #37464f;
+    --green-soft: #1b3a20; --blue-soft: #1a3546; --red-soft: #3d2226;
+    --locked: #37464f; --locked-lip: #2a383f; --locked-ink: #52656d;
+  }
+}
+:root[data-size='lg'] { --fs: 19px; }
+:root[data-size='xl'] { --fs: 22px; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 700 var(--fs) / 1.4 'Nunito', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+button { font: inherit; color: inherit; }
+h1, h2, h3 { color: var(--heading); margin: 0; font-weight: 800; }
+
+/* Nút kiểu Duolingo: gờ dưới bằng box-shadow, bấm thì lún xuống. */
+.btn {
+  --c: var(--green); --lip: var(--green-lip); --ink: #fff;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 50px; padding: 0 20px; width: 100%;
+  border: 0; border-radius: 16px; cursor: pointer;
+  background: var(--c); color: var(--ink);
+  box-shadow: 0 4px 0 var(--lip);
+  font-size: 15px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase;
+  transition: transform 100ms var(--ease), box-shadow 100ms var(--ease), filter 120ms;
+  touch-action: manipulation; user-select: none;
+}
+.btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 0 0 var(--lip); }
+.btn:disabled { --c: var(--locked); --lip: var(--locked); --ink: var(--locked-ink); cursor: default; }
+.btn.blue { --c: var(--blue); --lip: var(--blue-lip); }
+.btn.red { --c: var(--red); --lip: var(--red-lip); }
+.btn.ghost { --c: var(--bg); --lip: var(--border); --ink: var(--blue); border: 2px solid var(--border); }
+.btn:focus-visible, .card:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+/* Thẻ lựa chọn (đáp án) có viền 2px và gờ dưới. */
+.card {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+  padding: 14px 16px; border-radius: 12px; cursor: pointer;
+  background: var(--bg); border: 2px solid var(--border); box-shadow: 0 2px 0 var(--border);
+  transition: transform 100ms var(--ease), border-color 120ms, background-color 120ms;
+  touch-action: manipulation;
+}
+.card:active { transform: translateY(2px); box-shadow: none; }
+.card.on { border-color: var(--blue); background: var(--blue-soft); box-shadow: 0 2px 0 var(--blue); color: var(--blue-lip); }
+.card.ok { border-color: var(--green); background: var(--green-soft); box-shadow: 0 2px 0 var(--green); color: var(--green-lip); }
+.card.bad { border-color: var(--red); background: var(--red-soft); box-shadow: 0 2px 0 var(--red); color: var(--red-lip); }
+
+.shake { animation: shake 360ms var(--ease); }
+@keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.pop { animation: pop 260ms var(--ease); }
+@keyframes pop { 0% { transform: scale(0.95); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+.page-enter-active, .page-leave-active { transition: opacity 160ms var(--ease), transform 160ms var(--ease); }
+.page-enter-from { opacity: 0; transform: translateY(8px); }
+.page-leave-to { opacity: 0; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}

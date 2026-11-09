@@ -1,0 +1,53 @@
+<script setup lang="ts">
+import type { Item } from '~/utils/course'
+const props = defineProps<{ item: Item; locked: boolean }>()
+const emit = defineEmits<{ ready: [boolean] }>()
+const { play } = useSound()
+
+// Đảo thứ tự phương án mỗi lần gặp để không học thuộc vị trí; câu Đúng/Sai giữ nguyên.
+const order = computed(() => {
+  const idx = props.item.options!.map((_, i) => i)
+  return idx.length > 2 ? idx.sort(() => Math.random() - 0.5) : idx
+})
+const picked = ref<number | null>(null)
+const result = ref<boolean | null>(null)
+
+function pick(i: number) {
+  if (props.locked) return
+  play('tap')
+  picked.value = i
+  emit('ready', true)
+}
+function grade() {
+  result.value = picked.value === props.item.answer
+  return { correct: result.value, detail: { picked: picked.value } }
+}
+defineExpose({ grade })
+</script>
+
+<template>
+  <div class="q">
+    <p class="prompt">{{ item.prompt }}</p>
+    <div class="opts" :class="{ two: item.options!.length === 2 }">
+      <button
+        v-for="(i, n) in order" :key="i" class="card"
+        :class="{ on: picked === i && result === null, ok: result !== null && i === item.answer, bad: result === false && picked === i, shake: result === false && picked === i }"
+        :aria-pressed="picked === i" @click="pick(i)"
+      >
+        <span class="num">{{ n + 1 }}</span>
+        <span>{{ item.options![i] }}</span>
+      </button>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.prompt { margin: 0 0 18px; font-size: calc(var(--fs) + 2px); color: var(--heading); font-weight: 800; }
+.opts { display: flex; flex-direction: column; gap: 10px; }
+.opts.two { flex-direction: row; }
+.opts.two .card { justify-content: center; text-align: center; min-height: 64px; }
+.opts.two .num { display: none; }
+.num { flex: none; width: 28px; height: 28px; border: 2px solid var(--border); border-radius: 8px; display: grid; place-items: center; font-size: 14px; color: var(--faint); }
+.card { font-weight: 700; }
+.card.on .num { border-color: currentColor; color: inherit; }
+</style>
