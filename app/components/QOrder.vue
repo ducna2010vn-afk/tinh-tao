@@ -28,7 +28,7 @@ defineExpose({ grade })
 
 <template>
   <div>
-    <p class="prompt">{{ item.prompt }}</p>
+    <h2 class="prompt">{{ item.prompt }}</h2>
     <ol class="answer" :class="{ ok: result === true, bad: result === false }">
       <TransitionGroup name="chip">
         <li v-for="(i, k) in chosen" :key="i">
@@ -39,8 +39,8 @@ defineExpose({ grade })
       </TransitionGroup>
       <li v-if="!chosen.length" class="hint">Chạm các bước bên dưới theo đúng thứ tự</li>
     </ol>
-    <div class="pool">
-      <button v-for="i in pool" :key="i" class="card" :class="{ used: chosen.includes(i) }" :disabled="chosen.includes(i)" @click="take(i)">
+    <div class="pool stagger">
+      <button v-for="(i, n) in pool" :key="i" class="card" :style="{ '--i': n }" :class="{ used: chosen.includes(i) }" :disabled="chosen.includes(i)" @click="take(i)">
         {{ item.steps![i] }}
       </button>
     </div>
@@ -48,14 +48,14 @@ defineExpose({ grade })
 </template>
 
 <style scoped>
-.prompt { margin: 0 0 14px; font-size: calc(var(--fs) + 2px); color: var(--heading); font-weight: 800; }
+.prompt { margin: 0 0 14px; font-size: calc(var(--fs) + 2px); line-height: 1.45; animation: rise 320ms var(--ease) both; }
 .answer { list-style: none; margin: 0 0 16px; padding: 10px; min-height: 120px; border: 2px dashed var(--border); border-radius: 16px; display: flex; flex-direction: column; gap: 8px; }
 .hint { color: var(--faint); margin: auto; text-align: center; font-size: 15px; }
-.step { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--blue); color: #fff; display: grid; place-items: center; font-size: 14px; }
+.step { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--brand); color: #fff; display: grid; place-items: center; font-size: 14px; }
 .pick { padding: 10px 12px; }
 .pool { display: flex; flex-direction: column; gap: 8px; }
 .pool .card { padding: 10px 14px; font-size: calc(var(--fs) - 1px); }
-.card.used { visibility: hidden; }
+.card.used { opacity: 0; transform: scale(0.95); pointer-events: none; transition: opacity 160ms, transform 160ms var(--ease); }
 .chip-enter-active, .chip-leave-active { transition: transform 200ms var(--ease), opacity 200ms; }
 .chip-enter-from, .chip-leave-to { opacity: 0; transform: translateY(16px) scale(0.96); }
 </style>

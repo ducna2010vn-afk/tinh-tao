@@ -1,22 +1,29 @@
 <script setup lang="ts">
 const items = [
-  { to: '/', label: 'Học', icon: 'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z' },
-  { to: '/thu-thach', label: 'Thử thách', icon: 'M13 2L4 14h7l-1 8 9-12h-7z' },
-  { to: '/ho-so', label: 'Hồ sơ', icon: 'M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm-8 9a8 8 0 0 1 16 0z' },
+  { to: '/', label: 'Học', icon: 'home' },
+  { to: '/thu-thach', label: 'Thử thách', icon: 'bolt' },
+  { to: '/ho-so', label: 'Hồ sơ', icon: 'user' },
 ]
+const route = useRoute()
+const active = computed(() => Math.max(0, items.findIndex(i => i.to === route.path)))
 </script>
 
 <template>
   <nav class="nav">
-    <NuxtLink v-for="it in items" :key="it.to" :to="it.to" class="item" active-class="" exact-active-class="on">
-      <svg viewBox="0 0 24 24" width="28" height="28"><path :d="it.icon" fill="currentColor" /></svg>
+    <!-- Ô sáng trượt theo tab đang chọn -->
+    <span class="pill" :style="{ transform: `translateX(${active * 100}%)` }" />
+    <NuxtLink v-for="(it, i) in items" :key="it.to" :to="it.to" class="item" :class="{ on: i === active }">
+      <Icon :name="it.icon" :size="26" />
       <span>{{ it.label }}</span>
     </NuxtLink>
   </nav>
 </template>
 
 <style scoped>
-.nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; justify-content: space-around; padding: 6px 8px max(8px, env(safe-area-inset-bottom)); background: var(--bg); border-top: 2px solid var(--border); }
-.item { flex: 1; max-width: 120px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border: 2px solid transparent; border-radius: 14px; color: var(--faint); text-decoration: none; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; transition: background-color 120ms; }
-.item.on { color: var(--blue); border-color: var(--blue); background: var(--blue-soft); }
+.nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: grid; grid-template-columns: repeat(3, 1fr); padding: 6px 10px max(8px, env(safe-area-inset-bottom)); background: var(--card); border-top: 2px solid var(--border); }
+.pill { position: absolute; top: 6px; left: 10px; width: calc((100% - 20px) / 3); height: 58px; border-radius: 16px; background: var(--brand-soft); border: 2px solid var(--brand); transition: transform 320ms var(--spring); }
+.item { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; height: 58px; justify-content: center; color: var(--faint); text-decoration: none; font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.4px; transition: color 200ms; }
+.item.on { color: var(--brand); }
+.item.on .icon { animation: bounce 420ms var(--spring); }
+@keyframes bounce { 40% { transform: translateY(-4px) scale(1.12); } }
 </style>

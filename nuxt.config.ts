@@ -6,13 +6,12 @@ export default defineNuxtConfig({
   ssr: false,
   css: ['~/assets/main.css'],
   app: {
-    pageTransition: { name: 'page', mode: 'out-in' },
     head: {
       htmlAttrs: { lang: 'vi' },
       title: 'Tỉnh Táo – Luyện mắt nhìn ra lừa đảo',
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
-        { name: 'theme-color', content: '#ffffff' },
+        { name: 'theme-color', content: '#0e7490' },
         { name: 'description', content: 'Trò chơi luyện nhận diện lừa đảo trực tuyến cho mọi lứa tuổi.' },
       ],
       link: [

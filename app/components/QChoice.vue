@@ -27,10 +27,10 @@ defineExpose({ grade })
 
 <template>
   <div class="q">
-    <p class="prompt">{{ item.prompt }}</p>
-    <div class="opts" :class="{ two: item.options!.length === 2 }">
+    <h2 class="prompt">{{ item.prompt }}</h2>
+    <div class="opts stagger" :class="{ two: item.options!.length === 2 }">
       <button
-        v-for="(i, n) in order" :key="i" class="card"
+        v-for="(i, n) in order" :key="i" class="card" :style="{ '--i': n }"
         :class="{ on: picked === i && result === null, ok: result !== null && i === item.answer, bad: result === false && picked === i, shake: result === false && picked === i }"
         :aria-pressed="picked === i" @click="pick(i)"
       >
@@ -42,12 +42,12 @@ defineExpose({ grade })
 </template>
 
 <style scoped>
-.prompt { margin: 0 0 18px; font-size: calc(var(--fs) + 2px); color: var(--heading); font-weight: 800; }
+.prompt { margin: 0 0 18px; font-size: calc(var(--fs) + 2px); line-height: 1.45; animation: rise 320ms var(--ease) both; }
 .opts { display: flex; flex-direction: column; gap: 10px; }
 .opts.two { flex-direction: row; }
 .opts.two .card { justify-content: center; text-align: center; min-height: 64px; }
 .opts.two .num { display: none; }
-.num { flex: none; width: 28px; height: 28px; border: 2px solid var(--border); border-radius: 8px; display: grid; place-items: center; font-size: 14px; color: var(--faint); }
+.num { flex: none; width: 30px; height: 30px; border: 2px solid var(--border); border-radius: 10px; font-weight: 900; display: grid; place-items: center; font-size: 14px; color: var(--faint); }
 .card { font-weight: 700; }
 .card.on .num { border-color: currentColor; color: inherit; }
 </style>

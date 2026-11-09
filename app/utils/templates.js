@@ -315,6 +315,37 @@
         };
       },
     },
+    /* ===== Email ===== */
+    {
+      id: "email_delivery_fake", cat: "Mua bán trực tuyến", scam: true, w: 2, diff: 2,
+      gen(R) {
+        const code = `#SV${R.int(10000, 99999)}`, fee = R.pick([15, 19, 25]) * 1000;
+        return {
+          ch: "email", sender: SHOP.app, subject: `Đơn hàng ${code} giao không thành công`,
+          from: `cskh@${R.pick(["shopvui-giaohang", "shopvui-hotro", "giaohang-shopvui"])}.${tld(R)}`,
+          fromWhy: `Địa chỉ gửi không phải tên miền chính thức ${SHOP.domain}.`,
+          senderDecoy: "Tên hiển thị ai cũng đặt được; hãy xem địa chỉ email thật bên dưới.",
+          parts: [`Đơn hàng ${code} không thể giao do địa chỉ chưa đầy đủ. `, { cue: `Vui lòng xác nhận địa chỉ và thanh toán phí giao lại ${money(fee)}`, why: "Đòi trả phí qua link trong thư." },
+            " ", { cue: "trong 12 giờ", why: "Ép thời gian." }, ". Quá hạn, đơn hàng sẽ tự động bị hủy."],
+          cta: "XÁC NHẬN ĐỊA CHỈ", ctaWhy: "Nút dẫn tới trang giả để lấy thông tin thẻ.",
+          explain: "Địa chỉ gửi giả và đòi phí qua link. Kiểm tra đơn ngay trong ứng dụng mua sắm.",
+          loss: R.pick([3, 8]) * 1e6,
+        };
+      },
+    },
+    {
+      id: "email_order_real", cat: "Mua bán trực tuyến", scam: false, w: 1, diff: 2,
+      gen(R) {
+        const code = `#SV${R.int(10000, 99999)}`, amt = R.pick([185, 289, 420]) * 1000;
+        return {
+          ch: "email", sender: SHOP.app, subject: `Xác nhận đơn hàng ${code}`, from: `no-reply@${SHOP.domain}`,
+          ctx: `Bạn vừa đặt một đơn ${money(amt)} trong ứng dụng ${SHOP.app}.`,
+          parts: [`Cảm ơn bạn đã đặt hàng. Đơn ${code} trị giá ${money(amt)} sẽ được giao trong 2–3 ngày. Bạn có thể theo dõi đơn trong mục "Đơn của tôi" của ứng dụng.`],
+          explain: "Thư thật: đúng tên miền, khớp đơn bạn vừa đặt, không đòi tiền hay bấm link.",
+          loss: 0,
+        };
+      },
+    },
   ];
 
   /* ----------------------------- CUỘC GỌI ------------------------------ */
