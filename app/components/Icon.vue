@@ -7,7 +7,7 @@ const P: Record<string, string> = {
   trophy: 'M7 3h10v3h3v2a4 4 0 0 1-4 4h-.4A5 5 0 0 1 13 14.8V17h3v4H8v-4h3v-2.2A5 5 0 0 1 8.4 12H8a4 4 0 0 1-4-4V6h3zm0 5V6H6v2a2 2 0 0 0 1 1.7zm10 0a2 2 0 0 0 1-1.7V6h-1z',
   star: 'M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5-4.9-4.5 6.6-.8z',
   crown: 'M3 7.5l4.6 3.8L12 4l4.4 7.3L21 7.5 19.2 18H4.8zM5 20h14v2H5z',
-  chest: 'M4 9a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v2H4zm0 3h16v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm6.5 0v3a1.5 1.5 0 0 0 3 0v-3z',
+  chest: 'M4 10V8.5A4.5 4.5 0 0 1 8.5 4h7A4.5 4.5 0 0 1 20 8.5V10zM3 11.5h18v7A2.5 2.5 0 0 1 18.5 21h-13A2.5 2.5 0 0 1 3 18.5zM10.2 9.5h3.6v4.6a1.8 1.8 0 0 1-3.6 0z',
   book: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zm4 5v2h6V9zm0 4v2h6v-2z',
   check: 'M9.5 16.2 5.3 12l-1.8 1.8 6 6 11-11-1.8-1.8z',
   close: 'M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6 10.6 12 5 6.4z',
@@ -31,13 +31,24 @@ const P: Record<string, string> = {
   lock: 'M17 9V7A5 5 0 0 0 7 7v2H5v13h14V9zm-8-2a3 3 0 0 1 6 0v2H9z',
   signal: 'M2 20h3v-4H2zm5 0h3v-8H7zm5 0h3V8h-3zm5 0h3V4h-3z',
   battery: 'M3 8h16v8H3zm17 2h2v4h-2z',
+  cart: 'M2.5 3.5h3l.7 3H21l-2.3 7.6a2 2 0 0 1-1.9 1.4H9.3a2 2 0 0 1-2-1.6zM10 21.5a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4zm7 0a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4z',
   attach: 'M16.5 6v11.5a4 4 0 0 1-8 0V5a2.5 2.5 0 0 1 5 0v10.5a1 1 0 0 1-2 0V6H10v9.5a2.5 2.5 0 0 0 5 0V5a4 4 0 0 0-8 0v12.5a5.5 5.5 0 0 0 11 0V6z',
+  chev: 'M15.4 4.6 14 3.2 5.2 12l8.8 8.8 1.4-1.4L8 12z',
+  staro: 'M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5-4.9-4.5 6.6-.8zm0 4.6-1.6 3.3-3.6.4 2.7 2.5-.7 3.6 3.2-1.8 3.2 1.8-.7-3.6 2.7-2.5-3.6-.4z',
+  archive: 'M4 4h16l1 4H3zm0 6h16v10H4zm5 3v2h6v-2z',
+  trash: 'M9 3h6l1 2h4v2H4V5h4zM6 9h12l-1 12H7z',
+  mail: 'M3 5h18v14H3zm2 2v.5l7 4.5 7-4.5V7l-7 4.5z',
+  forward: 'M14 9V5l7 7-7 7v-4.1c-5 0-8.5 1.6-11 5.1 1-5 4-10 11-11z',
+  smile: 'M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zM8.5 8A1.5 1.5 0 1 1 7 9.5 1.5 1.5 0 0 1 8.5 8zm7 0A1.5 1.5 0 1 1 14 9.5 1.5 1.5 0 0 1 15.5 8zM12 18a6 6 0 0 1-5.2-3h10.4A6 6 0 0 1 12 18z',
+  plus: 'M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z',
+  image: 'M4 4h16v16H4zm2 12h12l-4-5-3 4-2-2z',
+  verified: 'M12 1.5 14.6 4l3.5-.4.6 3.5L21.9 9 20.3 12l1.6 3-3.2 1.9-.6 3.5-3.5-.4L12 22.5 9.4 20l-3.5.4-.6-3.5L2.1 15 3.7 12 2.1 9l3.2-1.9.6-3.5 3.5.4zm-1.3 13.9 6-6-1.4-1.4-4.6 4.6-2.3-2.3-1.4 1.4z',
 }
 defineProps<{ name: string; size?: number }>()
 </script>
 
 <template>
-  <svg :width="size ?? 24" :height="size ?? 24" viewBox="0 0 24 24" aria-hidden="true" class="icon"><path :d="P[name]" fill="currentColor" /></svg>
+  <svg :width="size ?? 24" :height="size ?? 24" viewBox="0 0 24 24" aria-hidden="true" class="icon"><path :d="P[name]" fill="currentColor" :fill-rule="name === 'chest' ? 'evenodd' : undefined" /></svg>
 </template>
 
 <style scoped>

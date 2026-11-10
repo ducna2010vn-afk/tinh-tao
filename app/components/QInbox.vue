@@ -28,9 +28,9 @@ function say(scam: boolean) {
 
 <style scoped>
 .inbox { display: flex; flex-direction: column; gap: 14px; }
-.ctx { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 10px 12px; border-radius: 14px; background: var(--brand-soft); color: var(--brand); font-size: 15px; animation: rise 320ms var(--ease) both; }
+.ctx { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 10px 12px; border-radius: 14px; background: var(--brand-soft); color: var(--brand); font-size: calc(15px * var(--k)); animation: rise 320ms var(--ease) both; }
 .ask { margin-top: auto; display: flex; flex-direction: column; gap: 12px; padding-bottom: env(safe-area-inset-bottom); }
 .ask h2 { font-size: calc(var(--fs) + 3px); text-align: center; animation: rise 320ms var(--ease) 200ms both; }
 .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.row .btn { min-height: 60px; font-size: 16px; }
+.row .btn { min-height: 60px; font-size: calc(16px * var(--k)); }
 </style>

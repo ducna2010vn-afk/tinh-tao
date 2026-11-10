@@ -1,6 +1,6 @@
 // Tiến độ và cài đặt lưu trên máy (localStorage).
 // shortcut: chưa có máy chủ nên nhật ký quyết định chỉ nằm trên máy; khi làm admin thì gửi lô `events` lên API.
-type Settings = { sound: boolean; speak: boolean; size: 'md' | 'lg' | 'xl' }
+type Settings = { sound: boolean; speak: boolean; size: 'md' | 'lg' | 'xl'; theme?: string }
 type State = {
   xp: number
   streak: number
@@ -26,7 +26,10 @@ function load(): State {
 
 const state = ref<State>(load())
 watch(state, s => localStorage.setItem(KEY, JSON.stringify(s)), { deep: true })
-watchEffect(() => { document.documentElement.dataset.size = state.value.settings.size })
+watchEffect(() => {
+  document.documentElement.dataset.size = state.value.settings.size
+  document.documentElement.dataset.theme = state.value.settings.theme ?? 'bien' // bản lưu cũ chưa có theme
+})
 
 export function useStore() {
   const s = state.value

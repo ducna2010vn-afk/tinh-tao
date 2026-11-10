@@ -50,8 +50,8 @@ defineExpose({ grade })
 <style scoped>
 .prompt { margin: 0 0 14px; font-size: calc(var(--fs) + 2px); line-height: 1.45; animation: rise 320ms var(--ease) both; }
 .answer { list-style: none; margin: 0 0 16px; padding: 10px; min-height: 120px; border: 2px dashed var(--border); border-radius: 16px; display: flex; flex-direction: column; gap: 8px; }
-.hint { color: var(--faint); margin: auto; text-align: center; font-size: 15px; }
-.step { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--brand); color: #fff; display: grid; place-items: center; font-size: 14px; }
+.hint { color: var(--faint); margin: auto; text-align: center; font-size: calc(15px * var(--k)); }
+.step { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--brand); color: #fff; display: grid; place-items: center; font-size: calc(14px * var(--k)); }
 .pick { padding: 10px 12px; }
 .pool { display: flex; flex-direction: column; gap: 8px; }
 .pool .card { padding: 10px 14px; font-size: calc(var(--fs) - 1px); }

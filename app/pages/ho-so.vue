@@ -12,6 +12,12 @@ const byChapter = computed(() => CHAPTERS.map(c => {
   return { ...c, n: c.n, count: ev.length, acc: ev.length ? Math.round(100 * ev.filter(e => e.correct).length / ev.length) : null }
 }))
 const sizes = [{ v: 'md', t: 'Vừa' }, { v: 'lg', t: 'To' }, { v: 'xl', t: 'Rất to' }] as const
+const themes = [
+  { v: 'bien', t: 'Biển & nắng', c: ['#00537a', '#a8e8f9', '#f5a201'] },
+  { v: 'ngoc', t: 'Ngọc lục bảo', c: ['#1f7a63', '#081c2d', '#9aa3a8'] },
+  { v: 'rung', t: 'Rừng & cam', c: ['#006454', '#e26d33', '#fabf40'] },
+  { v: 'sanho', t: 'Xanh & san hô', c: ['#3b67b0', '#c14954', '#f1999d'] },
+]
 </script>
 
 <template>
@@ -28,7 +34,7 @@ const sizes = [{ v: 'md', t: 'Vừa' }, { v: 'lg', t: 'To' }, { v: 'xl', t: 'R�
       <div class="tile" style="--i: 0; --c: #f97316"><b><Icon name="flame" />{{ streakNow }}</b><small>Ngày liên tiếp</small></div>
       <div class="tile" style="--i: 1; --c: var(--gold-ink)"><b><Icon name="bolt" />{{ state.xp }}</b><small>Tổng KN</small></div>
       <div class="tile" style="--i: 2; --c: var(--brand)"><b><Icon name="book" />{{ lessons }}/{{ totalLessons }}</b><small>Bài đã xong</small></div>
-      <div class="tile" style="--i: 3; --c: #e8930c"><b><Icon name="trophy" />{{ Math.max(0, ...Object.values(state.best)) }}</b><small>Điểm cao nhất</small></div>
+      <div class="tile" style="--i: 3; --c: var(--gold-ink)"><b><Icon name="trophy" />{{ Math.max(0, ...Object.values(state.best)) }}</b><small>Điểm cao nhất</small></div>
     </div>
 
     <h2>Độ chính xác theo chủ đề</h2>
@@ -41,6 +47,11 @@ const sizes = [{ v: 'md', t: 'Vừa' }, { v: 'lg', t: 'To' }, { v: 'xl', t: 'R�
     </div>
 
     <h2>Cài đặt</h2>
+    <div class="themes stagger">
+      <button v-for="(o, i) in themes" :key="o.v" class="theme" :class="{ on: (s.theme ?? 'bien') === o.v }" :style="{ '--i': i }" @click="s.theme = o.v">
+        <span class="sw3"><i v-for="c in o.c" :key="c" :style="{ background: c }" /></span>{{ o.t }}
+      </button>
+    </div>
     <div class="settings">
       <div class="set">
         <span>Cỡ chữ</span>
@@ -57,19 +68,25 @@ const sizes = [{ v: 'md', t: 'Vừa' }, { v: 'lg', t: 'To' }, { v: 'xl', t: 'R�
 <style scoped>
 .page { max-width: 640px; margin: 0 auto; padding: max(20px, env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom)); }
 .head { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
-.head h1 { font-size: 26px; }
-.head p { margin: 4px 0 0; color: var(--muted); font-weight: 600; font-size: 14px; }
-h2 { font-size: 20px; margin: 26px 0 12px; }
+.head h1 { font-size: calc(26px * var(--k)); }
+.head p { margin: 4px 0 0; color: var(--muted); font-weight: 600; font-size: calc(14px * var(--k)); }
+h2 { font-size: calc(20px * var(--k)); margin: 26px 0 12px; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .tile { background: var(--card); box-shadow: 0 3px 0 var(--border); border: 2px solid var(--border); border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; }
-.tile b { display: inline-flex; align-items: center; gap: 6px; font-size: 21px; color: var(--c); }
-.tile small { color: var(--muted); font-size: 14px; }
+.tile b { display: inline-flex; align-items: center; gap: 6px; font-size: calc(21px * var(--k)); color: var(--c); }
+.tile small { color: var(--muted); font-size: calc(14px * var(--k)); }
 .bars { display: flex; flex-direction: column; gap: 12px; }
-.row { display: grid; grid-template-columns: 96px 1fr 44px; align-items: center; gap: 10px; font-size: 15px; }
+.row { display: grid; grid-template-columns: 96px 1fr 44px; align-items: center; gap: 10px; font-size: calc(15px * var(--k)); }
 .name { color: var(--heading); }
 .track { position: relative; height: 14px; border-radius: 7px; background: var(--locked); overflow: hidden; }
 .fill { position: absolute; inset: 0 auto 0 0; border-radius: 7px; transition: width 600ms var(--ease); }
 .pct { text-align: right; color: var(--muted); }
+.themes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.theme { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px; border-radius: 16px; border: 2px solid var(--border); background: var(--card); box-shadow: 0 3px 0 var(--border); cursor: pointer; font-weight: 800; text-align: left; transition: border-color 160ms, transform 120ms var(--ease); }
+.theme:active { transform: translateY(3px); }
+.theme.on { border-color: var(--brand); box-shadow: 0 3px 0 var(--brand); color: var(--brand); }
+.sw3 { display: flex; }
+.sw3 i { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--card); margin-right: -8px; }
 .settings { background: var(--card); border: 2px solid var(--border); border-radius: 16px; overflow: hidden; }
 .set { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; min-height: 60px; }
 .set + .set { border-top: 2px solid var(--border); }

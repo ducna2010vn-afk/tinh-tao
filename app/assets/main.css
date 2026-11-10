@@ -1,35 +1,60 @@
-/* Bộ màu C "Ngọc và bạc hà" của mockup; quy tắc nút có gờ, bo tròn lấy cảm hứng từ app học ngôn ngữ. */
+/* 4 bộ màu lấy từ các palette tham khảo; chọn trong Hồ sơ (data-theme trên <html>).
+   Mỗi bộ đặt màu nền, chữ, màu chính, 6 màu chương (--c1..--c6); gờ nút tự tối đi bằng color-mix. */
 :root {
-  --bg: #f4faf9;
-  --card: #ffffff;
-  --surface: #e7f2f1;
-  --text: #0b3b40;
-  --heading: #0b3b40;
-  --muted: #4d6466;
-  --faint: #8aa3a5;
-  --border: #cfe2e0;
-  --brand: #0e7490;   --brand-lip: #0a5566;  --brand-soft: #ddf1f3;
-  --green: #16a34a;   --green-lip: #0f5f2d;  --green-soft: #dcfce7;  --green-ink: #15803d;
-  --red: #ea580c;     --red-lip: #8f300a;    --red-soft: #ffedd5;    --red-ink: #c2410c;
-  --gold: #ffb020;    --gold-lip: #d18a00;   --gold-ink: #a16207;
-  --mint: #8fd3db;
-  --locked: #dde9e8;  --locked-lip: #b9cfcd; --locked-ink: #8aa3a5;
+  --green: #16a34a; --green-soft: #dcfce7; --green-ink: #15803d;
+  --red: #e2583e;   --red-soft: #ffe6dd;   --red-ink: #b93a22;
+  --gold: #f5a201;  --gold-ink: #a46a00;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --fs: 17px;
+  --k: 1; /* hệ số cỡ chữ, đổi trong Hồ sơ */
+  --fs: calc(17px * var(--k));
   color-scheme: light dark;
 }
+/* Biển & nắng (twine.net): #A8E8F9 #00537A #013C58 #F5A201 #FFBA42 #FFD35B */
+:root, :root[data-theme='bien'] {
+  --bg: #f3fbfe; --card: #fff; --surface: #e3f6fc; --text: #013c58; --heading: #013c58; --muted: #3f6a80; --faint: #8eb0c0; --border: #cbe8f2;
+  --brand: #00537a; --brand-soft: #d7f2fb; --gold: #f5a201;
+  --c1: #00537a; --c2: #0a85b8; --c3: #f5a201; --c4: #e8892a; --c5: #2aa3c9; --c6: #013c58;
+}
+/* Ngọc lục bảo (Emerald Green): #081C2D #1F7A63 #F5F7FA #9AA3A8 */
+:root[data-theme='ngoc'] {
+  --bg: #f5f7fa; --card: #fff; --surface: #e8eff0; --text: #081c2d; --heading: #081c2d; --muted: #4f5f6b; --faint: #9aa3a8; --border: #d6dfe3;
+  --brand: #1f7a63; --brand-soft: #dcefe8; --gold: #e9b44c;
+  --c1: #1f7a63; --c2: #164e63; --c3: #2e9c7f; --c4: #5c7a8c; --c5: #0f5c4a; --c6: #081c2d;
+}
+/* Rừng & cam: #006454 #E26D33 #FABF40 #FFEFD4 #F2F2F2 #001914 */
+:root[data-theme='rung'] {
+  --bg: #fff8ec; --card: #fff; --surface: #ffefd4; --text: #001914; --heading: #001914; --muted: #3c524c; --faint: #9aa59f; --border: #f0dfc2;
+  --brand: #006454; --brand-soft: #d9efe9; --gold: #fabf40; --red: #e26d33; --red-ink: #b44f1c; --red-soft: #fde4d6;
+  --c1: #006454; --c2: #e26d33; --c3: #e0a21f; --c4: #0f8a73; --c5: #b9531f; --c6: #2b4a43;
+}
+/* Xanh & san hô: #09203C #3B67B0 #BCD7EC #C14954 #F1999D #F1BB9F */
+:root[data-theme='sanho'] {
+  --bg: #f4f8fc; --card: #fff; --surface: #e4eef7; --text: #09203c; --heading: #09203c; --muted: #45597a; --faint: #93a6be; --border: #d3e2ef;
+  --brand: #3b67b0; --brand-soft: #dde8f6; --gold: #eda34a; --red: #c14954; --red-ink: #a3343f; --red-soft: #fbe3e4;
+  --c1: #3b67b0; --c2: #c14954; --c3: #e07f62; --c4: #09203c; --c5: #5d8cc9; --c6: #d9707a;
+}
+:root {
+  --brand-lip: color-mix(in srgb, var(--brand) 70%, #000);
+  --green-lip: color-mix(in srgb, var(--green) 65%, #000);
+  --red-lip: color-mix(in srgb, var(--red) 65%, #000);
+  --gold-lip: color-mix(in srgb, var(--gold) 75%, #000);
+  --locked: color-mix(in srgb, var(--border) 70%, var(--bg));
+  --locked-lip: var(--border);
+  --locked-ink: var(--faint);
+}
+/* Giao diện tối: chỉ đổi màu nền và chữ, pha theo màu chính của bộ màu đang chọn. */
 @media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0b2226; --card: #10303a; --surface: #12333a; --text: #e6f4f2; --heading: #f1fbfa;
-    --muted: #9fc3c2; --faint: #5e8a8c; --border: #1e4a52;
-    --brand: #22a3c2; --brand-lip: #0e7490; --brand-soft: #123e47;
-    --green-soft: #12351f; --green-ink: #4ade80; --red-soft: #3d2216; --red-ink: #fb923c; --gold-ink: #fbbf24;
-    --locked: #1e4a52; --locked-lip: #143940; --locked-ink: #5e8a8c;
+  :root, :root[data-theme] {
+    --bg: color-mix(in srgb, var(--brand) 14%, #0b1416); --card: color-mix(in srgb, var(--brand) 20%, #111d20);
+    --surface: color-mix(in srgb, var(--brand) 24%, #13221f); --text: #e8f1f4; --heading: #f4f9fb;
+    --muted: #a6bcc6; --faint: #6c8590; --border: color-mix(in srgb, var(--brand) 35%, #22333a);
+    --brand-soft: color-mix(in srgb, var(--brand) 35%, #0b1416);
+    --green-soft: #12351f; --green-ink: #4ade80; --red-soft: #3d2216; --red-ink: #fb9a7a; --gold-ink: #fbbf24;
   }
 }
-:root[data-size='lg'] { --fs: 19px; }
-:root[data-size='xl'] { --fs: 22px; }
+:root[data-size='lg'] { --k: 1.15; }
+:root[data-size='xl'] { --k: 1.3; }
 
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
@@ -53,7 +78,7 @@ h1, h2, h3 { color: var(--heading); margin: 0; font-weight: 900; letter-spacing:
   border: 0; border-radius: 16px; cursor: pointer;
   background: var(--c); color: var(--ink);
   box-shadow: 0 4px 0 var(--lip);
-  font-size: 15px; font-weight: 900; letter-spacing: 0.8px; text-transform: uppercase;
+  font-size: calc(15px * var(--k)); font-weight: 900; letter-spacing: 0.8px; text-transform: uppercase;
   transition: transform 120ms var(--ease), box-shadow 120ms var(--ease), filter 140ms;
   touch-action: manipulation; user-select: none; overflow: hidden;
 }

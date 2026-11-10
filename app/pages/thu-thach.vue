@@ -2,9 +2,9 @@
 // Chơi liên tục tới khi thua, lấy điểm cao nhất (như chế độ vô tận của Duolingo / Candy Crush).
 const { state } = useStore()
 const modes = [
-  { id: 'mot-mang', icon: 'target', title: 'Một mạng', desc: 'Sai một lần là hết lượt.', color: '#ea580c', lip: '#8f300a' },
-  { id: 'ba-mang', icon: 'heart', title: 'Ba mạng', desc: 'Có 3 tim, sai mất 1 tim.', color: '#0e7490', lip: '#0a5566' },
-  { id: 'vi-tien', icon: 'wallet', title: 'Ví tiền và Uy tín', desc: 'Bỏ lọt lừa đảo thì mất tiền, nghi ngờ nhầm thì mất uy tín.', color: '#e8930c', lip: '#a86400' },
+  { id: 'mot-mang', icon: 'target', title: 'Một mạng', desc: 'Sai một lần là hết lượt.', color: 'var(--red)', lip: 'var(--red-lip)' },
+  { id: 'ba-mang', icon: 'heart', title: 'Ba mạng', desc: 'Có 3 tim, sai mất 1 tim.', color: 'var(--brand)', lip: 'var(--brand-lip)' },
+  { id: 'vi-tien', icon: 'wallet', title: 'Ví tiền và Uy tín', desc: 'Bỏ lọt lừa đảo thì mất tiền, nghi ngờ nhầm thì mất uy tín.', color: 'var(--gold)', lip: 'var(--gold-lip)' },
 ]
 </script>
 
@@ -33,15 +33,15 @@ const modes = [
 <style scoped>
 .page { max-width: 640px; margin: 0 auto; padding: max(20px, env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom)); }
 .head { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
-.head h1 { font-size: 26px; }
-.head p { margin: 4px 0 0; color: var(--muted); font-weight: 600; font-size: 15px; }
+.head h1 { font-size: calc(26px * var(--k)); }
+.head p { margin: 4px 0 0; color: var(--muted); font-weight: 600; font-size: calc(15px * var(--k)); }
 .list { display: flex; flex-direction: column; gap: 14px; }
 .mode { background: var(--card); display: flex; align-items: center; gap: 14px; padding: 16px; border: 2px solid var(--border); border-radius: 18px; box-shadow: 0 4px 0 var(--border); text-decoration: none; color: inherit; transition: transform 100ms var(--ease), box-shadow 100ms; }
 .mode:active { transform: translateY(4px); box-shadow: none; }
 .ico { position: relative; flex: none; width: 58px; height: 58px; border-radius: 18px; background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--c) 65%, #fff), var(--c) 65%); box-shadow: 0 4px 0 var(--lip); display: grid; place-items: center; color: #fff; transition: transform 200ms var(--spring); }
 .mode:hover .ico { transform: rotate(-6deg) scale(1.05); }
 .txt { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-.txt b { color: var(--heading); font-size: 19px; }
-.txt small { color: var(--muted); font-weight: 600; font-size: 14px; }
+.txt b { color: var(--heading); font-size: calc(19px * var(--k)); }
+.txt small { color: var(--muted); font-weight: 600; font-size: calc(14px * var(--k)); }
 .best { flex: none; display: inline-flex; align-items: center; gap: 4px; font-weight: 900; color: var(--gold-ink); }
 </style>

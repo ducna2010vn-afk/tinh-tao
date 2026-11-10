@@ -47,7 +47,7 @@ defineExpose({ grade })
 .opts.two { flex-direction: row; }
 .opts.two .card { justify-content: center; text-align: center; min-height: 64px; }
 .opts.two .num { display: none; }
-.num { flex: none; width: 30px; height: 30px; border: 2px solid var(--border); border-radius: 10px; font-weight: 900; display: grid; place-items: center; font-size: 14px; color: var(--faint); }
+.num { flex: none; width: 30px; height: 30px; border: 2px solid var(--border); border-radius: 10px; font-weight: 900; display: grid; place-items: center; font-size: calc(14px * var(--k)); color: var(--faint); }
 .card { font-weight: 700; }
 .card.on .num { border-color: currentColor; color: inherit; }
 </style>

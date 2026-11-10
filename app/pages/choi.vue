@@ -115,7 +115,7 @@ const accuracy = computed(() => Math.round((right.value / Math.max(answered.valu
 const minutes = computed(() => { const s = Math.round((Date.now() - startedAt) / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` })
 const newBest = computed(() => mode !== 'bai' && score.value > 0 && score.value >= best.value)
 const celebrate = computed(() => over.value === 'win' || newBest.value)
-const CONFETTI = ['#0e7490', '#ffb020', '#16a34a', '#ea580c', '#8fd3db', '#4f6bed']
+const CONFETTI = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)', 'var(--gold)']
 
 const quitting = ref(false)
 const leave = () => router.push(mode === 'bai' ? '/' : '/thu-thach')
@@ -213,7 +213,7 @@ const leave = () => router.push(mode === 'bai' ? '/' : '/thu-thach')
 .x { border: 0; background: none; color: var(--faint); cursor: pointer; padding: 4px; display: grid; transition: transform 160ms var(--ease), color 160ms; }
 .x:active { transform: scale(0.9); color: var(--muted); }
 .track { position: relative; flex: 1; height: 16px; border-radius: 8px; background: var(--locked); overflow: hidden; }
-.fill { position: absolute; inset: 0 auto 0 0; border-radius: 8px; background: linear-gradient(90deg, var(--brand), #14a3b8); transition: width 500ms var(--spring); overflow: hidden; }
+.fill { position: absolute; inset: 0 auto 0 0; border-radius: 8px; background: linear-gradient(90deg, var(--brand), color-mix(in srgb, var(--brand) 60%, #fff)); transition: width 500ms var(--spring); overflow: hidden; }
 .fill::before { content: ''; position: absolute; left: 6px; right: 6px; top: 3px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.4); }
 .fill::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent); transform: translateX(-100%); animation: run 2.4s ease-in-out infinite; }
 @keyframes run { 60%, 100% { transform: translateX(100%); } }
@@ -222,13 +222,13 @@ const leave = () => router.push(mode === 'bai' ? '/' : '/thu-thach')
 .meter { display: flex; align-items: center; gap: 6px; }
 .meter .track { height: 12px; }
 .gold-i { color: var(--gold-ink); } .brand-i { color: var(--brand); }
-.hearts { display: inline-flex; align-items: center; gap: 4px; color: #e5484d; font-weight: 900; font-size: 18px; }
+.hearts { display: inline-flex; align-items: center; gap: 4px; color: #e5484d; font-weight: 900; font-size: calc(18px * var(--k)); }
 .hearts.hit .icon { animation: hurt 600ms var(--ease); }
 .hearts.low .icon { animation: beat 0.9s ease-in-out infinite; }
 @keyframes hurt { 20% { transform: scale(1.35); } 40% { transform: scale(0.85) rotate(-12deg); } 60% { transform: rotate(10deg); } }
 @keyframes beat { 50% { transform: scale(1.18); } }
 .score { display: inline-flex; gap: 4px; align-items: center; font-weight: 900; color: var(--gold-ink); }
-.sub { display: flex; justify-content: space-between; align-items: center; padding: 0 18px; font-size: 14px; color: var(--muted); min-height: 26px; }
+.sub { display: flex; justify-content: space-between; align-items: center; padding: 0 18px; font-size: calc(14px * var(--k)); color: var(--muted); min-height: 26px; }
 .sub b { color: var(--heading); }
 .money { color: var(--gold-ink); }
 .combo { display: inline-flex; align-items: center; gap: 4px; color: #f97316; font-weight: 900; }
@@ -245,8 +245,8 @@ const leave = () => router.push(mode === 'bai' ? '/' : '/thu-thach')
 .badge { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--card); animation: pop 380ms var(--spring); }
 .ok .badge, .ok h2, .ok p { color: var(--green-ink); }
 .bad .badge, .bad h2, .bad p { color: var(--red-ink); }
-.fb h2 { font-size: 21px; }
-.fb p { margin: 2px 0 0; font-size: 15px; font-weight: 700; }
+.fb h2 { font-size: calc(21px * var(--k)); }
+.fb p { margin: 2px 0 0; font-size: calc(15px * var(--k)); font-weight: 700; }
 .sheet-enter-active { transition: transform 300ms var(--spring), opacity 200ms; }
 .sheet-enter-from { transform: translateY(24px); opacity: 0; }
 
@@ -256,7 +256,7 @@ const leave = () => router.push(mode === 'bai' ? '/' : '/thu-thach')
 .slide-leave-to { transform: translateX(-36px); opacity: 0; }
 
 .end { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 32px 16px max(24px, env(safe-area-inset-bottom)); text-align: center; overflow: hidden; }
-.end h1 { font-size: 28px; color: var(--gold-ink); }
+.end h1 { font-size: calc(28px * var(--k)); color: var(--gold-ink); }
 .end h1.lose { color: var(--red-ink); }
 .reason { margin: 0; color: var(--muted); }
 .confetti { position: absolute; inset: 0; pointer-events: none; }
@@ -264,11 +264,11 @@ const leave = () => router.push(mode === 'bai' ? '/' : '/thu-thach')
 @keyframes fall { from { transform: translateY(0) rotate(0); opacity: 1; } to { transform: translateY(70vh) rotate(var(--r)); opacity: 0; } }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; margin-top: 8px; }
 .stat { border: 2px solid var(--c); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; background: var(--card); }
-.stat small { background: var(--c); color: #fff; font-size: 12px; font-weight: 900; text-transform: uppercase; padding: 4px 0; letter-spacing: 0.5px; }
-.stat b { display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 10px 0; color: var(--c); font-size: 18px; }
-.stat.gold { --c: #e8930c; } .stat.green { --c: var(--green); } .stat.brand { --c: var(--brand); }
+.stat small { background: var(--c); color: #fff; font-size: calc(12px * var(--k)); font-weight: 900; text-transform: uppercase; padding: 4px 0; letter-spacing: 0.5px; }
+.stat b { display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 10px 0; color: var(--c); font-size: calc(18px * var(--k)); }
+.stat.gold { --c: var(--gold-ink); } .stat.green { --c: var(--green); } .stat.brand { --c: var(--brand); }
 .bestline { margin: 0; color: var(--muted); }
-.review { width: 100%; text-align: left; border: 2px solid var(--border); border-radius: 16px; padding: 10px 14px; font-size: 15px; background: var(--card); }
+.review { width: 100%; text-align: left; border: 2px solid var(--border); border-radius: 16px; padding: 10px 14px; font-size: calc(15px * var(--k)); background: var(--card); }
 .review summary { cursor: pointer; color: var(--brand); font-weight: 900; }
 .review li { margin: 8px 0; font-weight: 600; }
 .end-actions { width: 100%; display: flex; flex-direction: column; gap: 12px; margin-top: auto; }

@@ -46,5 +46,5 @@ defineExpose({ grade })
 .ask h2 { font-size: calc(var(--fs) + 3px); }
 .count { min-width: 34px; height: 34px; padding: 0 10px; border-radius: 999px; display: grid; place-items: center; background: var(--locked); color: var(--locked-ink); font-weight: 900; transition: background-color 200ms, color 200ms, transform 200ms var(--spring); }
 .count.has { background: var(--gold); color: #3d2a00; transform: scale(1.08); }
-.ctx { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 12px; padding: 10px 12px; border-radius: 14px; background: var(--brand-soft); color: var(--brand); font-size: 15px; animation: rise 320ms var(--ease) 60ms both; }
+.ctx { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 12px; padding: 10px 12px; border-radius: 14px; background: var(--brand-soft); color: var(--brand); font-size: calc(15px * var(--k)); animation: rise 320ms var(--ease) 60ms both; }
 </style>

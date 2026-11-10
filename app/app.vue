@@ -12,7 +12,8 @@ useRouter().beforeEach((to, from) => {
 <template>
   <NuxtRouteAnnouncer />
   <NuxtPage :transition="{ name, mode: 'out-in' }" />
-  <Transition name="nav"><BottomNav v-if="TABS.includes(route.path)" /></Transition>
+  <!-- v-show (không dùng v-if): nút giữ chỗ của v-if bị thay thế làm trang mới không chèn được (lỗi insertBefore) -->
+  <Transition name="nav"><BottomNav v-show="TABS.includes(route.path)" /></Transition>
 </template>
 
 <style>
