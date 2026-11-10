@@ -2,7 +2,6 @@
 import type { Item } from '~/utils/course'
 const props = defineProps<{ item: Item; locked: boolean }>()
 const emit = defineEmits<{ ready: [boolean] }>()
-const { play } = useSound()
 
 // Đảo thứ tự phương án mỗi lần gặp để không học thuộc vị trí; câu Đúng/Sai giữ nguyên.
 const order = computed(() => {
@@ -14,7 +13,6 @@ const result = ref<boolean | null>(null)
 
 function pick(i: number) {
   if (props.locked) return
-  play('tap')
   picked.value = i
   emit('ready', true)
 }

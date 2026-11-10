@@ -1,26 +1,47 @@
 // Âm thanh tổng hợp bằng Web Audio: không cần file, không vướng bản quyền.
 let ctx: AudioContext | null = null
 
-function tone(freq: number, at: number, dur: number, type: OscillatorType = 'sine', vol = 0.18) {
-  const c = ctx!
+function tone(freq: number, at: number, dur: number, type: OscillatorType = 'sine', vol = 0.18, to?: number) {
+  const c = ctx!, t = c.currentTime + at
   const o = c.createOscillator(), g = c.createGain()
   o.type = type
-  o.frequency.setValueAtTime(freq, c.currentTime + at)
-  g.gain.setValueAtTime(0.0001, c.currentTime + at)
-  g.gain.exponentialRampToValueAtTime(vol, c.currentTime + at + 0.015)
-  g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + at + dur)
+  o.frequency.setValueAtTime(freq, t)
+  if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur) // trượt cao độ
+  g.gain.setValueAtTime(0.0001, t)
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.012)
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
   o.connect(g).connect(c.destination)
-  o.start(c.currentTime + at)
-  o.stop(c.currentTime + at + dur + 0.05)
+  o.start(t)
+  o.stop(t + dur + 0.05)
 }
+// Tiếng ồn trắng có lọc: dùng cho kính vỡ và lửa.
+function noise(at: number, dur: number, vol: number, from: number, to: number) {
+  const c = ctx!, t = c.currentTime + at
+  const buf = c.createBuffer(1, c.sampleRate * dur, c.sampleRate)
+  const d = buf.getChannelData(0)
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length)
+  const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain()
+  src.buffer = buf
+  f.type = 'bandpass'; f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + dur)
+  g.gain.value = vol
+  src.connect(f).connect(g).connect(c.destination)
+  src.start(t)
+}
+const bell = (f: number, at: number, vol = 0.14) => { tone(f, at, 0.5, 'sine', vol); tone(f * 2, at, 0.25, 'sine', vol * 0.35); tone(f * 3.01, at, 0.12, 'triangle', vol * 0.12) }
 
 const SOUNDS = {
-  tap: () => tone(660, 0, 0.06, 'triangle', 0.08),
-  correct: () => { tone(784, 0, 0.12, 'triangle'); tone(1175, 0.09, 0.22, 'triangle') },
-  wrong: () => { tone(220, 0, 0.18, 'square', 0.07); tone(165, 0.12, 0.25, 'square', 0.07) },
-  done: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.11, 0.3, 'triangle', 0.16)),
-  lose: () => [392, 330, 262].forEach((f, i) => tone(f, i * 0.16, 0.3, 'sine', 0.15)),
+  tap: () => tone(520, 0, 0.07, 'sine', 0.09, 380),
+  pop: () => { tone(300, 0, 0.09, 'sine', 0.16, 900); tone(1200, 0.05, 0.06, 'triangle', 0.05) },
+  correct: () => { bell(1046, 0); bell(1568, 0.1) },
+  wrong: () => { tone(310, 0, 0.32, 'square', 0.06, 160); tone(155, 0.02, 0.32, 'sine', 0.14, 90) },
+  combo: () => [784, 988, 1175, 1568].forEach((f, i) => bell(f, i * 0.06, 0.08)),
+  done: () => { [523, 659, 784].forEach((f, i) => bell(f, i * 0.12, 0.13)); bell(1047, 0.38, 0.16); bell(1319, 0.38, 0.1) },
+  lose: () => [392, 349, 311, 262].forEach((f, i) => tone(f, i * 0.18, 0.34, 'triangle', 0.13, f * 0.97)),
   ring: () => { for (let i = 0; i < 4; i++) { tone(880, i * 0.18, 0.08, 'sine', 0.1); tone(988, i * 0.18 + 0.08, 0.08, 'sine', 0.1) } },
+  hoot: () => { tone(470, 0, 0.22, 'sine', 0.16, 400); tone(430, 0.28, 0.32, 'sine', 0.16, 340) },
+  coin: () => { bell(1976, 0, 0.1); bell(2637, 0.08, 0.1) },
+  shatter: () => { noise(0, 0.6, 0.5, 6000, 1500); [3520, 4186, 2960, 3951, 4699].forEach((f, i) => tone(f, 0.05 + i * 0.06 + Math.random() * 0.04, 0.18, 'triangle', 0.05)) },
+  fire: () => { noise(0, 0.9, 0.35, 300, 2400); [523, 784, 1047].forEach((f, i) => bell(f, 0.3 + i * 0.1, 0.1)) },
 }
 
 export function useSound() {

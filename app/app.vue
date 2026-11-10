@@ -3,6 +3,11 @@
 const TABS = ['/', '/thu-thach', '/ho-so']
 const route = useRoute()
 const name = ref('fade')
+// Tiếng chạm chung cho mọi nút, thẻ, vùng bấm được.
+const { play } = useSound()
+onMounted(() => document.addEventListener('pointerdown', e => {
+  if ((e.target as HTMLElement).closest('button:not(:disabled), a, [role="button"]')) play('tap')
+}))
 useRouter().beforeEach((to, from) => {
   const a = TABS.indexOf(from.path), b = TABS.indexOf(to.path)
   name.value = a >= 0 && b >= 0 ? (b > a ? 'left' : 'right') : to.path === '/choi' ? 'up' : 'down'

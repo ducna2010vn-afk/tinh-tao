@@ -1,0 +1,18 @@
+<script setup lang="ts">
+// Bác Cú ló ra kèm bong bóng thoại ngắn (động viên, khen, nhắc).
+defineProps<{ text: string; mood?: 'idle' | 'happy' | 'sad'; size?: number }>()
+</script>
+
+<template>
+  <div class="owl-say">
+    <span :key="text" class="bubble">{{ text }}</span>
+    <Owl :mood="mood ?? 'happy'" :size="size ?? 76" />
+  </div>
+</template>
+
+<style scoped>
+.owl-say { display: flex; align-items: flex-end; gap: 4px; pointer-events: auto; }
+.bubble { position: relative; max-width: 190px; padding: 9px 13px; border: 2px solid var(--border); border-radius: 16px; background: var(--card); color: var(--heading); font-weight: 900; font-size: calc(15px * var(--k)); box-shadow: 0 3px 0 var(--border); transform-origin: bottom right; animation: say 420ms var(--spring) both; margin-bottom: 34px; }
+.bubble::after { content: ''; position: absolute; right: -8px; bottom: 12px; width: 12px; height: 12px; background: var(--card); border: 2px solid var(--border); border-left: 0; border-bottom: 0; transform: rotate(45deg); }
+@keyframes say { from { transform: scale(0.5) translateY(10px); opacity: 0; } }
+</style>

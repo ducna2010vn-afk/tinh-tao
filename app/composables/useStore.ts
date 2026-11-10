@@ -33,15 +33,18 @@ watchEffect(() => {
 
 export function useStore() {
   const s = state.value
-  // Chuỗi ngày: tính khi hoàn thành bài/lượt; bỏ một ngày thì về 1.
+  // Chuỗi ngày: tính khi kết thúc một bài/lượt (thắng hay thua); bỏ một ngày thì về 1.
+  // Trả về true nếu đây là lượt đầu tiên trong ngày (để hiện màn lửa streak).
   function finish(xp: number) {
     const d = today()
-    if (s.lastDay !== d) {
+    const first = s.lastDay !== d
+    if (first) {
       const y = new Date(Date.now() - 864e5).toLocaleDateString('sv')
       s.streak = s.lastDay === y ? s.streak + 1 : 1
       s.lastDay = d
     }
     s.xp += xp
+    return first
   }
   function log(e: Record<string, any>) {
     s.events.push({ t: new Date().toISOString(), player: s.player, ...e })

@@ -3,7 +3,6 @@ import type { Item } from '~/utils/course'
 // Sắp xếp kiểu "ngân hàng từ" của Duolingo: chạm bước ở dưới để đưa lên, chạm lần nữa để bỏ ra.
 const props = defineProps<{ item: Item; locked: boolean }>()
 const emit = defineEmits<{ ready: [boolean] }>()
-const { play } = useSound()
 
 const pool = ref(props.item.steps!.map((_, i) => i).sort(() => Math.random() - 0.5))
 const chosen = ref<number[]>([])
@@ -11,7 +10,7 @@ const result = ref<boolean | null>(null)
 
 function take(i: number) {
   if (props.locked || chosen.value.includes(i)) return
-  play('tap'); chosen.value.push(i)
+  chosen.value.push(i)
   emit('ready', chosen.value.length === props.item.steps!.length)
 }
 function drop(i: number) {

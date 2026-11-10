@@ -6,6 +6,10 @@ const modes = [
   { id: 'ba-mang', icon: 'heart', title: 'Ba mạng', desc: 'Có 3 tim, sai mất 1 tim.', color: 'var(--brand)', lip: 'var(--brand-lip)' },
   { id: 'vi-tien', icon: 'wallet', title: 'Ví tiền và Uy tín', desc: 'Bỏ lọt lừa đảo thì mất tiền, nghi ngờ nhầm thì mất uy tín.', color: 'var(--gold)', lip: 'var(--gold-lip)' },
 ]
+// Bác Cú ló ra chào khi mở trang, tự ẩn sau 2,5 giây.
+const HI = 'Phá kỷ lục nào!'
+const hi = ref(false)
+onMounted(() => { setTimeout(() => (hi.value = true), 400); setTimeout(() => (hi.value = false), 2900) })
 </script>
 
 <template>
@@ -19,7 +23,7 @@ const modes = [
     </header>
     <div class="list stagger">
       <NuxtLink v-for="(m, i) in modes" :key="m.id" class="mode" :to="{ path: '/choi', query: { 'che-do': m.id } }" :style="{ '--c': m.color, '--lip': m.lip, '--i': i }">
-        <span class="ico"><Icon :name="m.icon" :size="30" /></span>
+        <span class="ico" @pointerdown="bump"><Icon :name="m.icon" :size="30" /></span>
         <span class="txt">
           <b>{{ m.title }}</b>
           <small>{{ m.desc }}</small>
@@ -27,6 +31,7 @@ const modes = [
         <span class="best"><Icon name="trophy" :size="18" />{{ state.best[m.id] ?? 0 }}</span>
       </NuxtLink>
     </div>
+    <Transition name="owlpop"><OwlSay v-if="hi" class="owl-pop" :text="HI" /></Transition>
   </div>
 </template>
 

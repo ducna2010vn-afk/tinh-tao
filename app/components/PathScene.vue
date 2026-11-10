@@ -1,10 +1,21 @@
 <script setup lang="ts">
 // Cảnh minh họa động trang trí lộ trình; màu nhấn lấy từ màu chương (--c).
-defineProps<{ name: string; size?: number }>()
+const props = defineProps<{ name: string; size?: number }>()
+const { play } = useSound()
+// Chạm vào cảnh: nảy kiểu thạch, bung tia sáng, chuyển động nhanh lên, kèm âm riêng.
+const SOUND: Record<string, 'ring' | 'coin' | 'pop' | 'hoot'> = { phone: 'ring', piggy: 'coin', coins: 'coin' }
+const boom = ref(false)
+function poke() {
+  if (boom.value) return
+  boom.value = true
+  play(SOUND[props.name] ?? 'pop')
+  setTimeout(() => (boom.value = false), 900)
+}
 </script>
 
 <template>
-  <svg :width="size ?? 110" :height="size ?? 110" viewBox="0 0 120 120" class="scene" :class="name" aria-hidden="true">
+  <svg :width="size ?? 110" :height="size ?? 110" viewBox="0 0 120 120" class="scene" :class="[name, { boom }]" role="button" aria-label="Cảnh trang trí" tabindex="-1" @click.stop="poke">
+    <g v-if="boom" class="burst"><circle v-for="k in 8" :key="k" cx="60" cy="60" r="4" :style="{ '--a': `${k * 45}deg` }" /></g>
     <ellipse cx="60" cy="110" rx="34" ry="5" class="shadow" />
 
     <!-- Ngôi nhà: khói bay, cửa sổ sáng -->
@@ -107,7 +118,12 @@ defineProps<{ name: string; size?: number }>()
 </template>
 
 <style scoped>
-.scene { overflow: visible; }
+.scene { overflow: visible; cursor: pointer; }
+.boom > g:not(.burst) { animation: jelly 700ms var(--spring); transform-origin: 50% 90%; }
+.boom * { animation-duration: 0.45s !important; }
+@keyframes jelly { 25% { transform: scale(1.18, 0.86); } 50% { transform: scale(0.9, 1.12) translateY(-8px); } 75% { transform: scale(1.04, 0.97); } }
+.burst circle { fill: var(--gold); transform-box: view-box; transform-origin: 60px 60px; animation: burst 650ms var(--ease) forwards !important; }
+@keyframes burst { from { transform: rotate(var(--a)) translateY(0) scale(1); opacity: 1; } to { transform: rotate(var(--a)) translateY(-58px) scale(0.3); opacity: 0; } }
 .scene * { transform-box: fill-box; transform-origin: center; }
 .shadow { fill: rgba(0, 0, 0, 0.08); }
 .smoke { fill: #c9d3d8; animation: smoke 3s ease-out infinite; opacity: 0; }

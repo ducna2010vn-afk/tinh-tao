@@ -22,54 +22,67 @@ function talk() {
 onMounted(() => { play('ring'); setTimeout(talk, 700) })
 watch(() => props.say, talk)
 onBeforeUnmount(() => { clearInterval(timer); clearInterval(tick); window.speechSynthesis?.cancel() })
-const KEYS = [['mic', 'Ghi âm'], ['pause', 'Giữ máy'], ['volume', 'Loa'], ['mic', 'Tắt tiếng']]
+// Lưới nút như màn hình gọi của iPhone (chỉ để nhìn, không bấm).
+const KEYS = [['mic', 'tắt tiếng'], ['keypad', 'bàn phím'], ['volume', 'loa'], ['plus', 'thêm'], ['video', 'FaceTime'], ['user', 'danh bạ']]
 </script>
 
 <template>
   <div class="device" :class="{ video, compact }">
     <div class="status"><span>{{ time }}</span><span class="island" /><span class="sys"><Icon name="signal" :size="13" /><Icon name="battery" :size="18" /></span></div>
-    <small class="kind">{{ video ? 'Cuộc gọi video' : 'Cuộc gọi thoại' }} · {{ clock }}</small>
-    <div class="avatar" :class="{ ring: !ended }"><Icon name="user" :size="video ? 64 : 30" /></div>
-    <b class="num">{{ num || name }}</b>
-    <small v-if="num" class="sub">{{ name }} · Việt Nam</small>
-    <div v-if="!compact" class="keys" aria-hidden="true">
-      <span v-for="([ic, t], k) in KEYS" :key="k" class="key"><span class="kb"><Icon :name="ic" :size="18" /></span>{{ t }}</span>
-      <span class="hang"><Icon name="hangup" :size="26" /></span>
+    <div v-if="video" class="selfcam"><Icon name="user" :size="26" /></div>
+    <div class="who">
+      <span v-if="video" class="ava" :class="{ ring: !ended }"><Icon name="user" :size="34" /></span>
+      <b class="num">{{ num || name }}</b>
+      <small class="sub">{{ video ? 'Video' : num ? `${name} · di động` : 'di động' }} · {{ clock }}</small>
     </div>
     <div class="caption">
-      <span class="lbl">{{ label || 'Người gọi nói' }}
+      <span class="lbl"><i class="live" />{{ label || 'Phụ đề trực tiếp' }}
         <button class="replay" type="button" aria-label="Nghe lại" @click="talk"><Icon name="volume" :size="18" /></button>
       </span>
       <p><span v-for="(w, i) in words" :key="i" :class="{ on: i < shown }">{{ w + ' ' }}</span></p>
     </div>
+    <div class="keys" aria-hidden="true">
+      <span v-for="([ic, t], k) in compact ? KEYS.slice(0, 3) : KEYS" :key="k" class="key"><span class="kb"><Icon :name="ic" :size="compact ? 22 : 26" /></span>{{ t }}</span>
+      <span v-if="compact" class="key"><span class="hang"><Icon name="hangup" :size="26" /></span>kết thúc</span>
+    </div>
+    <span v-if="!compact" class="hang" aria-hidden="true"><Icon name="hangup" :size="30" /></span>
   </div>
 </template>
 
 <style scoped>
-.device { position: relative; border: 10px solid #15191c; border-radius: 42px; background: radial-gradient(120% 80% at 50% 0%, #2b4f5c, #0b1a1e 70%); color: #fff; padding: 0 14px 16px; display: flex; flex-direction: column; align-items: center; gap: 2px; box-shadow: 0 0 0 2px #3a4248, 0 22px 40px -22px rgba(0, 0, 0, 0.6); animation: slideUp 420ms var(--ease) both; overflow: hidden; }
-.compact.video .avatar { width: 84px; height: 84px; border-radius: 22px; }
-.device.video { background: linear-gradient(180deg, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.75)), radial-gradient(70% 50% at 50% 38%, #5d7f8a, #1b2b30); }
+/* Bố cục màn hình đang gọi của iPhone: tên trên cùng, phụ đề giữa, lưới nút tròn mờ, nút đỏ dưới cùng. */
+.device { position: relative; border: 10px solid #15191c; border-radius: 42px; color: #fff; padding: 0 18px 20px; display: flex; flex-direction: column; align-items: center; gap: 14px; overflow: hidden;
+  background: radial-gradient(90% 60% at 20% 10%, #3e5a66, transparent 70%), radial-gradient(80% 70% at 90% 90%, #2a3b47, transparent 70%), #18242b;
+  box-shadow: 0 0 0 2px #3a4248, 0 22px 40px -22px rgba(0, 0, 0, 0.6); animation: slideUp 420ms var(--ease) both; }
+.device.video { background: linear-gradient(180deg, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.1) 40%, rgba(0, 0, 0, 0.75)), radial-gradient(55% 40% at 50% 40%, #7c98a2, #22343a); }
 @keyframes slideUp { from { opacity: 0; transform: translateY(18px) scale(0.98); } }
-.status { align-self: stretch; display: flex; justify-content: space-between; align-items: center; padding: 8px 4px 6px; font-size: calc(13px * var(--k)); font-weight: 800; }
+.status { align-self: stretch; display: flex; justify-content: space-between; align-items: center; padding: 8px 4px 0; font-size: calc(13px * var(--k)); font-weight: 700; }
 .island { width: 84px; height: 22px; border-radius: 12px; background: #000; }
 .sys { display: flex; gap: 4px; align-items: center; }
-.kind, .sub { color: #a6c4c9; font-size: calc(13px * var(--k)); }
-.avatar { width: 58px; height: 58px; border-radius: 50%; background: #2c5964; display: grid; place-items: center; margin: 8px 0 2px; color: #cfe5e8; }
-.compact .num { font-size: calc(18px * var(--k)); margin-bottom: 10px; }
-.compact .avatar { width: 48px; height: 48px; }
-.video .avatar { width: 120px; height: 120px; border-radius: 30px; background: rgba(255, 255, 255, 0.12); backdrop-filter: blur(2px); }
-.avatar.ring { animation: ring 1.5s var(--ease) infinite; }
-@keyframes ring { 0% { box-shadow: 0 0 0 0 rgba(143, 211, 219, 0.55); } 100% { box-shadow: 0 0 0 22px rgba(143, 211, 219, 0); } }
-.num { font-size: calc(21px * var(--k)); letter-spacing: 0.5px; font-weight: 900; text-align: center; }
-.keys { display: grid; grid-template-columns: repeat(4, 1fr) auto; align-items: center; gap: 6px; width: 100%; margin: 10px 0; }
-.key { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: calc(11px * var(--k)); color: #a6c4c9; }
-.kb { width: 38px; height: 38px; border-radius: 50%; background: rgba(255, 255, 255, 0.1); display: grid; place-items: center; color: #e6f4f2; }
-.hang { width: 46px; height: 46px; border-radius: 50%; background: #e53935; display: grid; place-items: center; box-shadow: 0 3px 0 #9f1d1a; }
-.caption { align-self: stretch; background: rgba(255, 255, 255, 0.96); color: #0b2a33; border-radius: 18px 18px 18px 6px; padding: 10px 14px; }
-.lbl { display: flex; align-items: center; justify-content: space-between; font-size: calc(12px * var(--k)); color: #4d6466; font-weight: 800; }
-.replay { border: 0; width: 34px; height: 34px; border-radius: 10px; background: #e3f1f4; color: #0e5f75; display: grid; place-items: center; cursor: pointer; transition: transform 120ms var(--ease); }
-.replay:active { transform: scale(0.92); }
-.caption p { margin: 4px 0 0; font-weight: 700; line-height: 1.45; font-size: calc(var(--fs) - 1px); }
-.caption p span { opacity: 0.22; transition: opacity 220ms var(--ease); }
+.who { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 10px; text-align: center; }
+.num { font-family: -apple-system, 'Nunito', sans-serif; font-weight: 400; font-size: calc(30px * var(--k)); letter-spacing: 0.3px; line-height: 1.15; }
+.sub { color: rgba(255, 255, 255, 0.7); font-size: calc(15px * var(--k)); font-weight: 500; }
+.ava { width: 76px; height: 76px; border-radius: 50%; background: rgba(255, 255, 255, 0.16); display: grid; place-items: center; margin-bottom: 6px; color: #e6eef1; }
+.ava.ring { animation: ring 1.6s var(--ease) infinite; }
+@keyframes ring { 0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.35); } 100% { box-shadow: 0 0 0 20px rgba(255, 255, 255, 0); } }
+.video .who { padding: 0 58px; }
+.selfcam { position: absolute; top: 40px; right: 12px; width: 48px; height: 68px; border-radius: 14px; background: linear-gradient(#56707a, #2d3f46); display: grid; place-items: end center; padding-bottom: 8px; color: rgba(255, 255, 255, 0.7); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35); }
+.caption { align-self: stretch; background: rgba(255, 255, 255, 0.14); backdrop-filter: blur(12px); border-radius: 18px; padding: 10px 14px 12px; }
+.lbl { display: flex; align-items: center; gap: 6px; font-size: calc(12px * var(--k)); color: rgba(255, 255, 255, 0.75); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+.live { width: 8px; height: 8px; border-radius: 50%; background: #34c759; animation: live 1.2s ease-in-out infinite; }
+@keyframes live { 50% { opacity: 0.3; } }
+.replay { margin-left: auto; border: 0; width: 34px; height: 34px; border-radius: 50%; background: rgba(255, 255, 255, 0.2); color: #fff; display: grid; place-items: center; cursor: pointer; transition: transform 120ms var(--ease); }
+.replay:active { transform: scale(0.9); }
+.caption p { margin: 6px 0 0; font-weight: 600; line-height: 1.45; font-size: calc(var(--fs) - 1px); }
+.caption p span { opacity: 0.25; transition: opacity 220ms var(--ease); }
 .caption p span.on { opacity: 1; }
+.keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 10px; width: 100%; margin-top: 4px; }
+.key { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: calc(12px * var(--k)); color: #fff; }
+.kb { width: 64px; height: 64px; border-radius: 50%; background: rgba(255, 255, 255, 0.16); display: grid; place-items: center; }
+.hang { width: 66px; height: 66px; border-radius: 50%; background: #ff3b30; display: grid; place-items: center; margin-top: 4px; box-shadow: 0 6px 18px rgba(255, 59, 48, 0.45); }
+.compact { gap: 10px; padding-bottom: 14px; }
+.compact .num { font-size: calc(24px * var(--k)); }
+.compact .keys { grid-template-columns: repeat(4, 1fr); }
+.compact .kb, .compact .hang { width: 50px; height: 50px; margin: 0; }
+.compact.video .ava { width: 56px; height: 56px; }
 </style>

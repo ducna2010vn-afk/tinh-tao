@@ -9,7 +9,7 @@ import QCall from '~/components/QCall.vue'
 // Một trang cho cả bài học (?bai=chương-nút) và thử thách (?che-do=mot-mang|ba-mang|vi-tien).
 const route = useRoute()
 const router = useRouter()
-const { state, finish, log } = useStore()
+const { state, finish, log, streakNow } = useStore()
 const { play, speak } = useSound()
 
 const lesson = route.query.bai as string | undefined
@@ -54,6 +54,17 @@ watch(item, it => { ready.value = false; shownAt = Date.now(); if (it.prompt) sp
 // Phản hồi trong game chỉ một câu; giải thích đầy đủ để dành cho phần xem lại.
 const firstSentence = (t?: string) => (t ?? '').match(/^.+?[.!?](?=\s|$)/)?.[0] ?? t ?? ''
 const PRAISE = ['Tuyệt vời!', 'Chính xác!', 'Giỏi lắm!', 'Rất tỉnh táo!']
+// Bác Cú ló ra động viên, không quá dày: cách nhau ít nhất 3 câu, trừ mốc chuỗi đúng.
+const OWL_GOOD = ['Tuyệt vời!', 'Mắt tinh thật!', 'Quá đỉnh!', 'Kẻ gian hết đường!', 'Tỉnh táo lắm!', 'Cứ thế nhé!']
+const OWL_BAD = ['Không sao, thử lại nhé!', 'Đọc chậm lại một chút!', 'Lần sau sẽ nhận ra!', 'Ai cũng có lúc nhầm mà!']
+const owlLine = ref<{ text: string; mood: 'happy' | 'sad' } | null>({ text: mode === 'bai' ? 'Bắt đầu nào! Đọc kỹ nhé.' : 'Phá kỷ lục nào!', mood: 'happy' })
+let sinceOwl = 0, owlTimer: ReturnType<typeof setTimeout> | undefined
+function owlSay(text: string, mood: 'happy' | 'sad') {
+  owlLine.value = { text, mood }; sinceOwl = 0
+  clearTimeout(owlTimer); owlTimer = setTimeout(() => (owlLine.value = null), 2200)
+}
+owlTimer = setTimeout(() => (owlLine.value = null), 2200)
+const pick = (a: string[]) => a[Math.floor(Math.random() * a.length)]!
 function onAnswer(r: { correct: boolean; detail?: any; fb?: string; fatal?: boolean; loss?: number; note?: string }) {
   const it = item.value
   answered.value++
@@ -63,12 +74,16 @@ function onAnswer(r: { correct: boolean; detail?: any; fb?: string; fatal?: bool
     right.value++; combo.value++
     score.value += Math.round(100 * Math.min(1 + 0.25 * (combo.value - 1), 3))
     play('correct')
+    sinceOwl++
+    if ([3, 5, 8, 12, 20].includes(combo.value)) { play('combo'); owlSay(`${combo.value} câu đúng liền!`, 'happy') }
+    else if (sinceOwl >= 3 && Math.random() < 0.35) owlSay(pick(OWL_GOOD), 'happy')
     fb.value = { correct: true, title: PRAISE[combo.value % PRAISE.length]!, text }
     return
   }
   combo.value = 0
   if (!wrongs.value.some(w => w.id === it.id)) wrongs.value.push(it)
   play('wrong')
+  if (++sinceOwl >= 3 && Math.random() < 0.5) owlSay(pick(OWL_BAD), 'sad')
   hurt.value++
   if (mode === 'vi-tien') {
     // Bỏ lọt lừa đảo thì mất tiền; nghi ngờ nhầm tình huống thật thì mất uy tín.
@@ -96,20 +111,31 @@ function proceed() {
   } else queue.value.push(next!())
 }
 
+// Kết thúc: (thua) vỡ màn hình → (lượt đầu trong ngày) lửa streak → kết quả.
+const phase = ref<'shatter' | 'streak' | 'result'>('result')
+let firstToday = false
 function end(r: 'win' | 'lose') {
   over.value = r
+  owlLine.value = null
   if (mode === 'vi-tien' && !lostReason.value) lostReason.value = wallet.value <= 0 ? 'Ví tiền đã cạn.' : 'Uy tín về 0 vì nghi ngờ nhầm quá nhiều tình huống thật.'
-  if (mode === 'bai') {
-    if (r === 'win') {
-      state.value.done[lesson!] = (state.value.done[lesson!] ?? 0) + 1
-      finish(xpEarned.value)
-    }
-  } else {
-    if (score.value > best.value) state.value.best[mode] = score.value
-    finish(xpEarned.value)
-  }
-  play(r === 'win' || mode !== 'bai' ? 'done' : 'lose')
+  if (mode === 'bai' && r === 'win') state.value.done[lesson!] = (state.value.done[lesson!] ?? 0) + 1
+  if (mode !== 'bai' && score.value > best.value) state.value.best[mode] = score.value
+  firstToday = finish(xpEarned.value)
+  const after = () => { phase.value = firstToday ? 'streak' : 'result'; if (firstToday) play('fire'); else play(r === 'win' || newBest.value ? 'done' : 'lose') }
+  if (r === 'lose') { phase.value = 'shatter'; play('shatter'); setTimeout(() => play('lose'), 500); setTimeout(after, 1500) }
+  else after()
 }
+// Mảnh vỡ: tam giác từ điểm va chạm ra mép màn hình.
+const SHARDS = Array.from({ length: 14 }, (_, i) => {
+  const pt = (k: number) => { const t = ((k % 14) + 0.3) / 14 * 4, s = Math.floor(t), f = (t - s) * 100; return s === 0 ? [f, 0] : s === 1 ? [100, f] : s === 2 ? [100 - f, 100] : [0, 100 - f] }
+  const [a, b] = [pt(i), pt(i + 1)]
+  return { pts: `50,46 ${a[0]},${a[1]} ${b[0]},${b[1]}`, line: a, dx: (Math.random() - 0.5) * 60, r: (Math.random() - 0.5) * 120, d: Math.random() * 180 }
+})
+// 7 ô ngày của tuần này (T2 → CN): sáng các ngày đã qua thuộc chuỗi hiện tại.
+const weekDays = computed(() => {
+  const t = (new Date().getDay() + 6) % 7 // 0 = thứ Hai
+  return ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((d, i) => ({ d, on: i <= t && t - i < streakNow.value, today: i === t }))
+})
 const xpEarned = computed(() => mode === 'bai' ? (over.value === 'win' ? (boss ? 25 : 10) + (wrongs.value.length ? 0 : 5) : 0) : Math.floor(score.value / 50))
 const accuracy = computed(() => Math.round((right.value / Math.max(answered.value, 1)) * 100))
 const minutes = computed(() => { const s = Math.round((Date.now() - startedAt) / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` })
@@ -123,8 +149,18 @@ const leave = () => router.push(mode === 'bai' ? '/' : '/thu-thach')
 
 <template>
   <div class="player">
+    <!-- Màn lửa streak -->
+    <div v-if="over && phase === 'streak'" class="streak">
+      <div class="flame"><Icon name="flame" :size="150" /><span class="spark s1" /><span class="spark s2" /><span class="spark s3" /></div>
+      <b class="count">{{ streakNow }}</b>
+      <h1>ngày liên tiếp!</h1>
+      <div class="week"><span v-for="(w, i) in weekDays" :key="i" :class="{ on: w.on, today: w.today }" :style="{ '--i': i }"><i><Icon v-if="w.on" name="check" :size="16" /></i>{{ w.d }}</span></div>
+      <OwlSay text="Giữ lửa ngày mai nhé!" />
+      <button class="btn gold shine" @click="phase = 'result'; play(over === 'win' || newBest ? 'done' : 'lose')">Tiếp tục</button>
+    </div>
+
     <!-- Màn kết thúc -->
-    <div v-if="over" class="end">
+    <div v-else-if="over && phase === 'result'" class="end">
       <div v-if="celebrate" class="confetti" aria-hidden="true">
         <i v-for="k in 28" :key="k" :style="{ '--x': `${(k * 37) % 100}%`, '--d': `${(k % 7) * 90}ms`, '--r': `${k * 47}deg`, background: CONFETTI[k % CONFETTI.length] }" />
       </div>
@@ -191,6 +227,18 @@ const leave = () => router.push(mode === 'bai' ? '/' : '/thu-thach')
         <button v-else-if="needsCheck" class="btn" :class="{ shine: ready }" :disabled="!ready" @click="check">Kiểm tra</button>
       </footer>
     </template>
+
+    <!-- Vỡ màn hình khi thua -->
+    <div v-if="phase === 'shatter'" class="shatter" aria-hidden="true">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+        <polygon v-for="(s, i) in SHARDS" :key="i" class="shard" :points="s.pts" :style="{ '--dx': `${s.dx}px`, '--r': `${s.r}deg`, '--d': `${s.d}ms` }" />
+        <line v-for="(s, i) in SHARDS" :key="'l' + i" class="crack" x1="50" y1="46" :x2="s.line[0]" :y2="s.line[1]" />
+      </svg>
+      <OwlSay class="lose-owl" :text="mode === 'bai' ? 'Ối! Hết tim mất rồi…' : 'Ối! Thua mất rồi…'" mood="sad" :size="110" />
+    </div>
+
+    <!-- Bác Cú ló ra trong lúc chơi -->
+    <Transition name="owlpop"><OwlSay v-if="owlLine && !over" :key="owlLine.text" class="owl-pop" :text="owlLine.text" :mood="owlLine.mood" /></Transition>
 
     <!-- Hỏi lại trước khi thoát giữa chừng -->
     <Transition name="modal">
@@ -282,4 +330,35 @@ const leave = () => router.push(mode === 'bai' ? '/' : '/thu-thach')
 .modal-leave-active .sheet { transition: transform 180ms var(--ease); }
 .modal-enter-from, .modal-leave-to { opacity: 0; }
 .modal-enter-from .sheet, .modal-leave-to .sheet { transform: translateY(100%); }
+
+/* Vỡ màn hình */
+.shatter { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; animation: dim 1.5s ease-in forwards; }
+@keyframes dim { 0%, 30% { background: transparent; } 100% { background: rgba(5, 15, 18, 0.85); } }
+.shatter svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.crack { stroke: rgba(255, 255, 255, 0.95); stroke-width: 0.35; stroke-dasharray: 80; stroke-dashoffset: 80; animation: crack 260ms ease-out forwards, fade 300ms 700ms forwards; }
+@keyframes crack { to { stroke-dashoffset: 0; } }
+@keyframes fade { to { opacity: 0; } }
+.shard { fill: rgba(220, 240, 245, 0.18); stroke: rgba(255, 255, 255, 0.6); stroke-width: 0.15; transform-box: fill-box; transform-origin: center; animation: fall 900ms cubic-bezier(0.55, 0, 0.9, 0.4) forwards; animation-delay: calc(450ms + var(--d)); }
+@keyframes fall { to { transform: translate(var(--dx), 120vh) rotate(var(--r)); opacity: 0.4; } }
+.player:has(.shatter) .bar, .player:has(.shatter) .body, .player:has(.shatter) .foot { animation: quake 400ms ease-out; }
+@keyframes quake { 15% { transform: translate(-8px, 4px); } 35% { transform: translate(7px, -5px); } 55% { transform: translate(-5px, 3px); } 75% { transform: translate(3px, -2px); } }
+.lose-owl { position: relative; animation: rise 500ms var(--spring) 800ms both; }
+
+/* Màn lửa streak */
+.streak { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 30px 18px max(24px, env(safe-area-inset-bottom)); text-align: center; }
+.flame { position: relative; color: #ff8a00; filter: drop-shadow(0 8px 24px rgba(255, 138, 0, 0.45)); animation: ignite 700ms var(--spring) both; }
+.flame .icon { animation: burn 1.2s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes ignite { from { transform: scale(0.2) translateY(40px); opacity: 0; } }
+@keyframes burn { 50% { transform: scale(1.05, 0.95) skewX(-2deg); color: #ffb020; } }
+.spark { position: absolute; bottom: 40%; left: 50%; width: 8px; height: 8px; border-radius: 50%; background: #ffd35b; animation: spark 1.4s ease-out infinite; }
+.s2 { animation-delay: 0.45s; margin-left: -24px; } .s3 { animation-delay: 0.9s; margin-left: 20px; }
+@keyframes spark { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-110px); opacity: 0; } }
+.count { font-size: calc(64px * var(--k)); line-height: 1; color: #ff8a00; font-weight: 900; animation: pop 500ms var(--spring) 300ms both; }
+.streak h1 { color: #ff8a00; font-size: calc(26px * var(--k)); }
+.week { display: flex; gap: 6px; margin: 8px 0 4px; }
+.week span { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: calc(12px * var(--k)); color: var(--muted); animation: rise 360ms var(--ease) both; animation-delay: calc(500ms + var(--i) * 60ms); }
+.week i { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--locked); color: #fff; }
+.week .on i { background: #ff8a00; }
+.week .today { color: #ff8a00; font-weight: 900; }
+.streak .btn { margin-top: auto; }
 </style>

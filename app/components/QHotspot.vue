@@ -3,7 +3,6 @@ import type { Item } from '~/utils/course'
 // Soi màn hình: chạm thẳng lên giao diện điện thoại vào những chỗ đáng ngờ.
 const props = defineProps<{ item: Item; locked: boolean }>()
 const emit = defineEmits<{ ready: [boolean] }>()
-const { play } = useSound()
 
 const scene = ref<any>(null)
 const sel = ref(new Set<string>())
@@ -11,7 +10,6 @@ const graded = ref(false)
 
 function toggle(id: string) {
   if (props.locked) return
-  play('tap')
   sel.value.has(id) ? sel.value.delete(id) : sel.value.add(id)
   emit('ready', sel.value.size > 0)
 }

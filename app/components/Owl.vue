@@ -2,10 +2,19 @@
 // Bác Cú: chớp mắt, thở, nghiêng đầu; vui thì nhảy và vỗ cánh, buồn thì cụp mày.
 defineProps<{ mood?: 'idle' | 'happy' | 'sad'; size?: number }>()
 const uid = useId()
+const { play } = useSound()
+// Chạm vào bác Cú ở đâu cũng có phản ứng: kêu, xoay nhảy, nháy mắt.
+const poked = ref(false)
+function poke() {
+  if (poked.value) return
+  poked.value = true
+  play('hoot')
+  setTimeout(() => (poked.value = false), 800)
+}
 </script>
 
 <template>
-  <svg :width="size ?? 96" :height="size ?? 96" viewBox="0 0 120 120" class="owl" :class="mood ?? 'idle'" aria-hidden="true">
+  <svg :width="size ?? 96" :height="size ?? 96" viewBox="0 0 120 120" class="owl" :class="[mood ?? 'idle', { poked }]" aria-hidden="true" @click="poke">
     <defs>
       <linearGradient :id="`b${uid}`" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1596b5" /><stop offset="1" stop-color="#0b5f75" /></linearGradient>
       <linearGradient :id="`w${uid}`" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e7490" /><stop offset="1" stop-color="#094c5e" /></linearGradient>
@@ -45,7 +54,11 @@ const uid = useId()
 </template>
 
 <style scoped>
-.owl { overflow: visible; }
+.owl { overflow: visible; cursor: pointer; }
+.poked .body { animation: poke 0.8s var(--spring) !important; }
+.poked .eyes { animation: wink 0.8s ease-in-out !important; }
+@keyframes poke { 30% { transform: translateY(-18px) rotate(-12deg) scale(1.05); } 60% { transform: translateY(-6px) rotate(10deg); } 85% { transform: scale(1.06, 0.94); } }
+@keyframes wink { 20%, 40% { transform: scaleY(0.1); } }
 .shadow { fill: rgba(11, 59, 64, 0.12); transform-origin: 60px 113px; }
 .body, .head, .wing, .brow, .pupils { transform-box: view-box; }
 .body { transform-origin: 60px 108px; }

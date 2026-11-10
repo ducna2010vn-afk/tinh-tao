@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { CHAPTERS, NODES, lessonId } from '~/utils/course'
 // Màn hình chính = lộ trình bài học.
-const { state, finish, streakNow } = useStore()
+const { state, streakNow } = useStore()
 const { play } = useSound()
 const router = useRouter()
 
@@ -25,13 +25,12 @@ const owlTalk = ref('')
 const owlMood = ref<'idle' | 'happy'>('idle')
 
 function tap(id: string) {
-  play('tap')
   open.value = open.value === id ? null : id
 }
 function start(n: (typeof flat)[number]) {
   if (n.type === 'ruong') {
     state.value.done[n.id] = 1
-    finish(5)
+    state.value.xp += 5 // rương không tính chuỗi ngày, để màn lửa streak hiện sau lượt chơi thật
     play('done')
     open.value = null
     cheer('Nhận 5 KN thưởng!')
@@ -43,12 +42,13 @@ function cheer(text?: string) {
   const tips = CHAPTERS[activeChapter.value - 1]!.tips
   owlTalk.value = text ?? tips[Math.floor(Math.random() * tips.length)]!
   owlMood.value = 'happy'
-  play('tap')
   setTimeout(() => { owlMood.value = 'idle'; owlTalk.value = '' }, 3200)
 }
 
 const sections = ref<HTMLElement[]>([])
 onMounted(() => {
+  // Mỗi phiên, bác Cú chào một câu khi mở trang Học.
+  if (!sessionStorage.getItem('tt-hi')) { sessionStorage.setItem('tt-hi', '1'); setTimeout(() => cheer(streakNow.value ? `Chuỗi ${streakNow.value} ngày, giữ lửa nhé!` : 'Chào bạn! Học một bài nhé!'), 600) }
   const io = new IntersectionObserver(es => {
     for (const e of es) if (e.isIntersecting) activeChapter.value = Number((e.target as HTMLElement).dataset.ch)
   }, { rootMargin: '-140px 0px -60% 0px' })
@@ -66,8 +66,8 @@ const nodeLabel = (n: (typeof flat)[number]) => n.type === 'trum' ? 'Thử thác
   <div class="home" @click="open = null">
     <header class="top">
       <span class="brand"><Owl :size="34" /><b>Tỉnh Táo</b></span>
-      <span class="stat fire" :class="{ off: !streakNow }" :aria-label="`${streakNow} ngày liên tiếp`"><Icon name="flame" :size="22" />{{ streakNow }}</span>
-      <span class="stat xp" :aria-label="`${state.xp} kinh nghiệm`"><Icon name="bolt" :size="22" />{{ state.xp }}</span>
+      <span class="stat fire" role="button" @click="bump" :class="{ off: !streakNow }" :aria-label="`${streakNow} ngày liên tiếp`"><Icon name="flame" :size="22" />{{ streakNow }}</span>
+      <span class="stat xp" role="button" @click="bump" :aria-label="`${state.xp} kinh nghiệm`"><Icon name="bolt" :size="22" />{{ state.xp }}</span>
     </header>
 
     <Transition name="unit" mode="out-in">
@@ -189,7 +189,7 @@ const nodeLabel = (n: (typeof flat)[number]) => n.type === 'trum' ? 'Thử thác
 
 .mascot { position: absolute; top: -18px; z-index: 1; border: 0; background: none; padding: 0; cursor: pointer; }
 .mascot.r { left: calc(100% + 30px); } .mascot.l { right: calc(100% + 30px); }
-.deco { position: absolute; top: -14px; pointer-events: none; animation: rise 500ms var(--ease) both; animation-delay: calc(var(--i) * 80ms + 200ms); }
+.deco { position: absolute; top: -14px; animation: rise 500ms var(--ease) both; animation-delay: calc(var(--i) * 80ms + 200ms); }
 .deco.r { left: calc(100% + 36px); } .deco.l { right: calc(100% + 36px); }
 .say { position: absolute; bottom: calc(100% - 6px); right: 0; width: 200px; padding: 10px 12px; border: 2px solid var(--border); border-radius: 16px; background: var(--card); color: var(--text); font-size: calc(14px * var(--k)); text-align: left; box-shadow: 0 3px 0 var(--border); }
 .mascot.l .say { right: auto; left: 0; }

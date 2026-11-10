@@ -18,6 +18,10 @@ const themes = [
   { v: 'rung', t: 'Rừng & cam', c: ['#006454', '#e26d33', '#fabf40'] },
   { v: 'sanho', t: 'Xanh & san hô', c: ['#3b67b0', '#c14954', '#f1999d'] },
 ]
+// Bác Cú ló ra chào khi mở trang, tự ẩn sau 2,5 giây.
+const HI = 'Bạn đang tiến bộ đấy!'
+const hi = ref(false)
+onMounted(() => { setTimeout(() => (hi.value = true), 400); setTimeout(() => (hi.value = false), 2900) })
 </script>
 
 <template>
@@ -31,10 +35,10 @@ const themes = [
     </header>
 
     <div class="grid stagger">
-      <div class="tile" style="--i: 0; --c: #f97316"><b><Icon name="flame" />{{ streakNow }}</b><small>Ngày liên tiếp</small></div>
-      <div class="tile" style="--i: 1; --c: var(--gold-ink)"><b><Icon name="bolt" />{{ state.xp }}</b><small>Tổng KN</small></div>
-      <div class="tile" style="--i: 2; --c: var(--brand)"><b><Icon name="book" />{{ lessons }}/{{ totalLessons }}</b><small>Bài đã xong</small></div>
-      <div class="tile" style="--i: 3; --c: var(--gold-ink)"><b><Icon name="trophy" />{{ Math.max(0, ...Object.values(state.best)) }}</b><small>Điểm cao nhất</small></div>
+      <div class="tile" @click="bump" style="--i: 0; --c: #f97316"><b><Icon name="flame" />{{ streakNow }}</b><small>Ngày liên tiếp</small></div>
+      <div class="tile" @click="bump" style="--i: 1; --c: var(--gold-ink)"><b><Icon name="bolt" />{{ state.xp }}</b><small>Tổng KN</small></div>
+      <div class="tile" @click="bump" style="--i: 2; --c: var(--brand)"><b><Icon name="book" />{{ lessons }}/{{ totalLessons }}</b><small>Bài đã xong</small></div>
+      <div class="tile" @click="bump" style="--i: 3; --c: var(--gold-ink)"><b><Icon name="trophy" />{{ Math.max(0, ...Object.values(state.best)) }}</b><small>Điểm cao nhất</small></div>
     </div>
 
     <h2>Độ chính xác theo chủ đề</h2>
@@ -48,7 +52,7 @@ const themes = [
 
     <h2>Cài đặt</h2>
     <div class="themes stagger">
-      <button v-for="(o, i) in themes" :key="o.v" class="theme" :class="{ on: (s.theme ?? 'bien') === o.v }" :style="{ '--i': i }" @click="s.theme = o.v">
+      <button v-for="(o, i) in themes" :key="o.v" class="theme" @pointerdown="bump" :class="{ on: (s.theme ?? 'bien') === o.v }" :style="{ '--i': i }" @click="s.theme = o.v">
         <span class="sw3"><i v-for="c in o.c" :key="c" :style="{ background: c }" /></span>{{ o.t }}
       </button>
     </div>
@@ -62,6 +66,7 @@ const themes = [
       <label class="set"><span>Âm thanh</span><input v-model="s.sound" type="checkbox" class="sw"></label>
       <label class="set"><span>Đọc to câu hỏi</span><input v-model="s.speak" type="checkbox" class="sw" @change="s.speak && speak('Đã bật đọc to', true)"></label>
     </div>
+    <Transition name="owlpop"><OwlSay v-if="hi" class="owl-pop" :text="HI" /></Transition>
   </div>
 </template>
 

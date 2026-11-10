@@ -3,7 +3,6 @@ import type { Item } from '~/utils/course'
 // Cuộc gọi nóng: màn hình gọi điện thật, kẻ gọi nói từng lượt; lựa chọn trung tính (good: null) dẫn sang lượt sau.
 const props = defineProps<{ item: Item; locked: boolean }>()
 const emit = defineEmits<{ answer: [{ correct: boolean; detail: any; fb?: string; fatal?: boolean; loss?: number }] }>()
-const { play } = useSound()
 
 const step = ref(0)
 const note = ref('')
@@ -20,8 +19,7 @@ function choose(i: number) {
   picked.value = i
   if (c.good === null) {
     note.value = c.fb
-    play('tap')
-    setTimeout(() => {
+      setTimeout(() => {
       step.value = c.to ?? Math.min(step.value + 1, props.item.steps!.length - 1)
       picked.value = null
     }, 1100)
@@ -34,7 +32,7 @@ function choose(i: number) {
 
 <template>
   <div class="call">
-    <CallScreen :name="item.caller?.name" :num="item.caller?.num" :say="cur.say" :label="`Người gọi · lượt ${step + 1}/${item.steps!.length}`" :ended="ended" />
+    <CallScreen :name="item.caller?.name" :num="item.caller?.num" :say="cur.say" :label="`Người gọi · lượt ${step + 1}/${item.steps!.length}`" :ended="ended" compact />
     <Transition name="cap"><p v-if="note" :key="note" class="note">{{ note }}</p></Transition>
     <h2 class="ask">Bạn sẽ nói gì?</h2>
     <div :key="step" class="opts stagger">
