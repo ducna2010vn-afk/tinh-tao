@@ -16,7 +16,7 @@ const ICON = { bai: 'star', ruong: 'chest', trum: 'crown' } as const
 const OWL_SLOTS = [1, 2, 3, 5]
 const owlAt = CHAPTERS.map(() => OWL_SLOTS[Math.floor(Math.random() * OWL_SLOTS.length)])
 const side = (i: number) => OFFSETS[i]! > 0 || (OFFSETS[i] === 0 && i % 2 === 0) ? 'l' : 'r'
-const DECO = [['home', 'shield', 'lock'], ['wallet', 'lock', 'mail'], ['cart', 'phone', 'star'], ['heart', 'user', 'phone'], ['addfriend', 'video', 'image'], ['bolt', 'trophy', 'wallet']]
+const DECO = [['house', 'shield', 'phone'], ['piggy', 'coins', 'hook'], ['parcel', 'chat', 'coins'], ['hearts', 'phone', 'house'], ['chat', 'hook', 'shield'], ['coins', 'piggy', 'hook']]
 
 const open = ref<string | null>(null)
 const tipsFor = ref<number | null>(null)
@@ -111,7 +111,7 @@ const nodeLabel = (n: (typeof flat)[number]) => n.type === 'trum' ? 'Thử thác
             <Transition name="bubble"><span v-if="owlTalk" class="say">{{ owlTalk }}</span></Transition>
             <Owl :size="104" :mood="owlMood" />
           </button>
-          <span v-else-if="owlAt[c.n - 1] !== i" class="deco" :class="side(i)" aria-hidden="true"><Icon :name="DECO[c.n - 1]![i % 3]!" :size="44" /></span>
+          <PathScene v-else-if="i % 2 === 0" class="deco" :class="side(i)" :name="DECO[c.n - 1]![i / 2]!" :size="100" />
         </div>
       </section>
     </main>
@@ -189,9 +189,8 @@ const nodeLabel = (n: (typeof flat)[number]) => n.type === 'trum' ? 'Thử thác
 
 .mascot { position: absolute; top: -18px; z-index: 1; border: 0; background: none; padding: 0; cursor: pointer; }
 .mascot.r { left: calc(100% + 30px); } .mascot.l { right: calc(100% + 30px); }
-.deco { position: absolute; top: 10px; width: 72px; height: 72px; border-radius: 24px; display: grid; place-items: center; color: var(--c); opacity: 0.16; pointer-events: none; animation: float 5s ease-in-out infinite; animation-delay: calc(var(--i) * -0.8s); }
-.deco.r { left: calc(100% + 54px); transform: rotate(8deg); } .deco.l { right: calc(100% + 54px); transform: rotate(-8deg); }
-@keyframes float { 50% { translate: 0 -8px; } }
+.deco { position: absolute; top: -14px; pointer-events: none; animation: rise 500ms var(--ease) both; animation-delay: calc(var(--i) * 80ms + 200ms); }
+.deco.r { left: calc(100% + 36px); } .deco.l { right: calc(100% + 36px); }
 .say { position: absolute; bottom: calc(100% - 6px); right: 0; width: 200px; padding: 10px 12px; border: 2px solid var(--border); border-radius: 16px; background: var(--card); color: var(--text); font-size: calc(14px * var(--k)); text-align: left; box-shadow: 0 3px 0 var(--border); }
 .mascot.l .say { right: auto; left: 0; }
 .bubble-enter-active { transition: transform 280ms var(--spring), opacity 200ms; transform-origin: bottom right; }

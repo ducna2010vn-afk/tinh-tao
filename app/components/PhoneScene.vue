@@ -12,10 +12,16 @@ const kind = computed(() => {
   const c = props.item.channel ?? ''
   if (c === 'email') return 'email'
   if (c === 'app') return 'app'
-  if (/zalo|video|fanpage|messenger|mạng/i.test(c)) return 'zalo'
+  if (/zalo|video|fanpage|messenger|mạng|telegram|game|facebook/i.test(c)) return 'zalo'
   return 'sms'
 })
 const name = computed(() => props.item.sender || props.item.channel || 'Người gửi')
+// Màu thanh tiêu đề theo ứng dụng chat (bố cục chung kiểu Zalo).
+const head2 = computed(() => {
+  const c = props.item.channel ?? ''
+  return /messenger/i.test(c) ? 'linear-gradient(90deg, #0a7cff, #a334fa)' : /telegram/i.test(c) ? '#2aabee' : /facebook|fanpage/i.test(c) ? '#1877f2' : /game/i.test(c) ? 'linear-gradient(90deg, #4c1d95, #7c3aed)' : 'linear-gradient(90deg, #0b6cff, #2a8bff)'
+})
+const appName = computed(() => (props.item.channel ?? '').match(/messenger|telegram|facebook|game/i)?.[0] ?? '')
 const initial = computed(() => name.value.replace(/[^\p{L}\p{N}]/gu, '').charAt(0).toUpperCase() || '?')
 const time = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
 const sent = new Date(Date.now() - 4 * 60e3).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
@@ -65,7 +71,7 @@ const tap = (r: Region) => props.tappable && !props.graded && emit('tap', r.id)
 </script>
 
 <template>
-  <div class="phone" :class="[kind, { tappable }]">
+  <div class="phone" :class="[kind, { tappable }]" :style="{ '--zh': head2 }">
     <div class="status">
       <span>{{ time }}</span>
       <span class="island" />
@@ -96,7 +102,7 @@ const tap = (r: Region) => props.tappable && !props.graded && emit('tap', r.id)
         <Icon name="back" :size="22" />
         <span class="zwho">
           <span class="t name" :class="cls(head)" v-bind="attr(head)" @click="tap(head)" @keydown.enter.prevent="tap(head)">{{ head.text }}</span>
-          <small>{{ /video/i.test(item.channel ?? '') ? 'Cuộc gọi video' : 'Vừa mới truy cập' }}</small>
+          <small>{{ /video/i.test(item.channel ?? '') ? 'Cuộc gọi video' : appName ? `${item.channel} · vừa truy cập` : 'Vừa mới truy cập' }}</small>
         </span>
         <Icon name="phone" :size="20" /><Icon name="video" :size="22" /><Icon name="more" :size="20" />
       </header>
@@ -180,8 +186,8 @@ u { color: #0a66d6; text-decoration-thickness: 1.5px; }
 
 /* Zalo */
 .zalo { background: #e2e9f1; }
-.zh { display: flex; align-items: center; gap: 12px; padding: 8px 12px 10px; background: linear-gradient(90deg, #0b6cff, #2a8bff); color: #fff; }
-.zalo .status { background: #0b6cff; color: #fff; }
+.zh { display: flex; align-items: center; gap: 12px; padding: 8px 12px 10px; background: var(--zh); color: #fff; }
+.zalo .status { background: var(--zh); color: #fff; }
 .zalo .island { background: #001a4d; }
 .zwho { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
 .zwho .name { font-weight: 700; font-size: calc(16px * var(--k)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; align-self: flex-start; max-width: 100%; }

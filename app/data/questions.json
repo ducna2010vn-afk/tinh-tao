@@ -19,7 +19,14 @@
    "Gọi lại đúng số vừa gọi đến để hỏi xem đó có phải cán bộ công an quận hay không."
   ],
   "answer": 0,
-  "branching": true
+  "branching": true,
+  "scene": {
+   "type": "call",
+   "sender": "Số không lưu",
+   "say": "Tôi là cán bộ công an quận. Tài khoản của ông liên quan đến một đường dây rửa tiền. Ông phải chuyển 300 triệu vào tài khoản tạm giữ để chứng minh trong sạch. Đây là bí mật điều tra, ông không được nói với ai.",
+   "ctx": "Ông Bình (68 tuổi) nhận cuộc gọi.",
+   "ask": "Ông Bình nên làm gì?"
+  }
  },
  {
   "id": "Q1.2",
@@ -41,7 +48,15 @@
    "Người gọi bắt Minh ở phòng nghỉ một mình và cắt liên lạc với gia đình."
   ],
   "answer": 3,
-  "branching": false
+  "branching": false,
+  "scene": {
+   "type": "call",
+   "video": true,
+   "sender": "Người mặc đồng phục công an",
+   "say": "Tài khoản ngân hàng của em đang bị dùng để rửa tiền. Em thuê phòng nghỉ ở một mình, tắt liên lạc với gia đình để phục vụ điều tra.",
+   "ctx": "Minh (17 tuổi) nhận cuộc gọi video.",
+   "ask": "Chi tiết nào cho thấy rõ nhất đây là lừa đảo?"
+  }
  },
  {
   "id": "Q1.3",
@@ -168,7 +183,15 @@
    "Dừng lại, không nộp tiền, hỏi trực tiếp ngân hàng và đề phòng ảnh CCCD bị lạm dụng."
   ],
   "answer": 3,
-  "branching": true
+  "branching": true,
+  "scene": {
+   "type": "msg",
+   "channel": "Messenger",
+   "sender": "Tư vấn viên – Vay tín chấp",
+   "say": "Hồ sơ của chị bị sai một số. Chị nộp 3 triệu phí sửa lỗi thì bên em giải ngân ngay ạ.",
+   "ctx": "Cô Lan đã gửi ảnh CCCD sau khi thấy quảng cáo \"nợ xấu vẫn vay\".",
+   "ask": "Cô Lan nên làm gì?"
+  }
  },
  {
   "id": "Q3.1",
@@ -190,7 +213,15 @@
    "Bài tuyển dụng được đăng trên mạng xã hội chứ không phải trên trang tuyển dụng chính thống."
   ],
   "answer": 2,
-  "branching": false
+  "branching": false,
+  "scene": {
+   "type": "msg",
+   "channel": "Facebook",
+   "sender": "Tuyển CTV Online",
+   "say": "Tuyển CTV làm tại nhà, chỉ cần like video, 50.000đ/nhiệm vụ, không cần kinh nghiệm. Nhắn Telegram để nhận việc.",
+   "ctx": "",
+   "ask": "Dấu hiệu nào quan trọng nhất cho thấy đây có thể là lừa đảo?"
+  }
  },
  {
   "id": "Q3.2",
@@ -262,7 +293,15 @@
    "Ứng dụng giao dịch phải tải qua link riêng, không có trên kho ứng dụng chính thức."
   ],
   "answer": 0,
-  "branching": false
+  "branching": false,
+  "scene": {
+   "type": "msg",
+   "channel": "zalo",
+   "sender": "Trợ lý – Học đầu tư cùng chuyên gia",
+   "say": "Mã cổ phiếu nội bộ, lãi 777% trong 2 tuần! Tải ứng dụng giao dịch riêng tại: vn-invest.top/app",
+   "ctx": "",
+   "ask": "Điều nào sau đây KHÔNG phải dấu hiệu lừa đảo?"
+  }
  },
  {
   "id": "Q4.2",
@@ -328,7 +367,14 @@
    "Đọc mã OTP để shipper hủy đơn hàng, vì chị không nhớ đã đặt món nào."
   ],
   "answer": 0,
-  "branching": true
+  "branching": true,
+  "scene": {
+   "type": "call",
+   "sender": "Shipper",
+   "say": "Chị có đơn hàng 350.000đ, em để ở chỗ bảo vệ, chị chuyển khoản giúp em vào số tài khoản này nhé.",
+   "ctx": "Chị không nhớ đã đặt món gì.",
+   "ask": "Chị nên làm gì?"
+  }
  },
  {
   "id": "Q5.2",
@@ -449,7 +495,15 @@
    "Bạn thân gửi link mà không nói rõ nội dung bị \"bóc phốt\" là gì."
   ],
   "answer": 1,
-  "branching": false
+  "branching": false,
+  "scene": {
+   "type": "msg",
+   "channel": "Messenger",
+   "sender": "Bạn thân",
+   "say": "Ê, có người bóc phốt mày nè, vào xem đi: fb-clip-viral.top/xem",
+   "ctx": "Bấm vào thì trang yêu cầu đăng nhập lại Facebook.",
+   "ask": "Điều đáng ngờ nhất là gì?"
+  }
  },
  {
   "id": "Q6.2",
@@ -471,7 +525,15 @@
    "Đặt cọc 500.000đ nhưng không đưa OTP, vì mất tiền cọc vẫn còn hơn là mất cả tài khoản."
   ],
   "answer": 2,
-  "branching": true
+  "branching": true,
+  "scene": {
+   "type": "msg",
+   "channel": "Messenger",
+   "sender": "Hỗ trợ khôi phục Meta",
+   "say": "Chào bạn, bên mình lấy lại tài khoản trong 30 phút. Bạn gửi mật khẩu cũ, mã OTP và cọc 500.000đ nhé.",
+   "ctx": "Lan vừa bị mất Facebook.",
+   "ask": "Lan nên làm gì?"
+  }
  },
  {
   "id": "Q6.3",
@@ -493,7 +555,15 @@
    "Người nhận sẽ lấy được địa chỉ IP và vị trí thật của bạn từ ảnh chụp."
   ],
   "answer": 0,
-  "branching": false
+  "branching": false,
+  "scene": {
+   "type": "msg",
+   "channel": "Telegram",
+   "sender": "Bộ phận an ninh",
+   "say": "bộ phận an ninh",
+   "ctx": "",
+   "ask": "Vì sao không nên làm theo?"
+  }
  },
  {
   "id": "Q7.1",
@@ -515,7 +585,15 @@
    "Hỏi một câu chỉ cháu mới biết, nếu trả lời đúng thì bà chuyển tiền ngay."
   ],
   "answer": 1,
-  "branching": true
+  "branching": true,
+  "scene": {
+   "type": "msg",
+   "channel": "zalo",
+   "sender": "Nam (cháu)",
+   "say": "Bà ơi cháu cần gấp 20 triệu đóng viện phí cho bạn, bà chuyển vào tài khoản này giúp cháu, đừng nói với bố mẹ cháu nhé.",
+   "ctx": "Tài khoản có tên và ảnh giống cháu trai.",
+   "ask": "Bà nên làm gì?"
+  }
  },
  {
   "id": "Q7.2",
@@ -582,7 +660,14 @@
    "Gọi số giáo viên hoặc văn phòng trường đã lưu từ trước, hoặc gọi thẳng cho bệnh viện."
   ],
   "answer": 3,
-  "branching": true
+  "branching": true,
+  "scene": {
+   "type": "call",
+   "sender": "Giáo viên chủ nhiệm",
+   "say": "Cháu Nam bị ngã cầu thang, đang mổ cấp cứu. Anh chuyển ngay 50 triệu cho bác sĩ theo số tài khoản này.",
+   "ctx": "Vài phút sau, một \"bác sĩ\" gọi tiếp để giục.",
+   "ask": "Anh nên làm gì?"
+  }
  },
  {
   "id": "Q7.4",
@@ -604,7 +689,15 @@
    "Tin nhắn được gửi vào buổi tối chứ không phải trong giờ hành chính của trường."
   ],
   "answer": 0,
-  "branching": false
+  "branching": false,
+  "scene": {
+   "type": "msg",
+   "channel": "zalo",
+   "sender": "Cô Hương – GVCN (nhóm lớp)",
+   "say": "Phụ huynh chuyển 1.250.000đ tiền bảo hiểm và đồng phục vào tài khoản dưới đây trước 20h hôm nay. [Mã QR chuyển khoản]",
+   "ctx": "",
+   "ask": "Dấu hiệu quan trọng nhất là gì?"
+  }
  },
  {
   "id": "Q8.1",
@@ -652,7 +745,15 @@
    "Vay tạm tiền của người quen để nộp, vì sau đó sẽ nhận quà có giá trị cao hơn nhiều."
   ],
   "answer": 1,
-  "branching": true
+  "branching": true,
+  "scene": {
+   "type": "msg",
+   "channel": "Messenger",
+   "sender": "Bác sĩ Anna (Mỹ)",
+   "say": "Anh ơi, em đã gửi anh món quà 5.000 USD nhưng hải quan đang giữ. Anh nộp giúp em 15 triệu tiền thuế vào tài khoản này nhé.",
+   "ctx": "Ông Hùng quen người này qua Facebook được 3 tuần.",
+   "ask": "Ông nên làm gì?"
+  }
  },
  {
   "id": "Q8.3",
@@ -783,7 +884,14 @@
    "Mua thêm vài hộp để tăng cơ hội nhận quà lớn hơn và chia cho hàng xóm."
   ],
   "answer": 2,
-  "branching": true
+  "branching": true,
+  "scene": {
+   "type": "call",
+   "sender": "Đài truyền hình",
+   "say": "Chúc mừng bà đã trúng một chiếc tủ lạnh! Muốn nhận quà, bà chỉ cần mua một hộp sản phẩm giá 900 nghìn đồng.",
+   "ctx": "",
+   "ask": "Bà nên làm gì?"
+  }
  },
  {
   "id": "Q10.2",
@@ -827,7 +935,15 @@
    "Gửi link cho bạn bè trong lớp để cùng nhận skin trước khi quà bị hết lượt."
   ],
   "answer": 1,
-  "branching": true
+  "branching": true,
+  "scene": {
+   "type": "msg",
+   "channel": "Chat trong game",
+   "sender": "Admin_Official",
+   "say": "Admin_Official",
+   "ctx": "",
+   "ask": "Em nên làm gì?"
+  }
  },
  {
   "id": "Q11.1",
@@ -871,7 +987,14 @@
    "Tiêu luôn số tiền đó vì người lạ chuyển nhầm thì không phải là lỗi của mình."
   ],
   "answer": 0,
-  "branching": true
+  "branching": true,
+  "scene": {
+   "type": "call",
+   "sender": "Số lạ",
+   "say": "Em chuyển nhầm, anh chuyển lại giúp em qua link này nhé.",
+   "ctx": "Tài khoản của bạn vừa nhận 5 triệu từ một người lạ.",
+   "ask": "Bạn nên làm gì?"
+  }
  },
  {
   "id": "Q11.3",

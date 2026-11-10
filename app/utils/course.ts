@@ -31,6 +31,8 @@ export type Item = {
   feedback?: string
   loss?: number
   source?: string
+  // Câu trong bộ đề có lời thoại: hiện thành cuộc gọi hoặc tin nhắn thay cho đoạn chữ dài.
+  scene?: { type: 'call' | 'msg'; channel?: string; sender: string; say: string; ctx?: string; ask: string; video?: boolean }
 }
 
 // Bộ sinh số có seed để tái hiện đúng một lượt khi phân tích.
