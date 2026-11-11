@@ -1,5 +1,5 @@
 // Lộ trình, ngân hàng câu hỏi và cách ghép một bài / một lượt thử thách.
-import questions from '~/data/questions.json'
+import questions from '../data/questions.json' with { type: 'json' }
 import { MSG, CALL } from './templates.js'
 import { BOSSES } from './bosses.js'
 
@@ -134,18 +134,45 @@ const bossStep = (R: Rng, chapter: number, i: number): Item => {
     caller: { name: st.sender, num: '' }, steps: [{ ...st, choices: R.shuffle(st.choices) }] }
 }
 
+// Mỗi bài trong chương luyện một dạng riêng (nút 2 là rương, nút 5 là ải trùm).
+export const LESSON_KINDS: Record<number, { kinds: Item['kind'][]; name: string }> = {
+  0: { kinds: ['inbox'], name: 'Lướt hộp thư: thật hay lừa' },
+  1: { kinds: ['hotspot'], name: 'Soi màn hình: chạm vào dấu hiệu' },
+  3: { kinds: ['choice', 'order'], name: 'Xử lý tình huống' },
+  4: { kinds: ['call'], name: 'Cuộc gọi nóng' },
+}
 export function buildLesson(chapter: number, index: number, boss: boolean, seed: number, age?: string): Item[] {
   const R = rng(seed)
   const B = (BOSSES as any)[chapter]
   if (boss && B && allowed(B.min, age)) return B.steps.map((_: any, i: number) => bossStep(R, chapter, i))
-  const bank = R.shuffle(BANK.filter(q => q.chapter === chapter))
   const size = boss ? LESSON_SIZE + 2 : LESSON_SIZE
-  // Câu từ bộ đề của đề tài xen kẽ tình huống sinh ngẫu nhiên; bài sau ưu tiên câu khó hơn.
-  const fromBank = bank.sort((a, b) => (boss ? b.diff - a.diff : 0)).slice(0, Math.ceil(size / 2))
-  const pool = templatePool(R, chapter, age)
-  const gen: Item[] = []
-  while (gen.length + fromBank.length < size) gen.push(pool.msgs.length ? pool.make() : templatePool(R, undefined, age).make())
-  return R.shuffle([...fromBank, ...gen]).map((it, i) => ({ ...it, key: `${it.id}-${index}-${i}` }) as Item)
+  const kinds = LESSON_KINDS[index]?.kinds ?? ['inbox', 'hotspot', 'choice', 'call']
+  // Câu từ bộ đề của đề tài trước (cùng chương, rồi chương khác cho dạng trắc nghiệm vốn ít câu), phần còn lại sinh từ khuôn.
+  const bankOf = (ch?: number) => R.shuffle(BANK.filter(q => kinds.includes(q.kind) && (ch == null || q.chapter === ch)))
+  const tplOnly = kinds.every(k => k === 'inbox' || k === 'call')
+  const picked: Item[] = tplOnly ? [] : bankOf(chapter).slice(0, kinds.includes('choice') ? size : Math.ceil(size / 2))
+  if (kinds.includes('choice')) for (const q of bankOf()) { if (picked.length >= size) break; if (!picked.includes(q)) picked.push(q) }
+  const pool = templatePool(R, chapter, age), any = templatePool(R, undefined, age)
+  const msgs = (scam?: boolean) => { const f = (ts: any[]) => ts.filter(t => scam == null || t.scam === scam); return f(pool.msgs).length ? f(pool.msgs) : f(any.msgs) }
+  const make = (): Item => {
+    if (kinds.includes('call')) return fromTemplate(R, R.pick(pool.calls.length ? pool.calls : any.calls), 'call')
+    if (kinds.includes('hotspot')) return fromTemplate(R, R.pick(msgs(true)), 'hotspot')
+    return fromTemplate(R, R.pick(msgs()), 'inbox')
+  }
+  while (picked.length < size) picked.push(make())
+  return R.shuffle(picked).map((it, i) => ({ ...it, key: `${it.id}-${index}-${i}` }) as Item)
+}
+
+// Khóa bài: đã đăng nhập thì chỉ mở bài đầu tiên chưa xong (mở dần như Duolingo);
+// khách thì mọi bài mở sẵn, riêng rương phải xong các bài trước nó trong chương.
+export function lessonStatus(id: string, done: Record<string, number>, loggedIn: boolean): 'done' | 'current' | 'open' | 'locked' {
+  if (done[id]) return 'done'
+  const flat = CHAPTERS.flatMap(c => NODES.map((type, i) => ({ id: lessonId(c.n, i), chapter: c.n, i, type })))
+  if (id === flat.find(n => !done[n.id])?.id) return 'current'
+  if (loggedIn) return 'locked'
+  const n = flat.find(f => f.id === id)
+  if (!n || n.type !== 'ruong') return 'open'
+  return flat.filter(f => f.chapter === n.chapter && f.i < n.i).every(f => done[f.id]) ? 'open' : 'locked'
 }
 
 // Thử thách: hàng đợi vô tận, độ khó tăng dần, giữ ~40% tình huống thật để không thắng bằng cách nghi ngờ mọi thứ.

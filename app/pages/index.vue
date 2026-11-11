@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Mood } from '~/components/Vet.vue'
-import { CHAPTERS, NODES, lessonId } from '~/utils/course'
+import { CHAPTERS, NODES, lessonId, lessonStatus, LESSON_KINDS } from '~/utils/course'
 // Màn hình chính = lộ trình bài học.
 const { state, streakNow } = useStore()
 const { play } = useSound()
@@ -9,17 +9,8 @@ const router = useRouter()
 // Mở khóa tuần tự: nút hiện tại là nút đầu tiên chưa xong.
 const flat = CHAPTERS.flatMap(c => NODES.map((type, i) => ({ id: lessonId(c.n, i), chapter: c.n, i, type })))
 const node = (c: number, i: number) => flat.find(f => f.id === lessonId(c, i))!
-const currentId = computed(() => flat.find(n => !state.value.done[n.id])?.id)
-// Đã đăng nhập: mở dần từng bài theo thứ tự (như Duolingo). Không đăng nhập: mọi bài mở sẵn, riêng rương phải xong các bài trước nó trong chương.
 const { user } = useAccount()
-const status = (id: string) => {
-  if (state.value.done[id]) return 'done'
-  if (id === currentId.value) return 'current'
-  if (user.value) return 'locked'
-  const n = flat.find(f => f.id === id)!
-  if (n.type !== 'ruong') return 'open'
-  return flat.filter(f => f.chapter === n.chapter && f.i < n.i).every(f => state.value.done[f.id]) ? 'open' : 'locked'
-}
+const status = (id: string) => lessonStatus(id, state.value.done, !!user.value)
 const OFFSETS = [0, -52, -78, -52, 0, 52] // đường zig-zag
 const ICON = { bai: 'star', ruong: 'chest', trum: 'crown' } as const
 // Vẹt Ớt đứng ở một chỗ trống ngẫu nhiên (phía không có nút), các chỗ còn lại là hình trang trí theo chủ đề chương.
@@ -101,7 +92,7 @@ const nodeLabel = (n: (typeof flat)[number]) => n.type === 'trum' ? 'Ải trùm 
             class="node" :class="[status(node(c.n, i).id), t]" :aria-label="nodeLabel(node(c.n, i))"
             @click.stop="tap(node(c.n, i).id)"
           >
-            <Icon :name="status(node(c.n, i).id) === 'done' && t === 'bai' ? 'check' : ICON[t]" :size="36" />
+            <Icon :name="status(node(c.n, i).id) === 'locked' ? 'lock' : status(node(c.n, i).id) === 'done' && t === 'bai' ? 'check' : ICON[t]" :size="36" />
           </button>
           <Transition name="pop-card">
             <div v-if="open === node(c.n, i).id" class="popover" @click.stop>
@@ -111,7 +102,7 @@ const nodeLabel = (n: (typeof flat)[number]) => n.type === 'trum' ? 'Ải trùm 
                 <button class="btn" disabled><Icon name="lock" :size="18" /> Đã khóa</button>
               </template>
               <template v-else>
-                <p>{{ t === 'ruong' ? 'Giải lao: Gác cổng tên miền. Đạt 2 sao để mở rương.' : c.sub }}</p>
+                <p>{{ t === 'ruong' ? 'Giải lao: Gác cổng tên miền. Đạt 2 sao để mở rương.' : LESSON_KINDS[i] ? `${LESSON_KINDS[i].name} · ${c.sub}` : c.sub }}</p>
                 <button class="btn shine" @click="start(node(c.n, i))">{{ t === 'ruong' ? 'Chơi giải lao +10 KN' : status(node(c.n, i).id) === 'done' ? 'Ôn lại +10 KN' : `Bắt đầu +${t === 'trum' ? 25 : 10} KN` }}</button>
               </template>
             </div>
@@ -222,4 +213,7 @@ const nodeLabel = (n: (typeof flat)[number]) => n.type === 'trum' ? 'Ải trùm 
 /* desktop: thanh bên đã có logo; từ 1200px cột phải đã có chuỗi ngày, KN nên ẩn luôn thanh trên */
 @media (min-width: 1024px) { .brand { visibility: hidden; } }
 @media (min-width: 1200px) { .top { display: none; } }
+/* bài chưa mở: ổ khóa, chìm hẳn xuống */
+.node.locked { opacity: 0.55; filter: saturate(0.3); }
+.node.locked .icon { opacity: 0.8; }
 </style>

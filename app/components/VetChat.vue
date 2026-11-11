@@ -72,7 +72,7 @@ function render(t: string) {
     <!-- Chóp đuôi vẹt ló ra ở mép màn hình -->
     <button class="tail" type="button" aria-label="Hỏi vẹt Ớt" :tabindex="open ? -1 : 0" :aria-hidden="open" @click="toggle(true)">
       <span class="hint">Hỏi Ớt</span>
-      <svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true">
+      <svg viewBox="0 0 64 64" width="92" height="92" aria-hidden="true">
         <g class="feathers">
           <path d="M64 30 C46 24 30 26 18 36 C30 40 46 40 64 38 Z" fill="#2a9d8f" />
           <path d="M64 36 C48 36 34 42 24 54 C38 54 52 48 64 44 Z" fill="#d12f3a" />
@@ -119,14 +119,17 @@ function render(t: string) {
 .vchat > * { pointer-events: auto; }
 
 /* Đuôi: ló 38px khỏi mép, ngoe nguẩy định kỳ; rê/chạm thì ló thêm */
-.tail { position: absolute; right: 0; bottom: 0; display: flex; align-items: center; border: 0; padding: 0; background: none; cursor: pointer; transform: translateX(20px); transition: transform 260ms var(--e), opacity 200ms var(--e); -webkit-tap-highlight-color: transparent; }
-.tail:hover, .tail:focus-visible { transform: translateX(6px); outline: none; }
+.tail { position: absolute; right: 0; bottom: 0; display: flex; align-items: center; border: 0; padding: 0; background: none; cursor: pointer; transform: translateX(26px); transition: transform 260ms var(--e), opacity 200ms var(--e); -webkit-tap-highlight-color: transparent; animation: peek 7s var(--e) 2s infinite; }
+/* cứ vài giây đuôi thò ra thêm một chút rồi rụt lại, để người chơi để ý */
+@keyframes peek { 0%, 78%, 100% { translate: 0; } 84%, 90% { translate: -16px 0; } }
+.tail:hover, .tail:focus-visible { transform: translateX(8px); outline: none; animation-play-state: paused; }
+.tail svg { filter: drop-shadow(-2px 3px 4px rgba(0, 0, 0, 0.18)); }
 .tail:focus-visible svg { filter: drop-shadow(0 0 0 3px var(--brand)); }
 .feathers { transform-origin: 64px 36px; animation: wag 4.2s var(--e) infinite; }
 @keyframes wag { 0%, 70%, 100% { transform: rotate(0); } 76% { transform: rotate(-9deg); } 82% { transform: rotate(6deg); } 88% { transform: rotate(-4deg); } 94% { transform: rotate(2deg); } }
-.hint { margin-right: 2px; padding: 5px 10px; border-radius: 12px; background: var(--card); border: 2px solid var(--border); color: var(--heading); font-weight: 900; font-size: calc(13px * var(--k)); white-space: nowrap; opacity: 0; transform: translateX(8px); transition: opacity 200ms var(--e), transform 260ms var(--e); }
+.hint { margin-right: -6px; padding: 5px 10px; border-radius: 12px; background: var(--card); border: 2px solid var(--border); color: var(--heading); font-weight: 900; font-size: calc(13px * var(--k)); white-space: nowrap; opacity: 0; transform: translateX(8px); transition: opacity 200ms var(--e), transform 260ms var(--e); }
 .tail:hover .hint, .tail:focus-visible .hint { opacity: 1; transform: none; }
-.open .tail { transform: translateX(70px); opacity: 0; pointer-events: none; }
+.open .tail { transform: translateX(100px); opacity: 0; pointer-events: none; animation: none; }
 
 /* Khung chat */
 .panel { position: fixed; right: 10px; left: 10px; bottom: calc(92px + env(safe-area-inset-bottom)); height: min(68vh, 540px); display: flex; flex-direction: column; background: var(--card); border: 2px solid var(--border); border-radius: 24px; box-shadow: 0 4px 0 var(--border), 0 24px 60px -24px rgba(0, 0, 0, 0.45); transform-origin: 100% 85%; }
@@ -180,7 +183,7 @@ function render(t: string) {
   .panel { bottom: 28px; right: 28px; height: min(72vh, 600px); width: 400px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .feathers { animation: none; }
+  .feathers, .tail { animation: none; }
   .vc-enter-from, .vc-leave-to { transform: none; }
 }
 </style>

@@ -15,7 +15,8 @@ type State = {
   sent: number // số sự kiện đầu danh sách đã gửi lên máy chủ
   player: string
   boost?: { until: number } // nhân đôi điểm tới thời điểm này (ms)
-  boostDay?: string // ngày đã nhận lượt thưởng chắc chắn (bài tốt đầu tiên trong ngày)
+  boostDay?: string
+  account?: string // uid tài khoản đang giữ tiến độ trên máy này (trống = khách) // ngày đã nhận lượt thưởng chắc chắn (bài tốt đầu tiên trong ngày)
 }
 
 const KEY = 'tinhtao:v1'

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Mood } from '~/components/Vet.vue'
-import { buildLesson, buildPractice, challengeStream, CHAPTERS, NODES, formatMoney, type Item } from '~/utils/course'
+import { buildLesson, buildPractice, challengeStream, CHAPTERS, NODES, formatMoney, lessonStatus, type Item } from '~/utils/course'
 import QChoice from '~/components/QChoice.vue'
 import QOrder from '~/components/QOrder.vue'
 import QHotspot from '~/components/QHotspot.vue'
@@ -39,6 +39,9 @@ const score = ref(0)
 const combo = ref(0)
 const right = ref(0)
 const answered = ref(0)
+// Mở bài bằng đường link khi bài còn khóa (đã đăng nhập): quay về lộ trình. Phiên đăng nhập có thể tải xong sau trang, nên theo dõi.
+const { user } = useAccount()
+watch(user, u => { if (mode === 'bai' && lesson && u && !answered.value && lessonStatus(lesson, state.value.done, true) === 'locked') navigateTo('/', { replace: true }) }, { immediate: true })
 const seen = new Map<string, number>() // số lần mỗi câu đã hiện trong lượt (câu sai quay lại = lần 2)
 const wrongs = ref<Item[]>([])
 const startedAt = Date.now()

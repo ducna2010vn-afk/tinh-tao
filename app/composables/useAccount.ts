@@ -27,6 +27,10 @@ function merge(local: any, remote: any) {
   return out
 }
 
+const GUEST_KEY = 'tinhtao:guest'
+// Các trường tiến độ (khác cài đặt/hồ sơ): tài khoản mới bắt đầu từ đây.
+const PROGRESS = ['xp', 'streak', 'lastDay', 'done', 'best', 'wrong', 'boost', 'boostDay'] as const
+const FRESH = { xp: 0, streak: 0, lastDay: '', done: {}, best: {}, wrong: [], boost: undefined, boostDay: undefined }
 let pushTimer: ReturnType<typeof setTimeout> | undefined
 let watching = false
 
@@ -38,9 +42,18 @@ export function useAccount() {
     if (!user.value) return
     await $fetch('/api/me/progress', { method: 'PUT', body: { progress: pick(), at: Date.now() } }).catch(() => { /* mất mạng: lần thay đổi sau gửi lại */ })
   }
+  // Tiến độ là của từng tài khoản: cùng tài khoản thì gộp (máy này có thể có bài chưa kịp gửi);
+  // khách hoặc tài khoản khác thì cất tiến độ khách sang bên, lấy tiến độ của tài khoản (tài khoản mới = bắt đầu từ bài 1).
   async function pull() {
+    const uid = user.value!.uid
     const r = await $fetch<{ progress: any }>('/api/me/progress').catch(() => null)
-    Object.assign(state.value, merge(state.value, r?.progress))
+    const remote = r?.progress
+    const s = state.value as any
+    if (s.account === uid) Object.assign(s, merge(s, remote))
+    else {
+      if (!s.account) localStorage.setItem(GUEST_KEY, JSON.stringify(Object.fromEntries(PROGRESS.map(k => [k, s[k]]))))
+      Object.assign(s, { ...FRESH, ...(remote ?? {}), settings: { ...s.settings, ...(remote?.settings ?? {}) }, profile: remote?.profile ?? s.profile, player: remote?.player ?? s.player, account: uid })
+    }
     await push()
   }
   function startSync() {
@@ -77,6 +90,12 @@ export function useAccount() {
     await push()
     await $fetch('/api/auth/logout', { method: 'POST' }).catch(() => {})
     user.value = null
+    // trả lại tiến độ khách đã cất lúc đăng nhập (tiến độ tài khoản vẫn nằm trên máy chủ)
+    const s = state.value as any
+    let guest: any = null
+    try { guest = JSON.parse(localStorage.getItem(GUEST_KEY) || 'null') } catch { /* bỏ qua */ }
+    Object.assign(s, { ...FRESH, ...(guest ?? {}), account: undefined })
+    localStorage.removeItem(GUEST_KEY)
   }
   return { user, ready, init, register, login, google, logout }
 }
