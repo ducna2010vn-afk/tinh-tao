@@ -176,8 +176,8 @@ h2 { font-size: calc(22px * var(--k)); margin: 0; }
 .sub { margin: 0; color: var(--muted); font-size: calc(15px * var(--k)); }
 
 /* Khung điện thoại bo tròn, viền dày như máy thật. */
-/* Tỉ lệ máy thật như PhoneScene (402×874). Trò chơi cần thấy trọn máy, nên cao theo màn hình (trừ phần tiêu đề và thanh trình duyệt). */
-.phone { height: min(717px, calc(100svh - 215px)); max-width: 100%; aspect-ratio: 402 / 874; margin-inline: auto; display: flex; border-radius: 42px; padding: 10px; background: #1c2733; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+/* Cùng tỉ lệ với PhoneScene (402×699). Trò chơi cần thấy trọn máy, nên cao theo màn hình (trừ phần tiêu đề và thanh trình duyệt). */
+.phone { height: min(540px, calc(100svh - 215px)); max-width: 100%; aspect-ratio: 402 / 699; margin-inline: auto; display: flex; border-radius: 42px; padding: 10px; background: #1c2733; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
 .wall { flex: 1; position: relative; container-type: size; border-radius: 32px; overflow: hidden;
   background: linear-gradient(165deg, #16324a 0%, #0d1f30 55%, #0a1622 100%); }
 .clock { position: absolute; top: 56px; left: 0; right: 0; text-align: center; color: #fff;

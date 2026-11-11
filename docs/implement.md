@@ -174,7 +174,7 @@ Claude đếm lại số chữ (đừng tin Qwen đếm), sửa câu nào gượ
 
 ## 7b. Khung điện thoại
 
-`PhoneScene.vue`, `CallScreen.vue` và màn khóa trong `GameNotify.vue` theo tỉ lệ iPhone thật (`aspect-ratio: 402 / 874`), rộng tối đa 330px, không giãn trên màn hình to. Người dùng muốn khung dài như máy thật, trang được phép cuộn để tới phần lựa chọn. Nội dung dài cuộn bên trong khung; hội thoại tự cuộn xuống tin mới. Riêng mini game Lướt thông báo cần thấy trọn máy nên cao theo màn hình (`calc(100svh - 215px)`), quãng trôi tính theo chiều cao khung (`cqh`). Màn gọi khi khung thấp hơn 430px thì ẩn lưới phím.
+`PhoneScene.vue`, `CallScreen.vue` và màn khóa trong `GameNotify.vue` theo tỉ lệ iPhone 17 nhưng chỉ cao 80% (`aspect-ratio: 402 / 699`, người dùng chọn), rộng tối đa 310px, không giãn trên màn hình to. Người dùng muốn khung dài như máy thật, trang được phép cuộn để tới phần lựa chọn. Nội dung dài cuộn bên trong khung; hội thoại tự cuộn xuống tin mới. Riêng mini game Lướt thông báo cần thấy trọn máy nên cao theo màn hình (`calc(100svh - 215px)`), quãng trôi tính theo chiều cao khung (`cqh`). Màn gọi khi khung thấp hơn 430px thì ẩn lưới phím.
 
 Khoảng trống cuối trang: biến `--pad-b` trong `main.css` (84px + safe area trên máy cảm ứng) để nội dung cuối không nằm dưới thanh Safari nổi của iOS. Dùng cho trang chơi, giải lao, chào, nhờ xem giúp.
 
