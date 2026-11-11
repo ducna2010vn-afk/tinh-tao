@@ -87,7 +87,8 @@ const TPL_CHAPTER: Record<string, number> = {
   'Giả danh người thân': 4, 'Giả danh nhà trường': 4, 'Trúng thưởng, quà tặng': 6, 'Tuyển dụng, việc làm': 6, 'Đầu tư, làm giàu nhanh': 6,
 }
 
-const BANK = questions as unknown as Item[]
+// Câu soi màn hình trong bộ đề luôn là tin lừa (tìm chi tiết đáng ngờ): ghi rõ scam để tính vào H, F, d′. Trắc nghiệm/sắp xếp đo cách xử lý nên để trống.
+const BANK = (questions as unknown as Item[]).map(q => (q.kind === 'hotspot' && q.scam === undefined ? { ...q, scam: true } : q))
 
 // Ghép parts {cue|decoy} của khuôn thành chuỗi + vị trí các vùng chạm.
 function joinParts(parts: any[]) {

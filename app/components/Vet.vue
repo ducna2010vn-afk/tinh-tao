@@ -11,7 +11,9 @@ import wasmUrl from '@rive-app/canvas-lite/rive.wasm?url'
 // Vẹt Ớt vẽ bằng Rive (public/vet.riv, dựng bởi scripts/make-vet-riv.mjs). Máy trạng thái "Vet": số mood + kích hoạt poke.
 // public/vet.svg là hình dự phòng trong lúc tải hoặc khi trình duyệt không chạy được Rive.
 const MOODS: Mood[] = ['idle', 'happy', 'sad', 'wave', 'surprised', 'think', 'determined', 'lookLeft', 'lookRight', 'sleep'] // cùng thứ tự với make-vet-riv.mjs
-const props = defineProps<{ mood?: Mood; size?: number }>()
+// noTap: chỗ đặt vẹt tự xử lý cú chạm (vd. trang Học đổi sang vẫy cánh), để không chồng hai hoạt ảnh lên nhau.
+// (prop boolean vắng mặt luôn là false trong Vue, nên đặt tên theo nghĩa phủ định)
+const props = defineProps<{ mood?: Mood; size?: number; noTap?: boolean }>()
 const { play } = useSound()
 RuntimeLoader.setWasmUrl(wasmUrl)
 Rive.suppressDeprecationWarnings = ['state-machine-inputs'] // máy trạng thái tự dựng dùng input, chưa dùng data binding
@@ -42,7 +44,7 @@ onBeforeUnmount(() => { gone = true; rive?.cleanup(); rive = null })
 // Chạm vào Ớt: kêu, nhảy lên, vỗ cánh.
 let busy = false
 function poke() {
-  if (busy) return
+  if (busy || props.noTap) return
   busy = true
   play('chirp')
   inputs.poke?.fire()

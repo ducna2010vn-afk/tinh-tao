@@ -7,6 +7,8 @@ export async function readEvents(): Promise<any[]> {
   const st = useStorage('data')
   const keys = (await st.getKeys('events')).sort()
   return (await Promise.all(keys.map(k => st.getItem<any[]>(k)))).flatMap(v => Array.isArray(v) ? v : [])
+    // dữ liệu cũ: câu soi màn hình chưa ghi scam, mà dạng này luôn là tin lừa
+    .map(r => (r.kind === 'hotspot' && r.scam == null ? { ...r, scam: true } : r))
 }
 export const adminSession = (event: any) => useSession<{ admin?: boolean }>(event, { password: useRuntimeConfig().sessionPassword, name: 'tt-admin', maxAge: 60 * 60 * 8 })
 export async function requireAdmin(event: any) {

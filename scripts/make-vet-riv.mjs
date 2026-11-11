@@ -84,7 +84,8 @@ const turn = t => [[face, P.x, t * 16], [crest, P.x, t * 8], [crest, P.rot, deg(
 
 const POSES = {
   idle: pose(),
-  happy: pose([...eyesKind('happy'), ...openMouth, ...wings(105, 105)]),
+  // tư thế giữ lại sau khi vui: cánh hạ thấp, mắt cười (cánh chỉ giơ cao trong lúc nhảy)
+  happy: pose([...eyesKind('happy'), ...openMouth, ...wings(20, 20)]),
   sad: pose([...browsMood('sad'), ...look(0, 6), ...wings(-8, -8), [body, P.sy, 0.95], [body, P.sx, 1.04], [tear, P.opacity, 1]]),
   wave: pose([...eyesKind('happy'), ...openMouth, ...wings(0, 115), [body, P.rot, deg(4)]]),
   surprised: pose([...browsMood('up'), ...openMouth, ...wings(40, 40), [eyeL, P.sx, 1.12], [eyeL, P.sy, 1.12], [eyeR, P.sx, 1.12], [eyeR, P.sy, 1.12], [pupL, P.sx, 0.72], [pupL, P.sy, 0.72], [pupR, P.sx, 0.72], [pupR, P.sy, 0.72], ...look(-1, -1)]),
@@ -115,8 +116,9 @@ R.anim('happy', 96, 0, tracksOf(POSES.happy, {
   [`body.${P.y}`]: () => [[0, 0], [6, 2], [18, -16], [30, 0], [36, 2], [48, -16], [60, 0], [96, 0]],
   [`body.${P.sy}`]: () => [[0, 1], [6, 0.95], [18, 1.04], [30, 0.96], [36, 0.95], [48, 1.04], [60, 0.96], [72, 1], [96, 1]],
   [`body.${P.sx}`]: () => [[0, 1], [6, 1.04], [18, 0.97], [30, 1.03], [36, 1.04], [48, 0.97], [60, 1.03], [72, 1], [96, 1]],
-  [`wingL.${P.rot}`]: flap(0, deg(-30), 12, 96),
-  [`wingR.${P.rot}`]: flap(0, deg(30), 12, 96),
+  // cánh giơ lên khi nhảy, vỗ 2,5 nhịp/giây, rồi hạ dần về tư thế nghỉ vui (không kẹt ở góc giơ cao)
+  [`wingL.${P.rot}`]: () => [[0, deg(20)], [10, deg(105)], [22, deg(78)], [34, deg(105)], [46, deg(78)], [58, deg(105)], [76, deg(45)], [96, deg(20)]],
+  [`wingR.${P.rot}`]: () => [[0, deg(-20)], [10, deg(-105)], [22, deg(-78)], [34, deg(-105)], [46, deg(-78)], [58, deg(-105)], [76, deg(-45)], [96, deg(-20)]],
   [`shadow.${P.sx}`]: () => [[0, 1], [18, 0.78], [30, 1], [48, 0.78], [60, 1], [96, 1]],
   [`shadow.${P.sy}`]: () => [[0, 1], [18, 0.78], [30, 1], [48, 0.78], [60, 1], [96, 1]],
 }, 96))
@@ -142,7 +144,7 @@ R.machine('Vet', [{ name: 'mood', type: 'number' }, { name: 'poke', type: 'trigg
   { name: 'mood', entry: 'idle', states: moodStates },
   { name: 'blink', entry: 'blink', states: [{ name: 'blink', anim: 'blink' }] },
   // lớp chạm: nằm ở exit (không áp gì) cho tới khi có poke, nhảy xong lại về exit để không đè tâm trạng
-  { name: 'poke', entry: 'exit', any: [{ to: 'poke', trigger: 'poke', ms: 0 }], states: [{ name: 'poke', anim: 'poke', go: [{ to: 'exit', exitPct: 100, ms: 0 }] }] },
+  { name: 'poke', entry: 'exit', any: [{ to: 'poke', trigger: 'poke', ms: 0 }], states: [{ name: 'poke', anim: 'poke', go: [{ to: 'exit', exitPct: 100, ms: 300 }] }] },
 ])
 
 const out = new URL('../public/', import.meta.url)

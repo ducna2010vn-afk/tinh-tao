@@ -86,5 +86,6 @@ svg { display: block; width: 100%; height: auto; overflow: visible; }
 .cross { stroke: var(--faint); }
 .legend { display: flex; gap: 14px; list-style: none; margin: 0 0 6px; padding: 0; font-size: 13px; color: var(--muted); font-weight: 700; }
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
-.tip { position: absolute; transform: translate(-50%, calc(-100% - 10px)); background: var(--heading); color: #fff; padding: 6px 10px; border-radius: 10px; font-size: 12px; line-height: 1.4; pointer-events: none; white-space: nowrap; z-index: 2; }
+.tip { position: absolute; transform: translate(-50%, calc(-100% - 10px)); background: var(--card); color: var(--heading); border: 2px solid var(--border); box-shadow: 0 3px 0 var(--border); padding: 6px 10px; border-radius: 10px; font-size: 12px; line-height: 1.4; pointer-events: none; white-space: nowrap; z-index: 2; }
+.tip :deep(b) { color: var(--brand); }
 </style>

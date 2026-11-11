@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { buildPractice, type Item } from '~/utils/course'
 // Trang admin cho nghiên cứu: đăng nhập, tổng quan, so sánh nhóm, phân tích câu, người chơi, xuất CSV / SPSS (.sav).
 const stats = ref<any>(null)
 const password = ref('')
@@ -50,6 +51,12 @@ const groups = computed(() => (s.value?.[dim.value] ?? []).map((g: any) => ({ ..
 const sortKey = ref('p'), sortDir = ref(1)
 const itemRows = computed(() => [...(s.value?.items ?? [])].sort((a: any, b: any) => ((a[sortKey.value] ?? -1) > (b[sortKey.value] ?? -1) ? 1 : -1) * sortDir.value))
 function sortBy(k: string) { if (sortKey.value === k) sortDir.value *= -1; else { sortKey.value = k; sortDir.value = 1 } }
+// Bấm tên câu: dựng lại nội dung từ mã câu (bộ đề, khuôn tin nhắn/cuộc gọi, ải trùm) giống chế độ ôn tập.
+const detail = ref<{ row: any; it: Item | null } | null>(null)
+onMounted(() => addEventListener('keydown', e => { if (e.key === 'Escape') detail.value = null }))
+function openItem(row: any) { detail.value = { row, it: buildPractice([row.item], 1)[0] ?? null } }
+const isTemplate = (id: string) => !/^(Q\d|C\d|boss)/.test(id) && !id.startsWith("domain:") // bộ đề: Q…, C…; trùm: boss…
+const KIND_NAME: Record<string, string> = { choice: 'Trắc nghiệm', order: 'Sắp xếp', hotspot: 'Soi màn hình', inbox: 'Lướt hộp thư', call: 'Cuộc gọi', domain: 'Gác cổng tên miền' }
 const scatter = computed(() => (s.value?.items ?? []).filter((i: any) => i.disc != null && i.n >= 5).map((i: any) => ({ x: i.p, y: i.disc, label: i.item })))
 
 const EXPORTS = [
@@ -122,7 +129,7 @@ const EXPORTS = [
             <thead><tr>
               <th v-for="c in [['item', 'Câu'], ['kind', 'Dạng'], ['n', 'Lượt'], ['p', 'Độ khó p'], ['disc', 'Phân biệt'], ['rt', 'Thời gian'], ['flag', 'Cảnh báo']]" :key="c[0]" class="sortable" @click="sortBy(c[0]!)">{{ c[1] }}<span v-if="sortKey === c[0]">{{ sortDir > 0 ? ' ▲' : ' ▼' }}</span></th>
             </tr></thead>
-            <tbody><tr v-for="i in itemRows" :key="i.item"><td class="mono">{{ i.item }}</td><td>{{ i.kind }}</td><td>{{ i.n }}</td><td>{{ pct(i.p) }}</td><td>{{ dec(i.disc) }}</td><td>{{ sec(i.rt) }}</td><td><span v-if="i.flag" class="chip">{{ i.flag }}</span></td></tr></tbody>
+            <tbody><tr v-for="i in itemRows" :key="i.item"><td><button class="ilink mono" @click="openItem(i)">{{ i.item }}</button></td><td>{{ i.kind }}</td><td>{{ i.n }}</td><td>{{ pct(i.p) }}</td><td>{{ dec(i.disc) }}</td><td>{{ sec(i.rt) }}</td><td><span v-if="i.flag" class="chip">{{ i.flag }}</span></td></tr></tbody>
           </table>
         </div>
       </section>
@@ -153,6 +160,44 @@ const EXPORTS = [
         </div>
       </section>
     </template>
+
+    <Transition name="sheet-up">
+      <div v-if="detail" class="overlay" @click.self="detail = null">
+        <article class="sheet" role="dialog" aria-modal="true" :aria-label="`Nội dung câu ${detail.row.item}`">
+          <header class="sh-head">
+            <div><b class="mono">{{ detail.row.item }}</b><small>{{ KIND_NAME[detail.row.kind] ?? detail.row.kind }}<template v-if="detail.it?.cat"> · {{ detail.it.cat }}</template></small></div>
+            <button class="btn ghost small" @click="detail = null">Đóng</button>
+          </header>
+          <div class="chips">
+            <span v-if="typeof (detail.it?.scam ?? detail.row.scam) === 'boolean'" class="chip2" :class="(detail.it?.scam ?? detail.row.scam) ? 'bad' : 'ok'">{{ (detail.it?.scam ?? detail.row.scam) ? 'Lừa đảo' : 'Tình huống thật' }}</span>
+            <span class="chip2">Độ khó p {{ pct(detail.row.p) }}</span><span class="chip2">Phân biệt {{ dec(detail.row.disc) }}</span><span class="chip2">{{ detail.row.n }} lượt</span>
+          </div>
+          <p v-if="detail.row.item.startsWith('domain:')" class="sub">Mini game Gác cổng: người chơi xem tên miền <b class="mono">{{ detail.row.item.slice(7) }}</b> và chọn mở cổng hoặc chặn.</p>
+          <template v-else-if="detail.it">
+            <p v-if="isTemplate(detail.row.item)" class="note">Câu sinh từ khuôn: tên, số tiền, đường link thay đổi theo từng người chơi. Dưới đây là một biến thể mẫu.</p>
+            <p v-if="detail.it.ctx" class="sub">{{ detail.it.ctx }}</p>
+            <p v-if="detail.it.prompt" class="q">{{ detail.it.prompt }}</p>
+            <div v-if="detail.it.message" class="msg">
+              <small>{{ [detail.it.channel, detail.it.sender ?? detail.it.from, detail.it.subject].filter(Boolean).join(' · ') }}</small>
+              <p>{{ detail.it.message }}</p>
+            </div>
+            <ul v-if="detail.it.cues?.length" class="cues"><li v-for="(c, k) in detail.it.cues" :key="k"><b>“{{ detail.it.message?.slice(c.start, c.end) }}”</b> {{ c.why }}</li></ul>
+            <ol v-if="detail.it.kind === 'choice' && detail.it.options" class="opts"><li v-for="(o, k) in detail.it.options" :key="k" :class="{ right: k === detail.it.answer }">{{ o }}</li></ol>
+            <ol v-if="detail.it.kind === 'order' && detail.it.steps" class="opts"><li v-for="k in (detail.it.answer as number[])" :key="k">{{ detail.it.steps[k] }}</li></ol>
+            <div v-if="detail.it.kind === 'call' && detail.it.steps" class="turns">
+              <div v-for="(st, k) in detail.it.steps" :key="k" class="turn">
+                <small>Lượt {{ k + 1 }}<template v-if="st.sender || detail.it.caller"> · {{ st.sender ?? detail.it.caller?.name }}</template></small>
+                <p class="q">“{{ st.say }}”</p>
+                <ul class="opts"><li v-for="(c, j) in st.choices" :key="j" :class="{ right: c.good === true, wrong: c.good === false }">{{ c.t }}<em v-if="c.fb"> — {{ c.fb }}</em></li></ul>
+              </div>
+            </div>
+            <p v-if="detail.it.feedback" class="fbk"><b>Giải thích:</b> {{ detail.it.feedback }}</p>
+            <p v-if="detail.it.source" class="sub">Nguồn: {{ detail.it.source }}</p>
+          </template>
+          <p v-else class="sub">Không tìm thấy nội dung cho mã này (câu cũ đã bị đổi mã hoặc xóa khỏi bộ đề).</p>
+        </article>
+      </div>
+    </Transition>
   </div>
 </template>
 
@@ -193,4 +238,25 @@ th { color: var(--muted); font-size: calc(12px * var(--k)); text-transform: uppe
 .ex { display: flex; flex-direction: column; } .ex .sub { flex: 1; }
 .row { display: flex; gap: 8px; }
 .howto .sub { margin-bottom: 6px; }
+
+.ilink { border: 0; background: none; padding: 0; color: var(--brand); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-align: left; }
+.overlay { position: fixed; inset: 0; z-index: 40; background: rgba(5, 15, 18, 0.55); display: flex; align-items: flex-end; justify-content: center; }
+.sheet { width: min(720px, 100%); max-height: 86vh; overflow-y: auto; background: var(--card); border-radius: 22px 22px 0 0; padding: 18px 18px max(22px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; }
+@media (min-width: 760px) { .overlay { align-items: center; } .sheet { border-radius: 22px; } }
+.sh-head { display: flex; align-items: flex-start; gap: 10px; } .sh-head div { flex: 1; display: flex; flex-direction: column; gap: 2px; } .sh-head small { color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip2 { padding: 3px 10px; border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 800; }
+.chip2.bad { background: var(--red-soft); color: var(--red-ink); } .chip2.ok { background: var(--brand-soft); color: var(--brand); }
+.note { margin: 0; padding: 8px 12px; border-radius: 12px; background: var(--surface); color: var(--text); font-size: 13px; font-weight: 600; }
+.q { margin: 0; color: var(--heading); font-weight: 800; }
+.msg { border: 2px solid var(--border); border-radius: 14px; padding: 10px 12px; background: var(--surface); } .msg small { color: var(--muted); } .msg p { margin: 4px 0 0; white-space: pre-line; font-weight: 600; }
+.cues { margin: 0; padding-left: 18px; font-size: 14px; } .cues li { margin: 4px 0; font-weight: 600; } .cues b { color: var(--red-ink); }
+.opts { margin: 0; padding-left: 22px; font-size: 14px; font-weight: 600; } .opts li { margin: 4px 0; }
+.opts li.right { color: var(--green); font-weight: 900; } .opts li.right::after { content: ' ✓'; } .opts li.wrong { color: var(--red-ink); } .opts em { color: var(--muted); font-style: normal; font-weight: 600; }
+.turns { display: flex; flex-direction: column; gap: 10px; } .turn { border-left: 3px solid var(--border); padding-left: 10px; } .turn small { color: var(--muted); }
+.fbk { margin: 0; font-weight: 600; }
+.sheet-up-enter-active, .sheet-up-leave-active { transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+.sheet-up-enter-active .sheet, .sheet-up-leave-active .sheet { transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+.sheet-up-enter-from, .sheet-up-leave-to { opacity: 0; }
+.sheet-up-enter-from .sheet, .sheet-up-leave-to .sheet { transform: translateY(40px); }
 </style>

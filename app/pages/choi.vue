@@ -133,8 +133,38 @@ function proceed() {
   } else queue.value.push(next!())
 }
 
+// Màn kết thúc: vẹt hiện ở tư thế nghỉ, đổi sang tâm trạng thật khi đã đứng yên; số liệu đếm dần lên theo từng ô.
+const startBest = state.value.best[mode] ?? 0
+const endMood = ref<Mood>('idle')
+const shown = reactive({ a: 0, b: 0 })
+const endTitle = computed(() => lessonMode
+  ? (over.value === 'win' ? (mode === 'on-tap' ? 'Ôn tập xong!' : boss ? 'Đã hạ trùm!' : 'Hoàn thành bài học!') : 'Hết tim mất rồi')
+  : (newBest.value ? 'Kỷ lục mới!' : 'Hết mạng rồi'))
+const endSub = computed(() => {
+  if (lessonMode) return over.value === 'win'
+    ? (boss ? 'Kẻ gian không lừa được bạn.' : `Bạn nhận ra đúng ${right.value}/${answered.value} tình huống.`)
+    : 'Không sao cả. Ôn lại tình huống sai rồi thử lần nữa nhé.'
+  return newBest.value ? (startBest ? `Vượt kỷ lục cũ ${startBest} điểm.` : 'Kỷ lục đầu tiên của bạn!') : `Còn ${Math.max(1, startBest - score.value + 1)} điểm nữa là phá kỷ lục.`
+})
+function countUp(key: 'a' | 'b', to: number, delay: number, ms = 700) {
+  setTimeout(() => {
+    const t0 = performance.now()
+    const step = (now: number) => { const k = Math.min(1, (now - t0) / ms); shown[key] = Math.round(to * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(step) }
+    requestAnimationFrame(step)
+  }, delay)
+}
+
 // Kết thúc: (thua) vỡ màn hình → (lượt đầu trong ngày) lửa streak → kết quả.
 const phase = ref<'shatter' | 'streak' | 'result'>('result')
+// phase mặc định đã là 'result' nên phải theo dõi cả over (thắng không qua màn chuỗi ngày thì phase không đổi)
+let endShown = false
+watch([over, phase], ([o, p]) => {
+  if (!o || p !== 'result' || endShown) return
+  endShown = true
+  setTimeout(() => (endMood.value = celebrate.value ? 'happy' : 'sad'), 650)
+  countUp('a', lessonMode ? xpEarned.value : score.value, 900)
+  countUp('b', accuracy.value, 1040)
+})
 let firstToday = false
 function end(r: 'win' | 'lose') {
   over.value = r
@@ -207,23 +237,23 @@ function gotAdvice(a: string) {
       <button class="btn gold shine" @click="phase = 'result'; play(over === 'win' || newBest ? 'done' : 'lose')">Tiếp tục</button>
     </div>
 
-    <!-- Màn kết thúc -->
-    <div v-else-if="over && phase === 'result'" class="end">
+    <!-- Màn kết thúc: vẹt trồi lên → tiêu đề → lời nhắn → số liệu lần lượt đếm lên → nút trượt lên (kiểu Duolingo) -->
+    <div v-else-if="over && phase === 'result'" class="end" :class="over">
       <div v-if="celebrate" class="confetti" aria-hidden="true">
-        <i v-for="k in 28" :key="k" :style="{ '--x': `${(k * 37) % 100}%`, '--d': `${(k % 7) * 90}ms`, '--r': `${k * 47}deg`, background: CONFETTI[k % CONFETTI.length] }" />
+        <i v-for="k in 28" :key="k" :style="{ '--x': `${(k * 37) % 100}%`, '--d': `${500 + (k % 7) * 90}ms`, '--r': `${k * 47}deg`, background: CONFETTI[k % CONFETTI.length] }" />
       </div>
-      <Vet class="pop" :mood="celebrate || !lessonMode ? 'happy' : 'sad'" :size="150" />
-      <h1 v-if="lessonMode" class="pop" :class="over">{{ over === 'win' ? (mode === 'on-tap' ? 'Ôn tập xong!' : boss ? 'Đã hạ trùm!' : 'Hoàn thành bài học!') : 'Hết tim mất rồi' }}</h1>
-      <h1 v-else class="pop">{{ newBest ? 'Kỷ lục mới!' : 'Kết thúc lượt' }}</h1>
-      <p v-if="mode === 'vi-tien'" class="reason">{{ lostReason }}</p>
-      <div class="stats stagger">
-        <div v-if="lessonMode" class="stat gold" style="--i: 0"><small>Tổng KN</small><b><Icon name="bolt" :size="20" />{{ xpEarned }}</b></div>
-        <div v-else class="stat gold" style="--i: 0"><small>Điểm</small><b><Icon name="trophy" :size="20" />{{ score }}</b></div>
-        <div class="stat green" style="--i: 1"><small>Chính xác</small><b><Icon name="target" :size="20" />{{ accuracy }}%</b></div>
+      <div class="stage"><Vet :mood="endMood" :size="150" /></div>
+      <h1 class="e-title" :class="celebrate ? 'win' : 'lose'">{{ endTitle }}</h1>
+      <p class="e-sub">{{ endSub }}</p>
+      <p v-if="mode === 'vi-tien'" class="reason e-sub">{{ lostReason }}</p>
+      <div class="stats">
+        <div v-if="lessonMode" class="stat gold" style="--i: 0"><small>Tổng KN</small><b><Icon name="bolt" :size="20" />{{ shown.a }}</b></div>
+        <div v-else class="stat gold" style="--i: 0"><small>Điểm</small><b><Icon name="trophy" :size="20" />{{ shown.a }}</b></div>
+        <div class="stat green" style="--i: 1"><small>Chính xác</small><b><Icon name="target" :size="20" />{{ shown.b }}%</b></div>
         <div class="stat brand" style="--i: 2"><small>Thời gian</small><b><Icon name="clock" :size="20" />{{ minutes }}</b></div>
       </div>
-      <p v-if="!lessonMode" class="bestline">Kỷ lục: {{ Math.max(best, score) }} điểm</p>
-      <details v-if="wrongs.length" class="review">
+      <p v-if="!lessonMode" class="bestline e-late">Kỷ lục: {{ Math.max(best, score) }} điểm</p>
+      <details v-if="wrongs.length" class="review e-late">
         <summary>Xem lại {{ wrongs.length }} tình huống sai</summary>
         <ul><li v-for="(w, i) in wrongs" :key="i"><b>{{ w.cat }}</b> {{ w.feedback }}</li></ul>
       </details>
@@ -279,6 +309,7 @@ function gotAdvice(a: string) {
     </template>
 
     <!-- Vỡ màn hình khi thua -->
+    <Transition name="shatter-out">
     <div v-if="phase === 'shatter'" class="shatter" aria-hidden="true">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none">
         <polygon v-for="(s, i) in SHARDS" :key="i" class="shard" :points="s.pts" :style="{ '--dx': `${s.dx}px`, '--r': `${s.r}deg`, '--d': `${s.d}ms` }" />
@@ -286,6 +317,7 @@ function gotAdvice(a: string) {
       </svg>
       <VetSay class="lose-vet" :text="lessonMode ? 'Ối! Hết tim mất rồi…' : 'Ối! Thua mất rồi…'" mood="sad" :size="110" />
     </div>
+    </Transition>
 
     <!-- Vẹt Ớt ló ra trong lúc chơi -->
     <Transition name="vetpop"><VetSay v-if="vetLine && !over" :key="vetLine.text" class="vet-pop" :text="vetLine.text" :mood="vetLine.mood" /></Transition>
@@ -375,14 +407,25 @@ function gotAdvice(a: string) {
 .slide-enter-from { transform: translateX(36px); opacity: 0; }
 .slide-leave-to { transform: translateX(-36px); opacity: 0; }
 
-.end { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 32px 16px max(24px, env(safe-area-inset-bottom)); text-align: center; overflow: hidden; }
-.end h1 { font-size: calc(28px * var(--k)); color: var(--gold-ink); }
-.end h1.lose { color: var(--red-ink); }
+/* Màn kết thúc: mỗi lớp vào lần lượt, cùng một kiểu êm (ease-out), không bật nảy */
+.end { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 32px 16px max(24px, env(safe-area-inset-bottom)); text-align: center; overflow: hidden; animation: e-bg 360ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes e-bg { from { opacity: 0; } }
+.stage { position: relative; display: grid; place-items: center; width: 210px; height: 190px; margin-bottom: 4px; animation: e-rise 640ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both; }
+.stage::before { content: ''; position: absolute; inset: 18px 14px 6px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--gold) 26%, transparent), transparent); }
+.end.lose .stage::before { background: radial-gradient(closest-side, color-mix(in srgb, var(--brand) 20%, transparent), transparent); }
+@keyframes e-rise { from { opacity: 0; transform: translateY(36px) scale(0.96); } }
+.e-title { font-size: calc(28px * var(--k)); animation: e-up 420ms cubic-bezier(0.22, 1, 0.36, 1) 520ms both; }
+.e-title.win { color: var(--gold-ink); } .e-title.lose { color: var(--red-ink); }
+.e-sub { margin: -4px 0 0; color: var(--muted); max-width: 320px; animation: e-up 420ms cubic-bezier(0.22, 1, 0.36, 1) 640ms both; }
+@keyframes e-up { from { opacity: 0; transform: translateY(12px); } }
+.e-late { animation: e-up 420ms cubic-bezier(0.22, 1, 0.36, 1) 1250ms both; }
 .reason { margin: 0; color: var(--muted); }
 .confetti { position: absolute; inset: 0; pointer-events: none; }
 .confetti i { position: absolute; top: -12px; left: var(--x); width: 9px; height: 14px; border-radius: 3px; animation: fall 1.9s var(--ease) var(--d) both; }
 @keyframes fall { from { transform: translateY(0) rotate(0); opacity: 1; } to { transform: translateY(70vh) rotate(var(--r)); opacity: 0; } }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; margin-top: 8px; }
+.stats .stat { animation: e-card 460ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(820ms + var(--i) * 140ms); }
+@keyframes e-card { from { opacity: 0; transform: translateY(18px) scale(0.96); } }
 .stat { border: 2px solid var(--c); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; background: var(--card); }
 .stat small { background: var(--c); color: #fff; font-size: calc(12px * var(--k)); font-weight: 900; text-transform: uppercase; padding: 4px 0; letter-spacing: 0.5px; }
 .stat b { display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 10px 0; color: var(--c); font-size: calc(18px * var(--k)); }
@@ -391,7 +434,7 @@ function gotAdvice(a: string) {
 .review { width: 100%; text-align: left; border: 2px solid var(--border); border-radius: 16px; padding: 10px 14px; font-size: calc(15px * var(--k)); background: var(--card); }
 .review summary { cursor: pointer; color: var(--brand); font-weight: 900; }
 .review li { margin: 8px 0; font-weight: 600; }
-.end-actions { width: 100%; display: flex; flex-direction: column; gap: 12px; margin-top: auto; }
+.end-actions { width: 100%; display: flex; flex-direction: column; gap: 12px; margin-top: auto; animation: e-up 380ms cubic-bezier(0.22, 1, 0.36, 1) 1400ms both; }
 
 .modal { position: fixed; inset: 0; background: rgba(11, 34, 38, 0.55); display: flex; align-items: flex-end; z-index: 10; }
 .modal .sheet { width: 100%; max-width: 640px; margin: 0 auto; background: var(--card); border-radius: 24px 24px 0 0; padding: 20px 16px max(20px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
@@ -406,15 +449,17 @@ function gotAdvice(a: string) {
 /* Vỡ màn hình */
 .shatter { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; animation: dim 1.5s ease-in forwards; }
 @keyframes dim { 0%, 30% { background: transparent; } 100% { background: rgba(5, 15, 18, 0.85); } }
+.shatter-out-leave-active { transition: opacity 480ms cubic-bezier(0.22, 1, 0.36, 1); }
+.shatter-out-leave-to { opacity: 0; }
 .shatter svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .crack { stroke: rgba(255, 255, 255, 0.95); stroke-width: 0.35; stroke-dasharray: 80; stroke-dashoffset: 80; animation: crack 260ms ease-out forwards, fade 300ms 700ms forwards; }
 @keyframes crack { to { stroke-dashoffset: 0; } }
 @keyframes fade { to { opacity: 0; } }
-.shard { fill: rgba(220, 240, 245, 0.18); stroke: rgba(255, 255, 255, 0.6); stroke-width: 0.15; transform-box: fill-box; transform-origin: center; animation: fall 900ms cubic-bezier(0.55, 0, 0.9, 0.4) forwards; animation-delay: calc(450ms + var(--d)); }
-@keyframes fall { to { transform: translate(var(--dx), 120vh) rotate(var(--r)); opacity: 0.4; } }
+.shard { fill: rgba(220, 240, 245, 0.18); stroke: rgba(255, 255, 255, 0.6); stroke-width: 0.15; transform-box: fill-box; transform-origin: center; animation: shard-fall 900ms cubic-bezier(0.55, 0, 0.9, 0.4) forwards; animation-delay: calc(450ms + var(--d)); }
+@keyframes shard-fall { to { transform: translate(var(--dx), 120vh) rotate(var(--r)); opacity: 0.4; } }
 .player:has(.shatter) .bar, .player:has(.shatter) .body, .player:has(.shatter) .foot { animation: quake 400ms ease-out; }
 @keyframes quake { 15% { transform: translate(-8px, 4px); } 35% { transform: translate(7px, -5px); } 55% { transform: translate(-5px, 3px); } 75% { transform: translate(3px, -2px); } }
-.lose-vet { position: relative; animation: rise 500ms var(--spring) 800ms both; }
+.lose-vet { position: relative; animation: e-rise 620ms cubic-bezier(0.22, 1, 0.36, 1) 700ms both; }
 
 /* Màn lửa streak */
 .streak { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 30px 18px max(24px, env(safe-area-inset-bottom)); text-align: center; }

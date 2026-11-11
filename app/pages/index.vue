@@ -38,8 +38,11 @@ function cheer(text?: string) {
   const tips = CHAPTERS[activeChapter.value - 1]!.tips
   vetTalk.value = text ?? tips[Math.floor(Math.random() * tips.length)]!
   vetMood.value = 'wave'
-  setTimeout(() => { vetMood.value = null; vetTalk.value = '' }, 3200)
+  play('chirp')
+  clearTimeout(cheerTimer) // chạm liên tục: giữ vẫy, không giật về tư thế nghỉ giữa chừng
+  cheerTimer = setTimeout(() => { vetMood.value = null; vetTalk.value = '' }, 3200)
 }
+let cheerTimer: ReturnType<typeof setTimeout> | undefined
 
 const sections = ref<HTMLElement[]>([])
 onMounted(() => {
@@ -105,7 +108,7 @@ const nodeLabel = (n: (typeof flat)[number]) => n.type === 'trum' ? 'Ải trùm 
           </Transition>
           <button v-if="c.n === activeChapter && vetAt[c.n - 1] === i" class="mascot" :class="side(i)" aria-label="Vẹt Ớt" @click.stop="cheer()">
             <Transition name="bubble"><span v-if="vetTalk" class="say">{{ vetTalk }}</span></Transition>
-            <Vet :size="104" :mood="vetMood ?? restMood(i)" />
+            <Vet :size="104" :mood="vetMood ?? restMood(i)" no-tap />
           </button>
           <PathScene v-else-if="i % 2 === 0" class="deco" :class="side(i)" :name="DECO[c.n - 1]![i / 2]!" :size="100" />
         </div>
@@ -183,7 +186,8 @@ const nodeLabel = (n: (typeof flat)[number]) => n.type === 'trum' ? 'Ải trùm 
 .pop-card-leave-active { transition: transform 140ms var(--ease), opacity 120ms; transform-origin: top center; }
 .pop-card-enter-from, .pop-card-leave-to { opacity: 0; transform: scale(0.94) translateY(-8px); }
 
-.mascot { position: absolute; top: -18px; z-index: 1; border: 0; background: none; padding: 0; cursor: pointer; }
+.mascot { position: absolute; top: -18px; z-index: 1; border: 0; background: none; padding: 0; cursor: pointer; outline: none; border-radius: 20px; }
+.mascot:focus-visible { box-shadow: 0 0 0 3px var(--brand); }
 .mascot.r { left: calc(100% + 30px); } .mascot.l { right: calc(100% + 30px); }
 .deco { position: absolute; top: -14px; animation: rise 500ms var(--ease) both; animation-delay: calc(var(--i) * 80ms + 200ms); }
 .deco.r { left: calc(100% + 36px); } .deco.l { right: calc(100% + 36px); }
