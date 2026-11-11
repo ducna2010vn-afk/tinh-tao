@@ -94,14 +94,14 @@ Không có thanh đo, không sơ đồ nhánh, không đếm kết thúc đã m�
 
 | Mã | Tình huống | Nhân vật | Chương |
 |---|---|---|---|
-| Q5.1 | Shipper giả, hoàn tiền qua mã QR | anh Nam | 1 Ở nhà |
-| Q1.1 | "Công an" báo liên quan rửa tiền | ông Bình | 2 Ngân hàng |
+| Q5.1 | Shipper giả, hoàn tiền qua mã QR | chị Hằng | 3 Mua sắm |
+| Q1.1 | "Công an" báo liên quan rửa tiền | ông Bình | 1 Ở nhà |
 | Q2.3 | Vay online, "phí sửa lỗi hồ sơ" | cô Lan | 2 Ngân hàng |
-| Q8.2 | "Hải quan" thu thuế quà tặng | ông Hùng | 3 Mua sắm |
+| Q8.2 | "Hải quan" thu thuế quà tặng | ông Hùng | 5 Mạng xã hội |
 | Q7.1 | "Cháu" xin 20 triệu qua Zalo | bà Tư, cháu Minh Nguyễn | 4 Gia đình |
-| Q9.3 | Cài file .apk, cấp quyền Trợ năng | chị Hoa | 5 Mạng xã hội |
-| Q3.3 | Việc nhẹ lương cao, làm nhiệm vụ | bạn Tuấn | 6 Kiếm tiền |
-| Q4.3 | Sàn vàng online | bà Mai | 6 Kiếm tiền |
+| Q9.3 | Cài file .apk, cấp quyền Trợ năng | bác Tư | 2 Ngân hàng |
+| Q3.3 | Việc nhẹ lương cao, làm nhiệm vụ | Hà, 16 tuổi | 6 Kiếm tiền |
+| Q4.3 | Sàn vàng online | người chơi vào vai cháu, bà nội hỏi ý kiến | 6 Kiếm tiền |
 
 Không sửa file docx.
 
@@ -134,7 +134,7 @@ Làm: thêm kiểm tra vào `check-data`, Qwen viết nháp theo lô, Claude duy
 | A. Email (xong) | API mã, 3 luồng, ô nhập mã, gỡ Google | Đăng ký, đăng nhập, quên mật khẩu chạy trên dev (mã in ở log); dán 6 số tự qua; build production qua |
 | B. Khung rẽ nhánh (xong) | Dùng lại `QCall.vue`, prop `before` cho PhoneScene, check-data, Q7.1 | Chơi Q7.1 tới kết thúc, bot chơi qua |
 | C. Trắc nghiệm (xong) | Viết lại 27 câu trong bộ đề và nút của 42 bước cuộc gọi, ải trùm | check-data sạch, bảng đối chiếu ở `docs/doi-chieu-cau-hoi.md` |
-| D. Bảy kịch bản còn lại | Nội dung, gắn vào bài | check-data sạch cho cả 8 |
+| D. Bảy kịch bản còn lại (xong) | Nội dung, gắn vào bài 3 | check-data sạch cho cả 8; id dạng `nhanh-Q1.1` để không trùng câu trắc nghiệm |
 | E. Nghiên cứu | `branch` trong phân tích, SPSS | File .sav có `acc_branch` |
 | F. Số điện thoại | Khi người dùng chọn dịch vụ | |
 

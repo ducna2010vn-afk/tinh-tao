@@ -74,6 +74,7 @@ const SC = JSON.parse(readFileSync(new URL('../app/data/scenarios.json', import.
 const words = wc
 for (const sc of SC) {
   assert.equal(sc.kind, 'branch', `${sc.id}: kind`)
+  assert.ok(!Q.some(q => q.id === sc.id), `${sc.id}: trùng mã câu trong bộ đề (lẫn dữ liệu nghiên cứu)`)
   const ends = new Set()
   const walk = (i, depth, seen) => {
     const st = sc.steps[i]

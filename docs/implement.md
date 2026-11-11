@@ -117,7 +117,11 @@ Kiểm tra: gọi `POST /api/auth/code` với `{"ident":"a@b.vn"}`, đọc mã b
 
 Cách viết một kịch bản: xem Q7.1 trong `scenarios.json`. Mỗi bước: `via` (`msg` hoặc `video`, bỏ trống là cuộc gọi thường), `sender`, `say`, 4 `choices` `{ t, good, to?, say?, fb, loss? }`. `fb` của lựa chọn trung tính là một dòng kể chuyện ngắn; `fb` của kết thúc là bài học (chỉ câu đầu hiện ngay sau khi chọn). Avatar `/avatars/nguoi-trong.png` là nhân vật chính (người chơi nhập vai), không dùng cho người gửi tin.
 
-## 5. Giai đoạn D: bảy kịch bản còn lại (làm sau giai đoạn C)
+## 5. Giai đoạn D: bảy kịch bản còn lại (đã xong)
+
+Đã viết đủ 8 kịch bản. Nguồn của 7 kịch bản mới ở `scripts/scenarios-src.mjs` (hàm gọn `c`, `go`, `msg`, `call`); sửa xong chạy `node scripts/scenarios-src.mjs` để ghi vào `app/data/scenarios.json`. Q7.1 sửa thẳng trong JSON. Chương lấy theo câu cùng mã trong bộ đề. Id có tiền tố `nhanh-` để không trùng câu trắc nghiệm. Số lạ trên màn gọi để tên `Di động` như iPhone.
+
+Ghi chú cũ (cách làm ban đầu):
 
 Mỗi kịch bản một lần giao Qwen (Q3.5, BATCH 1):
 

@@ -1,6 +1,6 @@
 [
   {
-    "id": "Q7.1",
+    "id": "nhanh-Q7.1",
     "kind": "branch",
     "chapter": 4,
     "cat": "Giả danh người thân",
@@ -8,47 +8,1059 @@
     "scam": true,
     "intro": "Bà Tư, 68 tuổi, ở Huế. Tin nhắn mới từ cháu nội.",
     "avatar": "/avatars/nguoi-trong.png",
-    "caller": { "name": "Minh Nguyễn", "num": "" },
+    "caller": {
+      "name": "Minh Nguyễn",
+      "num": ""
+    },
     "feedback": "Người thân xin tiền qua tài khoản mới thì luôn gọi lại số cũ hoặc hỏi bố mẹ cháu trước khi chuyển.",
     "steps": [
       {
-        "via": "msg", "channel": "Zalo", "sender": "Minh Nguyễn",
+        "via": "msg",
+        "channel": "Zalo",
+        "sender": "Minh Nguyễn",
         "say": "Bà ơi, cháu Minh đây. Điện thoại cháu hỏng nên cháu dùng nick mới. Bà cho cháu mượn 20 triệu đóng học phí, hôm nay hạn cuối rồi bà ạ.",
         "choices": [
-          { "t": "Chuyển ngay cho cháu", "good": false, "loss": 20000000, "fb": "Nick mới, xin tiền gấp: hai dấu hiệu quen thuộc của kẻ giả danh người thân." },
-          { "t": "Hỏi chuyện chỉ hai bà cháu biết", "good": null, "to": 1, "say": "Thế con mèo nhà mình tên gì hả cháu?", "fb": "Bà nhắn lại một câu hỏi." },
-          { "t": "Gọi vào số cũ của cháu", "good": true, "fb": "Minh nghe máy, vẫn đang ngồi học. Gọi lại số cũ là cách kiểm tra nhanh nhất." },
-          { "t": "Bảo cháu gọi video cho bà", "good": null, "to": 2, "say": "Cháu gọi video cho bà xem mặt nào.", "fb": "Một lúc sau, có cuộc gọi video đến." }
+          {
+            "t": "Chuyển ngay cho cháu",
+            "good": false,
+            "loss": 20000000,
+            "fb": "Nick mới, xin tiền gấp: hai dấu hiệu quen thuộc của kẻ giả danh người thân."
+          },
+          {
+            "t": "Hỏi chuyện chỉ hai bà cháu biết",
+            "good": null,
+            "to": 1,
+            "say": "Thế con mèo nhà mình tên gì hả cháu?",
+            "fb": "Bà nhắn lại một câu hỏi."
+          },
+          {
+            "t": "Gọi vào số cũ của cháu",
+            "good": true,
+            "fb": "Minh nghe máy, vẫn đang ngồi học. Gọi lại số cũ là cách kiểm tra nhanh nhất."
+          },
+          {
+            "t": "Bảo cháu gọi video cho bà",
+            "good": null,
+            "to": 2,
+            "say": "Cháu gọi video cho bà xem mặt nào.",
+            "fb": "Một lúc sau, có cuộc gọi video đến."
+          }
         ]
       },
       {
-        "via": "msg", "channel": "Zalo", "sender": "Minh Nguyễn",
+        "via": "msg",
+        "channel": "Zalo",
+        "sender": "Minh Nguyễn",
         "say": "Bà hỏi gì lạ thế, cháu đang vội lắm. Bà chuyển vào tài khoản TRAN VAN HAU giúp cháu, bạn cháu nhận hộ. Bà đừng nói với bố mẹ nhé.",
         "choices": [
-          { "t": "Chuyển vào tài khoản bạn cháu", "good": false, "loss": 20000000, "fb": "Né câu hỏi, tài khoản tên người lạ, dặn giữ kín: đủ cả ba dấu hiệu lừa đảo." },
-          { "t": "Gọi cho bố mẹ cháu hỏi lại", "good": true, "fb": "Bố mẹ Minh xác nhận cháu không xin tiền. Dặn giấu bố mẹ là dấu hiệu rõ nhất." },
-          { "t": "Nhắn rằng bà không có đủ tiền", "good": null, "to": 3, "say": "Bà không có đủ 20 triệu đâu cháu.", "fb": "Tin nhắn trả lời đến gần như ngay lập tức." },
-          { "t": "Bảo cháu gọi video cho bà", "good": null, "to": 2, "say": "Cháu gọi video cho bà xem mặt nào.", "fb": "Một lúc sau, có cuộc gọi video đến." }
+          {
+            "t": "Chuyển vào tài khoản bạn cháu",
+            "good": false,
+            "loss": 20000000,
+            "fb": "Né câu hỏi, tài khoản tên người lạ, dặn giữ kín: đủ cả ba dấu hiệu lừa đảo."
+          },
+          {
+            "t": "Gọi cho bố mẹ cháu hỏi lại",
+            "good": true,
+            "fb": "Bố mẹ Minh xác nhận cháu không xin tiền. Dặn giấu bố mẹ là dấu hiệu rõ nhất."
+          },
+          {
+            "t": "Nhắn rằng bà không có đủ tiền",
+            "good": null,
+            "to": 3,
+            "say": "Bà không có đủ 20 triệu đâu cháu.",
+            "fb": "Tin nhắn trả lời đến gần như ngay lập tức."
+          },
+          {
+            "t": "Bảo cháu gọi video cho bà",
+            "good": null,
+            "to": 2,
+            "say": "Cháu gọi video cho bà xem mặt nào.",
+            "fb": "Một lúc sau, có cuộc gọi video đến."
+          }
         ]
       },
       {
-        "via": "video", "sender": "Minh Nguyễn",
+        "via": "video",
+        "sender": "Minh Nguyễn",
         "say": "Bà ơi... cháu đây... mạng chỗ cháu yếu quá... bà chuyển giúp cháu nhé...",
         "choices": [
-          { "t": "Thấy mặt cháu rồi, chuyển tiền", "good": false, "loss": 20000000, "fb": "Video vài giây, hình mờ, tiếng lệch khẩu hình rồi báo mất sóng: dấu hiệu video giả mặt." },
-          { "t": "Tắt máy, gọi số cũ của cháu", "good": true, "fb": "Minh nghe máy ở số cũ. Video vừa rồi là hình giả, chỉ đủ dài để bà tin." },
-          { "t": "Hỏi sao hình mờ, tiếng không khớp", "good": null, "to": 3, "fb": "Cuộc gọi tắt. Tin nhắn mới đến." },
-          { "t": "Chuyển trước một nửa cho chắc", "good": false, "loss": 10000000, "fb": "Chuyển một nửa vẫn là mất tiền. Kẻ gian sẽ xin nốt phần còn lại." }
+          {
+            "t": "Thấy mặt cháu rồi, chuyển tiền",
+            "good": false,
+            "loss": 20000000,
+            "fb": "Video vài giây, hình mờ, tiếng lệch khẩu hình rồi báo mất sóng: dấu hiệu video giả mặt."
+          },
+          {
+            "t": "Tắt máy, gọi số cũ của cháu",
+            "good": true,
+            "fb": "Minh nghe máy ở số cũ. Video vừa rồi là hình giả, chỉ đủ dài để bà tin."
+          },
+          {
+            "t": "Hỏi sao hình mờ, tiếng không khớp",
+            "good": null,
+            "to": 3,
+            "fb": "Cuộc gọi tắt. Tin nhắn mới đến."
+          },
+          {
+            "t": "Chuyển trước một nửa cho chắc",
+            "good": false,
+            "loss": 10000000,
+            "fb": "Chuyển một nửa vẫn là mất tiền. Kẻ gian sẽ xin nốt phần còn lại."
+          }
         ]
       },
       {
-        "via": "msg", "channel": "Zalo", "sender": "Minh Nguyễn",
+        "via": "msg",
+        "channel": "Zalo",
+        "sender": "Minh Nguyễn",
         "say": "Bà chuyển trước 5 triệu cũng được, cháu xoay thêm. Nhanh giúp cháu nhé, cô giáo đang chờ.",
         "choices": [
-          { "t": "Chuyển 5 triệu cho cháu", "good": false, "loss": 5000000, "fb": "Hạ số tiền xuống để bà dễ chuyển là chiêu quen. Số tiền nhỏ vẫn mất trắng." },
-          { "t": "Gọi bố mẹ cháu kiểm tra", "good": true, "fb": "Bố mẹ Minh xác nhận cháu không xin tiền. Bà báo cho cả nhà để không ai bị lừa tiếp." },
-          { "t": "Chặn nick này, báo cho con", "good": true, "fb": "Chặn và báo cho người nhà là đúng. Nick giả sẽ tìm người khác để nhắn." },
-          { "t": "Sang nhà hàng xóm vay tiền", "good": false, "loss": 5000000, "fb": "Vay tiền để chuyển cho người chưa xác minh thì mất cả tiền lẫn nợ." }
+          {
+            "t": "Chuyển 5 triệu cho cháu",
+            "good": false,
+            "loss": 5000000,
+            "fb": "Hạ số tiền xuống để bà dễ chuyển là chiêu quen. Số tiền nhỏ vẫn mất trắng."
+          },
+          {
+            "t": "Gọi bố mẹ cháu kiểm tra",
+            "good": true,
+            "fb": "Bố mẹ Minh xác nhận cháu không xin tiền. Bà báo cho cả nhà để không ai bị lừa tiếp."
+          },
+          {
+            "t": "Chặn nick này, báo cho con",
+            "good": true,
+            "fb": "Chặn và báo cho người nhà là đúng. Nick giả sẽ tìm người khác để nhắn."
+          },
+          {
+            "t": "Sang nhà hàng xóm vay tiền",
+            "good": false,
+            "loss": 5000000,
+            "fb": "Vay tiền để chuyển cho người chưa xác minh thì mất cả tiền lẫn nợ."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nhanh-Q1.1",
+    "kind": "branch",
+    "chapter": 1,
+    "cat": "Giả danh cơ quan nhà nước",
+    "diff": 2,
+    "scam": true,
+    "intro": "Ông Bình, 68 tuổi. Điện thoại đổ chuông từ một số lạ.",
+    "avatar": "/avatars/nguoi-trong.png",
+    "caller": {
+      "name": "Di động",
+      "num": "0692 345 678"
+    },
+    "feedback": "Công an làm việc bằng giấy mời hoặc gặp trực tiếp, không nhận tiền qua điện thoại và không bắt giấu người nhà.",
+    "steps": [
+      {
+        "say": "Tôi là cán bộ công an quận. Tài khoản của ông liên quan đến một đường dây rửa tiền. Đây là bí mật điều tra, ông không được nói với ai.",
+        "choices": [
+          {
+            "t": "Trời ơi, tôi phải làm gì bây giờ?",
+            "good": null,
+            "to": 1,
+            "fb": "Giọng bên kia dịu lại, như đã chờ sẵn câu này."
+          },
+          {
+            "t": "Cúp máy, gọi ngay cho con trai.",
+            "good": true,
+            "fb": "Con ông xác nhận công an không làm việc qua điện thoại. Cúp máy là đúng."
+          },
+          {
+            "t": "Anh đọc số hiệu cán bộ đi.",
+            "good": null,
+            "to": 2,
+            "fb": "Người gọi đọc vanh vách một dãy số."
+          },
+          {
+            "t": "Tôi không làm gì sai cả!",
+            "good": null,
+            "to": 1,
+            "fb": "Người gọi gằn giọng, dọa bắt tạm giam."
+          }
+        ]
+      },
+      {
+        "say": "Ông phải chuyển 300 triệu vào tài khoản tạm giữ để chứng minh trong sạch. Điều tra xong sẽ hoàn lại. Ông làm ngay trong hôm nay.",
+        "choices": [
+          {
+            "t": "Ra ngân hàng chuyển ngay cho xong.",
+            "good": false,
+            "loss": 300000000,
+            "fb": "Không có tài khoản tạm giữ nào. Công an không nhận tiền qua điện thoại."
+          },
+          {
+            "t": "Hẹn lên trụ sở công an làm việc.",
+            "good": true,
+            "fb": "Người gọi lảng đi rồi cúp máy. Công an thật luôn mời lên trụ sở."
+          },
+          {
+            "t": "Chuyển trước một nửa được không anh?",
+            "good": false,
+            "loss": 150000000,
+            "fb": "Chuyển một nửa vẫn mất tiền, kẻ gian sẽ đòi nốt phần còn lại."
+          },
+          {
+            "t": "Xin anh gửi giấy triệu tập qua Zalo.",
+            "good": null,
+            "to": 3,
+            "fb": "Vài phút sau, một tin Zalo gửi đến."
+          }
+        ]
+      },
+      {
+        "say": "Số hiệu của tôi là 274-519. Ông cứ kiểm tra, nhưng phải giữ máy, không được cúp, không thì hồ sơ chuyển sang truy nã.",
+        "choices": [
+          {
+            "t": "Giữ máy, nghe theo hướng dẫn tiếp.",
+            "good": null,
+            "to": 1,
+            "fb": "Ông giữ máy. Người gọi chuyển sang chuyện tiền."
+          },
+          {
+            "t": "Cúp máy, tự gọi công an phường.",
+            "good": true,
+            "fb": "Công an phường xác nhận không có ai tên đó. Tự gọi số chính thức là cách kiểm tra đúng."
+          },
+          {
+            "t": "Ghi số hiệu lại rồi tin luôn.",
+            "good": null,
+            "to": 1,
+            "fb": "Số hiệu đọc trơn tru cũng có thể bịa ra. Người gọi chuyển sang chuyện tiền."
+          },
+          {
+            "t": "Đọc số căn cước để anh kiểm tra.",
+            "good": false,
+            "fb": "Số căn cước giúp kẻ gian làm giả hồ sơ, mở tài khoản đứng tên ông."
+          }
+        ]
+      },
+      {
+        "via": "msg",
+        "channel": "Zalo",
+        "sender": "Công an quận",
+        "say": "Giấy triệu tập số 125/QĐ-CA. Ông chuyển 300 triệu vào tài khoản NGUYEN VAN TUAN trước 17h. Không được báo cho người nhà.",
+        "choices": [
+          {
+            "t": "Chuyển 300 triệu theo giấy triệu tập.",
+            "good": false,
+            "loss": 300000000,
+            "fb": "Giấy tờ qua Zalo rất dễ làm giả. Không cơ quan nào thu tiền vào tài khoản cá nhân."
+          },
+          {
+            "t": "Mang giấy này lên công an phường hỏi.",
+            "good": true,
+            "fb": "Công an phường xác nhận giấy giả. Mang giấy tờ đến trụ sở là cách kiểm tra chắc chắn."
+          },
+          {
+            "t": "Gọi con trai, kể hết mọi chuyện.",
+            "good": true,
+            "fb": "Con ông giúp ông trình báo. Lời dặn giấu người nhà là dấu hiệu rõ nhất."
+          },
+          {
+            "t": "Nghe họ giải thích hợp lý rồi chuyển.",
+            "good": false,
+            "loss": 300000000,
+            "fb": "Tài khoản mang tên người lạ thì giải thích thế nào cũng là lừa."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nhanh-Q2.3",
+    "kind": "branch",
+    "chapter": 2,
+    "cat": "Giả mạo ngân hàng",
+    "diff": 2,
+    "scam": true,
+    "intro": "Cô Lan đang cần vay 50 triệu. Tin nhắn mới về hồ sơ vay.",
+    "avatar": "/avatars/nguoi-trong.png",
+    "caller": {
+      "name": "Hỗ trợ vay",
+      "num": ""
+    },
+    "feedback": "Bên cho vay thật không thu phí trước khi giải ngân và không xin ảnh chân dung cầm CCCD qua tin nhắn.",
+    "steps": [
+      {
+        "via": "msg",
+        "channel": "Zalo",
+        "sender": "Hỗ trợ Vay Tín Chấp",
+        "say": "Chào chị, hồ sơ vay 50 triệu của chị đã duyệt. Nhưng số CCCD chị điền bị sai một số, chị nộp 3 triệu phí sửa lỗi thì bên em giải ngân ngay ạ.",
+        "choices": [
+          {
+            "t": "Nộp 3 triệu cho kịp giải ngân.",
+            "good": false,
+            "loss": 3000000,
+            "fb": "Bên cho vay thật trừ phí vào khoản vay, không bắt nộp trước."
+          },
+          {
+            "t": "Hỏi sao phí không trừ vào tiền vay.",
+            "good": null,
+            "to": 1,
+            "say": "Sao phí không trừ luôn vào tiền vay hả em?",
+            "fb": "Tư vấn viên trả lời rất nhanh."
+          },
+          {
+            "t": "Gọi tổng đài ngân hàng để hỏi.",
+            "good": true,
+            "fb": "Ngân hàng không có hồ sơ nào của cô. Gọi số chính thức là cách kiểm tra đúng."
+          },
+          {
+            "t": "Gửi lại ảnh CCCD cho đúng số.",
+            "good": null,
+            "to": 2,
+            "say": "Chị gửi lại ảnh CCCD em xem nhé.",
+            "fb": "Bên kia gửi ngay một yêu cầu mới."
+          }
+        ]
+      },
+      {
+        "via": "msg",
+        "channel": "Zalo",
+        "sender": "Hỗ trợ Vay Tín Chấp",
+        "say": "Dạ quy định bên em phải nộp trước chị ạ. Hôm nay là hạn cuối, quá hạn hồ sơ bị hủy và chị bị ghi nợ xấu.",
+        "choices": [
+          {
+            "t": "Sợ nợ xấu, nộp luôn 3 triệu.",
+            "good": false,
+            "loss": 3000000,
+            "fb": "Dọa nợ xấu để ép nộp nhanh. Chưa vay thì không thể bị ghi nợ xấu."
+          },
+          {
+            "t": "Dừng lại, không nộp, chặn số này.",
+            "good": true,
+            "fb": "Đòi phí trước khi giải ngân là dấu hiệu lừa đảo vay tiền."
+          },
+          {
+            "t": "Xin nộp trước một nửa thôi.",
+            "good": false,
+            "loss": 1500000,
+            "fb": "Nộp một nửa thì bên kia sẽ bày thêm phí khác."
+          },
+          {
+            "t": "Xin hợp đồng vay có dấu đỏ.",
+            "good": null,
+            "to": 3,
+            "say": "Em gửi chị hợp đồng có dấu đỏ nhé.",
+            "fb": "Vài phút sau, một tấm ảnh hợp đồng hiện lên."
+          }
+        ]
+      },
+      {
+        "via": "msg",
+        "channel": "Zalo",
+        "sender": "Hỗ trợ Vay Tín Chấp",
+        "say": "Chị gửi thêm ảnh chân dung cầm CCCD giúp em để xác minh chính chủ nhé.",
+        "choices": [
+          {
+            "t": "Chụp ảnh cầm CCCD gửi ngay.",
+            "good": false,
+            "loss": 5000000,
+            "fb": "Bộ ảnh CCCD và chân dung đủ để kẻ gian vay tiền, mở tài khoản đứng tên cô."
+          },
+          {
+            "t": "Không gửi, hỏi thẳng ngân hàng.",
+            "good": true,
+            "fb": "Không gửi thêm giấy tờ là đúng. Ảnh CCCD đã gửi thì nên báo ngân hàng để đề phòng."
+          },
+          {
+            "t": "Gửi ảnh hơi mờ cho an toàn.",
+            "good": false,
+            "loss": 5000000,
+            "fb": "Ảnh mờ vẫn đủ để lợi dụng. Không gửi giấy tờ cho người lạ."
+          },
+          {
+            "t": "Hỏi văn phòng bên em ở đâu.",
+            "good": null,
+            "to": 1,
+            "say": "Bên em có văn phòng ở đâu?",
+            "fb": "Tư vấn viên lảng sang chuyện phí."
+          }
+        ]
+      },
+      {
+        "via": "msg",
+        "channel": "Zalo",
+        "sender": "Hỗ trợ Vay Tín Chấp",
+        "say": "Hợp đồng đây chị ạ, có dấu đỏ đầy đủ. Chị nộp phí là bên em giải ngân trong 5 phút.",
+        "choices": [
+          {
+            "t": "Có dấu đỏ rồi, nộp phí thôi.",
+            "good": false,
+            "loss": 3000000,
+            "fb": "Dấu đỏ trên ảnh làm giả rất dễ. Hợp đồng không thay được việc hỏi ngân hàng."
+          },
+          {
+            "t": "Mang hợp đồng ra ngân hàng hỏi.",
+            "good": true,
+            "fb": "Ngân hàng xác nhận hợp đồng giả. Kiểm tra trực tiếp là cách chắc nhất."
+          },
+          {
+            "t": "Nộp một ít, giữ lại phần còn lại.",
+            "good": false,
+            "loss": 1500000,
+            "fb": "Nộp ít hay nhiều đều mất, rồi sẽ có thêm phí khác."
+          },
+          {
+            "t": "Kể với chồng rồi báo công an.",
+            "good": true,
+            "fb": "Báo công an giúp ngăn kẻ gian lừa thêm người khác."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nhanh-Q9.3",
+    "kind": "branch",
+    "chapter": 2,
+    "cat": "Cài mã độc",
+    "diff": 2,
+    "scam": true,
+    "intro": "Bác Tư, 70 tuổi, vừa cài một ứng dụng theo lời người gọi.",
+    "avatar": "/avatars/nguoi-trong.png",
+    "caller": {
+      "name": "Di động",
+      "num": "0889 456 123"
+    },
+    "feedback": "Cơ quan nhà nước không gửi ứng dụng qua link và không bao giờ cần quyền Trợ năng. Lỡ cài thì tắt mạng và khóa tài khoản ngay.",
+    "steps": [
+      {
+        "say": "Bác cài xong ứng dụng Dịch Vụ Công rồi đúng không? Giờ bác bật quyền Trợ năng để hệ thống cập nhật hồ sơ thuế cho bác nhé.",
+        "choices": [
+          {
+            "t": "Bật quyền Trợ năng theo hướng dẫn họ.",
+            "good": null,
+            "to": 1,
+            "fb": "Màn hình điện thoại tự sáng, tự chuyển trang."
+          },
+          {
+            "t": "Cúp máy, gỡ ngay ứng dụng lạ.",
+            "good": true,
+            "fb": "Chưa cấp quyền thì gỡ app là kịp. Cơ quan nhà nước không gửi app qua link."
+          },
+          {
+            "t": "Hỏi sao phải bật quyền này.",
+            "good": null,
+            "to": 2,
+            "fb": "Người gọi giải thích một tràng thuật ngữ."
+          },
+          {
+            "t": "Nhờ cháu bật giúp quyền này.",
+            "good": null,
+            "to": 1,
+            "fb": "Cháu bật giúp. Màn hình bắt đầu tự thao tác."
+          }
+        ]
+      },
+      {
+        "say": "Bác để yên máy, đừng bấm gì, hệ thống đang chạy. Có tin nhắn mã số gửi về thì bác cứ để đấy.",
+        "choices": [
+          {
+            "t": "Để yên máy cho họ làm tiếp.",
+            "good": false,
+            "loss": 80000000,
+            "fb": "Quyền Trợ năng cho kẻ gian điều khiển máy, đọc OTP và chuyển tiền."
+          },
+          {
+            "t": "Tắt mạng, tắt nguồn điện thoại ngay.",
+            "good": true,
+            "fb": "Cắt kết nối là chặn kẻ gian điều khiển máy. Sau đó dùng máy khác gọi ngân hàng."
+          },
+          {
+            "t": "Gỡ app rồi dùng máy tiếp.",
+            "good": false,
+            "loss": 30000000,
+            "fb": "Gỡ app chưa đủ, kẻ gian có thể đã cài thêm. Phải tắt mạng và khóa tài khoản."
+          },
+          {
+            "t": "Mượn máy khác gọi ngân hàng khóa.",
+            "good": true,
+            "fb": "Khóa tài khoản sớm thì giữ được tiền. Sau đó mang máy đi kiểm tra."
+          }
+        ]
+      },
+      {
+        "say": "Đây là quy trình mới bác ạ, bật để hệ thống tự điền tờ khai. Không bật thì hồ sơ của bác bị phạt 5 triệu.",
+        "choices": [
+          {
+            "t": "Sợ bị phạt, bật quyền ngay đi.",
+            "good": null,
+            "to": 1,
+            "fb": "Màn hình điện thoại tự sáng, tự chuyển trang."
+          },
+          {
+            "t": "Cúp máy, gọi cho con hỏi.",
+            "good": true,
+            "fb": "Con bác bảo gỡ app ngay. Dọa phạt là cách ép làm nhanh."
+          },
+          {
+            "t": "Ra phường hỏi trực tiếp.",
+            "good": true,
+            "fb": "Cán bộ phường xác nhận không có quy trình nào như vậy."
+          },
+          {
+            "t": "Hỏi số điện thoại cơ quan.",
+            "good": null,
+            "to": 1,
+            "fb": "Người gọi đọc một số rồi giục mãi. Bác đành bật quyền."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nhanh-Q5.1",
+    "kind": "branch",
+    "chapter": 3,
+    "cat": "Mua bán trực tuyến",
+    "diff": 2,
+    "scam": true,
+    "intro": "Chị Hằng, 35 tuổi, đang ở cơ quan. Có cuộc gọi từ số lạ.",
+    "avatar": "/avatars/nguoi-trong.png",
+    "caller": {
+      "name": "Di động",
+      "num": "0912 678 345"
+    },
+    "feedback": "Chỉ trả tiền cho đơn có trong ứng dụng, khi đã nhận hàng. Muốn nhận tiền không bao giờ phải quét QR hay đọc OTP.",
+    "steps": [
+      {
+        "say": "Chị ơi, chị có đơn hàng 350 nghìn, em để ở chỗ bảo vệ rồi. Chị chuyển khoản giúp em vào số này nhé.",
+        "choices": [
+          {
+            "t": "Chuyển luôn, có 350 nghìn thôi.",
+            "good": null,
+            "to": 1,
+            "fb": "Ít phút sau, shipper gọi lại."
+          },
+          {
+            "t": "Mở app mua sắm kiểm tra đơn.",
+            "good": true,
+            "fb": "App không có đơn nào. Chỉ trả tiền cho đơn có trong app, khi đã nhận hàng."
+          },
+          {
+            "t": "Hỏi đơn hàng gồm những món gì.",
+            "good": null,
+            "to": 2,
+            "fb": "Shipper ngập ngừng rồi nói chung chung."
+          },
+          {
+            "t": "Nhờ bảo vệ trả hộ tiền.",
+            "good": false,
+            "loss": 350000,
+            "fb": "Trả cho món hàng chị chưa đặt là mất tiền."
+          }
+        ]
+      },
+      {
+        "say": "Chị ơi em xin lỗi, em lỡ thu chị hai lần. Em gửi mã QR qua Zalo, chị quét bằng app ngân hàng để em hoàn tiền nhé.",
+        "choices": [
+          {
+            "t": "Quét mã QR để nhận lại tiền.",
+            "good": false,
+            "loss": 20000000,
+            "fb": "Quét QR trong app ngân hàng là tạo lệnh chuyển tiền đi, không phải nhận về."
+          },
+          {
+            "t": "Đưa số tài khoản để em chuyển.",
+            "good": true,
+            "fb": "Muốn nhận tiền chỉ cần số tài khoản. Không bao giờ phải quét QR hay đọc OTP."
+          },
+          {
+            "t": "Đọc mã OTP để em hoàn.",
+            "good": false,
+            "loss": 20000000,
+            "fb": "OTP là chìa khóa của giao dịch. Ai xin OTP cũng là lừa đảo."
+          },
+          {
+            "t": "Mở Zalo xem mã QR em gửi.",
+            "good": null,
+            "to": 3,
+            "fb": "Tin Zalo hiện lên."
+          }
+        ]
+      },
+      {
+        "say": "Dạ... đồ gia dụng ạ. Chị chuyển nhanh giúp em, em còn đi giao đơn khác.",
+        "choices": [
+          {
+            "t": "Thôi chuyển cho xong việc.",
+            "good": null,
+            "to": 1,
+            "fb": "Ít phút sau, shipper gọi lại."
+          },
+          {
+            "t": "Không chuyển, xem lại app trước.",
+            "good": true,
+            "fb": "App không có đơn nào. Không nhớ đã đặt thì không trả tiền."
+          },
+          {
+            "t": "Bảo em để đó, tối nhận.",
+            "good": true,
+            "fb": "Nhận hàng, kiểm tra rồi mới trả tiền là an toàn."
+          },
+          {
+            "t": "Chuyển một nửa giữ chỗ.",
+            "good": false,
+            "loss": 175000,
+            "fb": "Không có chuyện giữ chỗ cho món hàng mình chưa đặt."
+          }
+        ]
+      },
+      {
+        "via": "msg",
+        "channel": "Zalo",
+        "sender": "Shipper Giao Nhanh",
+        "say": "Chị quét mã này trong app ngân hàng, nhập 350.000đ rồi nhập OTP giúp em nhé. Nếu báo lỗi thì chị quét lại.",
+        "choices": [
+          {
+            "t": "Quét mã và nhập OTP.",
+            "good": false,
+            "loss": 20000000,
+            "fb": "Quét QR và nhập OTP là tự chuyển tiền cho kẻ gian."
+          },
+          {
+            "t": "Không quét, chặn số này.",
+            "good": true,
+            "fb": "Đúng. Muốn hoàn tiền thì chỉ cần số tài khoản của chị."
+          },
+          {
+            "t": "Quét thử một lần xem có sao không.",
+            "good": false,
+            "loss": 20000000,
+            "fb": "Một lần quét là một lệnh chuyển tiền. \"Báo lỗi\" là cớ để bắt quét tiếp."
+          },
+          {
+            "t": "Báo ngân hàng số tài khoản này.",
+            "good": true,
+            "fb": "Báo ngân hàng giúp chặn tài khoản nhận tiền của kẻ gian."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nhanh-Q8.2",
+    "kind": "branch",
+    "chapter": 5,
+    "cat": "Lừa đảo tình cảm",
+    "diff": 2,
+    "scam": true,
+    "intro": "Ông Hùng, 66 tuổi. Tin nhắn mới từ người bạn quen qua mạng.",
+    "avatar": "/avatars/nguoi-trong.png",
+    "caller": {
+      "name": "Di động",
+      "num": "0283 456 789"
+    },
+    "feedback": "Hải quan không thu thuế vào tài khoản cá nhân. Người chưa từng gặp mà gửi quà lớn rồi đòi phí là kịch bản lừa tình cảm.",
+    "steps": [
+      {
+        "via": "msg",
+        "channel": "Zalo",
+        "sender": "Emily Tran",
+        "say": "Anh Hùng ơi, em gửi anh món quà 5.000 USD rồi đó. Hải quan sẽ gọi anh, anh nộp giúp em ít thuế nhé. Em thương anh nhiều.",
+        "choices": [
+          {
+            "t": "Cảm ơn em, anh chờ hải quan gọi.",
+            "good": null,
+            "to": 1,
+            "fb": "Hôm sau, có cuộc gọi tự xưng hải quan."
+          },
+          {
+            "t": "Hỏi sao chưa gặp đã gửi quà.",
+            "good": null,
+            "to": 2,
+            "say": "Mình chưa gặp nhau, sao em gửi quà lớn vậy?",
+            "fb": "Cô trả lời ngay, giọng đầy tình cảm."
+          },
+          {
+            "t": "Kể với con cháu chuyện này.",
+            "good": true,
+            "fb": "Con ông nhận ra kịch bản quen: quà lớn từ người chưa gặp, rồi đòi thuế."
+          },
+          {
+            "t": "Chặn tài khoản, không nhắn nữa.",
+            "good": true,
+            "fb": "Chặn sớm là cách tốt nhất trước khi bị đòi tiền."
+          }
+        ]
+      },
+      {
+        "say": "Bưu kiện của ông có ngoại tệ và trang sức, phải nộp 15 triệu thuế vào tài khoản cán bộ phụ trách trong hôm nay, nếu không sẽ bị phạt.",
+        "choices": [
+          {
+            "t": "Nộp 15 triệu thuế cho nhận quà.",
+            "good": false,
+            "loss": 15000000,
+            "fb": "Hải quan không thu thuế vào tài khoản cá nhân. Nộp rồi sẽ có thêm phí khác."
+          },
+          {
+            "t": "Cúp máy, tự gọi số hải quan.",
+            "good": true,
+            "fb": "Hải quan xác nhận không có bưu kiện nào. Tự gọi số chính thức là đúng."
+          },
+          {
+            "t": "Vay tạm người quen để nộp.",
+            "good": false,
+            "loss": 15000000,
+            "fb": "Vay để nộp thì mất cả tiền lẫn nợ."
+          },
+          {
+            "t": "Xin gửi giấy tờ qua Zalo.",
+            "good": null,
+            "to": 3,
+            "fb": "Một tin Zalo gửi đến ngay."
+          }
+        ]
+      },
+      {
+        "via": "msg",
+        "channel": "Zalo",
+        "sender": "Emily Tran",
+        "say": "Vì em tin anh là người tốt. Anh nộp thuế giúp em, quà về anh bán đi cũng được gấp mấy lần.",
+        "choices": [
+          {
+            "t": "Nghe cũng hợp lý, chờ hải quan.",
+            "good": null,
+            "to": 1,
+            "fb": "Hôm sau, có cuộc gọi tự xưng hải quan."
+          },
+          {
+            "t": "Đề nghị gọi video gặp mặt.",
+            "good": true,
+            "fb": "Cô viện đủ cớ để không gọi. Né gặp mặt là dấu hiệu rõ."
+          },
+          {
+            "t": "Kể con cháu, chặn tài khoản.",
+            "good": true,
+            "fb": "Con cháu giúp ông nhìn ra kịch bản. Chặn sớm là đúng."
+          },
+          {
+            "t": "Gửi trước tiền thuế cho em.",
+            "good": false,
+            "loss": 15000000,
+            "fb": "Người yêu qua mạng đòi tiền là dấu hiệu lừa đảo rõ nhất."
+          }
+        ]
+      },
+      {
+        "via": "msg",
+        "channel": "Zalo",
+        "sender": "Hải quan sân bay",
+        "say": "Giấy báo thuế số 0921/HQ. Ông chuyển 15.000.000đ vào tài khoản LE VAN BINH trước 16h.",
+        "choices": [
+          {
+            "t": "Giấy có số hiệu, chuyển luôn.",
+            "good": false,
+            "loss": 15000000,
+            "fb": "Giấy tờ qua Zalo làm giả rất dễ. Tài khoản cá nhân là dấu hiệu lừa."
+          },
+          {
+            "t": "Ra bưu điện hỏi trực tiếp.",
+            "good": true,
+            "fb": "Bưu điện xác nhận không có bưu kiện nào gửi ông."
+          },
+          {
+            "t": "Gọi đường dây nóng hải quan.",
+            "good": true,
+            "fb": "Hải quan xác nhận không thu thuế qua tài khoản cá nhân."
+          },
+          {
+            "t": "Chuyển một nửa, nhận quà rồi nộp tiếp.",
+            "good": false,
+            "loss": 7500000,
+            "fb": "Không có quà nào cả. Nộp bao nhiêu cũng mất."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nhanh-Q3.3",
+    "kind": "branch",
+    "chapter": 6,
+    "cat": "Tuyển dụng, việc làm",
+    "diff": 2,
+    "scam": true,
+    "intro": "Hà, 16 tuổi. Vừa nhận 100 nghìn tiền làm nhiệm vụ like video.",
+    "avatar": "/avatars/nguoi-trong.png",
+    "caller": {
+      "name": "Chị Linh",
+      "num": ""
+    },
+    "feedback": "Việc thật không bắt nạp tiền. Khoản thưởng nhỏ lúc đầu là mồi để nạp khoản lớn, rồi bị báo \"thao tác sai\" để không cho rút.",
+    "steps": [
+      {
+        "via": "msg",
+        "channel": "Zalo",
+        "sender": "Chị Linh tuyển CTV",
+        "say": "Em làm tốt lắm! Giờ có đơn combo hoa hồng 30%: em nạp 2 triệu, xong nhiệm vụ nhận về 2,6 triệu nhé.",
+        "choices": [
+          {
+            "t": "Nạp 2 triệu, lãi những 600 nghìn.",
+            "good": false,
+            "loss": 2000000,
+            "fb": "Từ lúc phải nạp tiền, mọi khoản nạp gần như không rút lại được."
+          },
+          {
+            "t": "Hỏi sao làm việc lại phải nạp tiền.",
+            "good": null,
+            "to": 1,
+            "say": "Sao làm việc mà lại phải nạp tiền ạ?",
+            "fb": "Chị Linh trả lời ngay."
+          },
+          {
+            "t": "Dừng lại, kể với bố mẹ.",
+            "good": true,
+            "fb": "Việc thật không bắt nạp tiền. Kể với người lớn là đúng."
+          },
+          {
+            "t": "Nạp thử 200 nghìn trước.",
+            "good": null,
+            "to": 2,
+            "fb": "Mấy phút sau, 260 nghìn về tài khoản."
+          }
+        ]
+      },
+      {
+        "via": "msg",
+        "channel": "Zalo",
+        "sender": "Chị Linh tuyển CTV",
+        "say": "Đây là quy định chống gian lận em ạ. Cả nhóm ai cũng nạp, em xem ảnh rút tiền của mọi người đây.",
+        "choices": [
+          {
+            "t": "Mọi người làm được thì mình cũng nạp.",
+            "good": false,
+            "loss": 2000000,
+            "fb": "Ảnh rút tiền và thành viên khen thường là tài khoản ảo."
+          },
+          {
+            "t": "Thoát nhóm, chụp tin nhắn, kể bố mẹ.",
+            "good": true,
+            "fb": "Giữ bằng chứng và kể với người lớn là cách xử lý đúng."
+          },
+          {
+            "t": "Hỏi bạn trong nhóm cho chắc.",
+            "good": false,
+            "loss": 2000000,
+            "fb": "Người trong nhóm thường là người của kẻ gian. Hà vẫn bị dụ nạp."
+          },
+          {
+            "t": "Nạp thử 200 nghìn trước.",
+            "good": null,
+            "to": 2,
+            "fb": "Mấy phút sau, 260 nghìn về tài khoản."
+          }
+        ]
+      },
+      {
+        "via": "msg",
+        "channel": "Zalo",
+        "sender": "Chị Linh tuyển CTV",
+        "say": "Thấy chưa, uy tín mà! Giờ em vào đơn combo 5 triệu, hoa hồng 40% nhé. Làm sai thao tác là bị khóa tiền đấy.",
+        "choices": [
+          {
+            "t": "Nạp 5 triệu theo hướng dẫn chị.",
+            "good": null,
+            "to": 3,
+            "fb": "Hà nạp xong. Màn hình báo lỗi thao tác."
+          },
+          {
+            "t": "Dừng ở đây, kể với bố mẹ.",
+            "good": true,
+            "fb": "Được trả lần đầu là mồi nhử. Dừng lúc này là kịp."
+          },
+          {
+            "t": "Rủ bạn cùng nạp chia rủi ro.",
+            "good": false,
+            "loss": 5000000,
+            "fb": "Rủ bạn chỉ kéo thêm người thành nạn nhân."
+          },
+          {
+            "t": "Mượn tiền bố mẹ để nạp.",
+            "good": false,
+            "loss": 5000000,
+            "fb": "Khoản lớn sẽ bị giữ lại với lý do thao tác sai."
+          }
+        ]
+      },
+      {
+        "via": "msg",
+        "channel": "Zalo",
+        "sender": "Chị Linh tuyển CTV",
+        "say": "Em thao tác sai rồi, tiền đang bị treo. Em nạp thêm 5 triệu để mở khóa thì rút được cả gốc lẫn lãi.",
+        "choices": [
+          {
+            "t": "Nạp thêm 5 triệu để mở khóa.",
+            "good": false,
+            "loss": 10000000,
+            "fb": "Mở khóa là cớ để nạp tiếp. Nạp bao nhiêu cũng không rút được."
+          },
+          {
+            "t": "Dừng nạp, kể với bố mẹ ngay.",
+            "good": true,
+            "fb": "Dừng ngay để không mất thêm. Bố mẹ giúp em trình báo."
+          },
+          {
+            "t": "Năn nỉ chị cho rút tiền.",
+            "good": false,
+            "loss": 5000000,
+            "fb": "Năn nỉ không lấy lại được tiền, chỉ kéo dài thời gian."
+          },
+          {
+            "t": "Vay bạn bè nạp cho đủ.",
+            "good": false,
+            "loss": 10000000,
+            "fb": "Vay để nạp thì mất tiền và mắc nợ bạn bè."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nhanh-Q4.3",
+    "kind": "branch",
+    "chapter": 6,
+    "cat": "Đầu tư, làm giàu nhanh",
+    "diff": 2,
+    "scam": true,
+    "intro": "Bạn, 17 tuổi. Bà nội nhắn hỏi ý kiến.",
+    "avatar": "/avatars/nguoi-trong.png",
+    "caller": {
+      "name": "Bà nội",
+      "num": ""
+    },
+    "feedback": "Lãi cao bất thường, sàn không giấy phép, app tải qua link và lời khen trong nhóm kín là dấu hiệu sàn lừa đảo. Cho rút ít lúc đầu là để lấy niềm tin.",
+    "steps": [
+      {
+        "via": "msg",
+        "channel": "Zalo",
+        "sender": "Bà nội",
+        "say": "Cháu ơi, cô bạn bà giới thiệu sàn đầu tư vàng online, lãi 5% mỗi tuần. Bà định bỏ vào 100 triệu, cháu thấy sao?",
+        "choices": [
+          {
+            "t": "Bà cứ đầu tư, lãi cao mà.",
+            "good": false,
+            "loss": 100000000,
+            "fb": "Lãi 5% mỗi tuần là hơn 250% một năm, không kênh đầu tư thật nào có."
+          },
+          {
+            "t": "Bảo bà gửi tên sàn để kiểm tra.",
+            "good": null,
+            "to": 1,
+            "say": "Bà gửi cháu tên sàn để cháu xem nhé.",
+            "fb": "Bà gửi ngay."
+          },
+          {
+            "t": "Bảo bà nạp thử ít xem sao.",
+            "good": null,
+            "to": 2,
+            "say": "Bà nạp thử ít thôi xem rút được không.",
+            "fb": "Một tuần sau, bà nhắn lại."
+          },
+          {
+            "t": "Nói lãi 5% mỗi tuần là lừa.",
+            "good": true,
+            "fb": "Lãi cao bất thường là dấu hiệu đầu tiên. Bà nghe cháu, dừng lại."
+          }
+        ]
+      },
+      {
+        "via": "msg",
+        "channel": "Zalo",
+        "sender": "Bà nội",
+        "say": "Sàn tên VangViet Gold, có app riêng tải qua link, nhóm Zalo 500 người ai cũng khen.",
+        "choices": [
+          {
+            "t": "Tra giấy phép, thấy không có.",
+            "good": true,
+            "fb": "Sàn không giấy phép, app không có trên kho chính thức. Bà dừng lại."
+          },
+          {
+            "t": "Nhiều người khen chắc là uy tín.",
+            "good": false,
+            "loss": 100000000,
+            "fb": "Lời khen trong nhóm kín có thể đến từ tài khoản ảo."
+          },
+          {
+            "t": "Vào nhóm đọc bình luận cho chắc.",
+            "good": null,
+            "to": 3,
+            "fb": "Nhóm toàn lời khen và ảnh chuyển khoản."
+          },
+          {
+            "t": "Để bà tự quyết, cháu không rõ.",
+            "good": false,
+            "loss": 100000000,
+            "fb": "Người lớn tuổi cần người cùng kiểm tra. Bà nạp và mất tiền."
+          }
+        ]
+      },
+      {
+        "via": "msg",
+        "channel": "Zalo",
+        "sender": "Bà nội",
+        "say": "Bà nạp 5 triệu, tuần sau rút được 5,25 triệu thật cháu ạ! Giờ bà nạp 100 triệu luôn nhé.",
+        "choices": [
+          {
+            "t": "Rút được thật thì bà nạp thêm.",
+            "good": false,
+            "loss": 100000000,
+            "fb": "Sàn lừa thường cho rút khoản nhỏ để lấy niềm tin, rồi ôm khoản lớn."
+          },
+          {
+            "t": "Rút được ít chưa chứng minh gì.",
+            "good": true,
+            "fb": "Đúng. Cho rút ít lúc đầu là mồi để bà nạp khoản lớn."
+          },
+          {
+            "t": "Bảo bà nạp thêm vừa phải thôi.",
+            "good": false,
+            "loss": 30000000,
+            "fb": "Nạp ít hay nhiều đều có thể mất trắng."
+          },
+          {
+            "t": "Tra giấy phép của sàn trước.",
+            "good": null,
+            "to": 1,
+            "fb": "Cháu tìm tên sàn trên mạng."
+          }
+        ]
+      },
+      {
+        "via": "msg",
+        "channel": "Zalo",
+        "sender": "Bà nội",
+        "say": "Nhóm ai cũng khen, có cả ảnh rút tiền trăm triệu. Cô bạn bà cũng lãi lắm rồi.",
+        "choices": [
+          {
+            "t": "Thấy nhiều người lãi, bà cứ nạp.",
+            "good": false,
+            "loss": 100000000,
+            "fb": "Ảnh rút tiền làm giả rất dễ. Người quen cũng có thể đang bị lừa."
+          },
+          {
+            "t": "Bình luận khen có thể là ảo.",
+            "good": true,
+            "fb": "Đúng. Cháu cùng bà tra giấy phép và thấy sàn không có."
+          },
+          {
+            "t": "Gọi bố mẹ cùng nói với bà.",
+            "good": true,
+            "fb": "Cả nhà cùng giải thích, bà dừng lại kịp."
+          },
+          {
+            "t": "Nạp ít thôi, theo dõi thêm.",
+            "good": false,
+            "loss": 10000000,
+            "fb": "Nạp thử vẫn mất tiền, và dễ bị dụ nạp tiếp."
+          }
         ]
       }
     ]
