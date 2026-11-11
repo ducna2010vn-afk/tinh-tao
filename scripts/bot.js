@@ -22,7 +22,7 @@ window.__bot = async function bot({ maxSteps = 400, wait = 260, god = false } = 
     if (god) { const s = $('.player')?.__vueParentComponent?.setupState; if (s && !s.fb && !s.over && s.item) { s.onAnswer({ correct: true, detail: { bot: true } }); continue } }
     if ($('.streak')) { btn('tiếp tục')?.click(); continue }
     const h1 = $('.result h1, h1.pop, .end h1'), bestline = $('.bestline') // .end: màn kết mini game
-    if ((h1 && !$('.foot')) || bestline) return { end: (h1?.textContent || bestline?.textContent || '').trim(), steps: step, errors: [...errors] }
+    if ((h1 && !$('.player .foot')) || bestline) return { end: (h1?.textContent || bestline?.textContent || '').trim(), steps: step, errors: [...errors] }
     // trạng thái để phát hiện kẹt
     const sig = location.pathname + ($('.body')?.textContent.slice(0, 80) ?? '') + ($('.fb')?.textContent ?? '') + ($('.timer b')?.textContent ?? '')
     same = sig === last ? same + 1 : 0; last = sig

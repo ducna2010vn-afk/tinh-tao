@@ -14,6 +14,8 @@ type State = {
   events: any[]
   sent: number // số sự kiện đầu danh sách đã gửi lên máy chủ
   player: string
+  boost?: { until: number } // nhân đôi điểm tới thời điểm này (ms)
+  boostDay?: string // ngày đã nhận lượt thưởng chắc chắn (bài tốt đầu tiên trong ngày)
 }
 
 const KEY = 'tinhtao:v1'
@@ -49,6 +51,11 @@ async function flush() {
   if (s.profile?.consent && s.sent < s.events.length) flush()
 }
 
+// Đồng hồ chung (1 giây) cho bộ đếm ngược nhân đôi điểm.
+const now = ref(Date.now())
+if (import.meta.client) setInterval(() => (now.value = Date.now()), 1000)
+export const BOOST_MS = 10 * 60_000
+
 export function useStore() {
   const s = state.value
   // Chuỗi ngày: tính khi kết thúc một bài/lượt (thắng hay thua); bỏ một ngày thì về 1.
@@ -74,5 +81,16 @@ export function useStore() {
     const y = new Date(Date.now() - 864e5).toLocaleDateString('sv')
     return state.value.lastDay === today() || state.value.lastDay === y ? state.value.streak : 0
   })
-  return { state, finish, log, flush, streakNow }
+  // Nhân đôi điểm: còn bao nhiêu ms; đang chạy thì mọi KN/điểm nhận được ×2.
+  const boostLeft = computed(() => Math.max(0, (state.value.boost?.until ?? 0) - now.value))
+  // Thưởng sau một bài tốt: chắc chắn với bài tốt đầu tiên trong ngày, sau đó thỉnh thoảng (20%). Đang có thưởng thì không cộng dồn.
+  function maybeBoost(good: boolean): boolean {
+    if (!good || boostLeft.value > 0) return false
+    const d = today(), first = s.boostDay !== d
+    if (!first && Math.random() >= 0.2) return false
+    s.boost = { until: Date.now() + BOOST_MS }
+    s.boostDay = d
+    return true
+  }
+  return { state, finish, log, flush, streakNow, boostLeft, maybeBoost }
 }

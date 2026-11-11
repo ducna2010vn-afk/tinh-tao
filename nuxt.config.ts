@@ -6,7 +6,8 @@ export default defineNuxtConfig({
   ssr: false,
   css: ['~/assets/main.css'],
   // Đặt qua biến môi trường NUXT_ADMIN_PASSWORD và NUXT_SESSION_PASSWORD (ít nhất 32 ký tự), xem .env.example.
-  runtimeConfig: { adminPassword: '', sessionPassword: '' },
+  // NUXT_GEMINI_API_KEY (chỉ máy chủ, không lộ ra trình duyệt); NUXT_PUBLIC_GOOGLE_CLIENT_ID cho nút đăng nhập Google.
+  runtimeConfig: { adminPassword: '', sessionPassword: '', geminiApiKey: '', geminiModel: 'gemini-flash-latest', public: { googleClientId: '' } },
   app: {
     head: {
       htmlAttrs: { lang: 'vi' },

@@ -37,6 +37,13 @@ npm run check      # kiểm tra dữ liệu câu hỏi và khuôn sinh ngẫu nh
 - `/hoi#...`: trang người thân mở từ link "Gọi người thân" trong bài.
 - `/admin`: tổng quan, đường cong học, so sánh nhóm (H, F, d′, c), phân tích câu (độ khó p, độ phân biệt), người chơi; xuất 4 bộ dữ liệu dạng CSV hoặc SPSS `.sav` (mở thẳng bằng SPSS 27, đã có nhãn tiếng Việt, nhãn giá trị, thang đo).
 
+## Tài khoản, thưởng, chatbot
+
+- **Tài khoản** (thẻ ở trang Hồ sơ): tên đăng nhập + mật khẩu (băm scrypt), hoặc Google (cần `NUXT_PUBLIC_GOOGLE_CLIENT_ID`). Đã đăng nhập: bài mở dần theo thứ tự, tiến độ lưu trên máy chủ và gộp giữa các máy. Không đăng nhập: mọi bài mở sẵn, rương mở khi xong các bài trước nó trong chương.
+- **Nhân đôi điểm 10 phút**: tặng khi làm tốt (không sai hoặc đúng từ 80%) — chắc chắn ở bài tốt đầu tiên trong ngày, sau đó thỉnh thoảng (20%). Có màn chúc mừng riêng và chip đếm ngược ×2 trên thanh trên cùng.
+- **Hỏi Ớt** (góc phải dưới, ở các tab chính): chatbot dùng Gemini qua `/api/chat`, khóa API chỉ ở máy chủ (`NUXT_GEMINI_API_KEY`, lấy miễn phí ở aistudio.google.com/apikey). Mô hình mặc định `gemini-flash-latest`, đổi bằng `NUXT_GEMINI_MODEL`. Giới hạn 8 câu/phút, 150 câu/ngày mỗi máy.
+- **Desktop** (từ 1024px): thanh điều hướng bên trái; từ 1200px thêm cột phải (chuỗi ngày, KN, tài khoản, ôn câu sai, mẹo hôm nay).
+
 ## Dữ liệu
 
 Tiến độ lưu trong `localStorage`. Người chơi từ 18 tuổi đồng ý thì nhật ký quyết định được gửi lô về `POST /api/events`, lưu ở `.data/` (Nitro storage).

@@ -10,7 +10,7 @@ import QCall from '~/components/QCall.vue'
 // Một trang cho bài học (?bai=chương-nút), ôn câu sai (?che-do=on-tap) và thử thách (?che-do=mot-mang|ba-mang|vi-tien).
 const route = useRoute()
 const router = useRouter()
-const { state, finish, log, streakNow } = useStore()
+const { state, finish, log, streakNow, boostLeft, maybeBoost } = useStore()
 const { play, speak } = useSound()
 
 const lesson = route.query.bai as string | undefined
@@ -86,7 +86,7 @@ function onAnswer(r: { correct: boolean; detail?: any; fb?: string; fatal?: bool
     right.value++; combo.value++
     if (mode === 'on-tap') state.value.wrong = state.value.wrong.filter(id => id !== it.id) // ôn đúng thì gạch khỏi danh sách
     if (helped) { score.value += 30; helped = false }
-    score.value += Math.round(100 * Math.min(1 + 0.25 * (combo.value - 1), 3))
+    score.value += Math.round(100 * Math.min(1 + 0.25 * (combo.value - 1), 3)) * (boostLeft.value > 0 ? 2 : 1) // đang nhân đôi điểm
     play('correct')
     sinceVet++
     if ([3, 5, 8, 12, 20].includes(combo.value)) { play('combo'); vetSay(`${combo.value} câu đúng liền!`, 'happy') }
@@ -155,7 +155,10 @@ function countUp(key: 'a' | 'b', to: number, delay: number, ms = 700) {
 }
 
 // Kết thúc: (thua) vỡ màn hình → (lượt đầu trong ngày) lửa streak → kết quả.
-const phase = ref<'shatter' | 'streak' | 'result'>('result')
+const phase = ref<'shatter' | 'streak' | 'boost' | 'result'>('result')
+const endMult = ref(1) // KN bài này được nhân đôi (thưởng đang chạy lúc xong bài)
+const granted = ref(false) // bài này vừa được tặng thưởng nhân đôi
+const afterStreak = () => { phase.value = granted.value ? 'boost' : 'result'; if (!granted.value) play(over.value === 'win' || newBest.value ? 'done' : 'lose') }
 // phase mặc định đã là 'result' nên phải theo dõi cả over (thắng không qua màn chuỗi ngày thì phase không đổi)
 let endShown = false
 watch([over, phase], ([o, p]) => {
@@ -167,6 +170,7 @@ watch([over, phase], ([o, p]) => {
 })
 let firstToday = false
 function end(r: 'win' | 'lose') {
+  endMult.value = boostLeft.value > 0 ? 2 : 1
   over.value = r
   // Tóm tắt cả lượt chơi: dùng cho tỉ lệ hoàn thành, thời lượng, điểm.
   log({ type: 'session', mode, lesson, outcome: r, durMs: Date.now() - startedAt, n: answered.value, right: right.value, score: score.value, hearts: hearts.value, helps: 2 - helpLeft.value, seed })
@@ -175,7 +179,9 @@ function end(r: 'win' | 'lose') {
   if (mode === 'bai' && r === 'win') state.value.done[lesson!] = (state.value.done[lesson!] ?? 0) + 1
   if (!lessonMode && score.value > best.value) state.value.best[mode] = score.value
   firstToday = finish(xpEarned.value)
-  const after = () => { phase.value = firstToday ? 'streak' : 'result'; if (firstToday) play('fire'); else play(r === 'win' || newBest.value ? 'done' : 'lose') }
+  // Bài tốt (không sai hoặc đúng từ 80%) có thể được tặng 10 phút nhân đôi điểm; bài tốt đầu tiên trong ngày thì chắc chắn.
+  granted.value = lessonMode && r === 'win' && maybeBoost(!wrongs.value.length || accuracy.value >= 80)
+  const after = () => { if (firstToday) { phase.value = 'streak'; play('fire') } else afterStreak() }
   if (r === 'lose') { phase.value = 'shatter'; play('shatter'); setTimeout(() => play('lose'), 500); setTimeout(after, 1500) }
   else after()
 }
@@ -190,7 +196,7 @@ const weekDays = computed(() => {
   const t = (new Date().getDay() + 6) % 7 // 0 = thứ Hai
   return ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((d, i) => ({ d, on: i <= t && t - i < streakNow.value, today: i === t }))
 })
-const xpEarned = computed(() => lessonMode ? (over.value === 'win' ? (boss ? 25 : 10) + (wrongs.value.length ? 0 : 5) : 0) : Math.floor(score.value / 50))
+const xpEarned = computed(() => endMult.value * (lessonMode ? (over.value === 'win' ? (boss ? 25 : 10) + (wrongs.value.length ? 0 : 5) : 0) : Math.floor(score.value / 50)))
 const accuracy = computed(() => Math.round((right.value / Math.max(answered.value, 1)) * 100))
 const minutes = computed(() => { const s = Math.round((Date.now() - startedAt) / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` })
 const newBest = computed(() => !lessonMode && score.value > 0 && score.value >= best.value)
@@ -234,7 +240,7 @@ function gotAdvice(a: string) {
       <h1>ngày liên tiếp!</h1>
       <div class="week"><span v-for="(w, i) in weekDays" :key="i" :class="{ on: w.on, today: w.today }" :style="{ '--i': i }"><i><Icon v-if="w.on" name="check" :size="16" /></i>{{ w.d }}</span></div>
       <VetSay text="Giữ lửa ngày mai nhé!" />
-      <button class="btn gold shine" @click="phase = 'result'; play(over === 'win' || newBest ? 'done' : 'lose')">Tiếp tục</button>
+      <button class="btn gold shine" @click="afterStreak">Tiếp tục</button>
     </div>
 
     <!-- Màn kết thúc: vẹt trồi lên → tiêu đề → lời nhắn → số liệu lần lượt đếm lên → nút trượt lên (kiểu Duolingo) -->
@@ -247,7 +253,7 @@ function gotAdvice(a: string) {
       <p class="e-sub">{{ endSub }}</p>
       <p v-if="mode === 'vi-tien'" class="reason e-sub">{{ lostReason }}</p>
       <div class="stats">
-        <div v-if="lessonMode" class="stat gold" style="--i: 0"><small>Tổng KN</small><b><Icon name="bolt" :size="20" />{{ shown.a }}</b></div>
+        <div v-if="lessonMode" class="stat gold" style="--i: 0"><small>{{ endMult > 1 ? 'KN ×2' : 'Tổng KN' }}</small><b><Icon name="bolt" :size="20" />{{ shown.a }}</b></div>
         <div v-else class="stat gold" style="--i: 0"><small>Điểm</small><b><Icon name="trophy" :size="20" />{{ shown.a }}</b></div>
         <div class="stat green" style="--i: 1"><small>Chính xác</small><b><Icon name="target" :size="20" />{{ shown.b }}%</b></div>
         <div class="stat brand" style="--i: 2"><small>Thời gian</small><b><Icon name="clock" :size="20" />{{ minutes }}</b></div>
@@ -276,6 +282,7 @@ function gotAdvice(a: string) {
         <div v-else class="track main"><span class="fill" :style="{ width: Math.max(progress * 100, 4) + '%' }" /></div>
         <span v-if="mode === 'vi-tien'" class="score"><Icon name="trophy" :size="20" />{{ score }}</span>
         <span v-else :key="hurt" class="hearts" :class="{ low: hearts === 1, hit: hurt }"><Icon name="heart" :size="24" />{{ hearts }}</span>
+        <BoostChip />
       </header>
       <div v-if="!lessonMode" class="sub">
         <span>Điểm <b>{{ score }}</b></span>
@@ -307,6 +314,9 @@ function gotAdvice(a: string) {
         <button v-else-if="needsCheck" class="btn" :class="{ shine: ready }" :disabled="!ready" @click="check">Kiểm tra</button>
       </footer>
     </template>
+
+    <!-- Màn thưởng nhân đôi điểm (sau chuỗi ngày, trước kết quả) -->
+    <Transition name="shatter-out"><BoostScreen v-if="over && phase === 'boost'" @done="phase = 'result'" /></Transition>
 
     <!-- Vỡ màn hình khi thua -->
     <Transition name="shatter-out">

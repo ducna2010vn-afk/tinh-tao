@@ -16,12 +16,22 @@ useRouter().beforeEach((to, from) => {
 
 <template>
   <NuxtRouteAnnouncer />
-  <NuxtPage :transition="{ name, mode: 'out-in' }" />
+  <!-- Bọc trang: các tab chính lùi vào giữa hai cột (sidebar trái, rail phải) trên desktop -->
+  <div class="shell" :class="{ tab: TABS.includes(route.path) }">
+    <NuxtPage :transition="{ name, mode: 'out-in' }" />
+  </div>
+  <SideNav v-show="TABS.includes(route.path)" />
+  <RightRail v-show="TABS.includes(route.path)" />
   <!-- v-show (không dùng v-if): nút giữ chỗ của v-if bị thay thế làm trang mới không chèn được (lỗi insertBefore) -->
   <Transition name="nav"><BottomNav v-show="TABS.includes(route.path)" /></Transition>
+  <!-- Hỏi Ớt (chatbot) chỉ ở các tab chính, không hiện trong lúc làm bài -->
+  <VetChat v-show="TABS.includes(route.path)" />
 </template>
 
 <style>
+/* Nội dung lùi vào giữa hai cột cố định; chỉ các tab chính mới cần chỗ. */
+@media (min-width: 1024px) { .shell.tab { padding-left: 248px; } }
+@media (min-width: 1200px) { .shell.tab { padding-right: 340px; } }
 .left-enter-active, .right-enter-active, .up-enter-active, .down-enter-active, .fade-enter-active { transition: transform 280ms var(--ease), opacity 220ms var(--ease); }
 .left-leave-active, .right-leave-active, .up-leave-active, .down-leave-active, .fade-leave-active { transition: transform 160ms var(--ease), opacity 140ms; }
 .left-enter-from { transform: translateX(28px); opacity: 0; }

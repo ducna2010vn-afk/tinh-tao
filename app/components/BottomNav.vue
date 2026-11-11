@@ -26,4 +26,6 @@ const active = computed(() => Math.max(0, items.findIndex(i => i.to === route.pa
 .item.on { color: var(--brand); }
 .item.on .icon { animation: bounce 420ms var(--spring); }
 @keyframes bounce { 40% { transform: translateY(-4px) scale(1.12); } }
+/* Trên desktop điều hướng nằm ở sidebar bên trái, thanh đáy chỉ dành cho mobile. */
+@media (min-width: 1024px) { .nav { display: none; } }
 </style>

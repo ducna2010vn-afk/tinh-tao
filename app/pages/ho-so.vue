@@ -34,6 +34,8 @@ onMounted(() => { setTimeout(() => (hi.value = true), 400); setTimeout(() => (hi
       </div>
     </header>
 
+    <AccountCard />
+
     <div class="grid stagger">
       <div class="tile" @click="bump" style="--i: 0; --c: #f97316"><b><Icon name="flame" />{{ streakNow }}</b><small>Ngày liên tiếp</small></div>
       <div class="tile" @click="bump" style="--i: 1; --c: var(--gold-ink)"><b><Icon name="bolt" />{{ state.xp }}</b><small>Tổng KN</small></div>

@@ -10,7 +10,16 @@ const router = useRouter()
 const flat = CHAPTERS.flatMap(c => NODES.map((type, i) => ({ id: lessonId(c.n, i), chapter: c.n, i, type })))
 const node = (c: number, i: number) => flat.find(f => f.id === lessonId(c, i))!
 const currentId = computed(() => flat.find(n => !state.value.done[n.id])?.id)
-const status = (id: string) => state.value.done[id] ? 'done' : id === currentId.value ? 'current' : 'locked'
+// Đã đăng nhập: mở dần từng bài theo thứ tự (như Duolingo). Không đăng nhập: mọi bài mở sẵn, riêng rương phải xong các bài trước nó trong chương.
+const { user } = useAccount()
+const status = (id: string) => {
+  if (state.value.done[id]) return 'done'
+  if (id === currentId.value) return 'current'
+  if (user.value) return 'locked'
+  const n = flat.find(f => f.id === id)!
+  if (n.type !== 'ruong') return 'open'
+  return flat.filter(f => f.chapter === n.chapter && f.i < n.i).every(f => state.value.done[f.id]) ? 'open' : 'locked'
+}
 const OFFSETS = [0, -52, -78, -52, 0, 52] // đường zig-zag
 const ICON = { bai: 'star', ruong: 'chest', trum: 'crown' } as const
 // Vẹt Ớt đứng ở một chỗ trống ngẫu nhiên (phía không có nút), các chỗ còn lại là hình trang trí theo chủ đề chương.
@@ -67,6 +76,7 @@ const nodeLabel = (n: (typeof flat)[number]) => n.type === 'trum' ? 'Ải trùm 
       <span class="brand"><Vet :size="34" /><b>Tỉnh Táo</b></span>
       <span class="stat fire" role="button" @click="bump" :class="{ off: !streakNow }" :aria-label="`${streakNow} ngày liên tiếp`"><Icon name="flame" :size="22" />{{ streakNow }}</span>
       <span class="stat xp" role="button" @click="bump" :aria-label="`${state.xp} kinh nghiệm`"><Icon name="bolt" :size="22" />{{ state.xp }}</span>
+      <BoostChip />
     </header>
 
     <Transition name="unit" mode="out-in">
@@ -97,7 +107,7 @@ const nodeLabel = (n: (typeof flat)[number]) => n.type === 'trum' ? 'Ải trùm 
             <div v-if="open === node(c.n, i).id" class="popover" @click.stop>
               <b>{{ nodeLabel(node(c.n, i)) }}</b>
               <template v-if="status(node(c.n, i).id) === 'locked'">
-                <p>Hoàn thành các bài phía trên để mở khóa.</p>
+                <p>{{ user ? 'Hoàn thành các bài phía trên để mở khóa.' : 'Làm xong các bài phía trên trong chương để mở rương.' }}</p>
                 <button class="btn" disabled><Icon name="lock" :size="18" /> Đã khóa</button>
               </template>
               <template v-else>
@@ -130,7 +140,7 @@ const nodeLabel = (n: (typeof flat)[number]) => n.type === 'trum' ? 'Ải trùm 
 
 <style scoped>
 .home { min-height: 100dvh; max-width: 640px; margin: 0 auto; padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
-.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 18px; padding: max(8px, env(safe-area-inset-top)) 16px 8px; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 2px solid var(--border); }
+.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; padding: max(8px, env(safe-area-inset-top)) 16px 8px; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 2px solid var(--border); }
 .brand { display: flex; align-items: center; gap: 6px; margin-right: auto; color: var(--brand); font-size: calc(20px * var(--k)); font-weight: 900; }
 .stat { display: inline-flex; align-items: center; gap: 4px; font-weight: 900; font-size: calc(18px * var(--k)); }
 .fire { color: #f97316; } .fire.off { color: var(--faint); }
@@ -162,11 +172,11 @@ const nodeLabel = (n: (typeof flat)[number]) => n.type === 'trum' ? 'Ải trùm 
 .node { position: relative; width: 74px; height: 68px; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center; background: var(--locked); color: var(--locked-ink); box-shadow: 0 7px 0 var(--locked-lip); transition: transform 120ms var(--ease), box-shadow 120ms var(--ease); touch-action: manipulation; }
 .node::before { content: ''; position: absolute; top: 7px; left: 14px; width: 26px; height: 12px; border-radius: 50%; background: rgba(255, 255, 255, 0.35); transform: rotate(-20deg); }
 .node:active { transform: translateY(7px); box-shadow: 0 0 0 var(--locked-lip); }
-.node.done, .node.current { background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 70%, #fff), var(--c) 60%); color: #fff; box-shadow: 0 7px 0 var(--lip); }
-.node.done:active, .node.current:active { box-shadow: 0 0 0 var(--lip); }
+.node.done, .node.current, .node.open { background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 70%, #fff), var(--c) 60%); color: #fff; box-shadow: 0 7px 0 var(--lip); }
+.node.done:active, .node.current:active, .node.open:active { box-shadow: 0 0 0 var(--lip); }
 .node.trum { width: 82px; height: 74px; }
-.node.trum.done, .node.trum.current { background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--gold) 55%, #fff), var(--gold) 60%); box-shadow: 0 7px 0 var(--gold-lip); color: #7a4a00; }
-.node.ruong.done, .node.ruong.current { background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--gold) 55%, #fff), var(--gold) 60%); box-shadow: 0 7px 0 var(--gold-lip); color: color-mix(in srgb, var(--gold) 35%, #3a2200); }
+.node.trum.done, .node.trum.current, .node.trum.open { background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--gold) 55%, #fff), var(--gold) 60%); box-shadow: 0 7px 0 var(--gold-lip); color: #7a4a00; }
+.node.ruong.done, .node.ruong.current, .node.ruong.open { background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--gold) 55%, #fff), var(--gold) 60%); box-shadow: 0 7px 0 var(--gold-lip); color: color-mix(in srgb, var(--gold) 35%, #3a2200); }
 .node.ruong.current .icon { animation: wiggle 1.8s ease-in-out infinite; }
 @keyframes wiggle { 0%, 70%, 100% { transform: rotate(0); } 78% { transform: rotate(-10deg); } 86% { transform: rotate(10deg); } }
 .node.current::after { content: ''; position: absolute; inset: -11px; border-radius: 50%; border: 6px solid color-mix(in srgb, var(--c) 30%, transparent); animation: pulse 1.8s ease-in-out infinite; }
@@ -209,4 +219,7 @@ const nodeLabel = (n: (typeof flat)[number]) => n.type === 'trum' ? 'Ải trùm 
 .sheet-leave-active .sheet { transition: transform 200ms var(--ease); }
 .sheet-enter-from, .sheet-leave-to { opacity: 0; }
 .sheet-enter-from .sheet, .sheet-leave-to .sheet { transform: translateY(100%); }
+/* desktop: thanh bên đã có logo; từ 1200px cột phải đã có chuỗi ngày, KN nên ẩn luôn thanh trên */
+@media (min-width: 1024px) { .brand { visibility: hidden; } }
+@media (min-width: 1200px) { .top { display: none; } }
 </style>
