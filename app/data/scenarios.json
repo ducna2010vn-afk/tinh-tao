@@ -17,7 +17,7 @@
         "choices": [
           { "t": "Chuyển ngay cho cháu", "good": false, "loss": 20000000, "fb": "Nick mới, xin tiền gấp: hai dấu hiệu quen thuộc của kẻ giả danh người thân." },
           { "t": "Hỏi chuyện chỉ hai bà cháu biết", "good": null, "to": 1, "say": "Thế con mèo nhà mình tên gì hả cháu?", "fb": "Bà nhắn lại một câu hỏi." },
-          { "t": "Gọi vào số điện thoại cũ của cháu", "good": true, "fb": "Minh nghe máy, vẫn đang ngồi học. Gọi lại số cũ là cách kiểm tra nhanh nhất." },
+          { "t": "Gọi vào số cũ của cháu", "good": true, "fb": "Minh nghe máy, vẫn đang ngồi học. Gọi lại số cũ là cách kiểm tra nhanh nhất." },
           { "t": "Bảo cháu gọi video cho bà", "good": null, "to": 2, "say": "Cháu gọi video cho bà xem mặt nào.", "fb": "Một lúc sau, có cuộc gọi video đến." }
         ]
       },
@@ -27,7 +27,7 @@
         "choices": [
           { "t": "Chuyển vào tài khoản bạn cháu", "good": false, "loss": 20000000, "fb": "Né câu hỏi, tài khoản tên người lạ, dặn giữ kín: đủ cả ba dấu hiệu lừa đảo." },
           { "t": "Gọi cho bố mẹ cháu hỏi lại", "good": true, "fb": "Bố mẹ Minh xác nhận cháu không xin tiền. Dặn giấu bố mẹ là dấu hiệu rõ nhất." },
-          { "t": "Nhắn rằng bà không đủ tiền", "good": null, "to": 3, "say": "Bà không có đủ 20 triệu đâu cháu.", "fb": "Tin nhắn trả lời đến gần như ngay lập tức." },
+          { "t": "Nhắn rằng bà không có đủ tiền", "good": null, "to": 3, "say": "Bà không có đủ 20 triệu đâu cháu.", "fb": "Tin nhắn trả lời đến gần như ngay lập tức." },
           { "t": "Bảo cháu gọi video cho bà", "good": null, "to": 2, "say": "Cháu gọi video cho bà xem mặt nào.", "fb": "Một lúc sau, có cuộc gọi video đến." }
         ]
       },
@@ -37,7 +37,7 @@
         "choices": [
           { "t": "Thấy mặt cháu rồi, chuyển tiền", "good": false, "loss": 20000000, "fb": "Video vài giây, hình mờ, tiếng lệch khẩu hình rồi báo mất sóng: dấu hiệu video giả mặt." },
           { "t": "Tắt máy, gọi số cũ của cháu", "good": true, "fb": "Minh nghe máy ở số cũ. Video vừa rồi là hình giả, chỉ đủ dài để bà tin." },
-          { "t": "Hỏi sao hình mờ, tiếng lệch", "good": null, "to": 3, "fb": "Cuộc gọi tắt. Tin nhắn mới đến." },
+          { "t": "Hỏi sao hình mờ, tiếng không khớp", "good": null, "to": 3, "fb": "Cuộc gọi tắt. Tin nhắn mới đến." },
           { "t": "Chuyển trước một nửa cho chắc", "good": false, "loss": 10000000, "fb": "Chuyển một nửa vẫn là mất tiền. Kẻ gian sẽ xin nốt phần còn lại." }
         ]
       },

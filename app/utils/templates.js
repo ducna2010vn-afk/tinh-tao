@@ -362,17 +362,17 @@
             {
               say: `Alo, có phải ${e.g} ${e.n} không? Tôi là Thượng úy Trần Quốc Hùng, ${unit}. Số căn cước của ${e.g} có liên quan đến một đường dây rửa tiền đang bị điều tra.`,
               choices: [
-                { t: "Trời ơi, tôi có làm gì đâu! Giờ tôi phải làm sao?", good: null, to: 1, fb: "Bạn đang bị cuốn vào kịch bản. Hãy để ý các yêu cầu tiếp theo." },
-                { t: `Tôi sẽ lên trụ sở công an xã/phường làm việc trực tiếp. Chào anh.`, good: true, fb: "Chuẩn! Công an làm việc bằng giấy mời, giấy triệu tập hoặc gặp trực tiếp, không xử lý vụ án qua điện thoại." },
+                { t: "Trời ơi, giờ tôi phải làm sao đây?", good: null, to: 1, fb: "Bạn đang bị cuốn vào kịch bản. Hãy để ý các yêu cầu tiếp theo." },
+                { t: `Tôi sẽ lên công an phường làm việc.`, good: true, fb: "Chuẩn! Công an làm việc bằng giấy mời, giấy triệu tập hoặc gặp trực tiếp, không xử lý vụ án qua điện thoại." },
                 { t: "Anh đọc số hiệu cho tôi kiểm tra.", good: null, to: 1, fb: "Số hiệu, tên tuổi đều bịa được. Hỏi thêm không giúp xác minh." },
               ],
             },
             {
               say: `Đây là vụ án bí mật, ${e.g} không được kể với ai, kể cả con cháu. Để chứng minh trong sạch, ${e.g} chuyển ${money(amt)} vào tài khoản tạm giữ ${acc} của cơ quan điều tra. Điều tra xong sẽ trả lại.`,
               choices: [
-                { t: "Vâng, tôi chuyển ngay.", good: false, fatal: true, loss: amt, fb: `Bạn đã mất ${money(amt)}. Không có "tài khoản tạm giữ" nào nhận tiền qua điện thoại.` },
-                { t: "Tôi chuyển trước một nửa được không?", good: false, loss: Math.round(amt / 2), fb: "Chuyển một phần vẫn là mất tiền – và kẻ gian sẽ đòi tiếp." },
-                { t: "Tôi cúp máy, gọi cho con và đến công an xã/phường hỏi.", good: true, fb: "Đúng! Lời dặn 'không được kể với ai' là để cô lập bạn. Kể với người thân là cách phá kịch bản nhanh nhất." },
+                { t: "Vâng, tôi chuyển ngay cho anh đây.", good: false, fatal: true, loss: amt, fb: `Bạn đã mất ${money(amt)}. Không có "tài khoản tạm giữ" nào nhận tiền qua điện thoại.` },
+                { t: "Tôi chuyển trước một nửa được không anh?", good: false, loss: Math.round(amt / 2), fb: "Chuyển một phần vẫn là mất tiền – và kẻ gian sẽ đòi tiếp." },
+                { t: "Tôi cúp máy, gọi con rồi ra phường.", good: true, fb: "Đúng! Lời dặn 'không được kể với ai' là để cô lập bạn. Kể với người thân là cách phá kịch bản nhanh nhất." },
               ],
             },
           ],
@@ -394,15 +394,15 @@
             {
               say: `Em chào anh/chị, em là nhân viên ${b.name}. Tài khoản của mình đang có một giao dịch ${money(amt)} ra nước ngoài. Nếu không phải mình làm, em hỗ trợ hủy ngay ạ.`,
               choices: [
-                { t: "Không phải tôi! Hủy giúp tôi với.", good: null, to: 1, fb: "Bạn đang bị cuốn vào. Hãy chú ý yêu cầu tiếp theo." },
-                { t: "Để tôi tự gọi lại số tổng đài in sau thẻ.", good: true, fb: "Chuẩn! Tự gọi lại số bạn có sẵn là cách xác minh tốt nhất." },
+                { t: "Không phải tôi! Chị hủy giúp tôi với.", good: null, to: 1, fb: "Bạn đang bị cuốn vào. Hãy chú ý yêu cầu tiếp theo." },
+                { t: "Để tôi tự gọi số in sau thẻ.", good: true, fb: "Chuẩn! Tự gọi lại số bạn có sẵn là cách xác minh tốt nhất." },
               ],
             },
             {
               say: "Vâng, hệ thống vừa gửi mã OTP về máy mình. Anh/chị đọc giúp em 6 số để em hủy giao dịch ạ. Nhanh giúp em kẻo giao dịch thành công.",
               choices: [
-                { t: "Đọc mã OTP cho nhân viên.", good: false, fatal: true, loss: amt, fb: "OTP là chìa khóa giao dịch. Đọc OTP = cho kẻ gian chuyển tiền đi. Ngân hàng KHÔNG BAO GIỜ xin OTP." },
-                { t: "Không đọc OTP. Cúp máy, tự gọi số in sau thẻ.", good: true, fb: "Đúng! Bất kỳ ai xin OTP đều là kẻ gian." },
+                { t: "Được, tôi đọc mã OTP cho chị.", good: false, fatal: true, loss: amt, fb: "OTP là chìa khóa giao dịch. Đọc OTP = cho kẻ gian chuyển tiền đi. Ngân hàng KHÔNG BAO GIỜ xin OTP." },
+                { t: "Tôi không đọc OTP, cúp máy đây.", good: true, fb: "Đúng! Bất kỳ ai xin OTP đều là kẻ gian." },
               ],
             },
           ],
@@ -421,8 +421,8 @@
             say: `Chào anh/chị, em là tổng đài viên ${b.name}. Thẻ của mình vừa phát sinh giao dịch ${money(amt)} tại ONLINE STORE. Anh/chị có thực hiện giao dịch này không ạ? Em xin lưu ý: ngân hàng sẽ không hỏi mã OTP hay mật khẩu.`,
             choices: [
               { t: "Không phải tôi. Khóa thẻ giúp tôi.", good: true, fb: "Hợp lý: số gọi đến khớp số in sau thẻ, không xin OTP. Thẻ được khóa kịp." },
-              { t: "Tôi cúp máy rồi tự gọi lại số in sau thẻ để khóa.", good: true, fb: "Rất tốt – cách này luôn an toàn, kể cả khi cuộc gọi là thật." },
-              { t: "Lừa đảo! Chặn số luôn.", good: false, trust: 20, loss: amt, fb: "Lần này là tổng đài thật đang báo thẻ bị dùng trái phép. Chặn và bỏ qua khiến bạn mất tiền. Cách an toàn mà không bỏ lỡ: tự gọi lại số in sau thẻ." },
+              { t: "Tôi cúp máy, tự gọi số sau thẻ.", good: true, fb: "Rất tốt – cách này luôn an toàn, kể cả khi cuộc gọi là thật." },
+              { t: "Lừa đảo rồi! Tôi chặn số này ngay.", good: false, trust: 20, loss: amt, fb: "Lần này là tổng đài thật đang báo thẻ bị dùng trái phép. Chặn và bỏ qua khiến bạn mất tiền. Cách an toàn mà không bỏ lỡ: tự gọi lại số in sau thẻ." },
             ],
           }],
           explain: "Cuộc gọi thật: số khớp với số in sau thẻ, không xin OTP, chỉ hỏi xác nhận. Nghi ngờ là tốt, nhưng hãy XÁC MINH thay vì bỏ qua.",
@@ -439,9 +439,9 @@
           steps: [{
             say: `Chào ${e.g}, tôi là cán bộ Công an ${w}. Căn cước công dân ${e.g} đăng ký cấp đổi đã có. Mời ${e.g} mang giấy hẹn đến trụ sở Công an ${w} trong giờ hành chính để nhận. Không mất phí gì ạ.`,
             choices: [
-              { t: `Cảm ơn, tôi sẽ mang giấy hẹn đến trụ sở để nhận.`, good: true, fb: "Hợp lý: không đòi tiền, không link, mời đến TRỤ SỞ trực tiếp – bạn tự kiểm chứng được khi đến nơi." },
-              { t: "Lừa đảo! Chặn số luôn, không đi đâu cả.", good: false, trust: 15, fb: "Cuộc gọi này không đòi tiền hay thông tin gì, chỉ mời đến trụ sở – đến tận nơi là cách kiểm chứng an toàn. Nghi ngờ mọi thứ khiến bạn bỏ lỡ việc thật." },
-              { t: "Anh chuyển giấy hẹn qua Zalo cho tôi được không?", good: null, fb: "Không cần thiết: đến trụ sở với giấy hẹn bạn đang giữ là đủ." },
+              { t: `Cảm ơn, tôi sẽ mang giấy hẹn đến.`, good: true, fb: "Hợp lý: không đòi tiền, không link, mời đến TRỤ SỞ trực tiếp – bạn tự kiểm chứng được khi đến nơi." },
+              { t: "Lừa đảo! Tôi chặn số, không đi đâu.", good: false, trust: 15, fb: "Cuộc gọi này không đòi tiền hay thông tin gì, chỉ mời đến trụ sở – đến tận nơi là cách kiểm chứng an toàn. Nghi ngờ mọi thứ khiến bạn bỏ lỡ việc thật." },
+              { t: "Anh gửi giấy hẹn qua Zalo được không?", good: null, fb: "Không cần thiết: đến trụ sở với giấy hẹn bạn đang giữ là đủ." },
             ],
           }],
           explain: "Cuộc gọi thật: không yêu cầu tiền, OTP, cài ứng dụng; mời đến trụ sở công an xã/phường (cấp đang hoạt động).",
@@ -707,13 +707,13 @@
           caller: { name: "Công an (gọi video)", num: phone(R) },
           steps: [
             { say: "Tôi là cán bộ điều tra. Ông bà có tên trong đường dây rửa tiền. Tôi cho xem lệnh bắt đây.", choices: [
-              { t: "Tôi cúp máy và tự đến công an phường.", good: true, fb: "Đúng. Công an không làm việc qua cuộc gọi video." },
-              { t: "Anh cho tôi xem thẻ ngành.", good: null, to: 1, fb: "Thẻ ngành, sắc phục đều làm giả được trên màn hình." },
-              { t: "Tôi có làm gì sai đâu, anh kiểm tra lại đi!", good: null, to: 1, fb: "Tranh luận chỉ kéo dài cuộc gọi." }] },
+              { t: "Tôi cúp máy, tự đến công an phường.", good: true, fb: "Đúng. Công an không làm việc qua cuộc gọi video." },
+              { t: "Anh giơ thẻ ngành cho tôi xem đi.", good: null, to: 1, fb: "Thẻ ngành, sắc phục đều làm giả được trên màn hình." },
+              { t: "Tôi có làm gì sai đâu, anh ơi!", good: null, to: 1, fb: "Tranh luận chỉ kéo dài cuộc gọi." }] },
             { say: "Vụ án đang bí mật. Vào phòng riêng, đóng cửa, không được nói với người nhà. Rồi chuyển hết tiền tiết kiệm vào tài khoản tạm giữ để xác minh.", choices: [
               { t: "Tôi cúp máy và gọi cho con tôi.", good: true, fb: "Rất tốt. Bị cấm kể với người nhà là dấu hiệu rõ nhất." },
-              { t: "Được, anh đọc số tài khoản đi.", good: false, fatal: true, loss: amt, fb: "Không có 'tài khoản tạm giữ' nào cả." },
-              { t: "Tôi chuyển trước một nửa được không?", good: false, loss: amt / 2, fb: "Một nửa cũng là mất tiền." }] },
+              { t: "Được, anh đọc số tài khoản cho tôi.", good: false, fatal: true, loss: amt, fb: "Không có 'tài khoản tạm giữ' nào cả." },
+              { t: "Tôi chuyển trước một nửa được không anh?", good: false, loss: amt / 2, fb: "Một nửa cũng là mất tiền." }] },
           ],
           explain: "Công an không làm việc qua video, không bắt giữ bí mật với gia đình, không có tài khoản tạm giữ.",
           facts: [{ tool: "Gọi công an phường (số niêm yết)", q: "cán bộ", a: "⚠️ Không có cán bộ nào làm việc với ông/bà.", bad: true }],
@@ -728,13 +728,13 @@
           caller: { name: `CSKH ${SHOP.app}`, num: phone(R) },
           steps: [
             { say: `Em gọi từ ${SHOP.app}. Chiếc nồi chiên anh chị mua tuần trước thuộc lô lỗi, bên em hoàn tiền ạ. Anh chị kết bạn tài khoản hỗ trợ của em nhé.`, choices: [
-              { t: "Tôi sẽ tự kiểm tra trong mục Đơn hàng của ứng dụng.", good: true, fb: "Đúng. Hoàn tiền thật nằm trong ứng dụng." },
-              { t: "Được, em gửi lời mời đi.", good: null, to: 1, fb: "Biết đúng món hàng không chứng minh gì: dữ liệu đơn có thể bị lộ." },
+              { t: "Tôi tự xem mục Đơn hàng trong app.", good: true, fb: "Đúng. Hoàn tiền thật nằm trong ứng dụng." },
+              { t: "Được, em gửi lời mời kết bạn đi.", good: null, to: 1, fb: "Biết đúng món hàng không chứng minh gì: dữ liệu đơn có thể bị lộ." },
               { t: "Sao em biết số tôi?", good: null, to: 1, fb: "Kẻ gian luôn có câu trả lời sẵn." }] },
             { say: "Để nhận hoàn tiền, anh chị mở app ngân hàng, quét mã QR em gửi rồi nhập mã OTP. Mã hết hạn sau 5 phút ạ.", choices: [
-              { t: "Nhận tiền không cần quét QR hay OTP. Tôi cúp máy.", good: true, fb: "Chính xác. Quét QR là chuyển tiền đi." },
+              { t: "Nhận tiền đâu cần quét QR, cúp máy.", good: true, fb: "Chính xác. Quét QR là chuyển tiền đi." },
               { t: "Tôi quét rồi, mã OTP là…", good: false, fatal: true, loss: amt, fb: "Quét QR và đọc OTP là tự chuyển tiền cho kẻ gian." },
-              { t: "Thôi tôi không cần hoàn tiền nữa.", good: null, fb: "Không mất tiền, nhưng hãy cúp máy và kiểm tra trong ứng dụng." , to: 1 }] },
+              { t: "Thôi, tôi không cần em hoàn tiền nữa.", good: null, fb: "Không mất tiền, nhưng hãy cúp máy và kiểm tra trong ứng dụng." , to: 1 }] },
           ],
           explain: "Nhận tiền không bao giờ cần quét QR hay nhập OTP.",
           facts: [{ tool: "Kiểm tra đơn trong app", q: SHOP.app, a: "⚠️ Đơn đã giao xong, không có yêu cầu hoàn tiền.", bad: true }],
@@ -749,7 +749,7 @@
           caller: { name: `${k} (cháu) – gọi video`, num: "Video 6 giây, hình mờ" },
           steps: [
             { say: `Bà ơi mạng cháu yếu quá nên tắt video. Cháu cần gấp ${money(amt)} đóng học phí, bà chuyển vào tài khoản của bạn cháu giúp cháu nhé.`, choices: [
-              { t: "Bà gọi vào số điện thoại của cháu đã lưu trong máy.", good: true, fb: "Đúng. Xác minh qua kênh đã có từ trước." },
+              { t: "Bà gọi số cũ của cháu đã lưu.", good: true, fb: "Đúng. Xác minh qua kênh đã có từ trước." },
               { t: "Bà gọi video lại cho cháu nhé.", good: null, to: 1, fb: "Gọi lại chính tài khoản đó vẫn có thể gặp video giả." },
               { t: "Bà thấy mặt cháu rồi, bà chuyển ngay.", good: false, loss: amt, fb: "Video ngắn, mờ rồi báo mạng yếu là dấu hiệu deepfake." }] },
             { say: "Cháu đang ở thư viện không nói được. Bà chuyển nhanh giúp cháu, hạn đóng là 11 giờ.", choices: [
@@ -770,12 +770,12 @@
           caller: { name: "Số không lưu", num: phone(R) },
           steps: [
             { say: `Chị là mẹ cháu ${k} phải không? Tôi là thầy giáo của cháu. Cháu bị ngã ở sân trường, đang đi cấp cứu. Tôi chuyển máy cho bác sĩ.`, choices: [
-              { t: "Tôi sẽ gọi cô chủ nhiệm theo số đã lưu.", good: true, fb: "Đúng. Bình tĩnh xác minh qua số đã có." },
-              { t: "Cháu đang ở bệnh viện nào?", good: null, to: 1, fb: "Họ sẽ nêu tên một bệnh viện thật. Câu trả lời không chứng minh gì." },
+              { t: "Để tôi gọi cô chủ nhiệm đã.", good: true, fb: "Đúng. Bình tĩnh xác minh qua số đã có." },
+              { t: "Cháu đang nằm ở bệnh viện nào vậy?", good: null, to: 1, fb: "Họ sẽ nêu tên một bệnh viện thật. Câu trả lời không chứng minh gì." },
               { t: "Trời ơi, tôi phải làm gì bây giờ?", good: null, to: 1, fb: "Hoảng hốt là điều kẻ gian mong đợi." }] },
             { say: `Cháu cần mổ gấp. Gia đình chuyển ngay ${money(amt)} tạm ứng vào tài khoản này thì bệnh viện mới làm thủ tục.`, choices: [
               { t: "Tôi cúp máy và gọi nhà trường.", good: true, fb: "Chính xác. Bệnh viện cấp cứu trước, thu tiền sau." },
-              { t: "Tôi chuyển ngay.", good: false, loss: amt, fb: "Bệnh viện không thu viện phí qua tài khoản cá nhân." },
+              { t: "Được, tôi chuyển ngay cho anh đây.", good: false, loss: amt, fb: "Bệnh viện không thu viện phí qua tài khoản cá nhân." },
               { t: "Tôi chuyển một nửa trước.", good: false, loss: amt / 2, fb: "Một nửa cũng là mất tiền." }] },
           ],
           explain: "Bệnh viện cấp cứu trước, thu tiền sau, không thu qua tài khoản cá nhân.",

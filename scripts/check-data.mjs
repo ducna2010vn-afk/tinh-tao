@@ -9,10 +9,24 @@ import { DATASETS } from '../server/utils/datasets.js'
 import { signal, items } from '../server/utils/analysis.js'
 import { buildLesson, lessonStatus, LESSON_KINDS } from '../app/utils/course.ts'
 
+const wc = t => t.trim().split(/\s+/).length
+// Nút trong cuộc gọi, ải trùm, rẽ nhánh: tối đa 8 chữ; lựa chọn đúng không được dài nhất một mình (người chơi đoán bằng mắt).
+function shortChoices(cs, id) {
+  const L = cs.map(c => wc(c.t)), mx = Math.max(...L)
+  assert.ok(mx <= 8, `${id}: nhãn quá 8 chữ (${L.join('/')})`)
+  cs.forEach((c, i) => assert.ok(!(c.good === true && L[i] === mx && L.filter(x => x === mx).length === 1), `${id}: lựa chọn đúng dài nhất "${c.t}"`))
+}
 const Q = JSON.parse(readFileSync(new URL('../app/data/questions.json', import.meta.url)))
 for (const q of Q) {
   assert.ok(q.chapter >= 1 && q.chapter <= 6, `${q.id}: chương`)
   if (q.kind === 'choice') assert.ok(q.answer >= 0 && q.answer < q.options.length, `${q.id}: đáp án`)
+  // Trắc nghiệm 4 phương án dạng câu: mỗi phương án 8-13 chữ, chênh tối đa 3 chữ, đáp án không dài nhất/ngắn nhất duy nhất
+  // (bỏ qua câu có phương án là tên miền, tên quyền... vốn ngắn hơn 4 chữ).
+  if (q.kind === 'choice' && q.options.length === 4 && !q.options.some(o => wc(o) < 4)) {
+    const L = q.options.map(wc), mx = Math.max(...L), mn = Math.min(...L), r = L[q.answer]
+    assert.ok(mn >= 8 && mx <= 13 && mx - mn <= 3, `${q.id}: độ dài phương án ${L.join('/')}`)
+    assert.ok(!(r === mx && L.filter(x => x === mx).length === 1) && !(r === mn && L.filter(x => x === mn).length === 1), `${q.id}: đáp án lộ vì dài/ngắn nhất`)
+  }
   if (q.kind === 'order') assert.deepEqual([...q.answer].sort(), q.steps.map((_, i) => i), `${q.id}: thứ tự`)
   if (q.kind === 'hotspot') {
     assert.ok(q.cues.length > 0, `${q.id}: thiếu dấu hiệu`)
@@ -30,7 +44,9 @@ const R = {
 for (let i = 0; i < 200; i++) {
   for (const t of MSG) { const g = t.gen(R); assert.ok(g.parts.length && g.explain, t.id) }
   for (const t of CALL) { const g = t.gen(R); assert.ok(g.steps.every(s => s.choices.some(c => c.good === true)), `${t.id}: mỗi lượt cần một lựa chọn đúng`) }
+  for (const t of CALL) for (const st of t.gen(R).steps) shortChoices(st.choices, t.id)
 }
+for (const [ch, b] of Object.entries(BOSSES)) for (const st of b.steps) shortChoices(st.choices, `trùm ${ch}`)
 for (const [ch, b] of Object.entries(BOSSES)) for (const st of b.steps) assert.equal(st.choices.filter(c => c.good).length, 1, `trùm ${ch}: mỗi bước đúng một lối thoát`)
 // d′: z(0.975) ≈ 1.96; người đoán mò (H = F) có d′ = 0; người phân biệt hoàn hảo có d′ lớn và c ≈ 0.
 assert.ok(Math.abs(zscore(0.975) - 1.959964) < 1e-5 && Math.abs(zscore(0.5)) < 1e-9 && Math.abs(zscore(0.01) + 2.326348) < 1e-5)
@@ -55,7 +71,7 @@ for (let ch = 1; ch <= 6; ch++) for (const n of [0, 1, 3, 4]) for (let sd = 1; s
 // Tình huống rẽ nhánh: mỗi bước 4 lựa chọn, nhãn tối đa 8 chữ, nhánh trung tính (good null) trỏ tới bước có thật,
 // không vòng lặp, kết thúc sau 1-4 lựa chọn, có cả kết thúc tốt và xấu; bài 3 của chương có kịch bản thì kịch bản đứng đầu.
 const SC = JSON.parse(readFileSync(new URL('../app/data/scenarios.json', import.meta.url)))
-const words = t => t.trim().split(/\s+/).length
+const words = wc
 for (const sc of SC) {
   assert.equal(sc.kind, 'branch', `${sc.id}: kind`)
   const ends = new Set()
@@ -63,6 +79,7 @@ for (const sc of SC) {
     const st = sc.steps[i]
     assert.ok(st, `${sc.id}: bước ${i} không có`); assert.ok(!seen.includes(i), `${sc.id}: vòng lặp ở bước ${i}`)
     assert.equal(st.choices.length, 4, `${sc.id}/${i}: cần 4 lựa chọn`)
+    shortChoices(st.choices, `${sc.id}/${i}`)
     for (const c of st.choices) {
       assert.ok(words(c.t) <= 8, `${sc.id}/${i}: nhãn dài "${c.t}"`)
       assert.ok(c.fb, `${sc.id}/${i}: thiếu fb "${c.t}"`)

@@ -133,7 +133,7 @@ Làm: thêm kiểm tra vào `check-data`, Qwen viết nháp theo lô, Claude duy
 |---|---|---|
 | A. Email (xong) | API mã, 3 luồng, ô nhập mã, gỡ Google | Đăng ký, đăng nhập, quên mật khẩu chạy trên dev (mã in ở log); dán 6 số tự qua; build production qua |
 | B. Khung rẽ nhánh (xong) | Dùng lại `QCall.vue`, prop `before` cho PhoneScene, check-data, Q7.1 | Chơi Q7.1 tới kết thúc, bot chơi qua |
-| C. Trắc nghiệm | Viết lại câu vi phạm | check-data sạch |
+| C. Trắc nghiệm (xong) | Viết lại 27 câu trong bộ đề và nút của 42 bước cuộc gọi, ải trùm | check-data sạch, bảng đối chiếu ở `docs/doi-chieu-cau-hoi.md` |
 | D. Bảy kịch bản còn lại | Nội dung, gắn vào bài | check-data sạch cho cả 8 |
 | E. Nghiên cứu | `branch` trong phân tích, SPSS | File .sav có `acc_branch` |
 | F. Số điện thoại | Khi người dùng chọn dịch vụ | |

@@ -186,3 +186,5 @@ Claude đếm lại số chữ (đừng tin Qwen đếm), sửa câu nào gượ
 - Hai `@keyframes` trùng tên đè nhau.
 - SideNav trên máy tính cũng có `.foot`; bot phải tìm `.player .foot`.
 - Trình duyệt ẩn dừng `requestAnimationFrame`; khi bot chạy với khung xem trước bị ẩn, dùng `read_page` thay ảnh chụp.
+- Qwen viết lại 9 câu trắc nghiệm mất 25 phút, vẫn sai quy tắc độ dài. Việc viết tiếng Việt có ràng buộc đếm chữ thì tự làm, kiểm bằng script.
+- Đếm chữ tiếng Việt là đếm âm tiết (tách khoảng trắng); câu nghe ngắn vẫn dễ vượt 13 chữ. Luôn chạy `npm run check` sau khi sửa nội dung.
