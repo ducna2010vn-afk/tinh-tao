@@ -1,7 +1,6 @@
 <script setup lang="ts">
 // Bác Cú: chớp mắt, thở, nghiêng đầu; vui thì nhảy và vỗ cánh, buồn thì cụp mày.
 defineProps<{ mood?: 'idle' | 'happy' | 'sad'; size?: number }>()
-const uid = useId()
 const { play } = useSound()
 // Chạm vào bác Cú ở đâu cũng có phản ứng: kêu, xoay nhảy, nháy mắt.
 const poked = ref(false)
@@ -15,39 +14,37 @@ function poke() {
 
 <template>
   <svg :width="size ?? 96" :height="size ?? 96" viewBox="0 0 120 120" class="owl" :class="[mood ?? 'idle', { poked }]" aria-hidden="true" @click="poke">
-    <defs>
-      <linearGradient :id="`b${uid}`" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1596b5" /><stop offset="1" stop-color="#0b5f75" /></linearGradient>
-      <linearGradient :id="`w${uid}`" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e7490" /><stop offset="1" stop-color="#094c5e" /></linearGradient>
-      <radialGradient :id="`t${uid}`" cx="0.5" cy="0.35" r="0.7"><stop offset="0" stop-color="#d9f4f6" /><stop offset="1" stop-color="#8fd3db" /></radialGradient>
-    </defs>
     <ellipse cx="60" cy="113" rx="26" ry="4.5" class="shadow" />
     <g class="body">
       <!-- chân -->
-      <path d="M46 102c-3 4 0 6 3 4l3-3 3 3c3 2 6 0 3-4zM66 102c-3 4 0 6 3 4l3-3 3 3c3 2 6 0 3-4z" fill="#ffb020" />
-      <!-- thân -->
-      <path d="M22 40 26 14l16 15q18-6 36 0l16-15 4 26q8 16 4 36-6 30-38 30T18 76q-4-20 4-36z" :fill="`url(#b${uid})`" />
+      <rect x="40" y="100" width="16" height="10" rx="5" fill="#ff9600" /><rect x="64" y="100" width="16" height="10" rx="5" fill="#ff9600" />
       <!-- cánh -->
-      <path class="wing l" d="M24 58c-9 6-11 22-4 32 3-9 8-15 13-18z" :fill="`url(#w${uid})`" />
-      <path class="wing r" d="M96 58c9 6 11 22 4 32-3-9-8-15-13-18z" :fill="`url(#w${uid})`" />
+      <path class="wing l" d="M22 56c-12 4-14 26-4 36 6-2 12-10 14-20z" fill="#0a6f8c" />
+      <path class="wing r" d="M98 56c12 4 14 26 4 36-6-2-12-10-14-20z" fill="#0a6f8c" />
+      <!-- thân: một khối tròn mập, hai chỏm tai liền thân -->
+      <path d="M20 46c0-10 2-22 6-32 8 2 14 7 18 12h32c4-5 10-10 18-12 4 10 6 22 6 32v26c0 22-16 34-40 34S20 94 20 72z" fill="#1cb0d4" />
+      <!-- bóng phẳng nửa dưới -->
+      <path d="M20 70v2c0 22 16 34 40 34s40-12 40-34v-2c-6 14-20 22-40 22S26 84 20 70z" fill="#1596b8" />
       <!-- bụng -->
-      <ellipse cx="60" cy="82" rx="24" ry="19" :fill="`url(#t${uid})`" />
-      <path d="M50 76q3 3 6 0M60 80q3 3 6 0M54 87q3 3 6 0M64 72q3 3 6 0" stroke="#5fb7c2" stroke-width="2" fill="none" stroke-linecap="round" />
+      <path d="M38 78c0-10 10-16 22-16s22 6 22 16-10 20-22 20-22-10-22-20z" fill="#b8eaf5" />
+      <path d="M50 76h7M63 76h7M56 85h8" stroke="#7fd0e3" stroke-width="3.5" stroke-linecap="round" />
       <g class="head">
-        <!-- mày -->
-        <path class="brow l" d="M30 38q10-6 22 0" stroke="#08404e" stroke-width="4" fill="none" stroke-linecap="round" />
-        <path class="brow r" d="M68 38q12-6 22 0" stroke="#08404e" stroke-width="4" fill="none" stroke-linecap="round" />
+        <!-- mặt nạ mắt -->
+        <path d="M24 50c0-12 9-20 20-20 7 0 13 3 16 9 3-6 9-9 16-9 11 0 20 8 20 20s-9 20-20 20c-7 0-13-3-16-9-3 6-9 9-16 9-11 0-20-8-20-20z" fill="#0d85a6" />
+        <path class="brow l" d="M32 30q10-5 20 1" stroke="#0a5870" stroke-width="5" fill="none" stroke-linecap="round" />
+        <path class="brow r" d="M68 31q10-6 20-1" stroke="#0a5870" stroke-width="5" fill="none" stroke-linecap="round" />
         <g class="eyes">
-          <circle cx="42" cy="52" r="15" fill="#fff" />
-          <circle cx="78" cy="52" r="15" fill="#fff" />
+          <circle cx="44" cy="50" r="15" fill="#fff" />
+          <circle cx="76" cy="50" r="15" fill="#fff" />
           <g class="pupils">
-            <circle cx="44" cy="54" r="7.5" fill="#0b3b40" />
-            <circle cx="76" cy="54" r="7.5" fill="#0b3b40" />
-            <circle cx="47" cy="50.5" r="2.6" fill="#fff" />
-            <circle cx="79" cy="50.5" r="2.6" fill="#fff" />
+            <circle cx="46" cy="52" r="8" fill="#24323a" />
+            <circle cx="74" cy="52" r="8" fill="#24323a" />
+            <circle cx="49" cy="48.500" r="3" fill="#fff" />
+            <circle cx="77" cy="48.500" r="3" fill="#fff" />
           </g>
         </g>
-        <path d="M54 64h12l-6 9z" fill="#ffb020" />
-        <path d="M56 64h8l-4 5z" fill="#ffd27a" />
+        <path d="M52 60h16c0 7-4 12-8 12s-8-5-8-12z" fill="#ffc800" />
+        <path d="M52 60h16c0 3-1 5-2 7H54c-1-2-2-4-2-7z" fill="#ff9600" />
       </g>
     </g>
   </svg>

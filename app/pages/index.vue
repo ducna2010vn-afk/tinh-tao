@@ -28,14 +28,7 @@ function tap(id: string) {
   open.value = open.value === id ? null : id
 }
 function start(n: (typeof flat)[number]) {
-  if (n.type === 'ruong') {
-    state.value.done[n.id] = 1
-    state.value.xp += 5 // rương không tính chuỗi ngày, để màn lửa streak hiện sau lượt chơi thật
-    play('done')
-    open.value = null
-    cheer('Nhận 5 KN thưởng!')
-    return
-  }
+  if (n.type === 'ruong') return router.push({ path: '/giai-lao', query: { nut: n.id } }) // rương mở bằng mini game
   router.push({ path: '/choi', query: { bai: n.id } })
 }
 function cheer(text?: string) {
@@ -59,7 +52,7 @@ onMounted(() => {
   onBeforeUnmount(() => io.disconnect())
 })
 const ch = computed(() => CHAPTERS[activeChapter.value - 1]!)
-const nodeLabel = (n: (typeof flat)[number]) => n.type === 'trum' ? 'Thử thách cuối chương' : n.type === 'ruong' ? 'Rương phần thưởng' : `Bài ${n.i < 2 ? n.i + 1 : n.i}`
+const nodeLabel = (n: (typeof flat)[number]) => n.type === 'trum' ? 'Ải trùm cuối chương' : n.type === 'ruong' ? 'Rương giải lao' : `Bài ${n.i < 2 ? n.i + 1 : n.i}`
 </script>
 
 <template>
@@ -102,8 +95,8 @@ const nodeLabel = (n: (typeof flat)[number]) => n.type === 'trum' ? 'Thử thác
                 <button class="btn" disabled><Icon name="lock" :size="18" /> Đã khóa</button>
               </template>
               <template v-else>
-                <p>{{ t === 'ruong' ? 'Mở để nhận 5 KN thưởng' : c.sub }}</p>
-                <button class="btn shine" @click="start(node(c.n, i))">{{ t === 'ruong' ? 'Mở rương' : status(node(c.n, i).id) === 'done' ? 'Ôn lại +10 KN' : `Bắt đầu +${t === 'trum' ? 25 : 10} KN` }}</button>
+                <p>{{ t === 'ruong' ? 'Giải lao: Gác cổng tên miền. Đạt 2 sao để mở rương.' : c.sub }}</p>
+                <button class="btn shine" @click="start(node(c.n, i))">{{ t === 'ruong' ? 'Chơi giải lao +10 KN' : status(node(c.n, i).id) === 'done' ? 'Ôn lại +10 KN' : `Bắt đầu +${t === 'trum' ? 25 : 10} KN` }}</button>
               </template>
             </div>
           </Transition>

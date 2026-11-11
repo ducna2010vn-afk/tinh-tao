@@ -26,8 +26,19 @@ npm run check      # kiểm tra dữ liệu câu hỏi và khuôn sinh ngẫu nh
 ## Nội dung
 
 - `app/data/questions.json`: 39 câu (36 câu theo 11 nhóm N1–N11 và 3 câu đối chứng C1–C3), chuyển từ báo cáo *KQ tổng hợp tình huống và bộ câu hỏi lừa đảo trực tuyến*. Giữ nguyên bối cảnh, đáp án, phản hồi và nguồn.
-- `app/utils/templates.js`: 18 khuôn tin nhắn và 4 khuôn cuộc gọi, sinh biến thể ngẫu nhiên có seed. Mọi thương hiệu, số điện thoại, tên miền đều là hư cấu.
+- `app/utils/templates.js`: 39 khuôn tin nhắn và 8 khuôn cuộc gọi, sinh biến thể ngẫu nhiên có seed, lọc theo nhóm tuổi.
+- `app/utils/bosses.js`: 6 ải trùm (mỗi chương một kịch bản nhiều bước, có đồng hồ và thanh áp lực). Mọi thương hiệu, số điện thoại, tên miền đều là hư cấu.
+
+## Trang khác
+
+- `/chao`: lần đầu mở, chọn nhóm tuổi và đồng ý góp dữ liệu (chỉ từ 18 tuổi).
+- `/choi?che-do=on-tap`: ôn lại các câu từng sai (từ trang Thử thách).
+- `/giai-lao`: mini game Gác cổng tên miền, mở từ rương trên lộ trình.
+- `/hoi#...`: trang người thân mở từ link "Gọi người thân" trong bài.
+- `/admin`: thống kê (d′, c, theo tuổi/chương/dạng câu) và xuất CSV.
 
 ## Dữ liệu
 
-Tiến độ và nhật ký từng quyết định (câu nào, đúng/sai, thời gian phản hồi, seed) hiện lưu trong `localStorage` của máy. Phần gửi về máy chủ và trang admin chưa làm.
+Tiến độ lưu trong `localStorage`. Người chơi từ 18 tuổi đồng ý thì nhật ký quyết định được gửi lô về `POST /api/events`, lưu ở `.data/` (Nitro storage).
+
+Đặt mật khẩu admin: chép `.env.example` thành `.env`, điền `NUXT_ADMIN_PASSWORD` và `NUXT_SESSION_PASSWORD` (ít nhất 32 ký tự).

@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import type { Item } from '~/utils/course'
-// Cuộc gọi nóng: màn hình gọi điện thật, kẻ gọi nói từng lượt; lựa chọn trung tính (good: null) dẫn sang lượt sau.
-const props = defineProps<{ item: Item; locked: boolean }>()
+// Cuộc gọi nóng: kẻ gọi nói từng lượt, có đồng hồ đếm ngược và thanh áp lực tăng dần.
+// Lựa chọn trung tính (good: null) dẫn sang lượt sau. Bước của ải trùm có thể là tin nhắn (via: 'msg').
+const props = defineProps<{ item: Item; locked: boolean; paused?: boolean }>()
 const emit = defineEmits<{ answer: [{ correct: boolean; detail: any; fb?: string; fatal?: boolean; loss?: number }] }>()
+const { state } = useStore()
 
 const step = ref(0)
 const note = ref('')
@@ -11,6 +13,20 @@ const cur = computed(() => props.item.steps![step.value])
 const picked = ref<number | null>(null)
 const ended = ref(false)
 
+// Mỗi lượt 25 giây (Thong thả: gấp đôi). Dừng khi đang hỏi người thân hoặc đã trả lời.
+const LIMIT = state.value.profile?.slow ? 50 : 25
+const left = ref(LIMIT)
+const tick = setInterval(() => {
+  if (props.paused || props.locked || ended.value || picked.value !== null) return
+  left.value = Math.max(0, left.value - 0.1)
+  if (left.value <= 0) {
+    ended.value = true
+    emit('answer', { correct: false, detail: { path, step: step.value, timeout: true }, fb: 'Hết giờ! Bị giục gấp thì cứ cúp máy, không ai bắt bạn phải trả lời ngay.' })
+  }
+}, 100)
+onBeforeUnmount(() => clearInterval(tick))
+// Áp lực: tăng theo thời gian trôi và theo từng lượt kẻ gian nói.
+const pressure = computed(() => Math.min(100, (1 - left.value / LIMIT) * 70 + step.value * 30))
 
 function choose(i: number) {
   if (props.locked || ended.value) return
@@ -19,22 +35,32 @@ function choose(i: number) {
   picked.value = i
   if (c.good === null) {
     note.value = c.fb
-      setTimeout(() => {
+    setTimeout(() => {
       step.value = c.to ?? Math.min(step.value + 1, props.item.steps!.length - 1)
       picked.value = null
+      left.value = LIMIT
     }, 1100)
     return
   }
   ended.value = true
-  emit('answer', { correct: c.good, detail: { path, step: step.value }, fb: c.fb, fatal: !!c.fatal, loss: c.loss })
+  emit('answer', { correct: c.good, detail: { path, step: step.value, leftSec: Math.round(left.value) }, fb: c.fb, fatal: !!c.fatal, loss: c.loss })
 }
 </script>
 
 <template>
   <div class="call">
-    <CallScreen :name="item.caller?.name" :num="item.caller?.num" :say="cur.say" :label="`Người gọi · lượt ${step + 1}/${item.steps!.length}`" :ended="ended" compact />
+    <PhoneScene v-if="cur.via === 'msg'" :item="{ channel: cur.channel, sender: cur.sender, message: cur.say } as any" />
+    <CallScreen
+      v-else :name="cur.sender ?? item.caller?.name" :num="item.caller?.num" :say="cur.say" :video="cur.via === 'video'" :ended="ended"
+      :label="item.steps!.length > 1 ? `Người gọi · lượt ${step + 1}/${item.steps!.length}` : undefined"
+    />
+    <div class="timer" :class="{ hot: pressure > 66 }">
+      <span class="plabel">{{ pressure > 66 ? 'Áp lực cao' : pressure > 33 ? 'Áp lực tăng' : 'Áp lực' }}</span>
+      <span class="ptrack"><span class="pfill" :style="{ width: pressure + '%' }" /></span>
+      <b>{{ Math.ceil(left) }} s</b>
+    </div>
     <Transition name="cap"><p v-if="note" :key="note" class="note">{{ note }}</p></Transition>
-    <h2 class="ask">Bạn sẽ nói gì?</h2>
+    <h2 class="ask">{{ cur.via === 'msg' ? 'Bạn sẽ làm gì?' : 'Bạn sẽ nói gì?' }}</h2>
     <div :key="step" class="opts stagger">
       <button
         v-for="(c, i) in cur.choices" :key="i" class="card" :style="{ '--i': i }"
@@ -48,6 +74,14 @@ function choose(i: number) {
 </template>
 
 <style scoped>
+.timer { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: calc(14px * var(--k)); color: var(--muted); }
+.plabel { font-weight: 900; padding: 3px 10px; border-radius: 999px; background: var(--surface); transition: background-color 300ms, color 300ms; white-space: nowrap; }
+.ptrack { position: relative; flex: 1; height: 12px; border-radius: 6px; background: var(--locked); overflow: hidden; }
+.pfill { position: absolute; inset: 0 auto 0 0; border-radius: 6px; background: linear-gradient(90deg, var(--gold), var(--red)); transition: width 200ms linear; }
+.timer b { min-width: 42px; text-align: right; color: var(--heading); font-variant-numeric: tabular-nums; }
+.hot .plabel { background: var(--red-soft); color: var(--red-ink); animation: throb 0.7s ease-in-out infinite; }
+.hot b { color: var(--red-ink); }
+@keyframes throb { 50% { transform: scale(1.06); } }
 .note { margin: 10px 0 0; padding: 10px 12px; border-radius: 14px; background: var(--brand-soft); color: var(--brand); font-size: calc(15px * var(--k)); }
 .ask { margin: 14px 0 10px; font-size: calc(var(--fs) + 2px); }
 .opts { display: flex; flex-direction: column; gap: 10px; }

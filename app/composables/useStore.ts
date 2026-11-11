@@ -1,6 +1,7 @@
-// Tiến độ và cài đặt lưu trên máy (localStorage).
-// shortcut: chưa có máy chủ nên nhật ký quyết định chỉ nằm trên máy; khi làm admin thì gửi lô `events` lên API.
+// Tiến độ và cài đặt lưu trên máy (localStorage). Nhật ký quyết định chỉ gửi lên máy chủ khi người chơi đồng ý.
 type Settings = { sound: boolean; speak: boolean; size: 'md' | 'lg' | 'xl'; theme?: string }
+export type Age = '<13' | '13-17' | '18-59' | '60+'
+type Profile = { age: Age; consent: boolean; slow: boolean } // slow = chế độ Thong thả (gấp đôi thời gian)
 type State = {
   xp: number
   streak: number
@@ -8,7 +9,10 @@ type State = {
   done: Record<string, number> // mã bài -> số lần hoàn thành
   best: Record<string, number> // chế độ thử thách -> điểm cao nhất
   settings: Settings
+  profile?: Profile // chưa có = chưa qua màn chào
+  wrong: string[] // mã các câu từng sai, để ôn lại
   events: any[]
+  sent: number // số sự kiện đầu danh sách đã gửi lên máy chủ
   player: string
 }
 
@@ -17,7 +21,7 @@ const today = () => new Date().toLocaleDateString('sv') // YYYY-MM-DD theo giờ
 
 function load(): State {
   const fresh: State = {
-    xp: 0, streak: 0, lastDay: '', done: {}, best: {}, events: [],
+    xp: 0, streak: 0, lastDay: '', done: {}, best: {}, events: [], wrong: [], sent: 0,
     settings: { sound: true, speak: false, size: 'md' },
     player: 'p_' + Math.random().toString(36).slice(2, 10),
   }
@@ -30,6 +34,20 @@ watchEffect(() => {
   document.documentElement.dataset.size = state.value.settings.size
   document.documentElement.dataset.theme = state.value.settings.theme ?? 'bien' // bản lưu cũ chưa có theme
 })
+
+let flushing = false
+// Gửi theo lô 200 sự kiện; lỗi mạng thì giữ lại, lần sau gửi tiếp.
+async function flush() {
+  const s = state.value
+  if (flushing || !s.profile?.consent || s.sent >= s.events.length) return
+  flushing = true
+  try {
+    const batch = s.events.slice(s.sent, s.sent + 200)
+    await $fetch('/api/events', { method: 'POST', body: { player: s.player, age: s.profile.age, events: batch } })
+    s.sent += batch.length
+  } catch { /* mất mạng: thử lại ở lần flush sau */ } finally { flushing = false }
+  if (s.profile?.consent && s.sent < s.events.length) flush()
+}
 
 export function useStore() {
   const s = state.value
@@ -44,16 +62,17 @@ export function useStore() {
       s.lastDay = d
     }
     s.xp += xp
+    flush()
     return first
   }
   function log(e: Record<string, any>) {
-    s.events.push({ t: new Date().toISOString(), player: s.player, ...e })
-    if (s.events.length > 5000) s.events.splice(0, s.events.length - 5000)
+    s.events.push({ t: new Date().toISOString(), ...e })
+    if (s.events.length > 5000) { const cut = s.events.length - 5000; s.events.splice(0, cut); s.sent = Math.max(0, s.sent - cut) }
   }
   // Chuỗi chỉ còn hiệu lực nếu chơi hôm nay hoặc hôm qua.
   const streakNow = computed(() => {
     const y = new Date(Date.now() - 864e5).toLocaleDateString('sv')
     return state.value.lastDay === today() || state.value.lastDay === y ? state.value.streak : 0
   })
-  return { state, finish, log, streakNow }
+  return { state, finish, log, flush, streakNow }
 }

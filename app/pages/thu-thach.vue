@@ -21,6 +21,11 @@ onMounted(() => { setTimeout(() => (hi.value = true), 400); setTimeout(() => (hi
         <p>Chơi tới khi hết mạng. Càng đúng liên tiếp, điểm càng cao.</p>
       </div>
     </header>
+    <NuxtLink v-if="state.wrong.length" class="mode review" :to="{ path: '/choi', query: { 'che-do': 'on-tap' } }" style="--c: var(--green); --lip: var(--green-lip)">
+      <span class="ico" @pointerdown="bump"><Icon name="target" :size="30" /></span>
+      <span class="txt"><b>Ôn câu sai</b><small>Làm lại {{ Math.min(state.wrong.length, 10) }} câu bạn từng sai. Đúng thì gạch khỏi danh sách.</small></span>
+      <span class="best">{{ state.wrong.length }}</span>
+    </NuxtLink>
     <div class="list stagger">
       <NuxtLink v-for="(m, i) in modes" :key="m.id" class="mode" :to="{ path: '/choi', query: { 'che-do': m.id } }" :style="{ '--c': m.color, '--lip': m.lip, '--i': i }">
         <span class="ico" @pointerdown="bump"><Icon :name="m.icon" :size="30" /></span>
@@ -40,6 +45,7 @@ onMounted(() => { setTimeout(() => (hi.value = true), 400); setTimeout(() => (hi
 .head { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
 .head h1 { font-size: calc(26px * var(--k)); }
 .head p { margin: 4px 0 0; color: var(--muted); font-weight: 600; font-size: calc(15px * var(--k)); }
+.review { margin-bottom: 14px; border-color: var(--green); box-shadow: 0 4px 0 var(--green); }
 .list { display: flex; flex-direction: column; gap: 14px; }
 .mode { background: var(--card); display: flex; align-items: center; gap: 14px; padding: 16px; border: 2px solid var(--border); border-radius: 18px; box-shadow: 0 4px 0 var(--border); text-decoration: none; color: inherit; transition: transform 100ms var(--ease), box-shadow 100ms; }
 .mode:active { transform: translateY(4px); box-shadow: none; }

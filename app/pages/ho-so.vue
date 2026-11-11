@@ -63,6 +63,8 @@ onMounted(() => { setTimeout(() => (hi.value = true), 400); setTimeout(() => (hi
           <button v-for="o in sizes" :key="o.v" :class="{ on: s.size === o.v }" @click="s.size = o.v">{{ o.t }}</button>
         </div>
       </div>
+      <label v-if="state.profile" class="set"><span>Chơi thong thả<small>Gấp đôi thời gian trả lời</small></span><input v-model="state.profile.slow" type="checkbox" class="sw"></label>
+      <label v-if="state.profile && state.profile.age !== '<13' && state.profile.age !== '13-17'" class="set"><span>Góp dữ liệu nghiên cứu<small>Ẩn danh, chỉ câu trả lời trong game</small></span><input v-model="state.profile.consent" type="checkbox" class="sw"></label>
       <label class="set"><span>Âm thanh</span><input v-model="s.sound" type="checkbox" class="sw"></label>
       <label class="set"><span>Đọc to câu hỏi</span><input v-model="s.speak" type="checkbox" class="sw" @change="s.speak && speak('Đã bật đọc to', true)"></label>
     </div>
@@ -94,6 +96,7 @@ h2 { font-size: calc(20px * var(--k)); margin: 26px 0 12px; }
 .sw3 i { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--card); margin-right: -8px; }
 .settings { background: var(--card); border: 2px solid var(--border); border-radius: 16px; overflow: hidden; }
 .set { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; min-height: 60px; }
+.set span small { display: block; color: var(--muted); font-size: calc(13px * var(--k)); font-weight: 600; }
 .set + .set { border-top: 2px solid var(--border); }
 .seg { display: flex; gap: 6px; }
 .seg button { transition: background-color 160ms, border-color 160ms, color 160ms; border: 2px solid var(--border); background: var(--card); border-radius: 12px; padding: 6px 10px; cursor: pointer; font-weight: 800; }

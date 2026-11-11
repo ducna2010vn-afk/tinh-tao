@@ -26,7 +26,7 @@ defineExpose({ grade })
 <template>
   <div class="q">
     <template v-if="item.scene">
-      <CallScreen v-if="item.scene.type === 'call'" :name="item.scene.sender" :say="item.scene.say" :video="item.scene.video" :ended="result !== null" compact />
+      <CallScreen v-if="item.scene.type === 'call'" :name="item.scene.sender" :say="item.scene.say" :video="item.scene.video" :ended="result !== null" />
       <PhoneScene v-else :item="{ channel: item.scene.channel, sender: item.scene.sender, message: item.scene.say } as any" />
       <p v-if="item.scene.ctx" class="ctx"><Icon name="book" :size="18" /> {{ item.scene.ctx }}</p>
       <h2 class="prompt ask">{{ item.scene.ask }}</h2>

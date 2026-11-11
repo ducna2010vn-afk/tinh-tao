@@ -5,6 +5,8 @@ export default defineNuxtConfig({
   // Game chạy hoàn toàn trên trình duyệt; tiến độ lưu localStorage cho tới khi có máy chủ.
   ssr: false,
   css: ['~/assets/main.css'],
+  // Đặt qua biến môi trường NUXT_ADMIN_PASSWORD và NUXT_SESSION_PASSWORD (ít nhất 32 ký tự), xem .env.example.
+  runtimeConfig: { adminPassword: '', sessionPassword: '' },
   app: {
     head: {
       htmlAttrs: { lang: 'vi' },

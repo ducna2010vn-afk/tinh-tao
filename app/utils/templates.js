@@ -459,5 +459,331 @@
       : { text: R.pick([fakeDomain(R, b), `vneid-capnhat.${tld(R)}`, `shopvui-sale.${tld(R)}`, `dichvucong.gov.vn.${R.pick(["hotro", "nopphat"])}.${tld(R)}`]), bad: true };
   }
 
+
+  /* ============ 23 khuôn bổ sung (thiet-ke/Kich-ban-man-choi.md) ============
+   * chap: chương (ghi đè cách suy ra từ cat). aud: nhóm tuổi được gặp (bỏ trống = mọi tuổi). */
+  const ADULT = ["18-59", "60+"];
+  MSG.push(
+    {
+      id: "court_summons", cat: "Giả danh cơ quan nhà nước", chap: 1, scam: true, w: 2, diff: 2, aud: ADULT,
+      gen(R) {
+        const link = R.pick([`toaan-tracuu.${tld(R)}`, `hoso-vuan.${tld(R)}/app.apk`]);
+        return {
+          ch: "sms", sender: "TOA-AN", senderDecoy: "Tên hiển thị 'TOA-AN' ai cũng đặt được.",
+          parts: [`TAND khu vuc ${R.int(1, 9)} thong bao: Quy ong/ba `, { cue: `co lien quan den vu an so ${R.int(100, 999)}/HS`, why: "Dọa bằng uy quyền, không nói rõ vụ gì." },
+            ". Tra cuu ho so va xac nhan lich hau toa tai ", { cue: link, why: "Tòa án không gửi link qua tin nhắn." }, ". ", { cue: "Qua 24h se bi xet xu vang mat", why: "Ép thời gian." }, "."],
+          explain: "Tòa án không gửi giấy triệu tập qua tin nhắn kèm link. Muốn hỏi, đến công an xã/phường.",
+          loss: R.pick([30, 60, 120]) * 1e6,
+          facts: [{ tool: "Tra tên miền", q: link, a: "⚠️ Không phải tên miền .gov.vn của tòa án.", bad: true }],
+        };
+      },
+    },
+    {
+      id: "vneid_mobile_real", cat: "Giả danh cơ quan nhà nước", chap: 1, scam: false, w: 2, diff: 3,
+      gen(R) {
+        const w = R.pick(WARDS), to = R.int(1, 12);
+        return {
+          ch: "zalo", sender: `Bác ${R.pick(ELDERS).n} – Tổ trưởng TDP ${to}`,
+          ctx: "Bạn ở trong nhóm tổ dân phố này đã 3 năm.",
+          parts: [`THÔNG BÁO KHẨN: Sáng thứ Bảy, Công an ${w} làm định danh điện tử mức 2 lưu động tại Nhà văn hóa tổ ${to}, từ 7h30 đến 11h. Bà con mang căn cước và điện thoại. Không thu phí. Ai bận thì đến trụ sở công an trong giờ hành chính.`],
+          explain: "Tin thật: mời đến nơi công khai, không link, không đòi tiền, gửi trong nhóm quen.",
+          loss: 0, facts: [{ tool: "Gọi công an phường (số niêm yết)", q: w, a: "✅ Có lịch làm định danh lưu động sáng thứ Bảy.", bad: false }],
+        };
+      },
+    },
+    {
+      id: "loan_app", cat: "Giả mạo ngân hàng", chap: 2, scam: true, w: 2, diff: 1, aud: ADULT,
+      gen(R) {
+        const amt = R.pick([20, 50, 100]), fee = R.pick([1500, 2500, 5000]) * 1000, link = `vaynhanh-${R.pick(["247", "vip", "pro"])}.${tld(R)}/app.apk`;
+        return {
+          ch: "sms", sender: phone(R),
+          parts: [{ cue: `Ho tro vay ${amt} trieu, khong tham dinh, giai ngan trong 5 phut`, why: "Không tổ chức hợp pháp nào cho vay không thẩm định." }, ". Tai ung dung: ",
+            { cue: link, why: "File .apk ngoài kho ứng dụng, thường đọc trộm danh bạ." }, ". Ho so duoc duyet chi can ", { cue: `nop truoc phi bao hiem ${money(fee)}`, why: "Đòi phí trước khi giải ngân." }, "."],
+          explain: "Khoản vay thật không bắt đóng phí trước. Cần vay hãy đến ngân hàng có giấy phép.",
+          loss: fee * 3, facts: [{ tool: "Tra công ty", q: "vay nhanh", a: "⚠️ Không có trong danh sách tổ chức tín dụng được cấp phép (mô phỏng).", bad: true }],
+        };
+      },
+    },
+    {
+      id: "homestay_fake", cat: "Mua bán trực tuyến", chap: 3, scam: true, w: 3, diff: 2, aud: ADULT,
+      gen(R) {
+        const nm = person(R), price = R.pick([350, 450, 600]);
+        return {
+          ch: "Fanpage", sender: `${R.pick(["Mây", "Thông Xanh", "Đồi Gió"])} Homestay – Đà Lạt`,
+          senderDecoy: "Ảnh đẹp, tên hay không chứng minh trang là thật.",
+          ctx: "Thông tin trang: tạo 2 tháng trước, đã đổi tên 3 lần.",
+          parts: [`Dạ phòng view đồi còn đúng 1 phòng dịp lễ, giá ${price}.000đ/đêm. `, { cue: "Chị cọc 50% trong 30 phút để em giữ phòng", why: "Ép cọc gấp." }, " nha. ",
+            { cue: `Chị chuyển vào STK ${acct(R)} – ${nm}`, why: "Tài khoản cá nhân, khác tên homestay." }, ". ", { decoy: "Bên em có giấy phép kinh doanh đầy đủ ạ", why: "Ảnh giấy phép làm giả được, không chứng minh gì." }, "."],
+          explain: "Trang mới lập, đổi tên nhiều lần, đòi cọc gấp vào tài khoản cá nhân. Hãy đặt qua ứng dụng đặt phòng.",
+          loss: price * 1000 * 2,
+          facts: [{ tool: "Xem minh bạch trang", q: "Homestay", a: "⚠️ Tạo 2 tháng trước, đổi tên 3 lần.", bad: true }, { tool: "Tra số tài khoản", q: nm, a: "⚠️ Có 7 báo cáo lừa đảo (mô phỏng).", bad: true }],
+        };
+      },
+    },
+    {
+      id: "homestay_real", cat: "Mua bán trực tuyến", chap: 3, scam: false, w: 2, diff: 2, aud: ADULT,
+      gen(R) {
+        const amt = R.pick([900, 1200, 1800]) * 1000;
+        return {
+          ch: "app", sender: "Ứng dụng ĐiChơi", ctx: "Hôm qua bạn đã đặt phòng và thanh toán trong ứng dụng ĐiChơi.",
+          parts: [`Đặt phòng #DC${R.int(10000, 99999)} đã được xác nhận. Đã thanh toán ${money(amt)}. Hủy miễn phí trước 3 ngày. Chủ nhà có thể nhắn bạn trong mục Tin nhắn của ứng dụng.`],
+          explain: "Thông báo thật: thanh toán và liên lạc đều nằm trong ứng dụng, có chính sách hủy.",
+          loss: 0, facts: [{ tool: "Kiểm tra đơn trong app", q: "ĐiChơi", a: "✅ Đơn đã xác nhận, đã thanh toán.", bad: false }],
+        };
+      },
+    },
+    {
+      id: "fake_receipt", cat: "Mua bán trực tuyến", chap: 3, scam: true, w: 2, diff: 2,
+      gen(R) {
+        const price = R.pick([3, 5, 8]) * 1e6;
+        return {
+          ch: "Messenger", sender: `Khách mua – ${R.pick(KIDS)}`,
+          ctx: `Bạn đang bán điện thoại cũ giá ${money(price)}. Ứng dụng ngân hàng của bạn CHƯA có tin biến động số dư.`,
+          parts: ["Mình chuyển rồi nhé bạn, ", { cue: "ảnh biên lai đây", why: "Ảnh biên lai ai cũng làm giả được; chỉ tin số dư trong app của mình." }, ". ", { cue: "Bạn gửi hàng ngay giúp mình, mình cần gấp", why: "Giục giao hàng khi tiền chưa về." }, ". ", { decoy: "Shipper qua lấy luôn", why: "Chi tiết bình thường, không nói lên điều gì." }, "."],
+          explain: "Chỉ giao hàng khi tiền đã về tài khoản. Ảnh biên lai không chứng minh gì.",
+          loss: price, facts: [{ tool: "Kiểm tra số dư trong app", q: money(price), a: "⚠️ Không có giao dịch nào đến hôm nay.", bad: true }],
+        };
+      },
+    },
+    {
+      id: "payment_real", cat: "Mua bán trực tuyến", chap: 3, scam: false, w: 1, diff: 1,
+      gen(R) {
+        const b = R.pick(BANKS), price = R.pick([3, 5, 8]) * 1e6;
+        return {
+          ch: "sms", sender: b.sms, ctx: `Bạn đang bán điện thoại cũ giá ${money(price)}. Khách vừa nhắn đã chuyển khoản.`,
+          parts: [`TK ...${R.int(1000, 9999)} +${price.toLocaleString("vi-VN")}VND luc ${R.int(8, 20)}:${R.int(10, 59)}. ND: ${person(R)} CHUYEN TIEN MUA DIEN THOAI.`],
+          explain: "Tin biến động số dư thật: đúng số tiền, không link, không yêu cầu gì.",
+          loss: 0, facts: [{ tool: "Kiểm tra số dư trong app", q: money(price), a: "✅ Đã nhận đúng số tiền.", bad: false }],
+        };
+      },
+    },
+    {
+      id: "teacher_meeting_real", cat: "Giả danh nhà trường", chap: 4, scam: false, w: 2, diff: 2, aud: ADULT,
+      gen(R) {
+        return {
+          ch: "zalo", sender: `Cô ${R.pick(["Hương", "Thủy", "Nga"])} – GVCN (nhóm lớp)`, ctx: "Nhóm lớp này có từ đầu năm học.",
+          parts: [`Kính gửi phụ huynh: nhà trường họp phụ huynh giữa kỳ lúc 8h Chủ nhật tại phòng học của lớp. Phụ huynh vui lòng xác nhận tham dự trước thứ Sáu. Các khoản thu (nếu có) sẽ thông báo trực tiếp tại buổi họp.`],
+          explain: "Tin thật: không link, không thu tiền qua nhóm chat, mời gặp trực tiếp tại trường.",
+          loss: 0, facts: [{ tool: "Gọi giáo viên (số đã lưu)", q: "GVCN", a: "✅ Cô xác nhận có lịch họp.", bad: false }],
+        };
+      },
+    },
+    {
+      id: "mxh_clip_link", cat: "Chiếm đoạt tài khoản", chap: 5, scam: true, w: 3, diff: 1,
+      gen(R) {
+        const link = R.pick([`mangban-video.${tld(R)}`, `clip-${R.int(100, 999)}.${tld(R)}`]);
+        return {
+          ch: "Messenger", sender: R.pick(KIDS), senderDecoy: "Tin đến từ bạn bè thật không có nghĩa là bạn ấy gửi: tài khoản có thể đã bị chiếm.",
+          parts: [{ cue: R.pick(["Ơ có phải bạn trong clip này không???", "Ảnh của bạn đang bị lan truyền kìa!!"]), why: "Gây tò mò, hoảng hốt, không có ngữ cảnh." }, " ", { cue: link, why: "Link lạ dẫn tới trang đăng nhập giả." }],
+          explain: "Không đăng nhập qua link người khác gửi. Gọi điện hỏi lại bạn.",
+          loss: 5e6, facts: [{ tool: "Gọi điện cho bạn", q: "bạn bè", a: "⚠️ 'Mình bị mất nick từ sáng rồi!'", bad: true }],
+        };
+      },
+    },
+    {
+      id: "mxh_recover_service", cat: "Chiếm đoạt tài khoản", chap: 5, scam: true, w: 2, diff: 2,
+      gen(R) {
+        return {
+          ch: "Messenger", sender: "Hỗ trợ khôi phục MạngBạn 24/7", ctx: "Bạn vừa đăng bài hỏi cách lấy lại tài khoản bị mất.",
+          parts: ["Chào bạn, ", { cue: "bên mình là đối tác của MạngBạn", why: "Mạng xã hội không có dịch vụ khôi phục thu phí qua tin nhắn." }, ", lấy lại tài khoản trong 30 phút, ", { decoy: "đã giúp hơn 5.000 khách", why: "Con số tự nói, không kiểm chứng được." }, ". ",
+            { cue: "Phí 500k, chuyển trước 50%", why: "Thu phí trước." }, ". Bạn gửi mình ", { cue: "mã xác nhận gửi về máy", why: "Đưa mã là mất luôn các tài khoản còn lại." }, " nhé."],
+          explain: "Chỉ khôi phục tài khoản qua mục Trợ giúp trong chính ứng dụng. Đây là lừa lần hai.",
+          loss: 5e5, facts: [{ tool: "Xem minh bạch trang", q: "Hỗ trợ khôi phục", a: "⚠️ Trang tạo 3 tuần trước, không liên quan MạngBạn.", bad: true }],
+        };
+      },
+    },
+    {
+      id: "tinnhanh_otp", cat: "Chiếm đoạt tài khoản", chap: 5, scam: true, w: 3, diff: 2,
+      gen(R) {
+        return {
+          ch: "Telegram", sender: R.pick(KIDS), ctx: `Vài giây trước, chính ứng dụng gửi bạn: "Mã đăng nhập của bạn là ${R.int(10000, 99999)}. Không đưa mã này cho ai."`,
+          parts: ["Ơi mình đổi máy, ", { cue: "lỡ điền nhầm số bạn nên mã gửi về máy bạn", why: "Không ai 'gửi nhầm' mã của họ sang máy bạn được." }, ". ", { cue: "Bạn đọc giúp mình 5 số đó với", why: "Mã đó là mã đăng nhập tài khoản CỦA BẠN." }, ", gấp lắm!"],
+          explain: "Mã đăng nhập chỉ dùng cho chính bạn. Đọc mã là mất tài khoản.",
+          loss: 1e7, facts: [{ tool: "Gọi điện cho người quen", q: "người quen", a: "⚠️ 'Mình có nhắn gì đâu, tài khoản mình bị lấy rồi.'", bad: true }],
+        };
+      },
+    },
+    {
+      id: "game_gift", cat: "Trúng thưởng, quà tặng", chap: 5, scam: true, w: 2, diff: 1,
+      gen(R) {
+        const link = `rongthieng-${R.pick(["event", "quatang"])}.${tld(R)}`;
+        return {
+          ch: "Chat trong game", sender: "Rồng Thiêng Online – Sự kiện", senderDecoy: "Tên giống trang của game nhưng ai cũng tự đặt được.",
+          parts: [{ cue: `Tặng FREE ${R.pick([5, 10, 20])}.000 Kim cương cho 100 bạn nhanh nhất`, why: "Quà quá lớn, không lý do." }, "! ", { cue: `Đăng nhập tài khoản game tại ${link}`, why: "Đăng nhập ngoài game là mất tài khoản." }, " để nhận. ",
+            { cue: "Nạp thẻ 50k để kích hoạt quà", why: "Quà thật không bắt nạp tiền." }, ". ", { cue: "Chỉ còn 12 suất", why: "Ép thời gian." }, "!"],
+          explain: "Quà thật luôn nằm trong hộp thư của game. Gặp tin thế này hãy hỏi bố mẹ, thầy cô.",
+          loss: 2e5, facts: [{ tool: "Tra tên miền", q: link, a: "⚠️ Không phải trang chính thức của game.", bad: true }],
+        };
+      },
+    },
+    {
+      id: "romance_parcel", cat: "Lừa đảo tình cảm", chap: 5, scam: true, w: 2, diff: 2, aud: ADULT,
+      gen(R) {
+        const fee = R.pick([15, 30, 60]) * 1e6;
+        return {
+          ch: "sms", sender: R.pick(["Global Express", "Sky Cargo VN"]), ctx: "Bạn quen một 'kỹ sư ở nước ngoài' qua mạng 3 tuần, chưa từng gọi video. Người ấy nói đã gửi quà cho bạn.",
+          parts: ["Kien hang cua quy khach bi giu tai hai quan do co ngoai te. ", { cue: `Vui long nop phi thong quan ${money(fee)} vao STK ${acct(R)} – ${person(R)}`, why: "Phí hải quan không nộp vào tài khoản cá nhân." }, " ", { cue: "trong hom nay de tranh bi phat", why: "Ép thời gian, dọa phạt." }, "."],
+          explain: "Người quen qua mạng chưa từng gặp mà dẫn tới chuyện nộp tiền là lừa đảo.",
+          loss: fee, facts: [{ tool: "Tra công ty vận chuyển", q: "vận đơn", a: "⚠️ Không có công ty này, mã vận đơn không tồn tại.", bad: true }],
+        };
+      },
+    },
+    {
+      id: "mxh_security_real", cat: "Chiếm đoạt tài khoản", chap: 5, scam: false, w: 2, diff: 3,
+      gen(R) {
+        return {
+          ch: "app", sender: "MạngBạn (thông báo trong ứng dụng)",
+          parts: [`Có người vừa đăng nhập vào tài khoản của bạn từ thiết bị Android ở ${R.pick(["Hà Nội", "Đà Nẵng", "TP.HCM"])}. Đó có phải bạn không? Nếu không, vào Cài đặt > Bảo mật trong ứng dụng để đổi mật khẩu.`],
+          explain: "Cảnh báo thật: nằm trong ứng dụng, không link ngoài, không đòi mã.",
+          loss: 0, facts: [{ tool: "Kiểm tra nguồn", q: "MạngBạn", a: "✅ Thông báo hiển thị trong ứng dụng chính thức.", bad: false }],
+        };
+      },
+    },
+    {
+      id: "game_event_real", cat: "Trúng thưởng, quà tặng", chap: 5, scam: false, w: 1, diff: 2,
+      gen() {
+        return {
+          ch: "app", sender: "Rồng Thiêng Online (hộp thư trong game)",
+          parts: ["Sự kiện Trung thu: đăng nhập 7 ngày liên tiếp để nhận 200 Kim cương và Lồng đèn Rồng. Quà đã gửi vào hộp thư, bấm Nhận để lấy."],
+          explain: "Quà thật: nằm trong game, số lượng hợp lý, không bắt nạp tiền hay đăng nhập trang khác.",
+          loss: 0, facts: [{ tool: "Kiểm tra nguồn", q: "game", a: "✅ Thư nằm trong hộp thư của game.", bad: false }],
+        };
+      },
+    },
+    {
+      id: "recover_money_service", cat: "Lừa đảo lần hai", chap: 6, scam: true, w: 2, diff: 3, aud: ADULT,
+      gen(R) {
+        const fee = R.pick([3, 5, 10]) * 1e6;
+        return {
+          ch: "Fanpage", sender: `Văn phòng Luật ${R.pick(["Minh Tín", "An Phát"])} – Thu hồi tài sản`, ctx: "Tháng trước bạn bị lừa mất tiền. Bạn bình luận dưới một bài cảnh báo và trang này nhắn bạn.",
+          parts: ["Chúng tôi ", { cue: "phối hợp với cơ quan công an", why: "Công an không thu phí để lấy lại tiền." }, " thu hồi tiền bị lừa, ", { cue: "cam kết lấy lại 80–100%", why: "Không ai cam kết được điều này." }, ". ",
+            { cue: `Phí hồ sơ ${money(fee)}, nộp trước`, why: "Thu phí trước: lừa lần hai." }, ". ", { decoy: "Có giấy phép hành nghề luật sư", why: "Ảnh giấy phép làm giả được." }, "."],
+          explain: "Bị lừa thì trình báo công an và báo ngân hàng. Không ai lấy lại tiền bằng cách thu phí qua mạng.",
+          loss: fee * 2, facts: [{ tool: "Tra luật sư", q: "Văn phòng Luật", a: "⚠️ Không có trong danh bạ Đoàn luật sư (mô phỏng).", bad: true }],
+        };
+      },
+    },
+    {
+      id: "lottery_tips", cat: "Đầu tư, làm giàu nhanh", chap: 6, scam: true, w: 1, diff: 1, aud: ADULT,
+      gen(R) {
+        return {
+          ch: "zalo", sender: `Cao thủ ${R.pick(["Bảy", "Long", "Tài"])} – Chia sẻ kinh nghiệm`,
+          parts: [{ cue: "Cam kết chính xác 100%", why: "Không ai đoán trước được kết quả." }, ", cả nhóm đã thắng 3 ngày liên tiếp. ", { cue: `Nạp tiền vào ứng dụng tại ${R.pick(["winvip", "sodep"])}.${tld(R)} để theo lệnh chuyên gia`, why: "Ứng dụng qua link: kẻ gian kiểm soát mọi con số." }, "."],
+          explain: "Cam kết thắng chắc chắn là lừa đảo. Thắng nhỏ lúc đầu chỉ để dụ nạp lớn.",
+          loss: R.pick([5, 15, 30]) * 1e6, facts: [{ tool: "Tra ứng dụng", q: "ứng dụng", a: "⚠️ Không có trên kho ứng dụng chính thức.", bad: true }],
+        };
+      },
+    },
+    {
+      id: "job_real", cat: "Tuyển dụng, việc làm", chap: 6, scam: false, w: 2, diff: 2, aud: ADULT,
+      gen(R) {
+        return {
+          ch: "email", sender: "Công ty Bán lẻ Sao Mai", subject: "Thư mời phỏng vấn", from: "tuyendung@saomai-retail.vn",
+          ctx: "Tuần trước bạn đã nộp hồ sơ vào công ty này qua trang tuyển dụng.",
+          parts: [`Cảm ơn bạn đã ứng tuyển vị trí nhân viên bán hàng. Mời bạn phỏng vấn trực tiếp lúc 9h thứ ${R.int(2, 6)} tại văn phòng công ty. Lương thỏa thuận từ ${R.int(7, 10)} triệu, có hợp đồng lao động và bảo hiểm. Bạn không cần nộp khoản phí nào.`],
+          explain: "Thư thật: bạn đã chủ động ứng tuyển, phỏng vấn trực tiếp, có hợp đồng, không thu phí.",
+          loss: 0, facts: [{ tool: "Tra doanh nghiệp", q: "Sao Mai", a: "✅ Doanh nghiệp có đăng ký, địa chỉ văn phòng khớp.", bad: false }],
+        };
+      },
+    },
+    {
+      id: "prize_real", cat: "Trúng thưởng, quà tặng", chap: 6, scam: false, w: 1, diff: 3, aud: ADULT,
+      gen() {
+        return {
+          ch: "sms", sender: "SIEUTHI-XANH", ctx: "Tuần trước bạn mua hàng ở Siêu thị Xanh và bỏ phiếu bốc thăm tại quầy.",
+          parts: ["Chuc mung quy khach trung giai Ba: 01 noi com dien trong chuong trinh boc tham. Quy khach mang can cuoc va hoa don den quay dich vu cua sieu thi de nhan giai. Khong thu phi."],
+          explain: "Giải thật: bạn có tham gia, nhận tại quầy, không trả tiền, không bấm link.",
+          loss: 0, facts: [{ tool: "Gọi siêu thị (số trên hóa đơn)", q: "Siêu thị Xanh", a: "✅ Có tên bạn trong danh sách trúng giải.", bad: false }],
+        };
+      },
+    },
+  );
+  CALL.push(
+    {
+      id: "call_police_video", cat: "Giả danh cơ quan nhà nước", chap: 1, scam: true, w: 2, diff: 3, kind: "call", aud: ADULT,
+      gen(R) {
+        const amt = R.pick([200, 500, 800]) * 1e6;
+        return {
+          caller: { name: "Công an (gọi video)", num: phone(R) },
+          steps: [
+            { say: "Tôi là cán bộ điều tra. Ông bà có tên trong đường dây rửa tiền. Tôi cho xem lệnh bắt đây.", choices: [
+              { t: "Tôi cúp máy và tự đến công an phường.", good: true, fb: "Đúng. Công an không làm việc qua cuộc gọi video." },
+              { t: "Anh cho tôi xem thẻ ngành.", good: null, to: 1, fb: "Thẻ ngành, sắc phục đều làm giả được trên màn hình." },
+              { t: "Tôi có làm gì sai đâu, anh kiểm tra lại đi!", good: null, to: 1, fb: "Tranh luận chỉ kéo dài cuộc gọi." }] },
+            { say: "Vụ án đang bí mật. Vào phòng riêng, đóng cửa, không được nói với người nhà. Rồi chuyển hết tiền tiết kiệm vào tài khoản tạm giữ để xác minh.", choices: [
+              { t: "Tôi cúp máy và gọi cho con tôi.", good: true, fb: "Rất tốt. Bị cấm kể với người nhà là dấu hiệu rõ nhất." },
+              { t: "Được, anh đọc số tài khoản đi.", good: false, fatal: true, loss: amt, fb: "Không có 'tài khoản tạm giữ' nào cả." },
+              { t: "Tôi chuyển trước một nửa được không?", good: false, loss: amt / 2, fb: "Một nửa cũng là mất tiền." }] },
+          ],
+          explain: "Công an không làm việc qua video, không bắt giữ bí mật với gia đình, không có tài khoản tạm giữ.",
+          facts: [{ tool: "Gọi công an phường (số niêm yết)", q: "cán bộ", a: "⚠️ Không có cán bộ nào làm việc với ông/bà.", bad: true }],
+        };
+      },
+    },
+    {
+      id: "call_refund_qr", cat: "Mua bán trực tuyến", chap: 3, scam: true, w: 2, diff: 2, kind: "call",
+      gen(R) {
+        const amt = R.pick([10, 25, 50]) * 1e6;
+        return {
+          caller: { name: `CSKH ${SHOP.app}`, num: phone(R) },
+          steps: [
+            { say: `Em gọi từ ${SHOP.app}. Chiếc nồi chiên anh chị mua tuần trước thuộc lô lỗi, bên em hoàn tiền ạ. Anh chị kết bạn tài khoản hỗ trợ của em nhé.`, choices: [
+              { t: "Tôi sẽ tự kiểm tra trong mục Đơn hàng của ứng dụng.", good: true, fb: "Đúng. Hoàn tiền thật nằm trong ứng dụng." },
+              { t: "Được, em gửi lời mời đi.", good: null, to: 1, fb: "Biết đúng món hàng không chứng minh gì: dữ liệu đơn có thể bị lộ." },
+              { t: "Sao em biết số tôi?", good: null, to: 1, fb: "Kẻ gian luôn có câu trả lời sẵn." }] },
+            { say: "Để nhận hoàn tiền, anh chị mở app ngân hàng, quét mã QR em gửi rồi nhập mã OTP. Mã hết hạn sau 5 phút ạ.", choices: [
+              { t: "Nhận tiền không cần quét QR hay OTP. Tôi cúp máy.", good: true, fb: "Chính xác. Quét QR là chuyển tiền đi." },
+              { t: "Tôi quét rồi, mã OTP là…", good: false, fatal: true, loss: amt, fb: "Quét QR và đọc OTP là tự chuyển tiền cho kẻ gian." },
+              { t: "Thôi tôi không cần hoàn tiền nữa.", good: null, fb: "Không mất tiền, nhưng hãy cúp máy và kiểm tra trong ứng dụng." , to: 1 }] },
+          ],
+          explain: "Nhận tiền không bao giờ cần quét QR hay nhập OTP.",
+          facts: [{ tool: "Kiểm tra đơn trong app", q: SHOP.app, a: "⚠️ Đơn đã giao xong, không có yêu cầu hoàn tiền.", bad: true }],
+        };
+      },
+    },
+    {
+      id: "call_deepfake", cat: "Giả danh người thân", chap: 4, scam: true, w: 3, diff: 3, kind: "call", aud: ADULT,
+      gen(R) {
+        const k = R.pick(KIDS), amt = R.pick([10, 20, 50]) * 1e6;
+        return {
+          caller: { name: `${k} (cháu) – gọi video`, num: "Video 6 giây, hình mờ" },
+          steps: [
+            { say: `Bà ơi mạng cháu yếu quá nên tắt video. Cháu cần gấp ${money(amt)} đóng học phí, bà chuyển vào tài khoản của bạn cháu giúp cháu nhé.`, choices: [
+              { t: "Bà gọi vào số điện thoại của cháu đã lưu trong máy.", good: true, fb: "Đúng. Xác minh qua kênh đã có từ trước." },
+              { t: "Bà gọi video lại cho cháu nhé.", good: null, to: 1, fb: "Gọi lại chính tài khoản đó vẫn có thể gặp video giả." },
+              { t: "Bà thấy mặt cháu rồi, bà chuyển ngay.", good: false, loss: amt, fb: "Video ngắn, mờ rồi báo mạng yếu là dấu hiệu deepfake." }] },
+            { say: "Cháu đang ở thư viện không nói được. Bà chuyển nhanh giúp cháu, hạn đóng là 11 giờ.", choices: [
+              { t: "Bà hỏi bố mẹ cháu đã.", good: true, fb: "Rất tốt. Hỏi người nhà khác là cách chắc chắn." },
+              { t: "Ừ bà chuyển đây.", good: false, loss: amt, fb: "Tài khoản nhận tiền là của người lạ." },
+              { t: "Bà nhờ chú hàng xóm chuyển hộ.", good: false, loss: amt, fb: "Vẫn là chuyển tiền cho người lạ." }] },
+          ],
+          explain: "Thấy mặt trong video ngắn không đủ để tin. Hãy gọi số đã lưu hoặc hỏi người nhà.",
+          facts: [{ tool: "Gọi số đã lưu của cháu", q: k, a: `⚠️ ${k}: "Cháu đang đi học, cháu có gọi bà đâu!"`, bad: true }],
+        };
+      },
+    },
+    {
+      id: "call_hospital", cat: "Giả danh nhà trường", chap: 4, scam: true, w: 2, diff: 2, kind: "call", aud: ADULT,
+      gen(R) {
+        const k = R.pick(KIDS), amt = R.pick([20, 50, 80]) * 1e6;
+        return {
+          caller: { name: "Số không lưu", num: phone(R) },
+          steps: [
+            { say: `Chị là mẹ cháu ${k} phải không? Tôi là thầy giáo của cháu. Cháu bị ngã ở sân trường, đang đi cấp cứu. Tôi chuyển máy cho bác sĩ.`, choices: [
+              { t: "Tôi sẽ gọi cô chủ nhiệm theo số đã lưu.", good: true, fb: "Đúng. Bình tĩnh xác minh qua số đã có." },
+              { t: "Cháu đang ở bệnh viện nào?", good: null, to: 1, fb: "Họ sẽ nêu tên một bệnh viện thật. Câu trả lời không chứng minh gì." },
+              { t: "Trời ơi, tôi phải làm gì bây giờ?", good: null, to: 1, fb: "Hoảng hốt là điều kẻ gian mong đợi." }] },
+            { say: `Cháu cần mổ gấp. Gia đình chuyển ngay ${money(amt)} tạm ứng vào tài khoản này thì bệnh viện mới làm thủ tục.`, choices: [
+              { t: "Tôi cúp máy và gọi nhà trường.", good: true, fb: "Chính xác. Bệnh viện cấp cứu trước, thu tiền sau." },
+              { t: "Tôi chuyển ngay.", good: false, loss: amt, fb: "Bệnh viện không thu viện phí qua tài khoản cá nhân." },
+              { t: "Tôi chuyển một nửa trước.", good: false, loss: amt / 2, fb: "Một nửa cũng là mất tiền." }] },
+          ],
+          explain: "Bệnh viện cấp cứu trước, thu tiền sau, không thu qua tài khoản cá nhân.",
+          facts: [{ tool: "Gọi cô chủ nhiệm (số đã lưu)", q: k, a: "⚠️ 'Cháu đang ngồi học bình thường chị ạ.'", bad: true }],
+        };
+      },
+    },
+  );
+
   export { MSG, CALL, linkPool, money };
 

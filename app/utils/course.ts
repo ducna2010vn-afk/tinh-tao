@@ -1,6 +1,7 @@
 // Lộ trình, ngân hàng câu hỏi và cách ghép một bài / một lượt thử thách.
 import questions from '~/data/questions.json'
 import { MSG, CALL } from './templates.js'
+import { BOSSES } from './bosses.js'
 
 export type Span = { start: number; end: number; why: string }
 export type Item = {
@@ -31,6 +32,8 @@ export type Item = {
   feedback?: string
   loss?: number
   source?: string
+  facts?: { tool: string; q: string; a: string; bad: boolean }[]
+  key?: string
   // Câu trong bộ đề có lời thoại: hiện thành cuộc gọi hoặc tin nhắn thay cho đoạn chữ dài.
   scene?: { type: 'call' | 'msg'; channel?: string; sender: string; say: string; ctx?: string; ask: string; video?: boolean }
 }
@@ -98,17 +101,21 @@ function joinParts(parts: any[]) {
   return { text, cues, decoys }
 }
 
+const chapterOf = (t: any) => t.chap ?? TPL_CHAPTER[t.cat] ?? 1
+// Nội dung nhạy cảm chỉ hiện cho nhóm tuổi phù hợp (aud/min bỏ trống = mọi tuổi; chưa chọn tuổi = hiện hết).
+const allowed = (aud?: string[], age?: string) => !aud || !age || aud.includes(age)
+
 // Sinh một tình huống từ khuôn: tin nhắn (lướt hộp thư / soi màn hình) hoặc cuộc gọi.
 function fromTemplate(R: Rng, t: any, kind: 'inbox' | 'hotspot' | 'call'): Item {
   const g = t.gen(R)
-  const base = { id: t.id, chapter: TPL_CHAPTER[t.cat] ?? 1, cat: t.cat, diff: t.diff, scam: t.scam, feedback: g.explain, loss: g.loss }
+  const base = { id: t.id, chapter: chapterOf(t), cat: t.cat, diff: t.diff, scam: t.scam, feedback: g.explain, loss: g.loss, facts: g.facts }
   if (kind === 'call') return { ...base, kind, caller: g.caller, steps: g.steps }
   const { text, cues, decoys } = joinParts(g.parts)
   return { ...base, kind, channel: g.ch, sender: g.sender, senderDecoy: g.senderDecoy, from: g.from, fromWhy: g.fromWhy, subject: g.subject, cta: g.cta, ctaWhy: g.ctaWhy, ctx: g.ctx, message: text, cues, decoys }
 }
 
-function templatePool(R: Rng, chapter?: number) {
-  const ok = (t: any) => chapter == null || TPL_CHAPTER[t.cat] === chapter
+function templatePool(R: Rng, chapter?: number, age?: string) {
+  const ok = (t: any) => (chapter == null || chapterOf(t) === chapter) && allowed(t.aud, age)
   const msgs = (MSG as any[]).filter(ok)
   const calls = (CALL as any[]).filter(ok)
   return { msgs, calls, make: () => {
@@ -119,22 +126,44 @@ function templatePool(R: Rng, chapter?: number) {
   } }
 }
 
-export function buildLesson(chapter: number, index: number, boss: boolean, seed: number): Item[] {
+// Ải trùm: mỗi bước của kịch bản thành một câu, giữ đúng thứ tự; phương án được xáo.
+const bossStep = (R: Rng, chapter: number, i: number): Item => {
+  const b = (BOSSES as any)[chapter], st = b.steps[i]
+  return { id: `boss${chapter}-${i}`, key: `boss${chapter}-${i}`, kind: 'call', chapter, cat: `Trùm: ${b.title}`, diff: 3, scam: true, feedback: b.lesson,
+    caller: { name: st.sender, num: '' }, steps: [{ ...st, choices: R.shuffle(st.choices) }] }
+}
+
+export function buildLesson(chapter: number, index: number, boss: boolean, seed: number, age?: string): Item[] {
   const R = rng(seed)
+  const B = (BOSSES as any)[chapter]
+  if (boss && B && allowed(B.min, age)) return B.steps.map((_: any, i: number) => bossStep(R, chapter, i))
   const bank = R.shuffle(BANK.filter(q => q.chapter === chapter))
   const size = boss ? LESSON_SIZE + 2 : LESSON_SIZE
   // Câu từ bộ đề của đề tài xen kẽ tình huống sinh ngẫu nhiên; bài sau ưu tiên câu khó hơn.
   const fromBank = bank.sort((a, b) => (boss ? b.diff - a.diff : 0)).slice(0, Math.ceil(size / 2))
-  const pool = templatePool(R, chapter)
+  const pool = templatePool(R, chapter, age)
   const gen: Item[] = []
-  while (gen.length + fromBank.length < size) gen.push(pool.msgs.length ? pool.make() : templatePool(R).make())
+  while (gen.length + fromBank.length < size) gen.push(pool.msgs.length ? pool.make() : templatePool(R, undefined, age).make())
   return R.shuffle([...fromBank, ...gen]).map((it, i) => ({ ...it, key: `${it.id}-${index}-${i}` }) as Item)
 }
 
 // Thử thách: hàng đợi vô tận, độ khó tăng dần, giữ ~40% tình huống thật để không thắng bằng cách nghi ngờ mọi thứ.
-export function challengeStream(seed: number) {
+// Ôn câu sai: dựng lại đúng những câu từng sai; khuôn ngẫu nhiên thì sinh biến thể mới.
+export function buildPractice(ids: string[], seed: number): Item[] {
   const R = rng(seed)
-  const pool = templatePool(R)
+  return ids.slice(0, 10).flatMap((id, i) => {
+    const boss = id.match(/^boss(\d)-(\d+)$/)
+    if (boss) return [bossStep(R, +boss[1]!, +boss[2]!)]
+    const q = BANK.find(x => x.id === id)
+    if (q) return [{ ...q, key: `p${i}` }]
+    const m = (MSG as any[]).find(t => t.id === id), c = (CALL as any[]).find(t => t.id === id)
+    return m ? [{ ...fromTemplate(R, m, m.scam ? 'hotspot' : 'inbox'), key: `p${i}` }] : c ? [{ ...fromTemplate(R, c, 'call'), key: `p${i}` }] : []
+  })
+}
+
+export function challengeStream(seed: number, age?: string) {
+  const R = rng(seed)
+  const pool = templatePool(R, undefined, age)
   let n = 0
   return () => {
     n++

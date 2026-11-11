@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { buildLesson, challengeStream, CHAPTERS, NODES, formatMoney, type Item } from '~/utils/course'
+import { buildLesson, buildPractice, challengeStream, CHAPTERS, NODES, formatMoney, type Item } from '~/utils/course'
 import QChoice from '~/components/QChoice.vue'
 import QOrder from '~/components/QOrder.vue'
 import QHotspot from '~/components/QHotspot.vue'
 import QInbox from '~/components/QInbox.vue'
 import QCall from '~/components/QCall.vue'
 
-// Một trang cho cả bài học (?bai=chương-nút) và thử thách (?che-do=mot-mang|ba-mang|vi-tien).
+// Một trang cho bài học (?bai=chương-nút), ôn câu sai (?che-do=on-tap) và thử thách (?che-do=mot-mang|ba-mang|vi-tien).
 const route = useRoute()
 const router = useRouter()
 const { state, finish, log, streakNow } = useStore()
@@ -21,8 +21,13 @@ const seed = Date.now() % 1e9
 
 const queue = ref<Item[]>([])
 let next: (() => Item) | null = null
-if (mode === 'bai') queue.value = buildLesson(chap, node, boss, seed)
-else { next = challengeStream(seed); queue.value = [next(), next()] }
+const lessonMode = mode === 'bai' || mode === 'on-tap' // có điểm kết thúc, 5 tim, câu sai quay lại
+const age = state.value.profile?.age
+if (mode === 'on-tap') queue.value = buildPractice(state.value.wrong, seed)
+else if (mode === 'bai') queue.value = buildLesson(chap, node, boss, seed, age)
+else { next = challengeStream(seed, age); queue.value = [next(), next()] }
+if (!queue.value.length) queue.value = buildLesson(1, 0, false, seed, age) // danh sách ôn trống hoặc mã cũ không còn
+const isBoss = queue.value[0]?.id.startsWith('boss')
 const total = queue.value.length
 const item = computed(() => queue.value[0]!)
 
@@ -46,7 +51,7 @@ const hurt = ref(0) // đổi giá trị để chạy lại hiệu ứng mất t
 
 const comps: Record<Item['kind'], any> = { choice: QChoice, order: QOrder, hotspot: QHotspot, inbox: QInbox, call: QCall }
 const needsCheck = computed(() => ['choice', 'order', 'hotspot'].includes(item.value.kind))
-const progress = computed(() => mode === 'bai' ? right.value / total : Math.min(combo.value / 10, 1))
+const progress = computed(() => lessonMode ? right.value / total : Math.min(combo.value / 10, 1))
 const best = computed(() => state.value.best[mode] ?? 0)
 
 watch(item, it => { ready.value = false; shownAt = Date.now(); if (it.prompt) speak(it.prompt) }, { immediate: true })
@@ -57,7 +62,7 @@ const PRAISE = ['Tuyệt vời!', 'Chính xác!', 'Giỏi lắm!', 'Rất tỉnh
 // Bác Cú ló ra động viên, không quá dày: cách nhau ít nhất 3 câu, trừ mốc chuỗi đúng.
 const OWL_GOOD = ['Tuyệt vời!', 'Mắt tinh thật!', 'Quá đỉnh!', 'Kẻ gian hết đường!', 'Tỉnh táo lắm!', 'Cứ thế nhé!']
 const OWL_BAD = ['Không sao, thử lại nhé!', 'Đọc chậm lại một chút!', 'Lần sau sẽ nhận ra!', 'Ai cũng có lúc nhầm mà!']
-const owlLine = ref<{ text: string; mood: 'happy' | 'sad' } | null>({ text: mode === 'bai' ? 'Bắt đầu nào! Đọc kỹ nhé.' : 'Phá kỷ lục nào!', mood: 'happy' })
+const owlLine = ref<{ text: string; mood: 'happy' | 'sad' } | null>({ text: lessonMode ? 'Bắt đầu nào! Đọc kỹ nhé.' : 'Phá kỷ lục nào!', mood: 'happy' })
 let sinceOwl = 0, owlTimer: ReturnType<typeof setTimeout> | undefined
 function owlSay(text: string, mood: 'happy' | 'sad') {
   owlLine.value = { text, mood }; sinceOwl = 0
@@ -72,6 +77,8 @@ function onAnswer(r: { correct: boolean; detail?: any; fb?: string; fatal?: bool
   const text = [r.note, firstSentence(r.fb || it.feedback)].filter(Boolean).join(' ')
   if (r.correct) {
     right.value++; combo.value++
+    if (mode === 'on-tap') state.value.wrong = state.value.wrong.filter(id => id !== it.id) // ôn đúng thì gạch khỏi danh sách
+    if (helped) { score.value += 30; helped = false }
     score.value += Math.round(100 * Math.min(1 + 0.25 * (combo.value - 1), 3))
     play('correct')
     sinceOwl++
@@ -82,6 +89,8 @@ function onAnswer(r: { correct: boolean; detail?: any; fb?: string; fatal?: bool
   }
   combo.value = 0
   if (!wrongs.value.some(w => w.id === it.id)) wrongs.value.push(it)
+  if (!state.value.wrong.includes(it.id)) state.value.wrong.push(it.id)
+  helped = false
   play('wrong')
   if (++sinceOwl >= 3 && Math.random() < 0.5) owlSay(pick(OWL_BAD), 'sad')
   hurt.value++
@@ -105,8 +114,9 @@ function proceed() {
   fb.value = null
   const dead = mode === 'vi-tien' ? wallet.value <= 0 || trust.value <= 0 : hearts.value <= 0
   if (dead) return end('lose')
-  if (mode === 'bai') {
-    if (wasWrong) queue.value.push(it) // câu sai quay lại cuối bài
+  advice.value = ''
+  if (lessonMode) {
+    if (wasWrong && !isBoss) queue.value.push(it) // câu sai quay lại cuối bài (ải trùm thì đi tiếp theo kịch bản)
     if (!queue.value.length) return end('win')
   } else queue.value.push(next!())
 }
@@ -119,7 +129,7 @@ function end(r: 'win' | 'lose') {
   owlLine.value = null
   if (mode === 'vi-tien' && !lostReason.value) lostReason.value = wallet.value <= 0 ? 'Ví tiền đã cạn.' : 'Uy tín về 0 vì nghi ngờ nhầm quá nhiều tình huống thật.'
   if (mode === 'bai' && r === 'win') state.value.done[lesson!] = (state.value.done[lesson!] ?? 0) + 1
-  if (mode !== 'bai' && score.value > best.value) state.value.best[mode] = score.value
+  if (!lessonMode && score.value > best.value) state.value.best[mode] = score.value
   firstToday = finish(xpEarned.value)
   const after = () => { phase.value = firstToday ? 'streak' : 'result'; if (firstToday) play('fire'); else play(r === 'win' || newBest.value ? 'done' : 'lose') }
   if (r === 'lose') { phase.value = 'shatter'; play('shatter'); setTimeout(() => play('lose'), 500); setTimeout(after, 1500) }
@@ -136,15 +146,37 @@ const weekDays = computed(() => {
   const t = (new Date().getDay() + 6) % 7 // 0 = thứ Hai
   return ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((d, i) => ({ d, on: i <= t && t - i < streakNow.value, today: i === t }))
 })
-const xpEarned = computed(() => mode === 'bai' ? (over.value === 'win' ? (boss ? 25 : 10) + (wrongs.value.length ? 0 : 5) : 0) : Math.floor(score.value / 50))
+const xpEarned = computed(() => lessonMode ? (over.value === 'win' ? (boss ? 25 : 10) + (wrongs.value.length ? 0 : 5) : 0) : Math.floor(score.value / 50))
 const accuracy = computed(() => Math.round((right.value / Math.max(answered.value, 1)) * 100))
 const minutes = computed(() => { const s = Math.round((Date.now() - startedAt) / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` })
-const newBest = computed(() => mode !== 'bai' && score.value > 0 && score.value >= best.value)
+const newBest = computed(() => !lessonMode && score.value > 0 && score.value >= best.value)
 const celebrate = computed(() => over.value === 'win' || newBest.value)
 const CONFETTI = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)', 'var(--gold)']
 
 const quitting = ref(false)
 const leave = () => router.push(mode === 'bai' ? '/' : '/thu-thach')
+
+// Gọi người thân: gửi tình huống (không kèm đáp án) qua link, rồi tự bấm lại lời khuyên nhận được.
+const helpLeft = ref(2)
+const helping = ref<0 | 1 | 2>(0) // 0 đóng, 1 gửi link, 2 chọn lời khuyên
+const advice = ref('')
+const copied = ref(false)
+let helped = false
+const canHelp = computed(() => helpLeft.value > 0 && !fb.value && !advice.value && ['hotspot', 'inbox', 'call'].includes(item.value.kind))
+function helpLink() {
+  const it = item.value, st = it.steps?.[0]
+  const d = { k: it.kind === 'call' && st?.via !== 'msg' ? 'call' : 'msg', c: st?.channel ?? it.channel, s: st?.sender ?? it.sender ?? it.caller?.name, m: it.message ?? st?.say, x: it.ctx, f: it.facts }
+  return `${location.origin}/hoi#${encodeURIComponent(JSON.stringify(d))}`
+}
+async function shareHelp() {
+  const url = helpLink(), text = 'Mình đang gặp tình huống này, xem giúp mình có phải lừa đảo không?'
+  try { if (navigator.share) await navigator.share({ text, url }); else { await navigator.clipboard.writeText(`${text} ${url}`); copied.value = true } } catch { /* người dùng hủy chia sẻ */ }
+  helping.value = 2
+}
+function gotAdvice(a: string) {
+  advice.value = a; helping.value = 0; helpLeft.value--; helped = a !== 'Không liên lạc được'
+  log({ type: 'help', item: item.value.id, advice: a, seed })
+}
 </script>
 
 <template>
@@ -164,23 +196,23 @@ const leave = () => router.push(mode === 'bai' ? '/' : '/thu-thach')
       <div v-if="celebrate" class="confetti" aria-hidden="true">
         <i v-for="k in 28" :key="k" :style="{ '--x': `${(k * 37) % 100}%`, '--d': `${(k % 7) * 90}ms`, '--r': `${k * 47}deg`, background: CONFETTI[k % CONFETTI.length] }" />
       </div>
-      <Owl class="pop" :mood="celebrate || mode !== 'bai' ? 'happy' : 'sad'" :size="150" />
-      <h1 v-if="mode === 'bai'" class="pop" :class="over">{{ over === 'win' ? (boss ? 'Đã hạ trùm!' : 'Hoàn thành bài học!') : 'Hết tim mất rồi' }}</h1>
+      <Owl class="pop" :mood="celebrate || !lessonMode ? 'happy' : 'sad'" :size="150" />
+      <h1 v-if="lessonMode" class="pop" :class="over">{{ over === 'win' ? (mode === 'on-tap' ? 'Ôn tập xong!' : boss ? 'Đã hạ trùm!' : 'Hoàn thành bài học!') : 'Hết tim mất rồi' }}</h1>
       <h1 v-else class="pop">{{ newBest ? 'Kỷ lục mới!' : 'Kết thúc lượt' }}</h1>
       <p v-if="mode === 'vi-tien'" class="reason">{{ lostReason }}</p>
       <div class="stats stagger">
-        <div v-if="mode === 'bai'" class="stat gold" style="--i: 0"><small>Tổng KN</small><b><Icon name="bolt" :size="20" />{{ xpEarned }}</b></div>
+        <div v-if="lessonMode" class="stat gold" style="--i: 0"><small>Tổng KN</small><b><Icon name="bolt" :size="20" />{{ xpEarned }}</b></div>
         <div v-else class="stat gold" style="--i: 0"><small>Điểm</small><b><Icon name="trophy" :size="20" />{{ score }}</b></div>
         <div class="stat green" style="--i: 1"><small>Chính xác</small><b><Icon name="target" :size="20" />{{ accuracy }}%</b></div>
         <div class="stat brand" style="--i: 2"><small>Thời gian</small><b><Icon name="clock" :size="20" />{{ minutes }}</b></div>
       </div>
-      <p v-if="mode !== 'bai'" class="bestline">Kỷ lục: {{ Math.max(best, score) }} điểm</p>
+      <p v-if="!lessonMode" class="bestline">Kỷ lục: {{ Math.max(best, score) }} điểm</p>
       <details v-if="wrongs.length" class="review">
         <summary>Xem lại {{ wrongs.length }} tình huống sai</summary>
         <ul><li v-for="(w, i) in wrongs" :key="i"><b>{{ w.cat }}</b> {{ w.feedback }}</li></ul>
       </details>
       <div class="end-actions">
-        <button v-if="mode === 'bai' && over === 'win'" class="btn shine" @click="leave">Tiếp tục</button>
+        <button v-if="lessonMode && over === 'win'" class="btn shine" @click="leave">Tiếp tục</button>
         <template v-else>
           <button class="btn shine" @click="$router.go(0)">Chơi lại</button>
           <button class="btn ghost" @click="leave">Về trang trước</button>
@@ -199,18 +231,20 @@ const leave = () => router.push(mode === 'bai' ? '/' : '/thu-thach')
         <span v-if="mode === 'vi-tien'" class="score"><Icon name="trophy" :size="20" />{{ score }}</span>
         <span v-else :key="hurt" class="hearts" :class="{ low: hearts === 1, hit: hurt }"><Icon name="heart" :size="24" />{{ hearts }}</span>
       </header>
-      <div v-if="mode !== 'bai'" class="sub">
+      <div v-if="!lessonMode" class="sub">
         <span>Điểm <b>{{ score }}</b></span>
         <Transition name="combo"><span v-if="combo > 1" :key="combo" class="combo"><Icon name="flame" :size="16" /> Chuỗi đúng ×{{ combo }}</span></Transition>
         <span>Kỷ lục <b>{{ best }}</b></span>
       </div>
-      <div v-else-if="boss" class="sub"><span class="boss"><Icon name="crown" :size="18" /> Thử thách cuối chương {{ chapter.n }}</span></div>
+      <div v-else-if="boss || mode === 'on-tap'" class="sub"><span class="boss"><Icon :name="boss ? 'crown' : 'target'" :size="18" /> {{ mode === 'on-tap' ? 'Ôn lại câu đã sai' : isBoss ? queue[0]?.cat : `Thử thách cuối chương ${chapter.n}` }}</span></div>
       <div v-if="mode === 'vi-tien'" class="sub money"><span>{{ formatMoney(wallet) }}</span><span>Uy tín {{ trust }}</span></div>
 
       <main class="body">
         <Transition name="slide" mode="out-in">
-          <component :is="comps[item.kind]" :key="(item as any).key ?? item.id" ref="qref" :item="item" :locked="!!fb" @ready="ready = $event" @answer="onAnswer" />
+          <component :is="comps[item.kind]" :key="(item as any).key ?? item.id" ref="qref" :item="item" :locked="!!fb" :paused="helping > 0" @ready="ready = $event" @answer="onAnswer" />
         </Transition>
+        <p v-if="advice" class="advice pop"><Icon name="user" :size="18" /> Người thân bảo: <b>{{ advice }}</b>. Quyết định vẫn là của bạn.</p>
+        <button v-if="canHelp" class="helpbtn" @click="helping = 1"><Icon name="phone" :size="20" /> Gọi người thân (còn {{ helpLeft }})</button>
       </main>
 
       <footer v-if="fb || needsCheck" class="foot" :class="fb && (fb.correct ? 'ok' : 'bad')">
@@ -234,11 +268,33 @@ const leave = () => router.push(mode === 'bai' ? '/' : '/thu-thach')
         <polygon v-for="(s, i) in SHARDS" :key="i" class="shard" :points="s.pts" :style="{ '--dx': `${s.dx}px`, '--r': `${s.r}deg`, '--d': `${s.d}ms` }" />
         <line v-for="(s, i) in SHARDS" :key="'l' + i" class="crack" x1="50" y1="46" :x2="s.line[0]" :y2="s.line[1]" />
       </svg>
-      <OwlSay class="lose-owl" :text="mode === 'bai' ? 'Ối! Hết tim mất rồi…' : 'Ối! Thua mất rồi…'" mood="sad" :size="110" />
+      <OwlSay class="lose-owl" :text="lessonMode ? 'Ối! Hết tim mất rồi…' : 'Ối! Thua mất rồi…'" mood="sad" :size="110" />
     </div>
 
     <!-- Bác Cú ló ra trong lúc chơi -->
     <Transition name="owlpop"><OwlSay v-if="owlLine && !over" :key="owlLine.text" class="owl-pop" :text="owlLine.text" :mood="owlLine.mood" /></Transition>
+
+    <!-- Gọi người thân -->
+    <Transition name="modal">
+      <div v-if="helping" class="modal" @click.self="helping = 0">
+        <div class="sheet">
+          <Owl :size="80" />
+          <template v-if="helping === 1">
+            <h2>Hỏi người thân</h2>
+            <p>Gửi tình huống này cho con cháu, bạn bè qua Zalo. Đồng hồ đang dừng.</p>
+            <button class="btn shine" @click="shareHelp"><Icon name="forward" :size="20" /> Gửi tình huống</button>
+            <button class="btn ghost" @click="helping = 2">Đã hỏi trực tiếp</button>
+          </template>
+          <template v-else>
+            <h2>Người thân bảo gì?</h2>
+            <p>{{ copied ? 'Đã chép link, dán vào Zalo để gửi. ' : '' }}Bấm đúng lời khuyên bạn nhận được.</p>
+            <button class="btn red" @click="gotAdvice('Lừa đảo')"><Icon name="warn" :size="20" /> Bảo là lừa đảo</button>
+            <button class="btn green" @click="gotAdvice('An toàn')"><Icon name="shield" :size="20" /> Bảo là an toàn</button>
+            <button class="btn ghost" @click="gotAdvice('Không liên lạc được')">Không liên lạc được</button>
+          </template>
+        </div>
+      </div>
+    </Transition>
 
     <!-- Hỏi lại trước khi thoát giữa chừng -->
     <Transition name="modal">
@@ -361,4 +417,7 @@ const leave = () => router.push(mode === 'bai' ? '/' : '/thu-thach')
 .week .on i { background: #ff8a00; }
 .week .today { color: #ff8a00; font-weight: 900; }
 .streak .btn { margin-top: auto; }
+.body > .advice, .body > .helpbtn { flex: none; }
+.advice { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 12px 0 0; padding: 10px 12px; border-radius: 14px; background: var(--brand-soft); color: var(--brand); font-size: calc(15px * var(--k)); }
+.helpbtn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; padding: 12px; border: 0; background: none; color: var(--brand); font-weight: 900; font-size: calc(16px * var(--k)); cursor: pointer; }
 </style>
