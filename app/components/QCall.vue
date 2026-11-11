@@ -36,9 +36,10 @@ function choose(i: number) {
   path.push(i)
   picked.value = i
   if (c.good === null) {
-    if (cur.value.via === 'msg') before.value.push({ text: cur.value.say }, ...(c.say ? [{ me: true, text: c.say }] : []))
+    const sent = cur.value.via === 'msg' ? [{ text: cur.value.say }, ...(c.say ? [{ me: true, text: c.say }] : [])] : []
     note.value = c.fb
     setTimeout(() => {
+      before.value.push(...sent) // đẩy vào lúc đổi bước, không thì tin hiện tại bị lặp trong lúc chờ
       step.value = c.to ?? Math.min(step.value + 1, props.item.steps!.length - 1)
       picked.value = null
       left.value = LIMIT
