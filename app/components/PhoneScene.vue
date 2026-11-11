@@ -3,7 +3,8 @@ import type { Item, Span } from '~/utils/course'
 // Màn hình điện thoại thật (SMS / Zalo / Email / thông báo ứng dụng).
 // Ở chế độ chạm: tên người gửi, địa chỉ email, nút trong thư và từng cụm chữ đều chạm được,
 // nhưng trông như tin nhắn bình thường để không lộ đâu là dấu hiệu.
-const props = defineProps<{ item: Item; tappable?: boolean; selected?: Set<string>; graded?: boolean }>()
+// before: các tin trước đó trong cùng cuộc trò chuyện (tình huống rẽ nhánh), me = tin người chơi gửi.
+const props = defineProps<{ item: Item; tappable?: boolean; selected?: Set<string>; graded?: boolean; before?: { me?: boolean; text: string }[] }>()
 const emit = defineEmits<{ tap: [id: string] }>()
 
 type Region = { id: string; text: string; type: 'cue' | 'decoy' | 'plain' | 'punct'; why?: string }
@@ -108,6 +109,10 @@ const tap = (r: Region) => props.tappable && !props.graded && emit('tap', r.id)
       </header>
       <div class="thread zthread">
         <span class="chip">Hôm nay</span>
+        <div v-for="(m, k) in before" :key="k" class="zrow" :class="{ me: m.me }">
+          <span v-if="!m.me" class="ava sm" :style="{ background: `hsl(${hue} 55% 52%)` }">{{ initial }}</span>
+          <div class="bubble zb">{{ m.text }}</div>
+        </div>
         <div class="zrow">
           <span class="ava sm" :style="{ background: `hsl(${hue} 55% 52%)` }">{{ initial }}</span>
           <div class="bubble zb">
@@ -194,6 +199,8 @@ u { color: #0a66d6; text-decoration-thickness: 1.5px; }
 .zwho small { opacity: 0.85; font-size: calc(12px * var(--k)); }
 .chip { align-self: center; padding: 2px 10px; border-radius: 10px; background: rgba(0, 0, 0, 0.18); color: #fff; font-size: calc(12px * var(--k)); }
 .zrow { display: flex; align-items: flex-start; gap: 8px; }
+.zrow.me { justify-content: flex-end; }
+.zrow.me .zb { background: #e5efff; }
 .zb { background: #fff; border-radius: 12px; box-shadow: 0 1px 1px rgba(0, 0, 0, 0.06); }
 .ztime { display: block; margin-top: 4px; color: #8a96a3; font-size: calc(11px * var(--k)); }
 .zin { display: flex; align-items: center; gap: 12px; padding: 10px 14px 20px; background: #fff; color: #7b8794; font-size: calc(15px * var(--k)); }

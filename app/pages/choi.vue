@@ -54,7 +54,7 @@ const lostReason = ref('')
 const qref = ref<any>(null)
 const hurt = ref(0) // đổi giá trị để chạy lại hiệu ứng mất tim
 
-const comps: Record<Item['kind'], any> = { choice: QChoice, order: QOrder, hotspot: QHotspot, inbox: QInbox, call: QCall }
+const comps: Record<Item['kind'], any> = { choice: QChoice, order: QOrder, hotspot: QHotspot, inbox: QInbox, call: QCall, branch: QCall }
 const needsCheck = computed(() => ['choice', 'order', 'hotspot'].includes(item.value?.kind ?? ''))
 const progress = computed(() => lessonMode ? right.value / total : Math.min(combo.value / 10, 1))
 const best = computed(() => state.value.best[mode] ?? 0)
@@ -217,11 +217,11 @@ const helping = ref<0 | 1 | 2>(0) // 0 đóng, 1 gửi link, 2 chọn lời khuy
 const advice = ref('')
 const copied = ref(false)
 let helped = false
-const canHelp = computed(() => helpLeft.value > 0 && !fb.value && !advice.value && ['hotspot', 'inbox', 'call'].includes(item.value?.kind ?? ''))
+const canHelp = computed(() => helpLeft.value > 0 && !fb.value && !advice.value && ['hotspot', 'inbox', 'call', 'branch'].includes(item.value?.kind ?? ''))
 // Link ngắn /h/<mã> (máy chủ lưu tình huống, có thẻ xem trước khi gửi qua Zalo/Messenger); mất mạng thì dùng link dài cũ.
 async function helpLink() {
   const it = item.value, st = it.steps?.[0]
-  const d = { k: it.kind === 'call' && st?.via !== 'msg' ? 'call' : 'msg', c: st?.channel ?? it.channel, s: st?.sender ?? it.sender ?? it.caller?.name, m: it.message ?? st?.say, x: it.ctx }
+  const d = { k: it.kind !== 'inbox' && it.kind !== 'hotspot' && st?.via !== 'msg' ? 'call' : 'msg', c: st?.channel ?? it.channel, s: st?.sender ?? it.sender ?? it.caller?.name, m: it.message ?? st?.say, x: it.ctx }
   try { const r = await $fetch<{ id: string }>('/api/help', { method: 'POST', body: d }); return `${location.origin}/h/${r.id}` }
   catch { return `${location.origin}/hoi#${encodeURIComponent(JSON.stringify(d))}` }
 }

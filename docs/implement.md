@@ -99,64 +99,23 @@ Số điện thoại: chưa làm. Xem plan.md mục 3; chỗ cắm ghi trong dò
 
 Kiểm tra: gọi `POST /api/auth/code` với `{"ident":"a@b.vn"}`, đọc mã bằng `preview_logs` (tìm `[otp]`).
 
-## 4. Giai đoạn B: khung rẽ nhánh
+## 4. Giai đoạn B: khung rẽ nhánh (đã xong)
 
-Không làm component chat mới. Dùng lại `PhoneScene.vue` (Zalo) và `QCall.vue`/`CallScreen.vue` (iPhone).
+`QCall.vue` vốn đã chạy được rẽ nhánh: lựa chọn `good: null` kèm `to` dẫn sang bước khác, `good: true/false` là kết thúc, bước `via: 'msg'` vẽ bằng khung Zalo của `PhoneScene.vue`, `via: 'video'` là FaceTime. Nên không viết component mới.
 
-### 4.1 File
+Đã làm:
 
-| File | Việc |
+| File | Thay đổi |
 |---|---|
-| `app/data/scenarios.json` | Mảng `Scenario` (kiểu ở plan.md 4.3), bắt đầu với Q7.1 |
-| `app/components/PhoneScene.vue` | Thêm prop `thread?: { me?: boolean; text: string }[]`; nhánh zalo vẽ thêm các tin này sau bong bóng chính, tin `me` căn phải nền `#e5efff`. Avatar: nếu `item.avatar` có thì dùng `<img>` thay chữ cái đầu |
-| `app/components/QBranch.vue` | Chạy một kịch bản; phát `answer` một lần khi tới End |
-| `app/pages/choi.vue` | Thêm `branch: QBranch` vào `comps` |
-| `app/utils/course.ts` | `Item['kind']` thêm `'branch'`, `Item.scenario?`; `LESSON_KINDS[3].kinds` thêm `'branch'`; `buildLesson` chèn 1 kịch bản của chương |
-| `scripts/check-data.mjs` | Kiểm kịch bản |
-| `scripts/bot.js` | Bấm được nút lựa chọn của QBranch |
+| `app/data/scenarios.json` | Kịch bản ở dạng `Item` với `kind: 'branch'`, có `intro`, `avatar`, `caller`, `steps` (giống bước của cuộc gọi). Lựa chọn trung tính có thể có `say`: câu người chơi nhắn đi, hiện thành bong bóng bên phải |
+| `app/utils/course.ts` | `kind` thêm `'branch'`; `LESSON_KINDS[3]` = branch + choice + order; `buildLesson` đặt 1 kịch bản của chương ở đầu bài 3; `buildPractice` dựng lại kịch bản theo `id`; lựa chọn được xáo mỗi bước |
+| `app/components/QCall.vue` | Dòng dẫn có avatar (nền theo `--brand`); giữ 2 tin Zalo gần nhất phía trên tin mới; ẩn nhãn "lượt x/y" với kịch bản; chữ cái lựa chọn đủ A-D |
+| `app/components/PhoneScene.vue` | Prop `before` cho các tin trước đó (tin `me` căn phải) |
+| `app/pages/choi.vue` | `branch: QCall`; nút nhờ người thân xem giúp dùng được với kịch bản |
+| `server/utils/analysis.js` | `KINDS` có `'branch'` (SPSS tự có `acc_branch`) |
+| `scripts/check-data.mjs` | Kiểm 4 lựa chọn, nhãn tối đa 8 chữ, có `fb`, không vòng lặp, kết thúc sau 1-4 lựa chọn, có kết thúc tốt và xấu, kịch bản đứng đầu bài 3 |
 
-### 4.2 `QBranch.vue`
-
-Props như các Q khác (`item`). Biến `cur` là id bước hiện tại, `path` là danh sách lựa chọn đã bấm.
-
-- Đầu kịch bản: dòng `scenario.intro` với avatar tròn nhỏ trên nền `color-mix(in oklab, var(--brand) 22%, var(--card))`.
-- Bước `zalo`: `<PhoneScene :item="{ channel: 'Zalo', sender: who, message: lines[0].text, avatar }" :thread="phần còn lại + các lựa chọn người chơi đã bấm" />`, 4 nút bên dưới dùng lớp nút của `QCall.vue`.
-- Bước `call`: dùng `CallScreen` với `say` = lời người gọi, 4 nút như `QCall`.
-- Mỗi lần bấm: `useStore().log({ type: 'decision', kind: 'branch', item: code + '/' + cur, correct: !!choice.good, ... })` như các câu khác ghi; nhãn lựa chọn thêm vào `thread` như tin "me" (bước zalo).
-- Tới End: `emit('answer', { correct: end.good, detail: { path }, fb: end.fb })`. `choi.vue` lo tim, phản hồi, sang câu sau.
-
-Đọc trước cách `QCall.vue` phát `answer` và cách `choi.vue` ghi sự kiện (`onAnswer`) để làm cùng kiểu. Chỉ ghi sự kiện ở QBranch cho các bước giữa nếu `onAnswer` không đủ; tránh ghi trùng.
-
-Chế độ thong thả (`settings.slow`) giữ nguyên cách các Q khác làm.
-
-### 4.3 Kiểm dữ liệu kịch bản (thêm vào `check-data.mjs`)
-
-```js
-const words = s => s.trim().split(/\s+/).length
-for (const sc of scenarios) {
-  const ids = new Set([...sc.steps.map(n => n.id), ...sc.ends.map(e => e.id)]), seen = new Set()
-  const walk = (id, depth) => {
-    seen.add(id)
-    const n = sc.steps.find(x => x.id === id)
-    if (!n) { assert(depth >= 1 && depth <= 4, `${sc.id}: kết thúc ${id} ở độ sâu ${depth}`); return }
-    assert(n.choices.length === 4, `${sc.id}/${id}: cần 4 lựa chọn`)
-    for (const c of n.choices) {
-      assert(ids.has(c.to), `${sc.id}/${id}: trỏ tới ${c.to} không có`)
-      assert(words(c.label) <= 8, `${sc.id}/${id}: nhãn dài "${c.label}"`)
-      walk(c.to, depth + 1)
-    }
-  }
-  walk(sc.steps[0].id, 0)
-  for (const id of ids) assert(seen.has(id), `${sc.id}: ${id} không tới được`)
-  assert(sc.ends.some(e => e.good) && sc.ends.some(e => !e.good), `${sc.id}: cần cả kết thúc tốt và xấu`)
-}
-```
-
-### 4.4 Q7.1 làm mẫu
-
-Bà Tư, 68 tuổi, ở Huế. Lời dẫn: "Bà Tư, 68 tuổi. Tin nhắn mới từ cháu nội." Thanh Zalo: "Minh Nguyễn". Tin đầu: điện thoại hỏng, mượn máy bạn, cần 20 triệu đóng học phí gấp, chuyển vào tài khoản của bạn. Lựa chọn bước 1, ví dụ: "Chuyển luôn cho cháu", "Hỏi chuyện chỉ hai bà cháu biết", "Gọi video cho cháu", "Gọi cho bố mẹ cháu". "Gọi cho bố mẹ cháu" kết thúc tốt ngay. Các nhánh khác đi tiếp (kẻ gian giục, gửi ảnh thẻ sinh viên giả, gọi video mờ, xin mã OTP "để hoàn tiền").
-
-Viết xong Q7.1 thì đưa người dùng chơi thử rồi mới viết 7 kịch bản còn lại.
+Cách viết một kịch bản: xem Q7.1 trong `scenarios.json`. Mỗi bước: `via` (`msg` hoặc `video`, bỏ trống là cuộc gọi thường), `sender`, `say`, 4 `choices` `{ t, good, to?, say?, fb, loss? }`. `fb` của lựa chọn trung tính là một dòng kể chuyện ngắn; `fb` của kết thúc là bài học (chỉ câu đầu hiện ngay sau khi chọn). Avatar `/avatars/nguoi-trong.png` là nhân vật chính (người chơi nhập vai), không dùng cho người gửi tin.
 
 ## 5. Giai đoạn D: bảy kịch bản còn lại (làm sau giai đoạn C)
 
@@ -211,7 +170,7 @@ Claude đếm lại số chữ (đừng tin Qwen đếm), sửa câu nào gượ
 
 ## 8. Giai đoạn F: hoàn thiện
 
-- Giao diện tối cho `AuthFlow`, `QBranch`.
+- Kiểm giao diện sáng và tối cho thẻ tài khoản và tình huống rẽ nhánh.
 - Bàn phím: Tab đi qua 4 nút, Enter chọn; ô mã nhận dán.
 - Đọc màn hình: tin Zalo mới đọc qua `aria-live="polite"`.
 - Chạy bot qua toàn khóa với `god: true`, xem `errors` và `stuck`.

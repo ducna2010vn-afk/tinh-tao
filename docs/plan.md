@@ -81,29 +81,14 @@ Không có thanh đo, không sơ đồ nhánh, không đếm kết thúc đã m�
 
 ### 4.2 Dùng lại giao diện có sẵn
 
-- Tin nhắn: `PhoneScene.vue` nhánh `kind === 'zalo'`. Hiện chỉ vẽ một bong bóng. Thêm prop `thread?: { me?: boolean; text: string }[]` để vẽ nhiều tin, tin của người chơi căn phải. Avatar dùng `item.avatar` nếu có.
+- Tin nhắn: `PhoneScene.vue` nhánh `kind === 'zalo'`. Hiện chỉ vẽ một bong bóng. Thêm prop `before?: { me?: boolean; text: string }[]` để vẽ nhiều tin, tin của người chơi căn phải. Avatar dùng `item.avatar` nếu có.
 - Cuộc gọi: `QCall.vue` + `CallScreen.vue` có sẵn. Thêm prop `avatar` cho `CallScreen` nếu cần.
 - Nút lựa chọn: dùng kiểu nút của `QCall.vue`.
 - Lời dẫn đầu kịch bản: một dòng ngắn phía trên điện thoại kèm avatar tròn, nền `color-mix(in oklab, var(--brand) 22%, var(--card))`. Ví dụ: "Bà Tư, 68 tuổi. Tin nhắn mới từ cháu nội."
 
 ### 4.3 Dữ liệu
 
-`app/data/scenarios.json`:
-
-```ts
-type Step = {
-  id: string
-  screen: 'zalo' | 'call'
-  lines: { me?: boolean; text: string }[] // tin Zalo, hoặc lời người gọi
-  choices: { label: string; to: string; good?: boolean }[] // đúng 4, nhãn tối đa 8 chữ
-}
-type End = { id: string; good: boolean; fb: string } // fb: 1-2 câu bài học
-type Scenario = { id: string; code: string; chapter: number; intro: string; who: string; avatar?: string; steps: Step[]; ends: End[] }
-```
-
-`who` là tên hiện trên thanh Zalo hoặc màn gọi. `to` trỏ tới `id` của Step hoặc End. `good` đánh dấu lựa chọn an toàn, dùng cho dữ liệu nghiên cứu.
-
-`check-data` kiểm: mỗi bước đúng 4 lựa chọn, nhãn tối đa 8 chữ, mọi `to` tồn tại, mọi bước và kết thúc tới được, đường dài nhất không quá 4 lựa chọn, có ít nhất một kết thúc tốt và một kết thúc xấu.
+`app/data/scenarios.json`, cùng dạng với bước của cuộc gọi trong `QCall.vue`: lựa chọn `good: null` kèm `to` đi tiếp, `good: true/false` là kết thúc tốt hoặc xấu. Chi tiết ở implement.md mục 4. `check-data` kiểm: 4 lựa chọn mỗi bước, nhãn tối đa 8 chữ, không vòng lặp, kết thúc sau 1-4 lựa chọn, có cả kết thúc tốt và xấu.
 
 ### 4.4 Tám kịch bản từ báo cáo
 
@@ -146,8 +131,8 @@ Làm: thêm kiểm tra vào `check-data`, Qwen viết nháp theo lô, Claude duy
 
 | Giai đoạn | Việc | Xong khi |
 |---|---|---|
-| A. Email | API mã, 3 luồng, ô nhập mã, gỡ Google | Đăng ký, đăng nhập, quên mật khẩu chạy trên dev (mã in ở log); dán 6 số tự qua; build production qua |
-| B. Khung rẽ nhánh | `thread` cho PhoneScene, `QBranch.vue`, check-data, Q7.1 | Chơi Q7.1 tới mọi kết thúc, bot chơi qua |
+| A. Email (xong) | API mã, 3 luồng, ô nhập mã, gỡ Google | Đăng ký, đăng nhập, quên mật khẩu chạy trên dev (mã in ở log); dán 6 số tự qua; build production qua |
+| B. Khung rẽ nhánh (xong) | Dùng lại `QCall.vue`, prop `before` cho PhoneScene, check-data, Q7.1 | Chơi Q7.1 tới kết thúc, bot chơi qua |
 | C. Trắc nghiệm | Viết lại câu vi phạm | check-data sạch |
 | D. Bảy kịch bản còn lại | Nội dung, gắn vào bài | check-data sạch cho cả 8 |
 | E. Nghiên cứu | `branch` trong phân tích, SPSS | File .sav có `acc_branch` |

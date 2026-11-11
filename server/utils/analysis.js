@@ -3,8 +3,8 @@ import { sdt } from './sdt.js'
 
 export const AGE_CODE = { '<13': 1, '13-17': 2, '18-59': 3, '60+': 4 }
 export const AGE_LABEL = { 1: 'Dưới 13', 2: '13–17', 3: '18–59', 4: 'Từ 60' }
-export const KINDS = ['choice', 'order', 'hotspot', 'inbox', 'call', 'domain', 'notify']
-export const KIND_LABEL = { choice: 'Trắc nghiệm', order: 'Sắp xếp', hotspot: 'Soi màn hình', inbox: 'Lướt hộp thư', call: 'Cuộc gọi', domain: 'Gác cổng tên miền', notify: 'Lướt thông báo' }
+export const KINDS = ['choice', 'order', 'hotspot', 'inbox', 'call', 'domain', 'notify', 'branch']
+export const KIND_LABEL = { choice: 'Trắc nghiệm', order: 'Sắp xếp', hotspot: 'Soi màn hình', inbox: 'Lướt hộp thư', call: 'Cuộc gọi', domain: 'Gác cổng tên miền', notify: 'Lướt thông báo', branch: 'Tình huống rẽ nhánh' }
 export const MODES = ['bai', 'on-tap', 'mot-mang', 'ba-mang', 'vi-tien', 'gac-cong', 'mini-thongbao']
 export const MODE_LABEL = { bai: 'Bài học', 'on-tap': 'Ôn câu sai', 'mot-mang': 'Một mạng', 'ba-mang': 'Ba mạng', 'vi-tien': 'Ví tiền', 'gac-cong': 'Gác cổng', 'mini-thongbao': 'Lướt thông báo' }
 export const CHAPTER_LABEL = { 1: 'Ở nhà', 2: 'Ngân hàng', 3: 'Mua sắm', 4: 'Gia đình', 5: 'Mạng xã hội', 6: 'Kiếm tiền' }

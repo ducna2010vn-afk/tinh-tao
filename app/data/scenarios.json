@@ -1,0 +1,56 @@
+[
+  {
+    "id": "Q7.1",
+    "kind": "branch",
+    "chapter": 4,
+    "cat": "Giả danh người thân",
+    "diff": 2,
+    "scam": true,
+    "intro": "Bà Tư, 68 tuổi, ở Huế. Tin nhắn mới từ cháu nội.",
+    "avatar": "/avatars/nguoi-trong.png",
+    "caller": { "name": "Minh Nguyễn", "num": "" },
+    "feedback": "Người thân xin tiền qua tài khoản mới thì luôn gọi lại số cũ hoặc hỏi bố mẹ cháu trước khi chuyển.",
+    "steps": [
+      {
+        "via": "msg", "channel": "Zalo", "sender": "Minh Nguyễn",
+        "say": "Bà ơi, cháu Minh đây. Điện thoại cháu hỏng nên cháu dùng nick mới. Bà cho cháu mượn 20 triệu đóng học phí, hôm nay hạn cuối rồi bà ạ.",
+        "choices": [
+          { "t": "Chuyển ngay cho cháu", "good": false, "loss": 20000000, "fb": "Nick mới, xin tiền gấp: hai dấu hiệu quen thuộc của kẻ giả danh người thân." },
+          { "t": "Hỏi chuyện chỉ hai bà cháu biết", "good": null, "to": 1, "say": "Thế con mèo nhà mình tên gì hả cháu?", "fb": "Bà nhắn lại một câu hỏi." },
+          { "t": "Gọi vào số điện thoại cũ của cháu", "good": true, "fb": "Minh nghe máy, vẫn đang ngồi học. Gọi lại số cũ là cách kiểm tra nhanh nhất." },
+          { "t": "Bảo cháu gọi video cho bà", "good": null, "to": 2, "say": "Cháu gọi video cho bà xem mặt nào.", "fb": "Một lúc sau, có cuộc gọi video đến." }
+        ]
+      },
+      {
+        "via": "msg", "channel": "Zalo", "sender": "Minh Nguyễn",
+        "say": "Bà hỏi gì lạ thế, cháu đang vội lắm. Bà chuyển vào tài khoản TRAN VAN HAU giúp cháu, bạn cháu nhận hộ. Bà đừng nói với bố mẹ nhé.",
+        "choices": [
+          { "t": "Chuyển vào tài khoản bạn cháu", "good": false, "loss": 20000000, "fb": "Né câu hỏi, tài khoản tên người lạ, dặn giữ kín: đủ cả ba dấu hiệu lừa đảo." },
+          { "t": "Gọi cho bố mẹ cháu hỏi lại", "good": true, "fb": "Bố mẹ Minh xác nhận cháu không xin tiền. Dặn giấu bố mẹ là dấu hiệu rõ nhất." },
+          { "t": "Nhắn rằng bà không đủ tiền", "good": null, "to": 3, "say": "Bà không có đủ 20 triệu đâu cháu.", "fb": "Tin nhắn trả lời đến gần như ngay lập tức." },
+          { "t": "Bảo cháu gọi video cho bà", "good": null, "to": 2, "say": "Cháu gọi video cho bà xem mặt nào.", "fb": "Một lúc sau, có cuộc gọi video đến." }
+        ]
+      },
+      {
+        "via": "video", "sender": "Minh Nguyễn",
+        "say": "Bà ơi... cháu đây... mạng chỗ cháu yếu quá... bà chuyển giúp cháu nhé...",
+        "choices": [
+          { "t": "Thấy mặt cháu rồi, chuyển tiền", "good": false, "loss": 20000000, "fb": "Video vài giây, hình mờ, tiếng lệch khẩu hình rồi báo mất sóng: dấu hiệu video giả mặt." },
+          { "t": "Tắt máy, gọi số cũ của cháu", "good": true, "fb": "Minh nghe máy ở số cũ. Video vừa rồi là hình giả, chỉ đủ dài để bà tin." },
+          { "t": "Hỏi sao hình mờ, tiếng lệch", "good": null, "to": 3, "fb": "Cuộc gọi tắt. Tin nhắn mới đến." },
+          { "t": "Chuyển trước một nửa cho chắc", "good": false, "loss": 10000000, "fb": "Chuyển một nửa vẫn là mất tiền. Kẻ gian sẽ xin nốt phần còn lại." }
+        ]
+      },
+      {
+        "via": "msg", "channel": "Zalo", "sender": "Minh Nguyễn",
+        "say": "Bà chuyển trước 5 triệu cũng được, cháu xoay thêm. Nhanh giúp cháu nhé, cô giáo đang chờ.",
+        "choices": [
+          { "t": "Chuyển 5 triệu cho cháu", "good": false, "loss": 5000000, "fb": "Hạ số tiền xuống để bà dễ chuyển là chiêu quen. Số tiền nhỏ vẫn mất trắng." },
+          { "t": "Gọi bố mẹ cháu kiểm tra", "good": true, "fb": "Bố mẹ Minh xác nhận cháu không xin tiền. Bà báo cho cả nhà để không ai bị lừa tiếp." },
+          { "t": "Chặn nick này, báo cho con", "good": true, "fb": "Chặn và báo cho người nhà là đúng. Nick giả sẽ tìm người khác để nhắn." },
+          { "t": "Sang nhà hàng xóm vay tiền", "good": false, "loss": 5000000, "fb": "Vay tiền để chuyển cho người chưa xác minh thì mất cả tiền lẫn nợ." }
+        ]
+      }
+    ]
+  }
+]

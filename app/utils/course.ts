@@ -1,12 +1,13 @@
 // Lộ trình, ngân hàng câu hỏi và cách ghép một bài / một lượt thử thách.
 import questions from '../data/questions.json' with { type: 'json' }
+import scenarios from '../data/scenarios.json' with { type: 'json' }
 import { MSG, CALL } from './templates.js'
 import { BOSSES } from './bosses.js'
 
 export type Span = { start: number; end: number; why: string }
 export type Item = {
   id: string
-  kind: 'choice' | 'order' | 'hotspot' | 'inbox' | 'call'
+  kind: 'choice' | 'order' | 'hotspot' | 'inbox' | 'call' | 'branch'
   chapter: number
   cat?: string
   diff: number
@@ -34,6 +35,9 @@ export type Item = {
   source?: string
   facts?: { tool: string; q: string; a: string; bad: boolean }[]
   key?: string
+  // Tình huống rẽ nhánh (chạy bằng QCall): lời dẫn ngắn và ảnh nhân vật.
+  intro?: string
+  avatar?: string
   // Câu trong bộ đề có lời thoại: hiện thành cuộc gọi hoặc tin nhắn thay cho đoạn chữ dài.
   scene?: { type: 'call' | 'msg'; channel?: string; sender: string; say: string; ctx?: string; ask: string; video?: boolean }
 }
@@ -127,6 +131,10 @@ function templatePool(R: Rng, chapter?: number, age?: string) {
   } }
 }
 
+// Tình huống rẽ nhánh: xáo lựa chọn từng bước (to trỏ theo chỉ số bước nên không bị ảnh hưởng).
+const SCENARIOS = scenarios as unknown as Item[]
+const branchItem = (R: Rng, s: Item): Item => ({ ...s, steps: s.steps!.map(st => ({ ...st, choices: R.shuffle(st.choices) })) })
+
 // Ải trùm: mỗi bước của kịch bản thành một câu, giữ đúng thứ tự; phương án được xáo.
 const bossStep = (R: Rng, chapter: number, i: number): Item => {
   const b = (BOSSES as any)[chapter], st = b.steps[i]
@@ -138,7 +146,7 @@ const bossStep = (R: Rng, chapter: number, i: number): Item => {
 export const LESSON_KINDS: Record<number, { kinds: Item['kind'][]; name: string }> = {
   0: { kinds: ['inbox'], name: 'Lướt hộp thư: thật hay lừa' },
   1: { kinds: ['hotspot'], name: 'Soi màn hình: chạm vào dấu hiệu' },
-  3: { kinds: ['choice', 'order'], name: 'Xử lý tình huống' },
+  3: { kinds: ['branch', 'choice', 'order'], name: 'Xử lý tình huống' },
   4: { kinds: ['call'], name: 'Cuộc gọi nóng' },
 }
 export function buildLesson(chapter: number, index: number, boss: boolean, seed: number, age?: string): Item[] {
@@ -159,7 +167,11 @@ export function buildLesson(chapter: number, index: number, boss: boolean, seed:
     if (kinds.includes('hotspot')) return fromTemplate(R, R.pick(msgs(true)), 'hotspot')
     return fromTemplate(R, R.pick(msgs()), 'inbox')
   }
+  // Bài có tình huống rẽ nhánh: một kịch bản của chương, đặt đầu bài.
+  const sc = kinds.includes('branch') && SCENARIOS.filter(s => s.chapter === chapter && allowed((s as any).aud, age))
+  if (sc && sc.length) { picked.length = Math.min(picked.length, size - 1); picked.unshift(branchItem(R, R.pick(sc))) }
   while (picked.length < size) picked.push(make())
+  if (sc && sc.length) return [picked[0]!, ...R.shuffle(picked.slice(1))].map((it, i) => ({ ...it, key: `${it.id}-${index}-${i}` }) as Item)
   return R.shuffle(picked).map((it, i) => ({ ...it, key: `${it.id}-${index}-${i}` }) as Item)
 }
 
@@ -183,6 +195,8 @@ export function buildPractice(ids: string[], seed: number): Item[] {
     const boss = id.match(/^boss(\d)-(\d+)$/)
     if (boss) return [bossStep(R, +boss[1]!, +boss[2]!)]
     const q = BANK.find(x => x.id === id)
+    const sc = SCENARIOS.find(x => x.id === id)
+    if (sc) return [{ ...branchItem(R, sc), key: `p${i}` }]
     if (q) return [{ ...q, key: `p${i}` }]
     const m = (MSG as any[]).find(t => t.id === id), c = (CALL as any[]).find(t => t.id === id)
     return m ? [{ ...fromTemplate(R, m, m.scam ? 'hotspot' : 'inbox'), key: `p${i}` }] : c ? [{ ...fromTemplate(R, c, 'call'), key: `p${i}` }] : []

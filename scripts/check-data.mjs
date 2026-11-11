@@ -52,7 +52,29 @@ for (let ch = 1; ch <= 6; ch++) for (const n of [0, 1, 3, 4]) for (let sd = 1; s
   assert.equal(L.length, 6, `bài ${ch}-${n}: số câu`)
   assert.ok(L.every(it => LESSON_KINDS[n].kinds.includes(it.kind)), `bài ${ch}-${n}: sai dạng câu`)
 }
+// Tình huống rẽ nhánh: mỗi bước 4 lựa chọn, nhãn tối đa 8 chữ, nhánh trung tính (good null) trỏ tới bước có thật,
+// không vòng lặp, kết thúc sau 1-4 lựa chọn, có cả kết thúc tốt và xấu; bài 3 của chương có kịch bản thì kịch bản đứng đầu.
+const SC = JSON.parse(readFileSync(new URL('../app/data/scenarios.json', import.meta.url)))
+const words = t => t.trim().split(/\s+/).length
+for (const sc of SC) {
+  assert.equal(sc.kind, 'branch', `${sc.id}: kind`)
+  const ends = new Set()
+  const walk = (i, depth, seen) => {
+    const st = sc.steps[i]
+    assert.ok(st, `${sc.id}: bước ${i} không có`); assert.ok(!seen.includes(i), `${sc.id}: vòng lặp ở bước ${i}`)
+    assert.equal(st.choices.length, 4, `${sc.id}/${i}: cần 4 lựa chọn`)
+    for (const c of st.choices) {
+      assert.ok(words(c.t) <= 8, `${sc.id}/${i}: nhãn dài "${c.t}"`)
+      assert.ok(c.fb, `${sc.id}/${i}: thiếu fb "${c.t}"`)
+      if (c.good === null) walk(c.to, depth + 1, [...seen, i])
+      else { assert.ok(depth + 1 <= 4, `${sc.id}: nhánh dài quá 4 lựa chọn`); ends.add(c.good) }
+    }
+  }
+  walk(0, 0, [])
+  assert.ok(ends.has(true) && ends.has(false), `${sc.id}: cần kết thúc tốt và xấu`)
+  for (let sd = 1; sd < 5; sd++) assert.equal(buildLesson(sc.chapter, 3, false, sd)[0].kind, 'branch', `${sc.id}: chưa vào bài 3`)
+}
 assert.equal(lessonStatus('1-0', {}, true), 'current'); assert.equal(lessonStatus('1-1', {}, true), 'locked')
 assert.equal(lessonStatus('1-1', {}, false), 'open'); assert.equal(lessonStatus('1-2', {}, false), 'locked')
 assert.equal(lessonStatus('1-2', { '1-0': 1, '1-1': 1 }, true), 'current')
-console.log(`OK: ${Q.length} câu trong bộ đề, ${MSG.length} khuôn tin nhắn, ${CALL.length} khuôn cuộc gọi, ${Object.keys(BOSSES).length} ải trùm, công thức d′ đúng, xuất SPSS đúng cấu trúc, mỗi bài một dạng câu, khóa bài đúng`)
+console.log(`OK: ${Q.length} câu trong bộ đề, ${MSG.length} khuôn tin nhắn, ${CALL.length} khuôn cuộc gọi, ${Object.keys(BOSSES).length} ải trùm, ${SC.length} tình huống rẽ nhánh, công thức d′ đúng, xuất SPSS đúng cấu trúc, mỗi bài một dạng câu, khóa bài đúng`)

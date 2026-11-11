@@ -9,6 +9,8 @@ const { state } = useStore()
 const step = ref(0)
 const note = ref('')
 const path: number[] = []
+// Tin Zalo đã qua trong tình huống rẽ nhánh: hiện lại phía trên tin mới, kèm câu người chơi đã gửi (choice.say).
+const before = ref<{ me?: boolean; text: string }[]>([])
 const cur = computed(() => props.item.steps![step.value])
 const picked = ref<number | null>(null)
 const ended = ref(false)
@@ -34,6 +36,7 @@ function choose(i: number) {
   path.push(i)
   picked.value = i
   if (c.good === null) {
+    if (cur.value.via === 'msg') before.value.push({ text: cur.value.say }, ...(c.say ? [{ me: true, text: c.say }] : []))
     note.value = c.fb
     setTimeout(() => {
       step.value = c.to ?? Math.min(step.value + 1, props.item.steps!.length - 1)
@@ -49,10 +52,11 @@ function choose(i: number) {
 
 <template>
   <div class="call">
-    <PhoneScene v-if="cur.via === 'msg'" :item="{ channel: cur.channel, sender: cur.sender, message: cur.say } as any" />
+    <p v-if="item.intro" class="intro"><span v-if="item.avatar" class="face"><img :src="item.avatar" alt=""></span>{{ item.intro }}</p>
+    <PhoneScene v-if="cur.via === 'msg'" :item="{ channel: cur.channel, sender: cur.sender, message: cur.say } as any" :before="before.slice(-2)" />
     <CallScreen
       v-else :name="cur.sender ?? item.caller?.name" :num="item.caller?.num" :say="cur.say" :video="cur.via === 'video'" :ended="ended"
-      :label="item.steps!.length > 1 ? `Người gọi · lượt ${step + 1}/${item.steps!.length}` : undefined"
+      :label="item.steps!.length > 1 && item.kind !== 'branch' ? `Người gọi · lượt ${step + 1}/${item.steps!.length}` : undefined"
     />
     <div class="timer" :class="{ hot: pressure > 66 }">
       <span class="plabel">{{ pressure > 66 ? 'Áp lực cao' : pressure > 33 ? 'Áp lực tăng' : 'Áp lực' }}</span>
@@ -67,7 +71,7 @@ function choose(i: number) {
         :class="{ ok: ended && picked === i && c.good, bad: ended && picked === i && c.good === false, on: !ended && picked === i, shake: ended && picked === i && c.good === false }"
         @click="choose(i)"
       >
-        <span class="letter">{{ 'ABC'[i] }}</span><span>{{ c.t }}</span>
+        <span class="letter">{{ 'ABCD'[i] }}</span><span>{{ c.t }}</span>
       </button>
     </div>
   </div>
@@ -83,6 +87,9 @@ function choose(i: number) {
 .hot b { color: var(--red-ink); }
 @keyframes throb { 50% { transform: scale(1.06); } }
 .note { margin: 10px 0 0; padding: 10px 12px; border-radius: 14px; background: var(--brand-soft); color: var(--brand); font-size: calc(15px * var(--k)); }
+.intro { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-weight: 800; color: var(--heading); font-size: var(--fs); }
+.face { flex: none; width: 52px; height: 52px; border-radius: 50%; overflow: hidden; background: color-mix(in oklab, var(--brand) 22%, var(--card)); }
+.face img { width: 100%; height: 100%; object-fit: cover; }
 .ask { margin: 14px 0 10px; font-size: calc(var(--fs) + 2px); }
 .opts { display: flex; flex-direction: column; gap: 10px; }
 .letter { flex: none; width: 30px; height: 30px; border: 2px solid var(--border); border-radius: 10px; display: grid; place-items: center; font-size: calc(14px * var(--k)); color: var(--faint); font-weight: 900; }
