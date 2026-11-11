@@ -46,8 +46,6 @@ defineExpose({ grade })
 </template>
 
 <style scoped>
-/* Chiều cao khung điện thoại theo phần bên dưới (xem PhoneScene). */
-.q { --ph: clamp(300px, 44svh, 440px); }
 .prompt { margin: 0 0 18px; font-size: calc(var(--fs) + 2px); line-height: 1.45; animation: rise 320ms var(--ease) both; }
 .ctx { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 0; padding: 10px 12px; border-radius: 14px; background: var(--brand-soft); color: var(--brand); font-size: calc(15px * var(--k)); }
 .ask { margin-top: 14px; }

@@ -172,9 +172,13 @@ Claude đếm lại số chữ (đừng tin Qwen đếm), sửa câu nào gượ
 - `server/utils/datasets.js`: bộ `quyet-dinh` có cột `route` (nối bằng " > ", tối đa 240 ký tự), áp dụng cho cả cuộc gọi và rẽ nhánh.
 - `app/pages/admin.vue`: hộp chi tiết câu hiện lời dẫn, từng bước, lựa chọn nào dẫn tới bước nào.
 
-## 7b. Khung điện thoại cố định
+## 7b. Khung điện thoại
 
-`PhoneScene.vue` và `CallScreen.vue` rộng tối đa 360px, cao theo biến `--ph` (mặc định `clamp(380px, 60svh, 560px)`), không giãn khi màn hình to. Nội dung dài cuộn bên trong; hội thoại nhiều tin tự cuộn xuống tin mới. Thành phần có lựa chọn bên dưới đặt `--ph` thấp hơn: `QCall` và `QChoice` `clamp(300px, 44svh, 440px)`, `QInbox` `clamp(340px, 52svh, 500px)`. Khung gọi thấp hơn 430px thì ẩn lưới phím, phụ đề tối đa 3 dòng và tự cuộn theo chữ đang đọc.
+`PhoneScene.vue`, `CallScreen.vue` và màn khóa trong `GameNotify.vue` theo tỉ lệ iPhone thật (`aspect-ratio: 402 / 874`), rộng tối đa 330px, không giãn trên màn hình to. Người dùng muốn khung dài như máy thật, trang được phép cuộn để tới phần lựa chọn. Nội dung dài cuộn bên trong khung; hội thoại tự cuộn xuống tin mới. Riêng mini game Lướt thông báo cần thấy trọn máy nên cao theo màn hình (`calc(100svh - 215px)`), quãng trôi tính theo chiều cao khung (`cqh`). Màn gọi khi khung thấp hơn 430px thì ẩn lưới phím.
+
+Khoảng trống cuối trang: biến `--pad-b` trong `main.css` (84px + safe area trên máy cảm ứng) để nội dung cuối không nằm dưới thanh Safari nổi của iOS. Dùng cho trang chơi, giải lao, chào, nhờ xem giúp.
+
+Tên người gửi, người gọi chỉ ghi tên như danh bạ thật, không kèm nhãn trong ngoặc như "(thông báo trong ứng dụng)".
 
 Thử trên iOS Simulator (iPhone 17): công cụ `mcp__Claude_Code_iOS_Simulator__control`, `open_url` tới `http://localhost:3000/...` (thêm `&r=n` để buộc tải lại). Máy mới phải qua màn chọn tuổi và đồng ý nghiên cứu trước.
 

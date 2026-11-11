@@ -45,7 +45,7 @@ async function send() {
 </template>
 
 <style scoped>
-.helper { max-width: 560px; margin: 0 auto; padding: max(18px, env(safe-area-inset-top)) 16px 28px; display: flex; flex-direction: column; gap: 12px; }
+.helper { max-width: 560px; margin: 0 auto; padding: max(18px, env(safe-area-inset-top)) 16px var(--pad-b); display: flex; flex-direction: column; gap: 12px; }
 header { display: flex; align-items: center; gap: 12px; }
 h1 { font-size: calc(20px * var(--k)); } header small { color: var(--muted); font-size: calc(13px * var(--k)); }
 h2 { font-size: calc(18px * var(--k)); margin-top: 8px; }

@@ -176,30 +176,32 @@ h2 { font-size: calc(22px * var(--k)); margin: 0; }
 .sub { margin: 0; color: var(--muted); font-size: calc(15px * var(--k)); }
 
 /* Khung điện thoại bo tròn, viền dày như máy thật. */
-.phone { border-radius: 36px; padding: 10px; background: #1c2733; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
-.wall { position: relative; border-radius: 28px; overflow: hidden; min-height: 420px;
+/* Tỉ lệ máy thật như PhoneScene (402×874). Trò chơi cần thấy trọn máy, nên cao theo màn hình (trừ phần tiêu đề và thanh trình duyệt). */
+.phone { height: min(717px, calc(100svh - 215px)); max-width: 100%; aspect-ratio: 402 / 874; margin-inline: auto; display: flex; border-radius: 42px; padding: 10px; background: #1c2733; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+.wall { flex: 1; position: relative; container-type: size; border-radius: 32px; overflow: hidden;
   background: linear-gradient(165deg, #16324a 0%, #0d1f30 55%, #0a1622 100%); }
-.clock { position: absolute; top: 42px; left: 0; right: 0; text-align: center; color: #fff;
-  font-size: calc(56px * var(--k)); font-weight: 900; letter-spacing: -1px; }
-.date { position: absolute; top: 108px; left: 0; right: 0; text-align: center; color: rgba(255,255,255,.7);
+.clock { position: absolute; top: 56px; left: 0; right: 0; text-align: center; color: #fff;
+  font-size: min(calc(56px * var(--k)), 22cqw); font-weight: 900; letter-spacing: -1px; }
+.date { position: absolute; top: 122px; left: 0; right: 0; text-align: center; color: rgba(255,255,255,.7);
   font-size: calc(14px * var(--k)); }
 
 /* Thẻ thông báo: trôi xuống bằng animation linear, chỉ dùng transform. */
-.noti { position: absolute; left: 12px; right: 12px; top: 130px; z-index: 2;
+.noti { position: absolute; left: 8px; right: 8px; top: 168px; z-index: 2;
   display: flex; gap: 10px; align-items: flex-start; text-align: left;
   padding: 12px 14px; border: 0; border-radius: 18px; cursor: pointer;
   background: rgba(255,255,255,.94); color: #1a2733;
   box-shadow: 0 6px 18px rgba(0,0,0,.35);
   animation-name: drift; animation-timing-function: linear; animation-fill-mode: forwards;
   touch-action: manipulation; }
-@keyframes drift { from { transform: translateY(-140%); opacity: 0; } 8% { opacity: 1; } to { transform: translateY(340px); opacity: 1; } }
+@keyframes drift { from { transform: translateY(-24px); opacity: 0; } 8% { opacity: 1; } to { transform: translateY(calc(100cqh - 290px)); opacity: 1; } }
 
 .app-ic { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
   color: #fff; font-weight: 900; font-size: calc(18px * var(--k)); }
 .body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .top { display: flex; align-items: baseline; gap: 8px; }
 .top b { font-size: calc(14px * var(--k)); color: #0d1b26; }
-.top small { font-size: calc(11px * var(--k)); color: #7a8a99; }
+.top b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.top small { flex: none; margin-left: auto; white-space: nowrap; font-size: calc(11px * var(--k)); color: #7a8a99; }
 .txt { font-size: calc(13.5px * var(--k)); line-height: 1.35; color: #2c3e50;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 

@@ -589,7 +589,7 @@
   "scene": {
    "type": "msg",
    "channel": "zalo",
-   "sender": "Nam (cháu)",
+   "sender": "Nam",
    "say": "Bà ơi cháu cần gấp 20 triệu đóng viện phí cho bạn, bà chuyển vào tài khoản này giúp cháu, đừng nói với bố mẹ cháu nhé.",
    "ctx": "Tài khoản có tên và ảnh giống cháu trai.",
    "ask": "Bà nên làm gì?"
@@ -693,7 +693,7 @@
   "scene": {
    "type": "msg",
    "channel": "zalo",
-   "sender": "Cô Hương – GVCN (nhóm lớp)",
+   "sender": "Cô Hương GVCN",
    "say": "Phụ huynh chuyển 1.250.000đ tiền bảo hiểm và đồng phục vào tài khoản dưới đây trước 20h hôm nay. [Mã QR chuyển khoản]",
    "ctx": "",
    "ask": "Dấu hiệu quan trọng nhất là gì?"
@@ -749,7 +749,7 @@
   "scene": {
    "type": "msg",
    "channel": "Messenger",
-   "sender": "Bác sĩ Anna (Mỹ)",
+   "sender": "Anna Smith",
    "say": "Anh ơi, em đã gửi anh món quà 5.000 USD nhưng hải quan đang giữ. Anh nộp giúp em 15 triệu tiền thuế vào tài khoản này nhé.",
    "ctx": "Ông Hùng quen người này qua Facebook được 3 tuần.",
    "ask": "Ông nên làm gì?"

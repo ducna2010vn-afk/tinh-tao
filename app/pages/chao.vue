@@ -62,7 +62,7 @@ function start(consent: boolean) {
 header { background: var(--brand); color: #fff; padding: max(18px, env(safe-area-inset-top)) 18px 14px; border-radius: 0 0 28px 28px; display: flex; flex-direction: column; gap: 6px; }
 header .vet-say { align-self: flex-end; }
 .brand { font-size: calc(22px * var(--k)); font-weight: 900; }
-section { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 22px 18px max(22px, env(safe-area-inset-bottom)); }
+section { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 22px 18px var(--pad-b); }
 h1 { font-size: calc(26px * var(--k)); margin-bottom: 4px; }
 .list { display: flex; flex-direction: column; gap: 12px; }
 .card { justify-content: space-between; min-height: 64px; }

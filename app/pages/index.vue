@@ -192,7 +192,7 @@ const nodeLabel = (n: (typeof flat)[number]) => n.type === 'trum' ? 'Ải trùm 
 .mascot.r { left: calc(100% + 30px); } .mascot.l { right: calc(100% + 30px); }
 .deco { position: absolute; top: -14px; animation: rise 500ms var(--ease) both; animation-delay: calc(var(--i) * 80ms + 200ms); }
 .deco.r { left: calc(100% + 36px); } .deco.l { right: calc(100% + 36px); }
-.say { position: absolute; bottom: calc(100% - 6px); right: 0; width: 200px; padding: 10px 12px; border: 2px solid var(--border); border-radius: 16px; background: var(--card); color: var(--text); font-size: calc(14px * var(--k)); text-align: left; box-shadow: 0 3px 0 var(--border); }
+.say { position: absolute; bottom: calc(100% - 6px); right: 0; width: max-content; max-width: 170px; padding: 8px 12px; pointer-events: none; z-index: 2; border: 2px solid var(--border); border-radius: 16px; background: var(--card); color: var(--text); font-size: calc(14px * var(--k)); text-align: left; box-shadow: 0 3px 0 var(--border); }
 .mascot.l .say { right: auto; left: 0; }
 .bubble-enter-active { transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1) 180ms, opacity 240ms cubic-bezier(0.22, 1, 0.36, 1) 180ms; transform-origin: bottom right; }
 .bubble-leave-active { transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms; }

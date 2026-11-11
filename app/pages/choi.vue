@@ -402,7 +402,7 @@ function gotAdvice(a: string) {
 .combo-enter-active { animation: pop 360ms var(--spring); }
 .combo-leave-active { display: none; }
 .boss { display: inline-flex; align-items: center; gap: 6px; color: var(--gold-ink); font-weight: 900; }
-.body { flex: 1; display: flex; flex-direction: column; padding: 14px 16px 22px; }
+.body { flex: 1; display: flex; flex-direction: column; padding: 14px 16px var(--pad-b); }
 .body > * { flex: 1; }
 
 .foot { position: sticky; bottom: 0; padding: 14px 16px max(16px, env(safe-area-inset-bottom)); border-top: 2px solid var(--border); background: var(--bg); transition: background-color 240ms var(--ease), border-color 240ms; }

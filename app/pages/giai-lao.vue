@@ -51,7 +51,7 @@ function finish(r: { right: number; total: number; hearts: number }) {
 .bar { display: flex; align-items: center; gap: 14px; padding: max(12px, env(safe-area-inset-top)) 16px 4px; }
 .x { color: var(--faint); display: grid; }
 .label { display: inline-flex; align-items: center; gap: 6px; color: var(--gold-ink); font-weight: 900; font-size: calc(15px * var(--k)); }
-.body { flex: 1; display: flex; flex-direction: column; padding: 8px 16px max(18px, env(safe-area-inset-bottom)); }
+.body { flex: 1; display: flex; flex-direction: column; padding: 8px 16px var(--pad-b); }
 .end { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px 16px; text-align: center; }
 .stage { animation: rise 600ms var(--e) 100ms both; }
 .end h1 { animation: rise 420ms var(--e) 700ms both; }

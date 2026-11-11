@@ -133,7 +133,7 @@
       id: "vneid_official", cat: "Giả danh cơ quan nhà nước", scam: false, w: 2, diff: 2,
       gen(R) {
         return {
-          ch: "app", sender: "Ứng dụng VNeID (thông báo trong ứng dụng)",
+          ch: "app", sender: "VNeID",
           parts: [`Thông báo: Hồ sơ của công dân đã được cập nhật địa chỉ theo đơn vị hành chính mới (${R.pick(WARDS)}). Công dân có thể kiểm tra trong mục Thông tin cá nhân. Mọi thắc mắc vui lòng liên hệ Công an xã/phường nơi cư trú.`],
           explain: "Thông báo nằm TRONG ứng dụng VNeID chính thức, không có link, không đòi tiền hay cài thêm gì, hướng dẫn liên hệ trực tiếp công an xã/phường.",
           loss: 0, facts: [{ tool: "Kiểm tra nguồn", q: "VNeID", a: "✅ Thông báo hiển thị trong ứng dụng chính thức đã cài từ kho ứng dụng.", bad: false }],
@@ -221,7 +221,7 @@
       gen(R) {
         const pct = R.pick([300, 500, 777]);
         return {
-          ch: "zalo", sender: "Trợ lý Chuyên gia (nhóm Học đầu tư)",
+          ch: "zalo", sender: "Trợ lý Chuyên gia",
           parts: ["Mã cổ phiếu ", { cue: `"nội bộ" dự kiến lãi ${pct}% trong 2 tuần`, why: "Hứa lợi nhuận phi thực tế, thông tin 'nội bộ' chỉ nhóm biết." },
             ". Cả nhóm đã có lãi. ", { cue: `Tải ứng dụng giao dịch riêng tại link: ${R.pick(["vn-invest", "ajb-pro", "stockvip"])}.${tld(R)}`, why: "Ứng dụng tải qua link riêng, không phải công ty chứng khoán được cấp phép." }, "."],
           explain: "Ứng dụng giả hiển thị số dư tăng vọt nhưng không rút được; khi rút bị đòi 'phí thuế'. Một phụ nữ ở Hà Nội mất 4 tỷ theo đúng kịch bản này.",
@@ -632,7 +632,7 @@
       id: "mxh_security_real", cat: "Chiếm đoạt tài khoản", chap: 5, scam: false, w: 2, diff: 3,
       gen(R) {
         return {
-          ch: "app", sender: "MạngBạn (thông báo trong ứng dụng)",
+          ch: "app", sender: "MạngBạn",
           parts: [`Có người vừa đăng nhập vào tài khoản của bạn từ thiết bị Android ở ${R.pick(["Hà Nội", "Đà Nẵng", "TP.HCM"])}. Đó có phải bạn không? Nếu không, vào Cài đặt > Bảo mật trong ứng dụng để đổi mật khẩu.`],
           explain: "Cảnh báo thật: nằm trong ứng dụng, không link ngoài, không đòi mã.",
           loss: 0, facts: [{ tool: "Kiểm tra nguồn", q: "MạngBạn", a: "✅ Thông báo hiển thị trong ứng dụng chính thức.", bad: false }],
@@ -643,7 +643,7 @@
       id: "game_event_real", cat: "Trúng thưởng, quà tặng", chap: 5, scam: false, w: 1, diff: 2,
       gen() {
         return {
-          ch: "app", sender: "Rồng Thiêng Online (hộp thư trong game)",
+          ch: "app", sender: "Rồng Thiêng Online",
           parts: ["Sự kiện Trung thu: đăng nhập 7 ngày liên tiếp để nhận 200 Kim cương và Lồng đèn Rồng. Quà đã gửi vào hộp thư, bấm Nhận để lấy."],
           explain: "Quà thật: nằm trong game, số lượng hợp lý, không bắt nạp tiền hay đăng nhập trang khác.",
           loss: 0, facts: [{ tool: "Kiểm tra nguồn", q: "game", a: "✅ Thư nằm trong hộp thư của game.", bad: false }],
@@ -704,13 +704,13 @@
       gen(R) {
         const amt = R.pick([200, 500, 800]) * 1e6;
         return {
-          caller: { name: "Công an (gọi video)", num: phone(R) },
+          caller: { name: "Di động", num: phone(R) },
           steps: [
-            { say: "Tôi là cán bộ điều tra. Ông bà có tên trong đường dây rửa tiền. Tôi cho xem lệnh bắt đây.", choices: [
+            { via: "video", say: "Tôi là cán bộ điều tra. Ông bà có tên trong đường dây rửa tiền. Tôi cho xem lệnh bắt đây.", choices: [
               { t: "Tôi cúp máy, tự đến công an phường.", good: true, fb: "Đúng. Công an không làm việc qua cuộc gọi video." },
               { t: "Anh giơ thẻ ngành cho tôi xem đi.", good: null, to: 1, fb: "Thẻ ngành, sắc phục đều làm giả được trên màn hình." },
               { t: "Tôi có làm gì sai đâu, anh ơi!", good: null, to: 1, fb: "Tranh luận chỉ kéo dài cuộc gọi." }] },
-            { say: "Vụ án đang bí mật. Vào phòng riêng, đóng cửa, không được nói với người nhà. Rồi chuyển hết tiền tiết kiệm vào tài khoản tạm giữ để xác minh.", choices: [
+            { via: "video", say: "Vụ án đang bí mật. Vào phòng riêng, đóng cửa, không được nói với người nhà. Rồi chuyển hết tiền tiết kiệm vào tài khoản tạm giữ để xác minh.", choices: [
               { t: "Tôi cúp máy và gọi cho con tôi.", good: true, fb: "Rất tốt. Bị cấm kể với người nhà là dấu hiệu rõ nhất." },
               { t: "Được, anh đọc số tài khoản cho tôi.", good: false, fatal: true, loss: amt, fb: "Không có 'tài khoản tạm giữ' nào cả." },
               { t: "Tôi chuyển trước một nửa được không anh?", good: false, loss: amt / 2, fb: "Một nửa cũng là mất tiền." }] },

@@ -81,8 +81,6 @@ function choose(i: number) {
 </template>
 
 <style scoped>
-/* Có lựa chọn bên dưới: khung điện thoại thấp hơn để trên điện thoại vẫn thấy lựa chọn. */
-.call { --ph: clamp(300px, 44svh, 440px); }
 .timer { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: calc(14px * var(--k)); color: var(--muted); }
 .plabel { font-weight: 900; padding: 3px 10px; border-radius: 999px; background: var(--surface); transition: background-color 300ms, color 300ms; white-space: nowrap; }
 .ptrack { position: relative; flex: 1; height: 12px; border-radius: 6px; background: var(--locked); overflow: hidden; }
