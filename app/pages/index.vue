@@ -189,9 +189,10 @@ const nodeLabel = (n: (typeof flat)[number]) => n.type === 'trum' ? 'Ải trùm 
 .deco.r { left: calc(100% + 36px); } .deco.l { right: calc(100% + 36px); }
 .say { position: absolute; bottom: calc(100% - 6px); right: 0; width: 200px; padding: 10px 12px; border: 2px solid var(--border); border-radius: 16px; background: var(--card); color: var(--text); font-size: calc(14px * var(--k)); text-align: left; box-shadow: 0 3px 0 var(--border); }
 .mascot.l .say { right: auto; left: 0; }
-.bubble-enter-active { transition: transform 280ms var(--spring), opacity 200ms; transform-origin: bottom right; }
-.bubble-leave-active { transition: opacity 160ms; }
-.bubble-enter-from { transform: scale(0.9) translateY(8px); opacity: 0; }
+.bubble-enter-active { transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1) 180ms, opacity 240ms cubic-bezier(0.22, 1, 0.36, 1) 180ms; transform-origin: bottom right; }
+.bubble-leave-active { transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms; }
+.bubble-enter-from { transform: scale(0.95) translateY(6px); opacity: 0; }
+.bubble-leave-to { transform: translateY(-4px); }
 .bubble-leave-to { opacity: 0; }
 
 .modal { position: fixed; inset: 0; z-index: 20; background: rgba(11, 34, 38, 0.55); display: flex; align-items: flex-end; }

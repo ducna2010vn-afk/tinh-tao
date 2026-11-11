@@ -108,20 +108,24 @@ R.anim('idle', 240, 1, tracksOf(POSES.idle, {
   [`pupL.${P.x}`]: () => [[0, 0], [90, 0], [100, 3], [150, 3], [160, 0], [240, 0]],
   [`pupR.${P.x}`]: () => [[0, 0], [90, 0], [100, 3], [150, 3], [160, 0], [240, 0]],
 }, 240))
-// vui: nhảy hai nhịp, cánh vỗ quanh tư thế giơ cao
-const hop = () => [[0, 0], [14, -14], [28, 0], [42, -14], [56, 0], [70, 0]]
-R.anim('happy', 70, 0, tracksOf(POSES.happy, {
-  [`body.${P.y}`]: hop,
-  [`body.${P.sy}`]: () => [[0, 1], [14, 1.04], [28, 0.95], [42, 1.04], [56, 0.95], [70, 1]],
-  [`wingL.${P.rot}`]: v => [[0, deg(0)], [7, v], [14, v - deg(20)], [21, v], [28, v - deg(20)], [35, v], [42, v - deg(20)], [49, v], [56, v - deg(20)], [70, v]],
-  [`wingR.${P.rot}`]: v => [[0, deg(0)], [7, v], [14, v + deg(20)], [21, v], [28, v + deg(20)], [35, v], [42, v + deg(20)], [49, v], [56, v + deg(20)], [70, v]],
-  [`shadow.${P.sx}`]: () => [[0, 1], [14, 0.75], [28, 1], [42, 0.75], [56, 1], [70, 1]],
-  [`shadow.${P.sy}`]: () => [[0, 1], [14, 0.75], [28, 1], [42, 0.75], [56, 1], [70, 1]],
-}, 70))
-R.anim('wave', 60, 1, tracksOf(POSES.wave, {
-  [`wingR.${P.rot}`]: v => [[0, v], [15, v - deg(25)], [30, v], [45, v - deg(25)], [60, v]],
-  [`body.${P.rot}`]: v => [[0, v], [30, v - deg(3)], [60, v]],
-}, 60))
+// Vỗ cánh: dao động quanh góc giơ cánh, mỗi nửa nhịp `half` khung, nội suy êm (ease in-out ở hai đầu ≈ hình sin, không khựng).
+const flap = (from, amp, half, dur, sign = 1) => v => { const out = []; for (let f = 0, k = 0; f <= dur; f += half, k++) out.push([f, v + (k % 2 ? sign * amp : 0)]); if (out.at(-1)[0] !== dur) out.push([dur, v]); return out }
+// vui: hai cú nhảy có nhún lấy đà, cánh vỗ 2,5 nhịp/giây quanh tư thế giơ cao (trước đây 8,5 nhịp/giây nên trông như run)
+R.anim('happy', 96, 0, tracksOf(POSES.happy, {
+  [`body.${P.y}`]: () => [[0, 0], [6, 2], [18, -16], [30, 0], [36, 2], [48, -16], [60, 0], [96, 0]],
+  [`body.${P.sy}`]: () => [[0, 1], [6, 0.95], [18, 1.04], [30, 0.96], [36, 0.95], [48, 1.04], [60, 0.96], [72, 1], [96, 1]],
+  [`body.${P.sx}`]: () => [[0, 1], [6, 1.04], [18, 0.97], [30, 1.03], [36, 1.04], [48, 0.97], [60, 1.03], [72, 1], [96, 1]],
+  [`wingL.${P.rot}`]: flap(0, deg(-30), 12, 96),
+  [`wingR.${P.rot}`]: flap(0, deg(30), 12, 96),
+  [`shadow.${P.sx}`]: () => [[0, 1], [18, 0.78], [30, 1], [48, 0.78], [60, 1], [96, 1]],
+  [`shadow.${P.sy}`]: () => [[0, 1], [18, 0.78], [30, 1], [48, 0.78], [60, 1], [96, 1]],
+}, 96))
+// vẫy: cánh phải dao động 30° mỗi 0,3 giây, thân lắc nhẹ theo, vòng lặp 72 khung khớp đầu–cuối
+R.anim('wave', 72, 1, tracksOf(POSES.wave, {
+  [`wingR.${P.rot}`]: flap(0, deg(30), 18, 72),
+  [`body.${P.rot}`]: v => [[0, v], [36, v - deg(3)], [72, v]],
+  [`crest.${P.rot}`]: () => [[0, deg(-3)], [36, deg(4)], [72, deg(-3)]],
+}, 72))
 for (const m of ['sad', 'surprised', 'think', 'determined', 'lookLeft', 'lookRight']) R.anim(m, 30, 0, tracksOf(POSES[m], {}, 30))
 R.anim('sleep', 180, 1, tracksOf(POSES.sleep, { [`body.${P.sy}`]: v => [[0, v], [90, v - 0.025], [180, v]] }, 180))
 R.anim('blink', 300, 1, [[eyes, P.sy, [[0, 1], [280, 1], [286, 0.1], [292, 1], [300, 1]]]])
@@ -133,7 +137,7 @@ R.anim('poke', 48, 0, [
 ])
 
 // ---- máy trạng thái ----
-const moodStates = MOODS.map((m, i) => ({ name: m, anim: m, go: MOODS.map((o, j) => (i === j ? null : { to: o, when: ['mood', j], ms: 220 })).filter(Boolean) }))
+const moodStates = MOODS.map((m, i) => ({ name: m, anim: m, go: MOODS.map((o, j) => (i === j ? null : { to: o, when: ['mood', j], ms: 320 })).filter(Boolean) }))
 R.machine('Vet', [{ name: 'mood', type: 'number' }, { name: 'poke', type: 'trigger' }], [
   { name: 'mood', entry: 'idle', states: moodStates },
   { name: 'blink', entry: 'blink', states: [{ name: 'blink', anim: 'blink' }] },

@@ -14,7 +14,7 @@ function poke() {
 </script>
 
 <template>
-  <svg :width="size ?? 110" :height="size ?? 110" viewBox="0 0 120 120" class="scene" :class="[name, { boom }]" role="button" aria-label="Cảnh trang trí" tabindex="-1" @click.stop="poke">
+  <svg :width="size ?? 110" :height="size ?? 110" viewBox="0 0 120 120" class="scene" :class="[name, { boom }]" aria-hidden="true" focusable="false" @click.stop="poke">
     <g v-if="boom" class="burst"><circle v-for="k in 8" :key="k" cx="60" cy="60" r="4" :style="{ '--a': `${k * 45}deg` }" /></g>
     <ellipse cx="60" cy="110" rx="34" ry="5" class="shadow" />
     <!-- Hình vẽ sinh từ scripts/scenes.mjs (2D phẳng, hai tông, cùng bảng màu với vẹt Ớt) -->
@@ -108,7 +108,7 @@ function poke() {
 </template>
 
 <style scoped>
-.scene { overflow: visible; cursor: pointer; }
+.scene { overflow: visible; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
 .boom > g:not(.burst) { animation: jelly 700ms var(--spring); transform-origin: 50% 90%; }
 .boom * { animation-duration: 0.45s !important; }
 @keyframes jelly { 25% { transform: scale(1.18, 0.86); } 50% { transform: scale(0.9, 1.12) translateY(-8px); } 75% { transform: scale(1.04, 0.97); } }
