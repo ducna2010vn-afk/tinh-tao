@@ -1,6 +1,6 @@
 // Tài khoản người chơi: lưu trong kho "data", mật khẩu băm scrypt, phiên 90 ngày.
 import { randomBytes, scrypt as nodeScrypt, timingSafeEqual } from 'node:crypto'
-export type User = { uid: string; provider: 'local' | 'google'; username?: string; email?: string; name: string; pass?: string; created: number; progress?: Record<string, unknown>; progressAt?: number }
+export type User = { uid: string; provider: 'email'; email: string; name: string; pass?: string; created: number; progress?: Record<string, unknown>; progressAt?: number }
 const scrypt = (salt: Buffer, pw: string) => new Promise<Buffer>((ok, fail) => nodeScrypt(pw, salt, 64, (e, h) => e ? fail(e) : ok(h)))
 export async function hashPassword(pw: string): Promise<string> {
   const salt = randomBytes(16)
@@ -21,7 +21,7 @@ export async function getUser(uid: string): Promise<User | null> {
 export async function saveUser(u: User) {
   await useStorage('data').setItem(`users:${u.uid}`, u)
 }
-export const publicUser = (u: User) => ({ uid: u.uid, provider: u.provider, username: u.username, email: u.email, name: u.name })
+export const publicUser = (u: User) => ({ uid: u.uid, email: u.email, name: u.name })
 export async function requireUser(event: any): Promise<User> {
   const s = await userSession(event)
   const u = s.data.uid ? await getUser(s.data.uid) : null

@@ -6,7 +6,7 @@ export default defineNuxtConfig({
   ssr: false,
   css: ['~/assets/main.css'],
   // Header bảo mật cho mọi trang: chống nhúng vào iframe lạ, chống đoán kiểu MIME, giới hạn quyền trình duyệt.
-  // CSP chỉ bật ở bản build (máy chủ dev của Vite cần eval/websocket). 'wasm-unsafe-eval' cho Rive, Google cho nút đăng nhập.
+  // CSP chỉ bật ở bản build (máy chủ dev của Vite cần eval/websocket). 'wasm-unsafe-eval' cho Rive.
   routeRules: {
     '/**': {
       headers: {
@@ -19,12 +19,11 @@ export default defineNuxtConfig({
           'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
           'Content-Security-Policy': [
             "default-src 'self'",
-            "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client",
-            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style",
+            "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
             "font-src 'self' https://fonts.gstatic.com",
-            "img-src 'self' data: blob: https://*.googleusercontent.com",
-            "connect-src 'self' https://accounts.google.com/gsi/",
-            "frame-src https://accounts.google.com/gsi/",
+            "img-src 'self' data: blob:",
+            "connect-src 'self'",
             "frame-ancestors 'none'", "base-uri 'self'", "form-action 'self'", "object-src 'none'",
           ].join('; '),
         } : {}),
@@ -33,8 +32,8 @@ export default defineNuxtConfig({
     '/api/**': { headers: { 'Cache-Control': 'no-store' } },
   },
   // Đặt qua biến môi trường NUXT_ADMIN_PASSWORD và NUXT_SESSION_PASSWORD (ít nhất 32 ký tự), xem .env.example.
-  // NUXT_GEMINI_API_KEY (chỉ máy chủ, không lộ ra trình duyệt); NUXT_PUBLIC_GOOGLE_CLIENT_ID cho nút đăng nhập Google.
-  runtimeConfig: { adminPassword: '', sessionPassword: '', geminiApiKey: '', geminiModel: 'gemini-flash-latest', public: { googleClientId: '' } },
+  // NUXT_GEMINI_API_KEY (chỉ máy chủ, không lộ ra trình duyệt); NUXT_RESEND_KEY + NUXT_MAIL_FROM để gửi mã xác minh qua email.
+  runtimeConfig: { adminPassword: '', sessionPassword: '', geminiApiKey: '', geminiModel: 'gemini-flash-latest', resendKey: '', mailFrom: 'Tỉnh Táo <ma@example.com>' },
   app: {
     head: {
       htmlAttrs: { lang: 'vi' },

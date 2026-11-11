@@ -1,221 +1,160 @@
 # Kế hoạch đợt 3: đăng nhập bằng mã xác minh, tình huống rẽ nhánh, sửa trắc nghiệm
 
-Cập nhật 11/11/2026. Mốc mã nguồn: commit `4ec2671` (đã đẩy lên GitHub).
-Cách làm từng bước nằm ở [implement.md](implement.md). Ảnh thiết kế nằm ở [ke-hoach/](ke-hoach/).
-
-Chưa làm phần nào trong kế hoạch này. Người dùng duyệt xong mới bắt đầu.
+Cập nhật 11/11/2026 sau góp ý lần 2 của người dùng. Cách làm từng bước ở [implement.md](implement.md). Ảnh trong [ke-hoach/](ke-hoach/) chỉ để tham khảo bố cục; giao diện Zalo và iPhone có sẵn trong mã mới là chuẩn.
 
 ## 1. Những điều người dùng đã chốt
 
-1. Bỏ đăng nhập Google và đăng nhập bằng tên người dùng. Chỉ còn số điện thoại + mật khẩu và email + mật khẩu.
-2. Đăng ký theo kiểu các trang lớn: nhập số điện thoại hoặc email, sang màn hình nhập mã 6 số, nhập đủ 6 số là tự kiểm tra, không cần bấm nút.
-3. Thêm dạng câu "tình huống rẽ nhánh" lấy từ các tình huống trong báo cáo docx: 2-3 tầng, mỗi tầng 4 lựa chọn, chơi như game, chữ trên nút ngắn.
-4. Avatar nhân vật dùng ảnh người dùng gửi (`public/avatars/nguoi-trong.png`). Màu nền sau avatar lấy theo bảng màu đang chọn.
-5. Show, don't tell: màn giới thiệu chỉ ghi "cháu nội", không ghi tên. Tên "Minh Nguyễn" chỉ hiện trong khung chat Zalo, như ngoài đời.
-6. Tin nhắn luôn vẽ theo giao diện Zalo. Cuộc gọi luôn vẽ theo màn hình gọi của iPhone.
-7. Trắc nghiệm: mỗi phương án 8-13 chữ. Đề bài cho thêm bối cảnh nhưng vẫn gọn, câu trọn vẹn, đọc tự nhiên.
-8. Mọi chữ viết ra (giao diện, tài liệu, nội dung câu hỏi) đi qua quy tắc của skill humanizer.
+1. Bỏ đăng nhập Google và đăng nhập bằng tên người dùng. Chỉ còn email + mật khẩu và số điện thoại + mật khẩu.
+2. Làm email trước vì miễn phí. Số điện thoại tạm hoãn, vẫn phải chọn giải pháp (mục 3.1).
+3. Đăng ký: nhập email, sang màn nhập mã 6 số, nhập đủ là tự kiểm tra.
+4. Chữ trên màn đăng ký, đăng nhập càng ít càng tốt. Người chơi phải tự đọc, tự quan sát; chữ nào bỏ được thì bỏ.
+5. Tình huống rẽ nhánh là một dạng câu trong bài của các chương chính, không làm chế độ riêng, không hiện sơ đồ nhánh khi xong.
+6. Mỗi kịch bản có thể kết thúc ngay sau lựa chọn đầu, dài nhất 4 lựa chọn (thường 3 là đủ). Mỗi bước 4 lựa chọn, chữ trên nút ngắn.
+7. Tin nhắn dùng giao diện Zalo có sẵn trong `PhoneScene.vue`, cuộc gọi dùng `CallScreen.vue`/`QCall.vue` có sẵn. Không viết lại.
+8. Avatar nhân vật dùng ảnh người dùng gửi (`public/avatars/nguoi-trong.png`), nền sau avatar theo bảng màu đang chọn.
+9. Show, don't tell: lời dẫn chỉ ghi "cháu nội", tên "Minh Nguyễn" chỉ hiện trên thanh tiêu đề Zalo.
+10. Trắc nghiệm đã có sẵn (`QChoice.vue`). Chỉ sửa nội dung: phương án 8-13 chữ, đề cho thêm bối cảnh mà vẫn gọn.
+11. Luôn theo ponytail: thay đổi nhỏ nhất, dùng lại cái có sẵn. Mọi chữ viết theo humanizer.
+12. Dùng Qwen (Hermes) nhiều hơn cho việc đơn giản. Model đã đổi sang Q3.5, ngữ cảnh gấp đôi (xem quy tắc RELAXED trong skill hermes-delegate).
 
-## 2. Ảnh thiết kế
+## 2. Đăng nhập bằng email
 
-| Ảnh | Nội dung |
+### 2.1 Màn hình
+
+Chữ chỉ giữ những gì cần để hiểu bước tiếp theo.
+
+| Màn | Có gì |
 |---|---|
-| `ke-hoach/1-dang-ky.png` | 4 màn đăng ký: nhập SĐT/email, nhập mã 6 ô, đặt tên + mật khẩu, xong |
-| `ke-hoach/2-branching.png` | 4 màn rẽ nhánh: giới thiệu có avatar, chat Zalo, cuộc gọi iPhone, kết thúc có bản đồ đường đi |
-| `ke-hoach/3-so-do-nhanh.png` | Cây nhánh mẫu của tình huống Q7.1 (bà Tư và "cháu nội") |
-| `ke-hoach/4-trac-nghiem.png` | Một câu trắc nghiệm mẫu: đề 51 chữ, 4 phương án 12/12/12/13 chữ, đáp án đúng 12 chữ |
-| `ke-hoach/tham-khao-zalo.png` | Ảnh chụp Zalo thật người dùng gửi, dùng làm chuẩn khi vẽ |
+| Đăng ký | Tiêu đề "Tạo tài khoản", ô Email, nút "Tiếp tục", link "Đăng nhập" |
+| Nhập mã | Tiêu đề "Nhập mã", dòng "Đã gửi tới a•••@gmail.com", 6 ô, "Gửi lại (59s)", dòng "Không đọc mã này cho bất kỳ ai." |
+| Đặt mật khẩu | Ô Tên, ô Mật khẩu (nút hiện/ẩn, thanh độ mạnh không chữ), nút "Xong" |
+| Đăng nhập | Ô Email, ô Mật khẩu, nút "Đăng nhập", link "Quên mật khẩu?", link "Tạo tài khoản" |
+| Quên mật khẩu | Ô Email → màn nhập mã → ô Mật khẩu mới |
 
-## 3. Đăng nhập và đăng ký
+Không có màn "hoàn tất" riêng: xong là quay về hồ sơ, vẹt vẫy cánh. Mã sai: 6 ô rung, đỏ, xóa trắng. Không thêm chữ giải thích.
 
-### 3.1 Vì sao chọn mã xác minh 6 số
+### 2.2 Ô nhập mã
 
-Mã gửi về email hoặc điện thoại chứng minh người dùng giữ được địa chỉ đó, nên quên mật khẩu vẫn lấy lại được. Người lớn tuổi quen cách này vì ngân hàng và Zalo đều làm vậy. Cũng vì thế trò chơi có dịp dạy luôn: màn nhập mã luôn có dòng "Tỉnh Táo không bao giờ gọi điện hỏi mã này".
-
-### 3.2 Luồng màn hình
-
-Đăng ký (4 bước, xem `1-dang-ky.png`):
-
-1. Nhập số điện thoại hoặc email trong một ô. Có tab "Số điện thoại / Email". Tab số điện thoại có ô cố định `+84`.
-2. Nhập mã. 6 ô vuông, nhập đủ 6 số là tự gửi đi kiểm tra. Có đếm ngược "Gửi lại mã sau 0:59", nút "Đổi số khác". Mã sai thì 6 ô rung và đỏ, xóa trắng, con trỏ về ô đầu.
-3. Đặt tên hiển thị và mật khẩu (ít nhất 8 ký tự, có thanh độ mạnh, nút hiện/ẩn).
-4. Xong. Vẹt Ớt vẫy cánh, tiến độ đang chơi khi chưa đăng nhập được gộp vào tài khoản.
-
-Đăng nhập: một màn, ô SĐT hoặc email + mật khẩu. Có link "Quên mật khẩu?".
-
-Quên mật khẩu: nhập SĐT/email → nhập mã 6 số → đặt mật khẩu mới → tự đăng nhập.
-
-### 3.3 Ô nhập mã
-
-Theo hướng dẫn của Twilio và Apple: dùng một ô input thật, vẽ 6 ô vuông chồng lên trên.
+Một input thật, 6 ô vẽ chồng lên trên, để tự điền mã và dán vẫn chạy:
 
 ```html
-<input type="text" inputmode="numeric" autocomplete="one-time-code"
-       maxlength="6" pattern="\d{6}" aria-label="Mã xác minh 6 số">
+<input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" aria-label="Mã xác minh">
 ```
 
-Cách này giữ được tự điền mã từ SMS trên iPhone/Android và dán cả 6 số một lần. Trên Android Chrome có thể thêm WebOTP API (`navigator.credentials.get({ otp })`), không bắt buộc.
+### 2.3 Gửi mã
 
-### 3.4 Gửi mã
+Email qua Resend (miễn phí 3.000 thư/tháng, cần xác thực tên miền gửi). Chưa có khóa thì máy dev in mã ra log. Bản production không có khóa thì API trả 503.
 
-| Kênh | Dịch vụ | Chi phí | Điều kiện |
+### 2.4 Quy tắc
+
+- Mã 6 số (`crypto.randomInt`), sống 10 phút, sai 5 lần thì hủy, gửi lại sau 60 giây, tối đa 5 mã/giờ cho một địa chỉ và 20 mã/giờ cho một IP.
+- Chỉ lưu băm của mã có salt, so sánh bằng `timingSafeEqual`.
+- Email chuẩn hóa: cắt khoảng trắng, chữ thường.
+- Nhập mã đúng thì nhận vé dùng một lần, sống 15 phút, để tạo tài khoản hoặc đổi mật khẩu.
+- Lỗi chung chung để không lộ email nào đã có tài khoản. Đăng ký bằng email đã có thì sau khi nhập mã sẽ sang bước đặt mật khẩu mới.
+- `uid` = băm của email. Email chỉ nằm trong `users:<uid>`, không vào dữ liệu nghiên cứu.
+- Giữ cookie phiên `tt-user` và băm mật khẩu scrypt đang có.
+
+### 2.5 Gỡ bỏ
+
+`server/api/auth/google.post.ts`, `server/api/auth/register.post.ts`, phần Google GSI trong `AccountCard.vue`, hàm `google()`/`register()` trong `useAccount.ts`, `public.googleClientId` và host Google trong CSP (`nuxt.config.ts`), dòng Google trong `.env.example`.
+
+## 3. Số điện thoại (hoãn)
+
+### 3.1 Giải pháp đã so sánh
+
+| Cách | Giá | Thời gian dựng | Ghi chú |
 |---|---|---|---|
-| Email | Resend | Miễn phí 3.000 thư/tháng | Xác thực tên miền gửi |
-| Điện thoại, rẻ nhất | Zalo ZNS | Khoảng 300đ/tin | Zalo OA đã xác thực, mẫu tin được duyệt |
-| Điện thoại, dự phòng | SMS brandname (eSMS, SpeedSMS) | Khoảng 500-800đ/tin | Đăng ký brandname với nhà mạng |
-| Máy phát triển | In mã ra log máy chủ | 0đ | Chỉ khi `import.meta.dev` |
+| Firebase Phone Auth | Khoảng $0.01-0.06/SMS tùy nước, trả theo dùng | Nhanh nhất, không cần giấy tờ | Cần gói Blaze và reCAPTCHA phía trình duyệt |
+| Zalo ZNS | Khoảng 300đ/tin, rẻ nhất | Chậm: cần Zalo OA đã xác thực, mẫu tin được duyệt | Hợp với người Việt, ai cũng có Zalo |
+| SMS brandname (eSMS, SpeedSMS) | Khoảng 500-800đ/tin | Chậm: đăng ký brandname với nhà mạng | |
 
-Mỗi kênh là một hàm `send(to, code)` trong `server/utils/otp-send.ts`. Chưa có khóa nào thì kênh đó báo "chưa cấu hình" và giao diện ẩn tab tương ứng. Trong môi trường dev, mã in ra log để thử.
-
-### 3.5 Quy tắc mã và bảo mật
-
-- Mã 6 số ngẫu nhiên (`crypto.randomInt`), hết hạn sau 10 phút, sai 5 lần thì hủy, gửi lại sau 60 giây, tối đa 5 mã mỗi giờ cho một địa chỉ và 20 mã mỗi giờ cho một IP.
-- Chỉ lưu băm của mã (SHA-256 với salt), so sánh bằng `timingSafeEqual`.
-- Số điện thoại chuẩn hóa về `+84xxxxxxxxx`. Chấp nhận đầu 03, 05, 07, 08, 09 (10 số) và dạng `+84`/`84`.
-- Email chuẩn hóa: cắt khoảng trắng, chữ thường, kiểm tra định dạng đơn giản.
-- `uid` của tài khoản là băm của địa chỉ đã chuẩn hóa. SĐT/email lưu riêng ở `users:<uid>`, không bao giờ đi vào dữ liệu nghiên cứu hay file SPSS.
-- Thông báo lỗi chung chung để không lộ địa chỉ nào đã có tài khoản. "Đăng ký" với địa chỉ đã có vẫn gửi mã, nhưng mã đó dẫn sang đặt lại mật khẩu.
-- Nhập mã đúng thì máy chủ trả một vé (`ticket`) dùng một lần, sống 15 phút, để hoàn tất đăng ký hoặc đổi mật khẩu.
-- Giữ nguyên cookie phiên `tt-user` (httpOnly, sameSite lax, secure khi chạy thật) và băm mật khẩu scrypt đang có.
-
-### 3.6 Gỡ bỏ
-
-- `server/api/auth/google.post.ts`, `server/api/auth/register.post.ts`
-- Phần Google GSI trong `AccountCard.vue`, hàm `google()` và `register()` trong `useAccount.ts`
-- `public.googleClientId` trong `nuxt.config.ts`, các host Google trong CSP, dòng Google trong `.env.example`
-- Tài khoản tên người dùng cũ: chỉ có tài khoản thử trên máy, xóa `.data/kv/users*` khi chuyển.
+Chưa có cách miễn phí đáng tin. Đề xuất: Firebase khi cần chạy nhanh cho buổi thi, chuyển sang ZNS nếu web chạy lâu dài. Mã phía máy chủ chuẩn bị sẵn hàm `normalizePhone` (+84, đầu 03/05/07/08/09) và chỗ cắm `sendSms` để thêm sau.
 
 ## 4. Tình huống rẽ nhánh
 
-### 4.1 Trải nghiệm
+### 4.1 Cách chơi
 
-Người chơi đóng vai nạn nhân trong một câu chuyện ngắn. Mỗi tầng là một khoảnh khắc (tin nhắn đến, cuộc gọi đến) với 4 nút hành động ngắn. Chọn xong, câu chuyện rẽ theo lựa chọn đó. Sau 2-3 tầng là một kết thúc. Không có "đúng/sai" hiện ngay trên từng nút. Hậu quả hiện ra qua diễn biến tiếp theo và qua hai thanh đo.
+Người chơi đóng vai nạn nhân. Mỗi bước là một tin Zalo hoặc một cuộc gọi, kèm 4 nút hành động ngắn. Chọn xong, câu chuyện đi tiếp theo lựa chọn đó, tới một kết thúc sau 1-4 lựa chọn. Kết thúc tốt (chặn được, hoặc kịp dừng) tính là đúng; kết thúc xấu (mất tiền, mất tài khoản) tính là sai và mất tim như các câu khác. Phản hồi dùng khung phản hồi có sẵn của `choi.vue`, nội dung là bài học của kết thúc đó.
 
-Hai thanh đo ở đầu màn:
+Không có thanh đo, không sơ đồ nhánh, không đếm kết thúc đã mở.
 
-- Ví: số tiền còn lại, tụt khi chuyển tiền hoặc lộ thông tin.
-- Bình tĩnh: tụt khi bị giục, bị dọa; tăng khi người chơi dừng lại kiểm tra.
+### 4.2 Dùng lại giao diện có sẵn
 
-Bốn loại kết thúc:
+- Tin nhắn: `PhoneScene.vue` nhánh `kind === 'zalo'`. Hiện chỉ vẽ một bong bóng. Thêm prop `thread?: { me?: boolean; text: string }[]` để vẽ nhiều tin, tin của người chơi căn phải. Avatar dùng `item.avatar` nếu có.
+- Cuộc gọi: `QCall.vue` + `CallScreen.vue` có sẵn. Thêm prop `avatar` cho `CallScreen` nếu cần.
+- Nút lựa chọn: dùng kiểu nút của `QCall.vue`.
+- Lời dẫn đầu kịch bản: một dòng ngắn phía trên điện thoại kèm avatar tròn, nền `color-mix(in oklab, var(--brand) 22%, var(--card))`. Ví dụ: "Bà Tư, 68 tuổi. Tin nhắn mới từ cháu nội."
 
-| Loại | Ý nghĩa | Vẹt Ớt |
-|---|---|---|
-| An toàn | Nhận ra và chặn đúng cách | happy |
-| Thoát hiểm | Suýt mắc, kịp dừng | surprised |
-| Mất tiền | Đã chuyển tiền | sad |
-| Mất tài khoản | Lộ OTP, mật khẩu, cài app lạ | sad |
+### 4.3 Dữ liệu
 
-Màn kết thúc có bản đồ nhỏ đường người chơi đã đi, dòng "Đã mở 1/4 kết thúc" và nút "Chơi lại nhánh khác". Kết thúc đã mở lưu trong `state.endings`.
-
-### 4.2 Màn giới thiệu
-
-Avatar `nguoi-trong.png` (nền trong suốt) đặt trên hình tròn tô màu lấy từ biến CSS `--brand` của bảng màu đang chọn, pha nhạt bằng `color-mix(in oklab, var(--brand) 22%, var(--card))`. Bên dưới một dòng ngắn đặt bối cảnh: "Bà Tư, 68 tuổi, ở Huế. Điện thoại vừa rung: tin nhắn mới từ cháu nội." Không ghi tên người gửi.
-
-### 4.3 Giao diện Zalo (component mới `ZaloChat.vue`)
-
-Bám theo `tham-khao-zalo.png`:
-
-- Thanh trên màu xanh Zalo chuyển sắc (`#0068ff` → `#0091ff`), mũi tên quay lại, tên liên hệ ("Minh Nguyễn"), ba biểu tượng gọi thoại, gọi video, danh sách.
-- Nền khung chat xám xanh nhạt `#e2e9f1`.
-- Tin đến: bong bóng trắng bo 12px, avatar tròn nhỏ bên trái ở tin đầu của mỗi cụm. Tin đi: bong bóng xanh nhạt `#e5efff` bên phải.
-- Mốc giờ dạng chip xám ở giữa: "15:34 Hôm nay".
-- Thanh dưới: biểu tượng sticker, ô "Tin nhắn", dấu ba chấm, micro, ảnh. Ở tầng có lựa chọn, thanh dưới được thay bằng 4 nút hành động.
-- Tin hiện dần từng cái, có hiệu ứng "đang soạn tin..." trước mỗi tin đến.
-
-Dùng lại cho: tin nhắn trong tình huống rẽ nhánh, và dần thay giao diện tin nhắn chung ở `PhoneScene.vue`/`QInbox.vue` khi tin đó là Zalo.
-
-### 4.4 Cuộc gọi
-
-Dùng lại `CallScreen.vue` (đã là giao diện gọi iPhone). Thêm prop `avatar` để hiện ảnh nhân vật thay chữ cái đầu khi cần.
-
-### 4.5 Mô hình dữ liệu
-
-File `app/data/scenarios.json`. Kiểu TypeScript ở `app/utils/scenario.ts`:
+`app/data/scenarios.json`:
 
 ```ts
-type Beat =
-  | { t: 'zalo'; from: 'them' | 'me'; text: string; img?: string }
-  | { t: 'call'; say: string }          // lời người gọi trên màn iPhone
-  | { t: 'sms'; from: string; text: string }
-  | { t: 'note'; text: string }         // dòng kể chuyện ngắn, in nghiêng
-type Choice = { label: string; to: string; wallet?: number; calm?: number; flag?: 'safe' | 'risky' | 'fatal' }
-type Node = { id: string; screen: 'zalo' | 'call'; beats: Beat[]; choices: Choice[] }
-type End = { id: string; type: 'safe' | 'escape' | 'money' | 'account'; title: string; text: string; lesson: string }
-type Scenario = {
-  id: string; code: string; chapter: number; title: string
-  intro: string; who: { role: string; name: string; avatar: string }
-  wallet: number; nodes: Node[]; ends: End[]
+type Step = {
+  id: string
+  screen: 'zalo' | 'call'
+  lines: { me?: boolean; text: string }[] // tin Zalo, hoặc lời người gọi
+  choices: { label: string; to: string; good?: boolean }[] // đúng 4, nhãn tối đa 8 chữ
 }
+type End = { id: string; good: boolean; fb: string } // fb: 1-2 câu bài học
+type Scenario = { id: string; code: string; chapter: number; intro: string; who: string; avatar?: string; steps: Step[]; ends: End[] }
 ```
 
-`to` trỏ tới `id` của một `Node` hoặc một `End`. Ràng buộc kiểm ở `check-data`: mỗi node đúng 4 lựa chọn, nhãn tối đa 8 chữ, mọi đường đi kết thúc sau 2-3 lựa chọn, mọi node và end đều tới được, mỗi kịch bản có đủ 4 loại kết thúc nếu nội dung cho phép (ít nhất 3).
+`who` là tên hiện trên thanh Zalo hoặc màn gọi. `to` trỏ tới `id` của Step hoặc End. `good` đánh dấu lựa chọn an toàn, dùng cho dữ liệu nghiên cứu.
 
-### 4.6 Tám kịch bản từ báo cáo
+`check-data` kiểm: mỗi bước đúng 4 lựa chọn, nhãn tối đa 8 chữ, mọi `to` tồn tại, mọi bước và kết thúc tới được, đường dài nhất không quá 4 lựa chọn, có ít nhất một kết thúc tốt và một kết thúc xấu.
 
-| Mã | Tình huống | Nhân vật | Chương | Màn chính |
-|---|---|---|---|---|
-| Q5.1 | Shipper giả, hoàn tiền qua mã QR | anh Nam | 1 Ở nhà | Zalo + gọi |
-| Q1.1 | "Công an" báo liên quan rửa tiền | ông Bình | 2 Ngân hàng | Gọi |
-| Q2.3 | Vay tiền online, "phí sửa lỗi hồ sơ" | cô Lan | 2 Ngân hàng | Zalo |
-| Q8.2 | "Hải quan" thu thuế quà tặng | ông Hùng | 3 Mua sắm | Gọi + Zalo |
-| Q7.1 | "Cháu" xin 20 triệu qua Zalo | bà Tư, cháu Minh Nguyễn | 4 Gia đình | Zalo |
-| Q9.3 | Cài file .apk, cấp quyền Trợ năng | chị Hoa | 5 Mạng xã hội | Zalo |
-| Q3.3 | Việc nhẹ lương cao, làm nhiệm vụ | bạn Tuấn | 6 Kiếm tiền | Zalo |
-| Q4.3 | Sàn vàng online | bà Mai | 6 Kiếm tiền | Zalo |
+### 4.4 Tám kịch bản từ báo cáo
 
-Nội dung từng tình huống lấy từ báo cáo docx (đã trích ra `sit.txt` trong scratchpad, xem implement.md). Không sửa file docx.
+| Mã | Tình huống | Nhân vật | Chương |
+|---|---|---|---|
+| Q5.1 | Shipper giả, hoàn tiền qua mã QR | anh Nam | 1 Ở nhà |
+| Q1.1 | "Công an" báo liên quan rửa tiền | ông Bình | 2 Ngân hàng |
+| Q2.3 | Vay online, "phí sửa lỗi hồ sơ" | cô Lan | 2 Ngân hàng |
+| Q8.2 | "Hải quan" thu thuế quà tặng | ông Hùng | 3 Mua sắm |
+| Q7.1 | "Cháu" xin 20 triệu qua Zalo | bà Tư, cháu Minh Nguyễn | 4 Gia đình |
+| Q9.3 | Cài file .apk, cấp quyền Trợ năng | chị Hoa | 5 Mạng xã hội |
+| Q3.3 | Việc nhẹ lương cao, làm nhiệm vụ | bạn Tuấn | 6 Kiếm tiền |
+| Q4.3 | Sàn vàng online | bà Mai | 6 Kiếm tiền |
 
-### 4.7 Vị trí trong khóa học
+Không sửa file docx.
 
-Nút 3 của mỗi chương ("Xử lý tình huống") đổi thành: 1 kịch bản rẽ nhánh của chương đó, sau đó 2 câu trắc nghiệm. Chương có 2 kịch bản thì luân phiên theo lần chơi. Thêm mục "Kết thúc đã mở" trong hồ sơ.
+### 4.5 Vị trí
 
-### 4.8 Ghi dữ liệu nghiên cứu
+Thêm `'branch'` vào `LESSON_KINDS[3]` ("Xử lý tình huống"): bài đó có 1 kịch bản của chương (luân phiên nếu chương có 2) cùng các câu choice/order như hiện nay. Chế độ luyện tập chung cũng có thể rút kịch bản như mọi dạng câu khác.
 
-Mỗi lựa chọn ghi một sự kiện `decision` với `kind: 'branch'`, `item: '<scenario>/<node>'`, `scam: true`, `correct` = lựa chọn có `flag: 'safe'`, `fatal` = `flag: 'fatal'`, `rtMs`. Kết thúc ghi sự kiện `branch-end` với loại kết thúc. Thêm `'branch'` vào `KINDS`/`KIND_LABEL` trong `server/utils/analysis.js`; bộ dữ liệu SPSS tự có biến `acc_branch`. Trang admin thêm bảng "kết thúc theo kịch bản".
+### 4.6 Dữ liệu nghiên cứu
 
-## 5. Sửa trắc nghiệm
+Mỗi lựa chọn ghi một sự kiện `decision` có `kind: 'branch'`, `item: '<mã>/<bước>'`, `scam: true`, `correct` = lựa chọn `good`. Thêm `'branch'` vào `KINDS`/`KIND_LABEL` trong `server/utils/analysis.js`; SPSS tự có biến `acc_branch`.
 
-### 5.1 Quy tắc
+## 5. Sửa nội dung trắc nghiệm
 
 | Quy tắc | Ngưỡng |
 |---|---|
-| Độ dài phương án | 8-13 chữ |
-| Chênh lệch dài nhất và ngắn nhất trong một câu | Tối đa 3 chữ |
-| Đáp án đúng | Không được là phương án dài nhất duy nhất, cũng không là ngắn nhất duy nhất |
-| Phương án nhiễu | Lỗi người thật hay mắc, sát với đáp án, không vô lý |
-| Đề bài | 2-3 câu, khoảng 30-50 chữ, có ai, ở đâu, chuyện gì vừa xảy ra |
-| Nút trong rẽ nhánh và cuộc gọi | Tối đa 8 chữ, là hành động |
-| Vị trí đáp án đúng | Xáo khi chơi; trong dữ liệu giữ cân bằng A/B/C/D |
+| Phương án | 8-13 chữ, chênh nhau tối đa 3 chữ |
+| Đáp án đúng | Không là dài nhất duy nhất, không là ngắn nhất duy nhất |
+| Phương án nhiễu | Lỗi người thật hay mắc, nghe hợp lý |
+| Đề | 2-3 câu, khoảng 30-50 chữ, nêu ai, ở đâu, chuyện gì |
+| Nút cuộc gọi, ải trùm, rẽ nhánh | Tối đa 8 chữ |
 
-### 5.2 Hiện trạng (đã đo)
+Hiện trạng đã đo: 27/33 câu trắc nghiệm có phương án quá 10 chữ (phần lớn 14-22); đáp án đúng là dài nhất duy nhất ở 3 câu, ngắn nhất duy nhất ở 5 câu. Cuộc gọi và ải trùm: 32/42 bước có đáp án đúng dài nhất.
 
-- Trắc nghiệm trong ngân hàng câu: 27/33 câu có phương án dài hơn 10 chữ, phần lớn 14-22 chữ. Đáp án đúng là phương án dài nhất duy nhất ở 3 câu, ngắn nhất duy nhất ở 5 câu.
-- Cuộc gọi và ải trùm: 42 bước, 124 lựa chọn, 17 lựa chọn dài hơn 10 chữ. 32/42 bước có đáp án đúng là lựa chọn dài nhất. Đây là chỗ cần sửa nhiều nhất, vì người chơi đoán được bằng mắt.
-- Vị trí đáp án đúng đã cân bằng (8/7/6/8).
-
-### 5.3 Cách làm
-
-1. Thêm kiểm tra vào `scripts/check-data.mjs` (đếm chữ bằng tách khoảng trắng). Chạy để ra danh sách câu vi phạm.
-2. Viết lại theo lô 5 câu: Qwen viết nháp, Claude sửa và duyệt từng câu. Giữ nguyên `id` để dữ liệu nghiên cứu cũ còn khớp.
-3. Xuất bảng trước/sau ra `docs/doi-chieu-cau-hoi.md` để người dùng cập nhật báo cáo docx bằng tay.
-4. Lựa chọn trong cuộc gọi rút về tối đa 8 chữ, đáp án đúng không còn dài nhất.
+Làm: thêm kiểm tra vào `check-data`, Qwen viết nháp theo lô, Claude duyệt, giữ nguyên `id`, xuất bảng trước/sau ra `docs/doi-chieu-cau-hoi.md` để người dùng cập nhật báo cáo.
 
 ## 6. Các giai đoạn
 
 | Giai đoạn | Việc | Xong khi |
 |---|---|---|
-| A. Đăng nhập | API mã xác minh, 3 luồng, màn OTP, gỡ Google | Đăng ký bằng email và SĐT chạy được trên dev (mã in ở log), dán 6 số tự qua, sai 5 lần bị khóa, build production qua, không còn chữ "google" trong mã (trừ Gemini) |
-| B. Khung rẽ nhánh | `ZaloChat.vue`, `QBranch.vue`, kiểu dữ liệu, check-data, Q7.1 làm mẫu | Chơi Q7.1 từ đầu tới cả 4 kết thúc, thanh đo chạy, bot chơi qua được |
-| C. Nội dung rẽ nhánh | 7 kịch bản còn lại, gắn vào nút 3 | check-data qua cho cả 8, mỗi chương có kịch bản |
-| D. Trắc nghiệm | Viết lại câu vi phạm, bảng đối chiếu | check-data không còn vi phạm độ dài |
-| E. Nghiên cứu | Ghi sự kiện, admin, SPSS | File .sav mở được, có biến `acc_branch` |
-| F. Hoàn thiện | Giao diện tối, chữ to, bàn phím, đọc màn hình | Bot chạy hết khóa không kẹt, commit và đẩy |
-
-Thứ tự đề xuất: A, B, D, C, E, F. D làm trước C vì quy tắc độ dài viết xong sẽ áp luôn cho nút của kịch bản.
+| A. Email | API mã, 3 luồng, ô nhập mã, gỡ Google | Đăng ký, đăng nhập, quên mật khẩu chạy trên dev (mã in ở log); dán 6 số tự qua; build production qua |
+| B. Khung rẽ nhánh | `thread` cho PhoneScene, `QBranch.vue`, check-data, Q7.1 | Chơi Q7.1 tới mọi kết thúc, bot chơi qua |
+| C. Trắc nghiệm | Viết lại câu vi phạm | check-data sạch |
+| D. Bảy kịch bản còn lại | Nội dung, gắn vào bài | check-data sạch cho cả 8 |
+| E. Nghiên cứu | `branch` trong phân tích, SPSS | File .sav có `acc_branch` |
+| F. Số điện thoại | Khi người dùng chọn dịch vụ | |
 
 ## 7. Rủi ro
 
-- Qwen chạy trên máy 24GB dễ bị bộ bảo vệ bộ nhớ của oMLX dừng giữa chừng khi phiên dài. Giao việc nhỏ, một file mỗi lần, luôn đọc lại kết quả. Không tắt `prefill_memory_guard`.
-- Gửi SMS/ZNS thật cần đăng ký và tốn tiền. Bản thi có thể chỉ bật email, SĐT để chế độ dev hoặc ẩn tab.
-- Xcode chưa đồng ý giấy phép nên `git` và `python3` mặc định báo lỗi. Tạm dùng `export DEVELOPER_DIR=/Library/Developer/CommandLineTools`. Người dùng sửa hẳn bằng `sudo xcodebuild -license accept`.
-- Viết lại câu hỏi làm lệch số liệu so với lần thu trước. Giữ `id`, ghi ngày đổi vào bảng đối chiếu.
+- Qwen kém hơn Claude ở việc cần suy luận. Chỉ giao việc rõ ràng, kiểm lại mọi kết quả, không tắt `prefill_memory_guard`.
+- Gửi email thật cần tên miền đã xác thực trên Resend; trước đó chỉ chạy được trên máy dev.
+- Viết lại câu hỏi làm lệch so với số liệu đã thu. Giữ `id`, ghi ngày đổi trong bảng đối chiếu.

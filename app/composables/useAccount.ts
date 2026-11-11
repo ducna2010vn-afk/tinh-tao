@@ -1,6 +1,6 @@
-// Tài khoản người chơi (tên + mật khẩu, Google, hoặc không đăng nhập) và đồng bộ tiến độ lên máy chủ.
+// Tài khoản người chơi (email + mật khẩu, hoặc không đăng nhập) và đồng bộ tiến độ lên máy chủ.
 // Không đăng nhập: mọi bài mở sẵn (trừ rương). Đăng nhập: mở dần từng bài, tiến độ lưu trên máy chủ, dùng được trên nhiều máy.
-export type PublicUser = { uid: string; provider: 'local' | 'google'; username?: string; email?: string; name: string }
+export type PublicUser = { uid: string; email: string; name: string }
 
 const user = ref<PublicUser | null>(null)
 const ready = ref(false)
@@ -74,16 +74,8 @@ export function useAccount() {
     if (user.value) await pull()
   }
   async function signedIn(u: PublicUser) { user.value = u; startSync(); await pull() }
-  async function register(username: string, password: string, name?: string) {
-    const r = await $fetch<{ user: PublicUser }>('/api/auth/register', { method: 'POST', body: { username, password, name } })
-    await signedIn(r.user)
-  }
-  async function login(username: string, password: string) {
-    const r = await $fetch<{ user: PublicUser }>('/api/auth/login', { method: 'POST', body: { username, password } })
-    await signedIn(r.user)
-  }
-  async function google(credential: string) {
-    const r = await $fetch<{ user: PublicUser }>('/api/auth/google', { method: 'POST', body: { credential } })
+  async function login(ident: string, password: string) {
+    const r = await $fetch<{ user: PublicUser }>('/api/auth/login', { method: 'POST', body: { ident, password } })
     await signedIn(r.user)
   }
   async function logout() {
@@ -97,5 +89,5 @@ export function useAccount() {
     Object.assign(s, { ...FRESH, ...(guest ?? {}), account: undefined })
     localStorage.removeItem(GUEST_KEY)
   }
-  return { user, ready, init, register, login, google, logout }
+  return { user, ready, init, signedIn, login, logout }
 }
