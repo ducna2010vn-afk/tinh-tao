@@ -10,7 +10,7 @@ export async function readEvents(): Promise<any[]> {
     // dữ liệu cũ: câu soi màn hình chưa ghi scam, mà dạng này luôn là tin lừa
     .map(r => (r.kind === 'hotspot' && r.scam == null ? { ...r, scam: true } : r))
 }
-export const adminSession = (event: any) => useSession<{ admin?: boolean }>(event, { password: useRuntimeConfig().sessionPassword, name: 'tt-admin', maxAge: 60 * 60 * 8 })
+export const adminSession = (event: any) => useSession<{ admin?: boolean }>(event, { password: useRuntimeConfig().sessionPassword, name: 'tt-admin', maxAge: 60 * 60 * 8, cookie: { httpOnly: true, sameSite: 'strict', secure: !import.meta.dev, path: '/' } })
 export async function requireAdmin(event: any) {
   const s = await adminSession(event)
   if (!s.data.admin) throw createError({ statusCode: 401, statusMessage: 'Chưa đăng nhập' })

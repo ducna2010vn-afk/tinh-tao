@@ -33,7 +33,7 @@ npm run check      # kiểm tra dữ liệu câu hỏi và khuôn sinh ngẫu nh
 
 - `/chao`: lần đầu mở, chọn nhóm tuổi và đồng ý góp dữ liệu (chỉ từ 18 tuổi).
 - `/choi?che-do=on-tap`: ôn lại các câu từng sai (từ trang Thử thách).
-- `/giai-lao`: mini game Gác cổng tên miền, mở từ rương trên lộ trình.
+- `/giai-lao`: mini game ở rương (luân phiên theo chương): Gác cổng tên miền, Lướt thông báo.
 - `/hoi#...`: trang người thân mở từ link "Gọi người thân" trong bài.
 - `/admin`: tổng quan, đường cong học, so sánh nhóm (H, F, d′, c), phân tích câu (độ khó p, độ phân biệt), người chơi; xuất 4 bộ dữ liệu dạng CSV hoặc SPSS `.sav` (mở thẳng bằng SPSS 27, đã có nhãn tiếng Việt, nhãn giá trị, thang đo).
 
@@ -43,6 +43,14 @@ npm run check      # kiểm tra dữ liệu câu hỏi và khuôn sinh ngẫu nh
 - **Nhân đôi điểm 10 phút**: tặng khi làm tốt (không sai hoặc đúng từ 80%) — chắc chắn ở bài tốt đầu tiên trong ngày, sau đó thỉnh thoảng (20%). Có màn chúc mừng riêng và chip đếm ngược ×2 trên thanh trên cùng.
 - **Hỏi Ớt** (góc phải dưới, ở các tab chính): chatbot dùng Gemini qua `/api/chat`, khóa API chỉ ở máy chủ (`NUXT_GEMINI_API_KEY`, lấy miễn phí ở aistudio.google.com/apikey). Mô hình mặc định `gemini-flash-latest`, đổi bằng `NUXT_GEMINI_MODEL`. Giới hạn 8 câu/phút, 150 câu/ngày mỗi máy.
 - **Desktop** (từ 1024px): thanh điều hướng bên trái; từ 1200px thêm cột phải (chuỗi ngày, KN, tài khoản, ôn câu sai, mẹo hôm nay).
+
+## Đưa lên môi trường thật (bảo mật)
+
+- `NUXT_SESSION_PASSWORD`: chuỗi ngẫu nhiên ≥ 32 ký tự (thiếu thì đăng nhập không chạy).
+- `NUXT_ADMIN_PASSWORD`: ≥ 12 ký tự. Mật khẩu ngắn như `admin` chỉ dùng được khi chạy thử (`npm run dev`); bản build sẽ từ chối đăng nhập admin.
+- Đã có: header bảo mật (CSP, chống nhúng iframe, HSTS…), giới hạn số lần gọi cho mọi API ghi dữ liệu, chặn thân yêu cầu > 400 KB, cookie phiên httpOnly + SameSite, thoát HTML ở mọi chỗ hiển thị dữ liệu người dùng, chống chèn công thức khi xuất CSV.
+- Bộ đếm giới hạn và kho dữ liệu `.data` nằm trên một máy; chạy nhiều máy/serverless thì đặt kho `data` của Nitro sang Redis/KV.
+- Link nhờ người thân (`/h/<mã>`) hết hạn sau 30 ngày; ảnh xem trước ở `public/og-hoi.png`.
 
 ## Dữ liệu
 

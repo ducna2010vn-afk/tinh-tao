@@ -11,7 +11,6 @@ Cách trả lời:
 - Câu hỏi ngoài chủ đề an toàn trực tuyến: trả lời rất ngắn rồi nhẹ nhàng hướng về chủ đề phòng lừa đảo.
 - Không dùng tiêu đề markdown, không dùng bảng.`
 
-const hits = new Map<string, number[]>() // ip -> các mốc thời gian gọi (giới hạn trong bộ nhớ)
 const MINUTE = 60_000, DAY = 24 * 60 * MINUTE
 
 export default defineEventHandler(async event => {
@@ -19,10 +18,8 @@ export default defineEventHandler(async event => {
   if (!geminiApiKey) throw createError({ statusCode: 503, statusMessage: 'Chatbot chưa được cấu hình' })
 
   // Giới hạn mỗi máy: 8 câu/phút, 150 câu/ngày (khóa API miễn phí có hạn mức).
-  const ip = getRequestIP(event, { xForwardedFor: true }) ?? 'local', now = Date.now()
-  const list = (hits.get(ip) ?? []).filter(t => now - t < DAY)
-  if (list.filter(t => now - t < MINUTE).length >= 8 || list.length >= 150) throw createError({ statusCode: 429, statusMessage: 'Bạn hỏi nhanh quá, đợi một chút nhé' })
-  list.push(now); hits.set(ip, list)
+  rateLimit(event, 'chat-min', 8, MINUTE, 'Bạn hỏi nhanh quá, đợi một chút nhé')
+  rateLimit(event, 'chat-day', 150, DAY, 'Hôm nay bạn đã hỏi nhiều rồi, mai hỏi tiếp nhé')
 
   const body = await readBody(event).catch(() => null)
   const msgs = Array.isArray(body?.messages) ? body.messages.slice(-12) : []

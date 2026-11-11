@@ -1,5 +1,5 @@
 // Tiến độ và cài đặt lưu trên máy (localStorage). Nhật ký quyết định chỉ gửi lên máy chủ khi người chơi đồng ý.
-type Settings = { sound: boolean; speak: boolean; size: 'md' | 'lg' | 'xl'; theme?: string }
+type Settings = { sound: boolean; speak: boolean; size: 'md' | 'lg' | 'xl'; theme?: string; mode?: 'auto' | 'light' | 'dark' }
 export type Age = '<13' | '13-17' | '18-59' | '60+'
 type Profile = { age: Age; consent: boolean; slow: boolean } // slow = chế độ Thong thả (gấp đôi thời gian)
 type State = {
@@ -36,6 +36,7 @@ watch(state, s => localStorage.setItem(KEY, JSON.stringify(s)), { deep: true })
 watchEffect(() => {
   document.documentElement.dataset.size = state.value.settings.size
   document.documentElement.dataset.theme = state.value.settings.theme ?? 'bien' // bản lưu cũ chưa có theme
+  document.documentElement.dataset.mode = state.value.settings.mode ?? 'auto'
 })
 
 let flushing = false

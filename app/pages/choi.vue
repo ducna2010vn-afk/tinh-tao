@@ -218,13 +218,15 @@ const advice = ref('')
 const copied = ref(false)
 let helped = false
 const canHelp = computed(() => helpLeft.value > 0 && !fb.value && !advice.value && ['hotspot', 'inbox', 'call'].includes(item.value?.kind ?? ''))
-function helpLink() {
+// Link ngắn /h/<mã> (máy chủ lưu tình huống, có thẻ xem trước khi gửi qua Zalo/Messenger); mất mạng thì dùng link dài cũ.
+async function helpLink() {
   const it = item.value, st = it.steps?.[0]
-  const d = { k: it.kind === 'call' && st?.via !== 'msg' ? 'call' : 'msg', c: st?.channel ?? it.channel, s: st?.sender ?? it.sender ?? it.caller?.name, m: it.message ?? st?.say, x: it.ctx, f: it.facts }
-  return `${location.origin}/hoi#${encodeURIComponent(JSON.stringify(d))}`
+  const d = { k: it.kind === 'call' && st?.via !== 'msg' ? 'call' : 'msg', c: st?.channel ?? it.channel, s: st?.sender ?? it.sender ?? it.caller?.name, m: it.message ?? st?.say, x: it.ctx }
+  try { const r = await $fetch<{ id: string }>('/api/help', { method: 'POST', body: d }); return `${location.origin}/h/${r.id}` }
+  catch { return `${location.origin}/hoi#${encodeURIComponent(JSON.stringify(d))}` }
 }
 async function shareHelp() {
-  const url = helpLink(), text = 'Mình đang gặp tình huống này, xem giúp mình có phải lừa đảo không?'
+  const url = await helpLink(), text = 'Mình đang gặp tình huống này, xem giúp mình có phải lừa đảo không?'
   try { if (navigator.share) await navigator.share({ text, url }); else { await navigator.clipboard.writeText(`${text} ${url}`); copied.value = true } } catch { /* người dùng hủy chia sẻ */ }
   helping.value = 2
 }

@@ -83,5 +83,10 @@ export const DATASETS = {
   },
 }
 
-const cell = v => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s }
+// Chuỗi bắt đầu bằng = + - @ (hoặc tab/CR) bị Excel coi là công thức: thêm dấu ' phía trước (chống chèn công thức CSV).
+const cell = v => {
+  let s = v == null ? '' : String(v)
+  if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = "'" + s
+  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+}
 export const toCsv = ({ vars, rows }) => '﻿' + [vars.map(v => v.name).join(','), ...rows.map(r => r.map(cell).join(','))].join('\n')

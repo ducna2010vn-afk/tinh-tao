@@ -2,6 +2,7 @@
 const AGES = ['<13', '13-17', '18-59', '60+']
 const str = (v: unknown, max: number) => typeof v === 'string' ? v.slice(0, max) : undefined
 export default defineEventHandler(async event => {
+  rateLimit(event, 'events', 60, 60_000) // game gửi theo lô; 60 lô/phút đã dư
   const body = await readBody(event)
   if (!body || typeof body.player !== 'string' || !/^p_[a-z0-9]{4,12}$/.test(body.player) || !AGES.includes(body.age) || !Array.isArray(body.events) || body.events.length > 200)
     throw createError({ statusCode: 400, statusMessage: 'Dữ liệu không hợp lệ' })

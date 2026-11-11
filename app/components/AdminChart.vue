@@ -31,10 +31,12 @@ const COLORS = ['var(--series-1)', 'var(--series-2)']
 const ns = computed(() => props.series?.length ?? 0)
 const bw = computed(() => Math.min(36, (band.value - 8) / Math.max(1, ns.value) - 2))
 const tip = ref<{ x: number; y: number; html: string } | null>(null)
+// Nhãn có thể đến từ dữ liệu người chơi gửi lên (mã câu, chế độ): luôn thoát HTML trước khi ghép vào tooltip.
+const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!))
 function hover(i: number) {
-  const lines = (props.series ?? []).map(s => `${ns.value > 1 ? s.name + ': ' : ''}<b>${s.values[i] == null ? '–' : f(s.values[i]!)}</b>`)
+  const lines = (props.series ?? []).map(s => `${ns.value > 1 ? esc(s.name) + ': ' : ''}<b>${s.values[i] == null ? '–' : esc(f(s.values[i]!))}</b>`)
   const top = Math.min(...(props.series ?? []).map(s => (s.values[i] == null ? Infinity : y(s.values[i]!))))
-  tip.value = { x: cx(i), y: Number.isFinite(top) ? top : M.t, html: `${props.labels?.[i] ?? ''}<br>${lines.join('<br>')}` }
+  tip.value = { x: cx(i), y: Number.isFinite(top) ? top : M.t, html: `${esc(props.labels?.[i])}<br>${lines.join('<br>')}` }
 }
 const path = (s: Series) => s.values.map((v, i) => (v == null ? '' : `${i && s.values[i - 1] != null ? 'L' : 'M'}${cx(i)} ${y(v)}`)).join(' ')
 </script>
@@ -61,7 +63,7 @@ const path = (s: Series) => s.values.map((v, i) => (v == null ? '' : `${i && s.v
         </template>
         <template v-else>
           <circle v-for="(p, i) in points" :key="i" :cx="sx(p.x)" :cy="y(p.y)" r="5" fill="var(--series-1)" fill-opacity="0.75" stroke="var(--card)" stroke-width="2"
-            @mouseenter="tip = { x: sx(p.x), y: y(p.y), html: `${p.label}<br>${xTitle}: <b>${xfmt ? xfmt(p.x) : p.x}</b><br>${yTitle}: <b>${f(p.y)}</b>` }" />
+            @mouseenter="tip = { x: sx(p.x), y: y(p.y), html: `${esc(p.label)}<br>${esc(xTitle)}: <b>${esc(xfmt ? xfmt(p.x) : p.x)}</b><br>${esc(yTitle)}: <b>${esc(f(p.y))}</b>` }" />
           <g class="grid"><text v-for="k in 5" :key="k" :x="M.l + (iw * (k - 1)) / 4" :y="H - 16" text-anchor="middle">{{ xfmt ? xfmt(xlo + ((xhi - xlo) * (k - 1)) / 4) : '' }}</text></g>
         </template>
         <g v-if="type !== 'scatter'" class="grid">

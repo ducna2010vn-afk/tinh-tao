@@ -2,6 +2,7 @@
 import { getUser, publicUser, saveUser, userSession } from '../../utils/users'
 export default defineEventHandler(async event => {
   const clientId = useRuntimeConfig().public.googleClientId
+  rateLimit(event, 'google', 30, 10 * 60_000)
   if (!clientId) throw createError({ statusCode: 503, statusMessage: 'Chưa cấu hình đăng nhập Google' })
   const { credential } = await readBody(event) ?? {}
   const token = String(credential ?? '')

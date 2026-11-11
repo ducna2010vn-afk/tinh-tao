@@ -42,6 +42,11 @@ const SOUNDS = {
   chirp: () => { tone(1250, 0, 0.07, 'triangle', 0.12, 1900); tone(1500, 0.09, 0.06, 'triangle', 0.1, 2300); tone(1350, 0.17, 0.09, 'triangle', 0.11, 1700) },
   coin: () => { bell(1976, 0, 0.1); bell(2637, 0.08, 0.1) },
   shatter: () => { noise(0, 0.6, 0.5, 6000, 1500); [3520, 4186, 2960, 3951, 4699].forEach((f, i) => tone(f, 0.05 + i * 0.06 + Math.random() * 0.04, 0.18, 'triangle', 0.05)) },
+  // xe: máy nổ trầm tăng dần khi chạy tới, rú ga khi đi qua cổng, còi khi bị chặn, cần chắn kêu lách cách
+  engine: () => { tone(55, 0, 1.1, 'sawtooth', 0.05, 38); tone(110, 0, 1.1, 'square', 0.015, 70); noise(0, 1.0, 0.12, 180, 90) },
+  rev: () => { tone(60, 0, 0.9, 'sawtooth', 0.06, 150); tone(120, 0.05, 0.8, 'square', 0.02, 260); noise(0, 0.9, 0.16, 200, 900) },
+  horn: () => { tone(392, 0, 0.32, 'square', 0.05); tone(494, 0, 0.32, 'square', 0.04); tone(392, 0.38, 0.22, 'square', 0.05); tone(494, 0.38, 0.22, 'square', 0.04) },
+  gate: () => { noise(0, 0.12, 0.25, 3000, 1500); tone(900, 0, 0.06, 'triangle', 0.06, 600) },
   fire: () => { noise(0, 0.9, 0.35, 300, 2400); [523, 784, 1047].forEach((f, i) => bell(f, 0.3 + i * 0.1, 0.1)) },
 }
 

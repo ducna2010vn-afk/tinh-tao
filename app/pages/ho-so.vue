@@ -11,6 +11,7 @@ const byChapter = computed(() => CHAPTERS.map(c => {
   const ev = state.value.events.filter(e => e.chapter === c.n)
   return { ...c, n: c.n, count: ev.length, acc: ev.length ? Math.round(100 * ev.filter(e => e.correct).length / ev.length) : null }
 }))
+const modes = [{ v: 'auto', t: 'Theo máy' }, { v: 'light', t: 'Sáng' }, { v: 'dark', t: 'Tối' }] as const
 const sizes = [{ v: 'md', t: 'Vừa' }, { v: 'lg', t: 'To' }, { v: 'xl', t: 'Rất to' }] as const
 const themes = [
   { v: 'bien', t: 'Biển & nắng', c: ['#00537a', '#a8e8f9', '#f5a201'] },
@@ -60,6 +61,12 @@ onMounted(() => { setTimeout(() => (hi.value = true), 400); setTimeout(() => (hi
     </div>
     <div class="settings">
       <div class="set">
+        <span>Giao diện</span>
+        <div class="seg">
+          <button v-for="o in modes" :key="o.v" :class="{ on: (s.mode ?? 'auto') === o.v }" @click="s.mode = o.v">{{ o.t }}</button>
+        </div>
+      </div>
+      <div class="set">
         <span>Cỡ chữ</span>
         <div class="seg">
           <button v-for="o in sizes" :key="o.v" :class="{ on: s.size === o.v }" @click="s.size = o.v">{{ o.t }}</button>
@@ -97,12 +104,12 @@ h2 { font-size: calc(20px * var(--k)); margin: 26px 0 12px; }
 .sw3 { display: flex; }
 .sw3 i { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--card); margin-right: -8px; }
 .settings { background: var(--card); border: 2px solid var(--border); border-radius: 16px; overflow: hidden; }
-.set { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; min-height: 60px; }
+.set { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; min-height: 60px; }
 .set span small { display: block; color: var(--muted); font-size: calc(13px * var(--k)); font-weight: 600; }
 .set + .set { border-top: 2px solid var(--border); }
 .seg { display: flex; gap: 6px; }
-.seg button { transition: background-color 160ms, border-color 160ms, color 160ms; border: 2px solid var(--border); background: var(--card); border-radius: 12px; padding: 6px 10px; cursor: pointer; font-weight: 800; }
-.seg button.on { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); }
+.seg button { transition: background-color 160ms, border-color 160ms, color 160ms; border: 2px solid var(--border); background: var(--card); border-radius: 12px; padding: 6px 9px; cursor: pointer; font-weight: 800; white-space: nowrap; color: var(--text); }
+.seg button.on { border-color: var(--brand); background: var(--brand-soft); color: var(--heading); } /* chữ màu tiêu đề: đọc rõ cả nền sáng lẫn tối */
 .sw { appearance: none; width: 52px; height: 32px; border-radius: 16px; background: var(--locked); position: relative; cursor: pointer; transition: background-color 160ms; flex: none; }
 .sw::after { content: ''; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform 160ms var(--ease); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); }
 .sw:checked { background: var(--brand); }

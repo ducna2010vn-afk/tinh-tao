@@ -43,16 +43,27 @@
   --locked-lip: var(--border);
   --locked-ink: var(--faint);
 }
-/* Giao diện tối: chỉ đổi màu nền và chữ, pha theo màu chính của bộ màu đang chọn. */
+/* Giao diện tối: chỉ đổi màu nền và chữ, pha theo màu chính của bộ màu đang chọn.
+   Hồ sơ chọn data-mode: auto (theo máy) | light | dark. */
 @media (prefers-color-scheme: dark) {
-  :root, :root[data-theme] {
+  :root:not([data-mode='light']), :root:not([data-mode='light'])[data-theme] {
     --bg: color-mix(in srgb, var(--brand) 14%, #0b1416); --card: color-mix(in srgb, var(--brand) 20%, #111d20);
     --surface: color-mix(in srgb, var(--brand) 24%, #13221f); --text: #e8f1f4; --heading: #f4f9fb;
     --muted: #a6bcc6; --faint: #6c8590; --border: color-mix(in srgb, var(--brand) 35%, #22333a);
     --brand-soft: color-mix(in srgb, var(--brand) 35%, #0b1416);
     --green-soft: #12351f; --green-ink: #4ade80; --red-soft: #3d2216; --red-ink: #fb9a7a; --gold-ink: #fbbf24;
+    color-scheme: dark;
   }
 }
+:root[data-mode='dark'], :root[data-mode='dark'][data-theme] {
+    --bg: color-mix(in srgb, var(--brand) 14%, #0b1416); --card: color-mix(in srgb, var(--brand) 20%, #111d20);
+    --surface: color-mix(in srgb, var(--brand) 24%, #13221f); --text: #e8f1f4; --heading: #f4f9fb;
+    --muted: #a6bcc6; --faint: #6c8590; --border: color-mix(in srgb, var(--brand) 35%, #22333a);
+    --brand-soft: color-mix(in srgb, var(--brand) 35%, #0b1416);
+    --green-soft: #12351f; --green-ink: #4ade80; --red-soft: #3d2216; --red-ink: #fb9a7a; --gold-ink: #fbbf24;
+    color-scheme: dark;
+}
+:root[data-mode='light'] { color-scheme: light; }
 :root[data-size='lg'] { --k: 1.15; }
 :root[data-size='xl'] { --k: 1.3; }
 

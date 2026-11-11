@@ -2,7 +2,8 @@
 import { getUser, publicUser, userSession, verifyPassword } from '../../utils/users'
 const fails = new Map<string, { n: number; until: number }>()
 export default defineEventHandler(async event => {
-  const ip = getRequestIP(event) ?? 'local'
+  rateLimit(event, 'login', 30, 10 * 60_000) // thêm chặn theo IP, ngoài khóa theo tên đăng nhập
+  const ip = clientIp(event)
   const { username, password } = await readBody(event) ?? {}
   const u = String(username ?? '').trim().toLowerCase()
   const key = `${ip}|${u}`, f = fails.get(key)

@@ -14,7 +14,7 @@ export async function verifyPassword(pw: string, stored: string): Promise<boolea
   const got = await scrypt(salt, pw).catch(() => null)
   return !!got && timingSafeEqual(got, want)
 }
-export const userSession = (event: any) => useSession<{ uid?: string }>(event, { password: useRuntimeConfig().sessionPassword, name: 'tt-user', maxAge: 60 * 60 * 24 * 90 })
+export const userSession = (event: any) => useSession<{ uid?: string }>(event, { password: useRuntimeConfig().sessionPassword, name: 'tt-user', maxAge: 60 * 60 * 24 * 90, cookie: { httpOnly: true, sameSite: 'lax', secure: !import.meta.dev, path: '/' } })
 export async function getUser(uid: string): Promise<User | null> {
   return useStorage('data').getItem<User>(`users:${uid}`)
 }
