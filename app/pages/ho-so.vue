@@ -18,7 +18,7 @@ const themes = [
   { v: 'rung', t: 'Rừng & cam', c: ['#006454', '#e26d33', '#fabf40'] },
   { v: 'sanho', t: 'Xanh & san hô', c: ['#3b67b0', '#c14954', '#f1999d'] },
 ]
-// Bác Cú ló ra chào khi mở trang, tự ẩn sau 2,5 giây.
+// Vẹt Ớt ló ra chào khi mở trang, tự ẩn sau 2,5 giây.
 const HI = 'Bạn đang tiến bộ đấy!'
 const hi = ref(false)
 onMounted(() => { setTimeout(() => (hi.value = true), 400); setTimeout(() => (hi.value = false), 2900) })
@@ -27,7 +27,7 @@ onMounted(() => { setTimeout(() => (hi.value = true), 400); setTimeout(() => (hi
 <template>
   <div class="page">
     <header class="head">
-      <Owl :size="80" />
+      <Vet :size="80" />
       <div>
         <h1>Hồ sơ</h1>
         <p>Mã người chơi: {{ state.player }}</p>
@@ -68,7 +68,7 @@ onMounted(() => { setTimeout(() => (hi.value = true), 400); setTimeout(() => (hi
       <label class="set"><span>Âm thanh</span><input v-model="s.sound" type="checkbox" class="sw"></label>
       <label class="set"><span>Đọc to câu hỏi</span><input v-model="s.speak" type="checkbox" class="sw" @change="s.speak && speak('Đã bật đọc to', true)"></label>
     </div>
-    <Transition name="owlpop"><OwlSay v-if="hi" class="owl-pop" :text="HI" /></Transition>
+    <Transition name="vetpop"><VetSay v-if="hi" class="vet-pop" :text="HI" mood="wave" /></Transition>
   </div>
 </template>
 

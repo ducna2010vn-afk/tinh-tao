@@ -6,7 +6,7 @@ const modes = [
   { id: 'ba-mang', icon: 'heart', title: 'Ba mạng', desc: 'Có 3 tim, sai mất 1 tim.', color: 'var(--brand)', lip: 'var(--brand-lip)' },
   { id: 'vi-tien', icon: 'wallet', title: 'Ví tiền và Uy tín', desc: 'Bỏ lọt lừa đảo thì mất tiền, nghi ngờ nhầm thì mất uy tín.', color: 'var(--gold)', lip: 'var(--gold-lip)' },
 ]
-// Bác Cú ló ra chào khi mở trang, tự ẩn sau 2,5 giây.
+// Vẹt Ớt ló ra chào khi mở trang, tự ẩn sau 2,5 giây.
 const HI = 'Phá kỷ lục nào!'
 const hi = ref(false)
 onMounted(() => { setTimeout(() => (hi.value = true), 400); setTimeout(() => (hi.value = false), 2900) })
@@ -15,7 +15,7 @@ onMounted(() => { setTimeout(() => (hi.value = true), 400); setTimeout(() => (hi
 <template>
   <div class="page">
     <header class="head">
-      <Owl :size="72" mood="happy" />
+      <Vet :size="72" mood="determined" />
       <div>
         <h1>Thử thách</h1>
         <p>Chơi tới khi hết mạng. Càng đúng liên tiếp, điểm càng cao.</p>
@@ -36,7 +36,7 @@ onMounted(() => { setTimeout(() => (hi.value = true), 400); setTimeout(() => (hi
         <span class="best"><Icon name="trophy" :size="18" />{{ state.best[m.id] ?? 0 }}</span>
       </NuxtLink>
     </div>
-    <Transition name="owlpop"><OwlSay v-if="hi" class="owl-pop" :text="HI" /></Transition>
+    <Transition name="vetpop"><VetSay v-if="hi" class="vet-pop" :text="HI" mood="wave" /></Transition>
   </div>
 </template>
 

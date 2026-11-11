@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { Mood } from '~/components/Vet.vue'
 import { buildLesson, buildPractice, challengeStream, CHAPTERS, NODES, formatMoney, type Item } from '~/utils/course'
 import QChoice from '~/components/QChoice.vue'
 import QOrder from '~/components/QOrder.vue'
@@ -59,16 +60,16 @@ const best = computed(() => state.value.best[mode] ?? 0)
 // Phản hồi trong game chỉ một câu; giải thích đầy đủ để dành cho phần xem lại.
 const firstSentence = (t?: string) => (t ?? '').match(/^.+?[.!?](?=\s|$)/)?.[0] ?? t ?? ''
 const PRAISE = ['Tuyệt vời!', 'Chính xác!', 'Giỏi lắm!', 'Rất tỉnh táo!']
-// Bác Cú ló ra động viên, không quá dày: cách nhau ít nhất 3 câu, trừ mốc chuỗi đúng.
-const OWL_GOOD = ['Tuyệt vời!', 'Mắt tinh thật!', 'Quá đỉnh!', 'Kẻ gian hết đường!', 'Tỉnh táo lắm!', 'Cứ thế nhé!']
-const OWL_BAD = ['Không sao, thử lại nhé!', 'Đọc chậm lại một chút!', 'Lần sau sẽ nhận ra!', 'Ai cũng có lúc nhầm mà!']
-const owlLine = ref<{ text: string; mood: 'happy' | 'sad' } | null>({ text: lessonMode ? 'Bắt đầu nào! Đọc kỹ nhé.' : 'Phá kỷ lục nào!', mood: 'happy' })
-let sinceOwl = 0, owlTimer: ReturnType<typeof setTimeout> | undefined
-function owlSay(text: string, mood: 'happy' | 'sad') {
-  owlLine.value = { text, mood }; sinceOwl = 0
-  clearTimeout(owlTimer); owlTimer = setTimeout(() => (owlLine.value = null), 2200)
+// Vẹt Ớt ló ra động viên, không quá dày: cách nhau ít nhất 3 câu, trừ mốc chuỗi đúng.
+const VET_GOOD = ['Tuyệt vời!', 'Mắt tinh thật!', 'Quá đỉnh!', 'Kẻ gian hết đường!', 'Tỉnh táo lắm!', 'Cứ thế nhé!']
+const VET_BAD = ['Không sao, thử lại nhé!', 'Đọc chậm lại một chút!', 'Lần sau sẽ nhận ra!', 'Ai cũng có lúc nhầm mà!']
+const vetLine = ref<{ text: string; mood: Mood } | null>({ text: isBoss ? 'Trùm đây rồi! Bình tĩnh nhé.' : lessonMode ? 'Bắt đầu nào! Đọc kỹ nhé.' : 'Phá kỷ lục nào!', mood: isBoss ? 'determined' : 'wave' })
+let sinceVet = 0, vetTimer: ReturnType<typeof setTimeout> | undefined
+function vetSay(text: string, mood: Mood) {
+  vetLine.value = { text, mood }; sinceVet = 0
+  clearTimeout(vetTimer); vetTimer = setTimeout(() => (vetLine.value = null), 2200)
 }
-owlTimer = setTimeout(() => (owlLine.value = null), 2200)
+vetTimer = setTimeout(() => (vetLine.value = null), 2200)
 const pick = (a: string[]) => a[Math.floor(Math.random() * a.length)]!
 function onAnswer(r: { correct: boolean; detail?: any; fb?: string; fatal?: boolean; loss?: number; note?: string }) {
   const it = item.value
@@ -87,9 +88,9 @@ function onAnswer(r: { correct: boolean; detail?: any; fb?: string; fatal?: bool
     if (helped) { score.value += 30; helped = false }
     score.value += Math.round(100 * Math.min(1 + 0.25 * (combo.value - 1), 3))
     play('correct')
-    sinceOwl++
-    if ([3, 5, 8, 12, 20].includes(combo.value)) { play('combo'); owlSay(`${combo.value} câu đúng liền!`, 'happy') }
-    else if (sinceOwl >= 3 && Math.random() < 0.35) owlSay(pick(OWL_GOOD), 'happy')
+    sinceVet++
+    if ([3, 5, 8, 12, 20].includes(combo.value)) { play('combo'); vetSay(`${combo.value} câu đúng liền!`, 'happy') }
+    else if (sinceVet >= 3 && Math.random() < 0.35) vetSay(pick(VET_GOOD), 'happy')
     fb.value = { correct: true, title: PRAISE[combo.value % PRAISE.length]!, text }
     return
   }
@@ -98,7 +99,7 @@ function onAnswer(r: { correct: boolean; detail?: any; fb?: string; fatal?: bool
   if (!state.value.wrong.includes(it.id)) state.value.wrong.push(it.id)
   helped = false
   play('wrong')
-  if (++sinceOwl >= 3 && Math.random() < 0.5) owlSay(pick(OWL_BAD), 'sad')
+  if (++sinceVet >= 3 && Math.random() < 0.5) vetSay(pick(VET_BAD), 'sad')
   hurt.value++
   if (mode === 'vi-tien') {
     // Bỏ lọt lừa đảo thì mất tiền; nghi ngờ nhầm tình huống thật thì mất uy tín.
@@ -139,7 +140,7 @@ function end(r: 'win' | 'lose') {
   over.value = r
   // Tóm tắt cả lượt chơi: dùng cho tỉ lệ hoàn thành, thời lượng, điểm.
   log({ type: 'session', mode, lesson, outcome: r, durMs: Date.now() - startedAt, n: answered.value, right: right.value, score: score.value, hearts: hearts.value, helps: 2 - helpLeft.value, seed })
-  owlLine.value = null
+  vetLine.value = null
   if (mode === 'vi-tien' && !lostReason.value) lostReason.value = wallet.value <= 0 ? 'Ví tiền đã cạn.' : 'Uy tín về 0 vì nghi ngờ nhầm quá nhiều tình huống thật.'
   if (mode === 'bai' && r === 'win') state.value.done[lesson!] = (state.value.done[lesson!] ?? 0) + 1
   if (!lessonMode && score.value > best.value) state.value.best[mode] = score.value
@@ -202,7 +203,7 @@ function gotAdvice(a: string) {
       <b class="count">{{ streakNow }}</b>
       <h1>ngày liên tiếp!</h1>
       <div class="week"><span v-for="(w, i) in weekDays" :key="i" :class="{ on: w.on, today: w.today }" :style="{ '--i': i }"><i><Icon v-if="w.on" name="check" :size="16" /></i>{{ w.d }}</span></div>
-      <OwlSay text="Giữ lửa ngày mai nhé!" />
+      <VetSay text="Giữ lửa ngày mai nhé!" />
       <button class="btn gold shine" @click="phase = 'result'; play(over === 'win' || newBest ? 'done' : 'lose')">Tiếp tục</button>
     </div>
 
@@ -211,7 +212,7 @@ function gotAdvice(a: string) {
       <div v-if="celebrate" class="confetti" aria-hidden="true">
         <i v-for="k in 28" :key="k" :style="{ '--x': `${(k * 37) % 100}%`, '--d': `${(k % 7) * 90}ms`, '--r': `${k * 47}deg`, background: CONFETTI[k % CONFETTI.length] }" />
       </div>
-      <Owl class="pop" :mood="celebrate || !lessonMode ? 'happy' : 'sad'" :size="150" />
+      <Vet class="pop" :mood="celebrate || !lessonMode ? 'happy' : 'sad'" :size="150" />
       <h1 v-if="lessonMode" class="pop" :class="over">{{ over === 'win' ? (mode === 'on-tap' ? 'Ôn tập xong!' : boss ? 'Đã hạ trùm!' : 'Hoàn thành bài học!') : 'Hết tim mất rồi' }}</h1>
       <h1 v-else class="pop">{{ newBest ? 'Kỷ lục mới!' : 'Kết thúc lượt' }}</h1>
       <p v-if="mode === 'vi-tien'" class="reason">{{ lostReason }}</p>
@@ -283,17 +284,17 @@ function gotAdvice(a: string) {
         <polygon v-for="(s, i) in SHARDS" :key="i" class="shard" :points="s.pts" :style="{ '--dx': `${s.dx}px`, '--r': `${s.r}deg`, '--d': `${s.d}ms` }" />
         <line v-for="(s, i) in SHARDS" :key="'l' + i" class="crack" x1="50" y1="46" :x2="s.line[0]" :y2="s.line[1]" />
       </svg>
-      <OwlSay class="lose-owl" :text="lessonMode ? 'Ối! Hết tim mất rồi…' : 'Ối! Thua mất rồi…'" mood="sad" :size="110" />
+      <VetSay class="lose-vet" :text="lessonMode ? 'Ối! Hết tim mất rồi…' : 'Ối! Thua mất rồi…'" mood="sad" :size="110" />
     </div>
 
-    <!-- Bác Cú ló ra trong lúc chơi -->
-    <Transition name="owlpop"><OwlSay v-if="owlLine && !over" :key="owlLine.text" class="owl-pop" :text="owlLine.text" :mood="owlLine.mood" /></Transition>
+    <!-- Vẹt Ớt ló ra trong lúc chơi -->
+    <Transition name="vetpop"><VetSay v-if="vetLine && !over" :key="vetLine.text" class="vet-pop" :text="vetLine.text" :mood="vetLine.mood" /></Transition>
 
     <!-- Gọi người thân -->
     <Transition name="modal">
       <div v-if="helping" class="modal" @click.self="helping = 0">
         <div class="sheet">
-          <Owl :size="80" />
+          <Vet :size="80" mood="think" />
           <template v-if="helping === 1">
             <h2>Hỏi người thân</h2>
             <p>Gửi tình huống này cho con cháu, bạn bè qua Zalo. Đồng hồ đang dừng.</p>
@@ -315,7 +316,7 @@ function gotAdvice(a: string) {
     <Transition name="modal">
       <div v-if="quitting" class="modal" @click.self="quitting = false">
         <div class="sheet">
-          <Owl mood="sad" :size="96" />
+          <Vet mood="sad" :size="96" />
           <h2>Khoan đã, bạn muốn dừng?</h2>
           <p>Tiến độ của lượt này sẽ không được lưu.</p>
           <button class="btn" @click="quitting = false">Tiếp tục chơi</button>
@@ -413,7 +414,7 @@ function gotAdvice(a: string) {
 @keyframes fall { to { transform: translate(var(--dx), 120vh) rotate(var(--r)); opacity: 0.4; } }
 .player:has(.shatter) .bar, .player:has(.shatter) .body, .player:has(.shatter) .foot { animation: quake 400ms ease-out; }
 @keyframes quake { 15% { transform: translate(-8px, 4px); } 35% { transform: translate(7px, -5px); } 55% { transform: translate(-5px, 3px); } 75% { transform: translate(3px, -2px); } }
-.lose-owl { position: relative; animation: rise 500ms var(--spring) 800ms both; }
+.lose-vet { position: relative; animation: rise 500ms var(--spring) 800ms both; }
 
 /* Màn lửa streak */
 .streak { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 30px 18px max(24px, env(safe-area-inset-bottom)); text-align: center; }

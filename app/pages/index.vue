@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { Mood } from '~/components/Vet.vue'
 import { CHAPTERS, NODES, lessonId } from '~/utils/course'
 // Màn hình chính = lộ trình bài học.
 const { state, streakNow } = useStore()
@@ -12,17 +13,19 @@ const currentId = computed(() => flat.find(n => !state.value.done[n.id])?.id)
 const status = (id: string) => state.value.done[id] ? 'done' : id === currentId.value ? 'current' : 'locked'
 const OFFSETS = [0, -52, -78, -52, 0, 52] // đường zig-zag
 const ICON = { bai: 'star', ruong: 'chest', trum: 'crown' } as const
-// Bác Cú đứng ở một chỗ trống ngẫu nhiên (phía không có nút), các chỗ còn lại là hình trang trí theo chủ đề chương.
-const OWL_SLOTS = [1, 2, 3, 5]
-const owlAt = CHAPTERS.map(() => OWL_SLOTS[Math.floor(Math.random() * OWL_SLOTS.length)])
+// Vẹt Ớt đứng ở một chỗ trống ngẫu nhiên (phía không có nút), các chỗ còn lại là hình trang trí theo chủ đề chương.
+const VET_SLOTS = [1, 2, 3, 5]
+const vetAt = CHAPTERS.map(() => VET_SLOTS[Math.floor(Math.random() * VET_SLOTS.length)])
 const side = (i: number) => OFFSETS[i]! > 0 || (OFFSETS[i] === 0 && i % 2 === 0) ? 'l' : 'r'
 const DECO = [['house', 'shield', 'phone'], ['piggy', 'coins', 'hook'], ['parcel', 'chat', 'coins'], ['hearts', 'phone', 'house'], ['chat', 'hook', 'shield'], ['coins', 'piggy', 'hook']]
 
 const open = ref<string | null>(null)
 const tipsFor = ref<number | null>(null)
 const activeChapter = ref(1)
-const owlTalk = ref('')
-const owlMood = ref<'idle' | 'happy'>('idle')
+const vetTalk = ref('')
+// Ớt nhìn về phía lộ trình; lâu không chơi (mất chuỗi) thì ngủ gật cho tới khi được chạm.
+const vetMood = ref<Mood | null>(null)
+const restMood = (i: number): Mood => (state.value.xp > 0 && !streakNow.value ? 'sleep' : side(i) === 'l' ? 'lookRight' : 'lookLeft')
 
 function tap(id: string) {
   open.value = open.value === id ? null : id
@@ -33,14 +36,14 @@ function start(n: (typeof flat)[number]) {
 }
 function cheer(text?: string) {
   const tips = CHAPTERS[activeChapter.value - 1]!.tips
-  owlTalk.value = text ?? tips[Math.floor(Math.random() * tips.length)]!
-  owlMood.value = 'happy'
-  setTimeout(() => { owlMood.value = 'idle'; owlTalk.value = '' }, 3200)
+  vetTalk.value = text ?? tips[Math.floor(Math.random() * tips.length)]!
+  vetMood.value = 'wave'
+  setTimeout(() => { vetMood.value = null; vetTalk.value = '' }, 3200)
 }
 
 const sections = ref<HTMLElement[]>([])
 onMounted(() => {
-  // Mỗi phiên, bác Cú chào một câu khi mở trang Học.
+  // Mỗi phiên, vẹt Ớt chào một câu khi mở trang Học.
   if (!sessionStorage.getItem('tt-hi')) { sessionStorage.setItem('tt-hi', '1'); setTimeout(() => cheer(streakNow.value ? `Chuỗi ${streakNow.value} ngày, giữ lửa nhé!` : 'Chào bạn! Học một bài nhé!'), 600) }
   const io = new IntersectionObserver(es => {
     for (const e of es) if (e.isIntersecting) activeChapter.value = Number((e.target as HTMLElement).dataset.ch)
@@ -58,7 +61,7 @@ const nodeLabel = (n: (typeof flat)[number]) => n.type === 'trum' ? 'Ải trùm 
 <template>
   <div class="home" @click="open = null">
     <header class="top">
-      <span class="brand"><Owl :size="34" /><b>Tỉnh Táo</b></span>
+      <span class="brand"><Vet :size="34" /><b>Tỉnh Táo</b></span>
       <span class="stat fire" role="button" @click="bump" :class="{ off: !streakNow }" :aria-label="`${streakNow} ngày liên tiếp`"><Icon name="flame" :size="22" />{{ streakNow }}</span>
       <span class="stat xp" role="button" @click="bump" :aria-label="`${state.xp} kinh nghiệm`"><Icon name="bolt" :size="22" />{{ state.xp }}</span>
     </header>
@@ -100,9 +103,9 @@ const nodeLabel = (n: (typeof flat)[number]) => n.type === 'trum' ? 'Ải trùm 
               </template>
             </div>
           </Transition>
-          <button v-if="c.n === activeChapter && owlAt[c.n - 1] === i" class="mascot" :class="side(i)" aria-label="Bác Cú" @click.stop="cheer()">
-            <Transition name="bubble"><span v-if="owlTalk" class="say">{{ owlTalk }}</span></Transition>
-            <Owl :size="104" :mood="owlMood" />
+          <button v-if="c.n === activeChapter && vetAt[c.n - 1] === i" class="mascot" :class="side(i)" aria-label="Vẹt Ớt" @click.stop="cheer()">
+            <Transition name="bubble"><span v-if="vetTalk" class="say">{{ vetTalk }}</span></Transition>
+            <Vet :size="104" :mood="vetMood ?? restMood(i)" />
           </button>
           <PathScene v-else-if="i % 2 === 0" class="deco" :class="side(i)" :name="DECO[c.n - 1]![i / 2]!" :size="100" />
         </div>
@@ -112,7 +115,7 @@ const nodeLabel = (n: (typeof flat)[number]) => n.type === 'trum' ? 'Ải trùm 
     <Transition name="sheet">
       <div v-if="tipsFor" class="modal" @click="tipsFor = null">
         <div class="sheet" @click.stop>
-          <Owl :size="72" mood="happy" />
+          <Vet :size="72" mood="happy" />
           <h2>Phần {{ tipsFor }}: {{ CHAPTERS[tipsFor - 1]!.title }}</h2>
           <ul class="stagger"><li v-for="(t, i) in CHAPTERS[tipsFor - 1]!.tips" :key="i" :style="{ '--i': i }"><Icon name="check" :size="20" />{{ t }}</li></ul>
           <button class="btn" @click="tipsFor = null">Đã hiểu</button>

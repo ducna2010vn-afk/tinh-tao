@@ -23,7 +23,7 @@ async function send() {
 
 <template>
   <div class="helper">
-    <header><Owl :size="56" /><div><h1>Người thân nhờ bạn xem giúp</h1><small>Không cần cài đặt, không cần đăng nhập</small></div></header>
+    <header><Vet :size="56" mood="think" /><div><h1>Người thân nhờ bạn xem giúp</h1><small>Không cần cài đặt, không cần đăng nhập</small></div></header>
     <p v-if="!ok" class="note">Link không đọc được. Nhờ người gửi bấm gửi lại nhé.</p>
     <template v-else>
       <p v-if="d.x" class="note">{{ d.x }}</p>

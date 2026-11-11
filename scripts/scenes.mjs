@@ -66,12 +66,12 @@ export const SCENES = {
     <ellipse cx="44" cy="96" rx="24" ry="8" fill="#e0a100"/><rect x="20" y="78" width="48" height="18" fill="#f5b400"/><ellipse cx="44" cy="78" rx="24" ry="8" fill="#ffd35b"/>
     <ellipse cx="44" cy="80" rx="24" ry="8" fill="#e0a100"/><rect x="20" y="66" width="48" height="14" fill="#f5b400"/><ellipse cx="44" cy="66" rx="24" ry="8" fill="#ffd35b"/>
     <ellipse cx="82" cy="98" rx="20" ry="7" fill="#e0a100"/><rect x="62" y="86" width="40" height="12" fill="#f5b400"/><ellipse cx="82" cy="86" rx="20" ry="7" fill="#ffd35b"/>
-    <g class="flip"><circle cx="62" cy="34" r="20" fill="#ffc83d"/><circle cx="62" cy="34" r="20" fill="#f5a201" clip-path="inset(0 0 0 50%)"/><circle cx="62" cy="34" r="14" fill="#f5a201"/><text x="62" y="41" text-anchor="middle" font-size="19" font-weight="900" fill="#fff6d6" font-family="Nunito, Arial">đ</text><path d="M50 24 q6 -6 14 -6" stroke="#ffe7a0" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+    <g class="flip"><circle cx="62" cy="34" r="20" fill="#ffc83d"/><circle cx="62" cy="34" r="14" fill="#f5a201"/><text x="62" y="41" text-anchor="middle" font-size="19" font-weight="900" fill="#fff6d6" font-family="Nunito, Arial">đ</text><path d="M50 24 q6 -6 14 -6" stroke="#ffe7a0" stroke-width="3" fill="none" stroke-linecap="round"/></g>
     ${spark('t1', 96, 26, 0.8, '#fff')}`,
   hearts: `
-    <path class="rise r1" d="M60 98 C34 82 24 68 24 54 C24 42 33 34 43 34 C51 34 57 39 60 45 C63 39 69 34 77 34 C87 34 96 42 96 54 C96 68 86 82 60 98 Z" fill="#ef4444"/>
-    <path class="rise r1" d="M60 98 C86 82 96 68 96 54 C96 42 87 34 77 34 C72 34 68 36 64 40 C80 44 84 62 60 98 Z" fill="#d12f3a"/>
-    <path class="rise r1" d="M34 50 q2 -8 10 -8" stroke="#ff9f9f" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <g class="rise r1"><path d="M60 98 C34 82 24 68 24 54 C24 42 33 34 43 34 C51 34 57 39 60 45 C63 39 69 34 77 34 C87 34 96 42 96 54 C96 68 86 82 60 98 Z" fill="#ef4444"/>
+      <path d="M60 98 C86 82 96 68 96 54 C96 42 87 34 77 34 C72 34 68 36 64 40 C80 44 84 62 60 98 Z" fill="#d12f3a"/>
+      <path d="M34 50 q2 -8 10 -8" stroke="#ff9f9f" stroke-width="5" fill="none" stroke-linecap="round"/></g>
     <path class="rise r2" d="M94 50 C86 45 82 41 82 36 C82 32 85 30 88 30 C91 30 93 32 94 34 C95 32 97 30 100 30 C103 30 106 32 106 36 C106 41 102 45 94 50 Z" fill="#ff9fb4"/>
     <path class="rise r3" d="M24 38 C18 34 15 31 15 27 C15 24 17 22 20 22 C22 22 23 23 24 25 C25 23 26 22 28 22 C31 22 33 24 33 27 C33 31 30 34 24 38 Z" fill="#ffd35b"/>`,
   hook: `

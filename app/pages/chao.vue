@@ -23,7 +23,7 @@ function start(consent: boolean) {
   <div class="hello">
     <header>
       <b class="brand">Tỉnh Táo</b>
-      <OwlSay :text="age ? (adult ? 'Một câu hỏi nữa thôi!' : 'Sẵn sàng chưa nào?') : 'Chào bạn! Mình là bác Cú.'" :size="96" />
+      <VetSay :text="age ? (adult ? 'Một câu hỏi nữa thôi!' : 'Sẵn sàng chưa nào?') : 'Chào bạn! Mình là Ớt, chú vẹt Tỉnh Táo.'" :mood="age ? 'happy' : 'wave'" :size="96" />
     </header>
 
     <Transition name="step" mode="out-in">
@@ -60,7 +60,7 @@ function start(consent: boolean) {
 <style scoped>
 .hello { min-height: 100dvh; max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; }
 header { background: var(--brand); color: #fff; padding: max(18px, env(safe-area-inset-top)) 18px 14px; border-radius: 0 0 28px 28px; display: flex; flex-direction: column; gap: 6px; }
-header .owl-say { align-self: flex-end; }
+header .vet-say { align-self: flex-end; }
 .brand { font-size: calc(22px * var(--k)); font-weight: 900; }
 section { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 22px 18px max(22px, env(safe-area-inset-bottom)); }
 h1 { font-size: calc(26px * var(--k)); margin-bottom: 4px; }

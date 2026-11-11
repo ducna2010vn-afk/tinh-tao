@@ -126,11 +126,11 @@ h1, h2, h3 { color: var(--heading); margin: 0; font-weight: 900; letter-spacing:
 .pop { animation: pop 320ms var(--spring); }
 @keyframes pop { from { transform: scale(0.95); opacity: 0; } }
 
-/* Bác Cú ló ra (màn chơi, Thử thách, Hồ sơ) */
-.owl-pop { position: fixed; right: 6px; bottom: 150px; z-index: 8; }
-.owlpop-enter-active { transition: transform 420ms var(--spring), opacity 200ms; }
-.owlpop-leave-active { transition: transform 260ms var(--ease), opacity 200ms; }
-.owlpop-enter-from, .owlpop-leave-to { transform: translateX(110%); opacity: 0; }
+/* Vẹt Ớt ló ra (màn chơi, Thử thách, Hồ sơ) */
+.vet-pop { position: fixed; right: 6px; bottom: 150px; z-index: 8; }
+.vetpop-enter-active { transition: transform 420ms var(--spring), opacity 200ms; }
+.vetpop-leave-active { transition: transform 260ms var(--ease), opacity 200ms; }
+.vetpop-enter-from, .vetpop-leave-to { transform: translateX(110%); opacity: 0; }
 
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

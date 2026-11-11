@@ -63,7 +63,7 @@ const EXPORTS = [
 <template>
   <div class="admin">
     <form v-if="!stats" class="login" @submit.prevent="login">
-      <Owl :size="90" />
+      <Vet :size="90" />
       <h1>Quản trị Tỉnh Táo</h1>
       <label>Mật khẩu<input v-model="password" type="password" autocomplete="current-password" required></label>
       <p v-if="error" class="err" role="alert">{{ error }}</p>

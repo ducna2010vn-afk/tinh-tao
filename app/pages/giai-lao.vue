@@ -50,7 +50,7 @@ function finish() {
     </header>
 
     <div v-if="done" class="end pop">
-      <Owl :mood="stars >= 2 ? 'happy' : 'sad'" :size="130" />
+      <Vet :mood="stars >= 2 ? 'happy' : 'sad'" :size="130" />
       <div class="stars"><Icon v-for="s in 3" :key="s" name="star" :size="46" :class="{ on: s <= stars }" /></div>
       <h1>{{ stars >= 2 ? 'Gác cổng giỏi lắm!' : 'Chưa đạt, thử lại nhé' }}</h1>
       <p>Đúng {{ right }}/{{ TOTAL }} xe. {{ stars >= 2 ? '+10 KN' : 'Cần từ 2 sao để mở rương.' }}</p>

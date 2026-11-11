@@ -38,7 +38,8 @@ const SOUNDS = {
   done: () => { [523, 659, 784].forEach((f, i) => bell(f, i * 0.12, 0.13)); bell(1047, 0.38, 0.16); bell(1319, 0.38, 0.1) },
   lose: () => [392, 349, 311, 262].forEach((f, i) => tone(f, i * 0.18, 0.34, 'triangle', 0.13, f * 0.97)),
   ring: () => { for (let i = 0; i < 4; i++) { tone(880, i * 0.18, 0.08, 'sine', 0.1); tone(988, i * 0.18 + 0.08, 0.08, 'sine', 0.1) } },
-  hoot: () => { tone(470, 0, 0.22, 'sine', 0.16, 400); tone(430, 0.28, 0.32, 'sine', 0.16, 340) },
+  // tiếng vẹt: hai tiếng ríu rít vút lên
+  chirp: () => { tone(1250, 0, 0.07, 'triangle', 0.12, 1900); tone(1500, 0.09, 0.06, 'triangle', 0.1, 2300); tone(1350, 0.17, 0.09, 'triangle', 0.11, 1700) },
   coin: () => { bell(1976, 0, 0.1); bell(2637, 0.08, 0.1) },
   shatter: () => { noise(0, 0.6, 0.5, 6000, 1500); [3520, 4186, 2960, 3951, 4699].forEach((f, i) => tone(f, 0.05 + i * 0.06 + Math.random() * 0.04, 0.18, 'triangle', 0.05)) },
   fire: () => { noise(0, 0.9, 0.35, 300, 2400); [523, 784, 1047].forEach((f, i) => bell(f, 0.3 + i * 0.1, 0.1)) },
