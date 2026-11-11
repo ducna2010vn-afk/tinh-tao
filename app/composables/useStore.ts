@@ -20,6 +20,7 @@ type State = {
 }
 
 const KEY = 'tinhtao:v1'
+const EKEY = 'tinhtao:ev' // nhật ký quyết định, lưu riêng
 const today = () => new Date().toLocaleDateString('sv') // YYYY-MM-DD theo giờ máy
 
 function load(): State {
@@ -28,11 +29,19 @@ function load(): State {
     settings: { sound: true, speak: false, size: 'md' },
     player: 'p_' + Math.random().toString(36).slice(2, 10),
   }
-  try { return { ...fresh, ...JSON.parse(localStorage.getItem(KEY) || '{}') } } catch { return fresh }
+  let saved: any = {}, ev: any[] | null = null
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') } catch { /* hỏng thì bắt đầu lại */ }
+  try { ev = JSON.parse(localStorage.getItem(EKEY) || 'null') } catch { /* như trên */ }
+  // Nhật ký (tới 5000 dòng) để ngoài phần phản ứng: watch sâu không phải duyệt, đổi điểm/cài đặt không phải ghi lại cả nhật ký.
+  return { ...fresh, ...saved, events: markRaw(ev ?? saved.events ?? []) }
 }
 
 const state = ref<State>(load())
-watch(state, s => localStorage.setItem(KEY, JSON.stringify(s)), { deep: true })
+watch(state, ({ events, ...rest }) => localStorage.setItem(KEY, JSON.stringify(rest)), { deep: true })
+// Ghi nhật ký gộp sau 800 ms (mỗi câu trả lời thêm một dòng), và ngay khi rời trang.
+let evTimer: ReturnType<typeof setTimeout> | undefined
+const writeEvents = () => { clearTimeout(evTimer); localStorage.setItem(EKEY, JSON.stringify(state.value.events)) }
+addEventListener('pagehide', writeEvents)
 watchEffect(() => {
   document.documentElement.dataset.size = state.value.settings.size
   document.documentElement.dataset.theme = state.value.settings.theme ?? 'bien' // bản lưu cũ chưa có theme
@@ -77,6 +86,7 @@ export function useStore() {
   function log(e: Record<string, any>) {
     s.events.push({ t: new Date().toISOString(), ...e })
     if (s.events.length > 5000) { const cut = s.events.length - 5000; s.events.splice(0, cut); s.sent = Math.max(0, s.sent - cut) }
+    clearTimeout(evTimer); evTimer = setTimeout(writeEvents, 800)
   }
   // Chuỗi chỉ còn hiệu lực nếu chơi hôm nay hoặc hôm qua.
   const streakNow = computed(() => {

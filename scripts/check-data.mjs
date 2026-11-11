@@ -95,4 +95,23 @@ for (const sc of SC) {
 assert.equal(lessonStatus('1-0', {}, true), 'current'); assert.equal(lessonStatus('1-1', {}, true), 'locked')
 assert.equal(lessonStatus('1-1', {}, false), 'open'); assert.equal(lessonStatus('1-2', {}, false), 'locked')
 assert.equal(lessonStatus('1-2', { '1-0': 1, '1-1': 1 }, true), 'current')
-console.log(`OK: ${Q.length} câu trong bộ đề, ${MSG.length} khuôn tin nhắn, ${CALL.length} khuôn cuộc gọi, ${Object.keys(BOSSES).length} ải trùm, ${SC.length} tình huống rẽ nhánh, công thức d′ đúng, xuất SPSS đúng cấu trúc, mỗi bài một dạng câu, khóa bài đúng`)
+// Mã xác minh email (server/utils/otp.ts): sai 5 lần thì khóa, vé chỉ dùng một lần, gửi lại phải chờ 60 giây.
+{
+  const kv = new Map()
+  globalThis.useStorage = () => ({ getItem: async k => kv.get(k) ?? null, setItem: async (k, v) => { kv.set(k, structuredClone(v)) }, removeItem: async k => { kv.delete(k) } })
+  const otp = await import('../server/utils/otp.ts')
+  assert.equal(otp.normalizeEmail(' A@B.VN '), 'a@b.vn'); assert.equal(otp.normalizeEmail('khong-phai-email'), null)
+  const r1 = await otp.issueCode('a@b.vn'); assert.ok(/^\d{6}$/.test(r1.code), 'otp: mã 6 số')
+  assert.ok((await otp.issueCode('a@b.vn')).wait > 0, 'otp: chưa đủ 60 giây đã gửi lại được')
+  const bad = r1.code === '000000' ? '111111' : '000000'
+  for (let i = 4; i >= 1; i--) assert.deepEqual(await otp.checkCode('a@b.vn', bad), { left: i }, 'otp: đếm lần sai')
+  assert.deepEqual(await otp.checkCode('a@b.vn', bad), { left: 0 })
+  assert.deepEqual(await otp.checkCode('a@b.vn', r1.code), { left: 0 }, 'otp: sai 5 lần rồi mà mã đúng vẫn qua')
+  kv.clear()
+  const r2 = await otp.issueCode('c@d.vn'), ok = await otp.checkCode('c@d.vn', r2.code)
+  assert.ok(ok.ticket, 'otp: mã đúng phải ra vé')
+  assert.deepEqual(await otp.checkCode('c@d.vn', r2.code), { left: 0 }, 'otp: mã dùng lại được')
+  assert.equal(await otp.takeTicket(ok.ticket), 'c@d.vn'); assert.equal(await otp.takeTicket(ok.ticket), null, 'otp: vé dùng lại được')
+  delete globalThis.useStorage
+}
+console.log(`OK: ${Q.length} câu trong bộ đề, ${MSG.length} khuôn tin nhắn, ${CALL.length} khuôn cuộc gọi, ${Object.keys(BOSSES).length} ải trùm, ${SC.length} tình huống rẽ nhánh, mã xác minh đúng luật, công thức d′ đúng, xuất SPSS đúng cấu trúc, mỗi bài một dạng câu, khóa bài đúng`)

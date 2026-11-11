@@ -2,8 +2,9 @@
 // shortcut: bộ đếm nằm trong RAM của một tiến trình; chạy nhiều máy/serverless thì chuyển sang Redis/KV dùng chung.
 const buckets = new Map<string, number[]>()
 
-// Sau proxy (Vercel, Nginx) IP thật nằm ở x-forwarded-for do proxy ghi; chạy trực tiếp thì lấy địa chỉ kết nối.
-export const clientIp = (event: any) => getRequestIP(event, { xForwardedFor: true }) ?? 'local'
+// Header x-forwarded-for do trình duyệt tự đặt được (giả IP để lách giới hạn), nên chỉ tin khi máy chủ thật sự đứng sau proxy
+// (Vercel, Nginx) và đã bật NUXT_TRUST_PROXY=1; chạy trực tiếp thì lấy địa chỉ kết nối.
+export const clientIp = (event: any) => getRequestIP(event, { xForwardedFor: !!useRuntimeConfig().trustProxy }) ?? 'local'
 
 export function rateLimit(event: any, name: string, max: number, windowMs: number, msg = 'Bạn thao tác nhanh quá, đợi một chút nhé') {
   const key = `${name}|${clientIp(event)}`, now = Date.now()

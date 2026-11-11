@@ -10,7 +10,7 @@ export default defineEventHandler(async event => {
   if (!email) throw createError({ statusCode: 410, statusMessage: 'Phiên xác minh đã hết hạn' })
   const uid = emailUid(email), old = await getUser(uid)
   const name = String(body?.name ?? '').trim().slice(0, 40) || old?.name || email.split('@')[0]!
-  const user = old ? { ...old, pass: await hashPassword(pw) } : { uid, provider: 'email' as const, email, name, pass: await hashPassword(pw), created: Date.now() }
+  const user = old ? { ...old, pass: await hashPassword(pw) } : { uid, email, name, pass: await hashPassword(pw), created: Date.now() }
   await saveUser(user)
   await (await userSession(event)).update({ uid })
   return { user: publicUser(user) }

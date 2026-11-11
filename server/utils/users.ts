@@ -1,6 +1,6 @@
 // Tài khoản người chơi: lưu trong kho "data", mật khẩu băm scrypt, phiên 90 ngày.
 import { randomBytes, scrypt as nodeScrypt, timingSafeEqual } from 'node:crypto'
-export type User = { uid: string; provider: 'email'; email: string; name: string; pass?: string; created: number; progress?: Record<string, unknown>; progressAt?: number }
+export type User = { uid: string; email: string; name: string; pass?: string; created: number; progress?: Record<string, unknown>; progressAt?: number }
 const scrypt = (salt: Buffer, pw: string) => new Promise<Buffer>((ok, fail) => nodeScrypt(pw, salt, 64, (e, h) => e ? fail(e) : ok(h)))
 export async function hashPassword(pw: string): Promise<string> {
   const salt = randomBytes(16)

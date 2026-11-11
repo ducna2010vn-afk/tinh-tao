@@ -33,7 +33,7 @@ export default defineNuxtConfig({
   },
   // Đặt qua biến môi trường NUXT_ADMIN_PASSWORD và NUXT_SESSION_PASSWORD (ít nhất 32 ký tự), xem .env.example.
   // NUXT_GEMINI_API_KEY (chỉ máy chủ, không lộ ra trình duyệt); NUXT_RESEND_KEY + NUXT_MAIL_FROM để gửi mã xác minh qua email.
-  runtimeConfig: { adminPassword: '', sessionPassword: '', geminiApiKey: '', geminiModel: 'gemini-flash-latest', resendKey: '', mailFrom: 'Tỉnh Táo <ma@example.com>' },
+  runtimeConfig: { adminPassword: '', sessionPassword: '', geminiApiKey: '', geminiModel: 'gemini-flash-latest', trustProxy: '', resendKey: '', mailFrom: 'Tỉnh Táo <ma@example.com>' },
   app: {
     head: {
       htmlAttrs: { lang: 'vi' },
