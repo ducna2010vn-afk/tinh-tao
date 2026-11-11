@@ -9,6 +9,8 @@ const { state } = useStore()
 const step = ref(0)
 const note = ref('')
 const path: number[] = []
+// Nhãn các lựa chọn đã bấm theo thứ tự (lựa chọn bị xáo nên chỉ số trong path không so được giữa các lượt chơi).
+const route: string[] = []
 // Tin Zalo đã qua trong tình huống rẽ nhánh: hiện lại phía trên tin mới, kèm câu người chơi đã gửi (choice.say).
 const before = ref<{ me?: boolean; text: string }[]>([])
 const cur = computed(() => props.item.steps![step.value])
@@ -23,7 +25,7 @@ const tick = setInterval(() => {
   left.value = Math.max(0, left.value - 0.1)
   if (left.value <= 0) {
     ended.value = true
-    emit('answer', { correct: false, detail: { path, step: step.value, timeout: true }, fb: 'Hết giờ! Bị giục gấp thì cứ cúp máy, không ai bắt bạn phải trả lời ngay.' })
+    emit('answer', { correct: false, detail: { path, route, step: step.value, timeout: true }, fb: 'Hết giờ! Bị giục gấp thì cứ cúp máy, không ai bắt bạn phải trả lời ngay.' })
   }
 }, 100)
 onBeforeUnmount(() => clearInterval(tick))
@@ -33,7 +35,7 @@ const pressure = computed(() => Math.min(100, (1 - left.value / LIMIT) * 70 + st
 function choose(i: number) {
   if (props.locked || ended.value) return
   const c = cur.value.choices[i]
-  path.push(i)
+  path.push(i); route.push(c.t)
   picked.value = i
   if (c.good === null) {
     const sent = cur.value.via === 'msg' ? [{ text: cur.value.say }, ...(c.say ? [{ me: true, text: c.say }] : [])] : []
@@ -47,14 +49,14 @@ function choose(i: number) {
     return
   }
   ended.value = true
-  emit('answer', { correct: c.good, detail: { path, step: step.value, leftSec: Math.round(left.value) }, fb: c.fb, fatal: !!c.fatal, loss: c.loss })
+  emit('answer', { correct: c.good, detail: { path, route, step: step.value, leftSec: Math.round(left.value) }, fb: c.fb, fatal: !!c.fatal, loss: c.loss })
 }
 </script>
 
 <template>
   <div class="call">
     <p v-if="item.intro" class="intro"><span v-if="item.avatar" class="face"><img :src="item.avatar" alt=""></span>{{ item.intro }}</p>
-    <PhoneScene v-if="cur.via === 'msg'" :item="{ channel: cur.channel, sender: cur.sender, message: cur.say } as any" :before="before.slice(-2)" />
+    <PhoneScene v-if="cur.via === 'msg'" :item="{ channel: cur.channel, sender: cur.sender, message: cur.say } as any" :before="before" />
     <CallScreen
       v-else :name="cur.sender ?? item.caller?.name" :num="item.caller?.num" :say="cur.say" :video="cur.via === 'video'" :ended="ended"
       :label="item.steps!.length > 1 && item.kind !== 'branch' ? `Người gọi · lượt ${step + 1}/${item.steps!.length}` : undefined"
@@ -79,6 +81,8 @@ function choose(i: number) {
 </template>
 
 <style scoped>
+/* Có lựa chọn bên dưới: khung điện thoại thấp hơn để trên điện thoại vẫn thấy lựa chọn. */
+.call { --ph: clamp(300px, 44svh, 440px); }
 .timer { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: calc(14px * var(--k)); color: var(--muted); }
 .plabel { font-weight: 900; padding: 3px 10px; border-radius: 999px; background: var(--surface); transition: background-color 300ms, color 300ms; white-space: nowrap; }
 .ptrack { position: relative; flex: 1; height: 12px; border-radius: 6px; background: var(--locked); overflow: hidden; }
@@ -88,8 +92,8 @@ function choose(i: number) {
 .hot b { color: var(--red-ink); }
 @keyframes throb { 50% { transform: scale(1.06); } }
 .note { margin: 10px 0 0; padding: 10px 12px; border-radius: 14px; background: var(--brand-soft); color: color-mix(in oklab, var(--brand) 55%, var(--heading)); font-size: calc(15px * var(--k)); }
-.intro { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-weight: 800; color: var(--heading); font-size: var(--fs); }
-.face { flex: none; width: 52px; height: 52px; border-radius: 50%; overflow: hidden; background: color-mix(in oklab, var(--brand) 30%, #fff); }
+.intro { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-weight: 800; color: var(--heading); font-size: calc(15px * var(--k)); line-height: 1.35; }
+.face { flex: none; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background: color-mix(in oklab, var(--brand) 30%, #fff); }
 .face img { width: 100%; height: 100%; object-fit: cover; }
 .ask { margin: 14px 0 10px; font-size: calc(var(--fs) + 2px); }
 .opts { display: flex; flex-direction: column; gap: 10px; }

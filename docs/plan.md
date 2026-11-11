@@ -135,7 +135,7 @@ Làm: thêm kiểm tra vào `check-data`, Qwen viết nháp theo lô, Claude duy
 | B. Khung rẽ nhánh (xong) | Dùng lại `QCall.vue`, prop `before` cho PhoneScene, check-data, Q7.1 | Chơi Q7.1 tới kết thúc, bot chơi qua |
 | C. Trắc nghiệm (xong) | Viết lại 27 câu trong bộ đề và nút của 42 bước cuộc gọi, ải trùm | check-data sạch, bảng đối chiếu ở `docs/doi-chieu-cau-hoi.md` |
 | D. Bảy kịch bản còn lại (xong) | Nội dung, gắn vào bài 3 | check-data sạch cho cả 8; id dạng `nhanh-Q1.1` để không trùng câu trắc nghiệm |
-| E. Nghiên cứu | `branch` trong phân tích, SPSS | File .sav có `acc_branch` |
+| E. Nghiên cứu (xong) | `branch` trong phân tích, cột `route` (các lựa chọn đã bấm) trong bộ Từng quyết định, admin xem các bước | File .sav có `acc_branch` và `route`, pyreadstat đọc được |
 | F. Số điện thoại | Khi người dùng chọn dịch vụ | |
 
 ## 7. Rủi ro

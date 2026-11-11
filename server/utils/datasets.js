@@ -27,12 +27,14 @@ export const DATASETS = {
         num('rt_ms', 'Thời gian phản hồi (ms)'), num('attempt', 'Lần thử câu này trong lượt'), num('trial', 'Thứ tự quyết định trong lượt'),
         num('hearts', 'Số tim lúc trả lời'), num('combo', 'Chuỗi đúng lúc trả lời'), nominal('timeout', 'Hết giờ (cuộc gọi)', YESNO), nominal('fatal', 'Lựa chọn chí mạng', YESNO),
         nominal('advice', 'Lời khuyên người thân', labels(ADVICE, {})), nominal('slow', 'Chế độ thong thả', YESNO), num('seed', 'Seed sinh câu'),
+        { name: 'route', label: 'Đường đi (cuộc gọi, rẽ nhánh): các lựa chọn đã bấm', type: 'str', width: 240 },
       ]
       const rows = all.filter(isDecision).map(r => {
         const sdt = r.scam == null ? null : r.scam ? (r.correct ? 1 : 2) : (r.correct ? 4 : 3)
         return [r.player, AGE_CODE[r.age] ?? null, r.t ?? r.recv, code(MODES, r.mode), r.lesson ?? '', r.item, code(KINDS, r.kind), r.chapter ?? null, r.diff ?? null,
           b01(r.scam), b01(r.correct), sdt, r.rtMs ?? null, r.attempt ?? null, r.trial ?? null, r.hearts ?? null, r.combo ?? null, b01(r.timeout), b01(r.fatal),
-          code(ADVICE, r.advice), b01(r.slow), r.seed ?? null]
+          code(ADVICE, r.advice), b01(r.slow), r.seed ?? null,
+          Array.isArray(r.detail?.route) ? r.detail.route.map(String).join(' > ').slice(0, 240) : '']
       })
       return { vars, rows }
     },

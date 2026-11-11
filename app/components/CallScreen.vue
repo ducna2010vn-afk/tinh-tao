@@ -14,6 +14,9 @@ const time = new Date().toLocaleTimeString('vi-VN', { hour: 'numeric', minute: '
 const words = computed(() => props.say.split(/\s+/))
 const shown = ref(0)
 let tick: ReturnType<typeof setInterval> | undefined
+// Phụ đề dài trong khung thấp: cuộn theo chữ đang đọc để dòng mới luôn hiện.
+const cap = ref<HTMLElement | null>(null)
+watch(shown, n => nextTick(() => { const el = cap.value?.children[Math.max(0, n - 1)] as HTMLElement | undefined; if (el && cap.value) cap.value.scrollTop = el.offsetTop + el.offsetHeight - cap.value.clientHeight }))
 function talk() {
   clearInterval(tick)
   shown.value = 0
@@ -51,7 +54,7 @@ const KEYS = [['micoff', 'tắt tiếng'], ['keypad', 'bàn phím'], ['audio', '
       <span class="lbl"><i class="live" />{{ label || 'Phụ đề trực tiếp' }}
         <button class="replay" type="button" aria-label="Nghe lại" @click="talk"><Icon name="audio" :size="18" /></button>
       </span>
-      <p><span v-for="(w, i) in words" :key="i" :class="{ on: i < shown }">{{ w + ' ' }}</span></p>
+      <p ref="cap"><span v-for="(w, i) in words" :key="i" :class="{ on: i < shown }">{{ w + ' ' }}</span></p>
     </div>
     <div class="keys" aria-hidden="true">
       <span v-for="([ic, t], k) in KEYS" :key="k" class="key"><span class="kb"><Icon :name="ic" :size="24" /></span>{{ t }}</span>
@@ -62,7 +65,8 @@ const KEYS = [['micoff', 'tắt tiếng'], ['keypad', 'bàn phím'], ['audio', '
 </template>
 
 <style scoped>
-.device { position: relative; border: 10px solid #0c0c0d; border-radius: 46px; color: #fff; padding: 0 18px 20px; display: flex; flex-direction: column; align-items: center; overflow: hidden; font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', 'Nunito', sans-serif;
+/* Cùng cỡ cố định với khung tin nhắn (PhoneScene): không giãn theo màn hình to. */
+.device { width: min(100%, 360px); height: var(--ph, clamp(380px, 60svh, 560px)); container-type: size; margin-inline: auto; position: relative; border: 10px solid #0c0c0d; border-radius: 46px; color: #fff; padding: 0 18px 20px; display: flex; flex-direction: column; align-items: center; overflow: hidden; font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', 'Nunito', sans-serif;
   /* nền tối, phía dưới là ảnh nền bị làm mờ (xanh bên trái, nâu cam bên phải) như iOS */
   background: radial-gradient(70% 34% at 12% 68%, rgba(40, 78, 96, 0.75), transparent 70%), radial-gradient(90% 40% at 70% 96%, rgba(120, 74, 42, 0.85), transparent 72%), radial-gradient(60% 30% at 80% 62%, rgba(60, 66, 52, 0.6), transparent 70%), linear-gradient(#161616 0 38%, #1d1f1f);
   box-shadow: 0 0 0 2px #3a3d40, 0 22px 40px -22px rgba(0, 0, 0, 0.7); animation: slideUp 420ms var(--ease) both; }
@@ -97,4 +101,17 @@ const KEYS = [['micoff', 'tắt tiếng'], ['keypad', 'bàn phím'], ['audio', '
 @media (prefers-reduced-motion: reduce) { .feed, .mouth { animation: none; } }
 .video { background: linear-gradient(180deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.15) 35%, rgba(0, 0, 0, 0.8)), radial-gradient(55% 34% at 50% 34%, #8ea4ab, #26363b); }
 
+.keys { margin-top: auto; }
+.caption p { position: relative; max-height: calc(1.42em * 4); overflow-y: auto; scrollbar-width: none; }
+.caption p::-webkit-scrollbar { display: none; }
+/* Khung thấp (điện thoại thật): bỏ lưới phím, giữ nút tắt máy, để vẫn thấy lựa chọn bên dưới. */
+@container (max-height: 430px) {
+  .who { margin-top: 6px; }
+  .num { font-size: calc(23px * var(--k)); }
+  .sub { font-size: calc(15px * var(--k)); }
+  .caption { margin: 8px 0 8px; padding: 8px 12px 10px; }
+  .caption p { font-size: calc(15px * var(--k)); max-height: calc(1.42em * 3); }
+  .keys { display: none; }
+  .hang { width: 52px; height: 52px; margin-top: auto; margin-bottom: 20px; }
+}
 </style>

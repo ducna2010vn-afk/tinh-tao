@@ -55,7 +55,7 @@ function sortBy(k: string) { if (sortKey.value === k) sortDir.value *= -1; else 
 const detail = ref<{ row: any; it: Item | null } | null>(null)
 onMounted(() => addEventListener('keydown', e => { if (e.key === 'Escape') detail.value = null }))
 function openItem(row: any) { detail.value = { row, it: buildPractice([row.item], 1)[0] ?? null } }
-const isTemplate = (id: string) => !/^(Q\d|C\d|boss)/.test(id) && !id.startsWith("domain:") // bộ đề: Q…, C…; trùm: boss…
+const isTemplate = (id: string) => !/^(Q\d|C\d|boss|nhanh-)/.test(id) && !id.startsWith("domain:") // bộ đề: Q…, C…; trùm: boss…; rẽ nhánh: nhanh-…
 const KIND_NAME: Record<string, string> = { choice: 'Trắc nghiệm', order: 'Sắp xếp', hotspot: 'Soi màn hình', inbox: 'Lướt hộp thư', call: 'Cuộc gọi', domain: 'Gác cổng tên miền' }
 const scatter = computed(() => (s.value?.items ?? []).filter((i: any) => i.disc != null && i.n >= 5).map((i: any) => ({ x: i.p, y: i.disc, label: i.item })))
 
@@ -184,11 +184,12 @@ const EXPORTS = [
             <ul v-if="detail.it.cues?.length" class="cues"><li v-for="(c, k) in detail.it.cues" :key="k"><b>“{{ detail.it.message?.slice(c.start, c.end) }}”</b> {{ c.why }}</li></ul>
             <ol v-if="detail.it.kind === 'choice' && detail.it.options" class="opts"><li v-for="(o, k) in detail.it.options" :key="k" :class="{ right: k === detail.it.answer }">{{ o }}</li></ol>
             <ol v-if="detail.it.kind === 'order' && detail.it.steps" class="opts"><li v-for="k in (detail.it.answer as number[])" :key="k">{{ detail.it.steps[k] }}</li></ol>
-            <div v-if="detail.it.kind === 'call' && detail.it.steps" class="turns">
+            <p v-if="detail.it.intro" class="sub">{{ detail.it.intro }}</p>
+            <div v-if="(detail.it.kind === 'call' || detail.it.kind === 'branch') && detail.it.steps" class="turns">
               <div v-for="(st, k) in detail.it.steps" :key="k" class="turn">
-                <small>Lượt {{ k + 1 }}<template v-if="st.sender || detail.it.caller"> · {{ st.sender ?? detail.it.caller?.name }}</template></small>
+                <small>{{ detail.it.kind === 'branch' ? `Bước ${k}` : `Lượt ${k + 1}` }}<template v-if="st.sender || detail.it.caller"> · {{ st.sender ?? detail.it.caller?.name }}</template></small>
                 <p class="q">“{{ st.say }}”</p>
-                <ul class="opts"><li v-for="(c, j) in st.choices" :key="j" :class="{ right: c.good === true, wrong: c.good === false }">{{ c.t }}<em v-if="c.fb"> — {{ c.fb }}</em></li></ul>
+                <ul class="opts"><li v-for="(c, j) in st.choices" :key="j" :class="{ right: c.good === true, wrong: c.good === false }">{{ c.t }}<template v-if="c.to != null"> → bước {{ c.to }}</template><em v-if="c.fb"> — {{ c.fb }}</em></li></ul>
               </div>
             </div>
             <p v-if="detail.it.feedback" class="fbk"><b>Giải thích:</b> {{ detail.it.feedback }}</p>

@@ -68,6 +68,9 @@ function cls(r: Region) {
   if (!props.graded) return { on }
   return { on, hit: on && r.type === 'cue', miss: !on && r.type === 'cue', wrong: on && r.type !== 'cue' }
 }
+// Hội thoại nhiều tin: luôn cuộn xuống tin mới nhất như ứng dụng thật.
+const zt = ref<HTMLElement | null>(null)
+watch(() => [props.before?.length, props.item.message], () => nextTick(() => { if (zt.value && props.before?.length) zt.value.scrollTop = zt.value.scrollHeight }), { immediate: true })
 const tap = (r: Region) => props.tappable && !props.graded && emit('tap', r.id)
 </script>
 
@@ -107,7 +110,7 @@ const tap = (r: Region) => props.tappable && !props.graded && emit('tap', r.id)
         </span>
         <Icon name="phone" :size="20" /><Icon name="video" :size="22" /><Icon name="more" :size="20" />
       </header>
-      <div class="thread zthread">
+      <div ref="zt" class="thread zthread">
         <span class="chip">Hôm nay</span>
         <div v-for="(m, k) in before" :key="k" class="zrow" :class="{ me: m.me }">
           <span v-if="!m.me" class="ava sm" :style="{ background: `hsl(${hue} 55% 52%)` }">{{ initial }}</span>
@@ -162,14 +165,17 @@ const tap = (r: Region) => props.tappable && !props.graded && emit('tap', r.id)
 
 <style scoped>
 /* Khung máy: viền đen, tai thỏ, thanh home. Màn hình dùng màu thật của từng ứng dụng (luôn sáng). */
-.phone { --ink: #111; position: relative; display: flex; flex-direction: column; min-height: 440px; border: 10px solid #15191c; border-radius: 42px; overflow: hidden; background: #fff; color: var(--ink); font-family: -apple-system, 'Nunito', system-ui, sans-serif; font-weight: 500; box-shadow: 0 0 0 2px #3a4248, 0 22px 40px -22px rgba(0, 0, 0, 0.55); animation: slideUp 420ms var(--ease) both; }
+/* Khung cố định: không giãn theo màn hình to; cao theo màn hình trong một khoảng để trên điện thoại vẫn thấy lựa chọn bên dưới. Nội dung dài thì cuộn bên trong như máy thật. */
+.phone { --ink: #111; position: relative; display: flex; flex-direction: column; width: min(100%, 360px); height: var(--ph, clamp(380px, 60svh, 560px)); margin-inline: auto; border: 10px solid #15191c; border-radius: 42px; overflow: hidden; background: #fff; color: var(--ink); font-family: -apple-system, 'Nunito', system-ui, sans-serif; font-weight: 500; box-shadow: 0 0 0 2px #3a4248, 0 22px 40px -22px rgba(0, 0, 0, 0.55); animation: slideUp 420ms var(--ease) both; }
 @keyframes slideUp { from { opacity: 0; transform: translateY(18px) scale(0.98); } }
 .status { display: flex; align-items: center; justify-content: space-between; padding: 8px 18px 4px; font-size: calc(13px * var(--k)); font-weight: 700; }
 .island { width: 84px; height: 22px; border-radius: 12px; background: #000; }
 .sys { display: flex; gap: 4px; align-items: center; }
 .home { position: absolute; bottom: 6px; left: 50%; width: 110px; height: 4px; border-radius: 2px; background: rgba(0, 0, 0, 0.35); transform: translateX(-50%); }
-.thread { flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 10px 12px 14px; }
-.bubble { max-width: 86%; padding: 9px 13px; line-height: 1.42; font-size: calc(16px * var(--k)); white-space: pre-line; overflow-wrap: anywhere; animation: arrive 460ms var(--spring) 180ms both; }
+.phone > :is(.status, header, footer) { flex: none; }
+.gbody { flex: 1; min-height: 0; overflow-y: auto; }
+.thread { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 10px 12px 14px; }
+.bubble { max-width: 86%; padding: 9px 13px; line-height: 1.4; font-size: calc(15px * var(--k)); white-space: pre-line; overflow-wrap: anywhere; animation: arrive 460ms var(--spring) 180ms both; }
 @keyframes arrive { from { opacity: 0; transform: translateY(10px) scale(0.9); } }
 .ava { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: calc(18px * var(--k)); }
 .ava.sm { width: 34px; height: 34px; font-size: calc(14px * var(--k)); }

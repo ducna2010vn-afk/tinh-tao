@@ -27,6 +27,8 @@ function say(scam: boolean) {
 </template>
 
 <style scoped>
+/* Chiều cao khung điện thoại theo phần bên dưới (xem PhoneScene). */
+.inbox { --ph: clamp(340px, 52svh, 500px); }
 .inbox { display: flex; flex-direction: column; gap: 14px; }
 .ctx { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 10px 12px; border-radius: 14px; background: var(--brand-soft); color: var(--brand); font-size: calc(15px * var(--k)); animation: rise 320ms var(--ease) both; }
 .ask { margin-top: auto; display: flex; flex-direction: column; gap: 12px; padding-bottom: env(safe-area-inset-bottom); }

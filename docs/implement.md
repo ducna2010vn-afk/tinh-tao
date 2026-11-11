@@ -165,12 +165,18 @@ Trả về đúng mảng JSON, không giải thích.
 
 Claude đếm lại số chữ (đừng tin Qwen đếm), sửa câu nào gượng, ghi vào `docs/doi-chieu-cau-hoi.md` dạng bảng: mã, đề cũ, đề mới, phương án cũ, phương án mới.
 
-## 7. Giai đoạn E: dữ liệu nghiên cứu
+## 7. Giai đoạn E: dữ liệu nghiên cứu (đã xong)
 
-- `server/utils/analysis.js`: thêm `'branch'` vào `KINDS`, `KIND_LABEL.branch = 'Tình huống rẽ nhánh'`.
-- Sự kiện mỗi lựa chọn: `{ type: 'decision', kind: 'branch', item: 'Q7.1/s1', chapter, scam: true, correct: !!choice.good, rtMs, trial }`. Bộ `nguoi-choi` tự có `acc_branch` nhờ `KINDS`.
-- Không thêm bộ dữ liệu hay biểu đồ mới nếu người dùng không yêu cầu.
-- Kiểm tra: tải file .sav từ admin, đọc lại bằng `$S/sav-venv/bin/python` với `pyreadstat`.
+- `server/utils/analysis.js`: `KINDS` có `branch` (nhãn "Tình huống rẽ nhánh"); bộ `nguoi-choi` tự có `acc_branch`.
+- Mỗi kịch bản ghi một quyết định khi tới kết thúc (`correct` = kết thúc tốt). `QCall.vue` thêm `detail.route`: nhãn các lựa chọn đã bấm theo thứ tự (chỉ số trong `path` vô nghĩa vì lựa chọn bị xáo).
+- `server/utils/datasets.js`: bộ `quyet-dinh` có cột `route` (nối bằng " > ", tối đa 240 ký tự), áp dụng cho cả cuộc gọi và rẽ nhánh.
+- `app/pages/admin.vue`: hộp chi tiết câu hiện lời dẫn, từng bước, lựa chọn nào dẫn tới bước nào.
+
+## 7b. Khung điện thoại cố định
+
+`PhoneScene.vue` và `CallScreen.vue` rộng tối đa 360px, cao theo biến `--ph` (mặc định `clamp(380px, 60svh, 560px)`), không giãn khi màn hình to. Nội dung dài cuộn bên trong; hội thoại nhiều tin tự cuộn xuống tin mới. Thành phần có lựa chọn bên dưới đặt `--ph` thấp hơn: `QCall` và `QChoice` `clamp(300px, 44svh, 440px)`, `QInbox` `clamp(340px, 52svh, 500px)`. Khung gọi thấp hơn 430px thì ẩn lưới phím, phụ đề tối đa 3 dòng và tự cuộn theo chữ đang đọc.
+
+Thử trên iOS Simulator (iPhone 17): công cụ `mcp__Claude_Code_iOS_Simulator__control`, `open_url` tới `http://localhost:3000/...` (thêm `&r=n` để buộc tải lại). Máy mới phải qua màn chọn tuổi và đồng ý nghiên cứu trước.
 
 ## 8. Giai đoạn F: hoàn thiện
 
