@@ -43,7 +43,7 @@ async function flush() {
   flushing = true
   try {
     const batch = s.events.slice(s.sent, s.sent + 200)
-    await $fetch('/api/events', { method: 'POST', body: { player: s.player, age: s.profile.age, events: batch } })
+    await $fetch('/api/events', { method: 'POST', body: { player: s.player, age: s.profile.age, events: batch, ctx: { size: s.settings.size, speak: !!s.settings.speak, touch: matchMedia('(pointer: coarse)').matches } } })
     s.sent += batch.length
   } catch { /* mất mạng: thử lại ở lần flush sau */ } finally { flushing = false }
   if (s.profile?.consent && s.sent < s.events.length) flush()

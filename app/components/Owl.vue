@@ -1,19 +1,49 @@
 <script setup lang="ts">
-// Bác Cú: chớp mắt, thở, nghiêng đầu; vui thì nhảy và vỗ cánh, buồn thì cụp mày.
-defineProps<{ mood?: 'idle' | 'happy' | 'sad'; size?: number }>()
+import { Rive, RuntimeLoader, Layout, Fit, Alignment } from '@rive-app/canvas-lite'
+import wasmUrl from '@rive-app/canvas-lite/rive.wasm?url'
+// Bác Cú vẽ bằng Rive (public/owl.riv, tạo bởi scripts/make-owl-riv.mjs): máy trạng thái "Owl" có số mood và kích hoạt poke.
+// SVG là bản dự phòng: hiện trong lúc tải hoặc khi trình duyệt không chạy được Rive.
+const props = defineProps<{ mood?: 'idle' | 'happy' | 'sad'; size?: number }>()
 const { play } = useSound()
+RuntimeLoader.setWasmUrl(wasmUrl)
+Rive.suppressDeprecationWarnings = ['state-machine-inputs'] // máy trạng thái tự tạo dùng input, chưa dùng data binding
+const MOOD = { idle: 0, happy: 1, sad: 2 }
+const canvas = ref<HTMLCanvasElement | null>(null)
+const ready = ref(false)
+let rive: Rive | null = null
+const inputs: Record<string, any> = {}
+onMounted(() => {
+  if (!canvas.value) return
+  rive = new Rive({
+    src: '/owl.riv', canvas: canvas.value, stateMachine: 'Owl', autoplay: true,
+    layout: new Layout({ fit: Fit.Contain, alignment: Alignment.Center }),
+    onLoad: () => {
+      if (!rive) return
+      rive.resizeDrawingSurfaceToCanvas()
+      for (const i of rive.stateMachineInputs('Owl') ?? []) inputs[i.name] = i
+      if (inputs.mood) inputs.mood.value = MOOD[props.mood ?? 'idle']
+      ready.value = true
+    },
+  })
+})
+watch(() => props.mood, m => { if (inputs.mood) inputs.mood.value = MOOD[m ?? 'idle'] })
+watch(() => props.size, () => nextTick(() => rive?.resizeDrawingSurfaceToCanvas()))
+onBeforeUnmount(() => { rive?.cleanup(); rive = null })
 // Chạm vào bác Cú ở đâu cũng có phản ứng: kêu, xoay nhảy, nháy mắt.
 const poked = ref(false)
 function poke() {
   if (poked.value) return
   poked.value = true
   play('hoot')
+  inputs.poke?.fire()
   setTimeout(() => (poked.value = false), 800)
 }
 </script>
 
 <template>
-  <svg :width="size ?? 96" :height="size ?? 96" viewBox="0 0 120 120" class="owl" :class="[mood ?? 'idle', { poked }]" aria-hidden="true" @click="poke">
+  <span class="owlbox" :style="{ width: (size ?? 96) + 'px', height: (size ?? 96) + 'px' }" @click="poke">
+  <canvas ref="canvas" class="rive" :class="{ on: ready }" aria-hidden="true" />
+  <svg v-show="!ready" :width="size ?? 96" :height="size ?? 96" viewBox="0 0 120 120" class="owl" :class="[mood ?? 'idle', { poked }]" aria-hidden="true">
     <ellipse cx="60" cy="113" rx="26" ry="4.5" class="shadow" />
     <g class="body">
       <!-- chân -->
@@ -48,9 +78,14 @@ function poke() {
       </g>
     </g>
   </svg>
+  </span>
 </template>
 
 <style scoped>
+.owlbox { position: relative; display: inline-block; flex: none; cursor: pointer; vertical-align: middle; }
+/* artboard 140×140 chứa hình 120×120 lệch (10, 18): canvas tràn ra ngoài khung để còn chỗ nhảy */
+.rive { position: absolute; left: calc(-10% / 1.2); top: calc(-18% / 1.2); width: calc(100% * 140 / 120); height: calc(100% * 140 / 120); pointer-events: none; opacity: 0; }
+.rive.on { opacity: 1; }
 .owl { overflow: visible; cursor: pointer; }
 .poked .body { animation: poke 0.8s var(--spring) !important; }
 .poked .eyes { animation: wink 0.8s ease-in-out !important; }

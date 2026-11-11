@@ -38,6 +38,7 @@ const score = ref(0)
 const combo = ref(0)
 const right = ref(0)
 const answered = ref(0)
+const seen = new Map<string, number>() // số lần mỗi câu đã hiện trong lượt (câu sai quay lại = lần 2)
 const wrongs = ref<Item[]>([])
 const startedAt = Date.now()
 let shownAt = Date.now()
@@ -50,11 +51,10 @@ const qref = ref<any>(null)
 const hurt = ref(0) // đổi giá trị để chạy lại hiệu ứng mất tim
 
 const comps: Record<Item['kind'], any> = { choice: QChoice, order: QOrder, hotspot: QHotspot, inbox: QInbox, call: QCall }
-const needsCheck = computed(() => ['choice', 'order', 'hotspot'].includes(item.value.kind))
+const needsCheck = computed(() => ['choice', 'order', 'hotspot'].includes(item.value?.kind ?? ''))
 const progress = computed(() => lessonMode ? right.value / total : Math.min(combo.value / 10, 1))
 const best = computed(() => state.value.best[mode] ?? 0)
 
-watch(item, it => { ready.value = false; shownAt = Date.now(); if (it.prompt) speak(it.prompt) }, { immediate: true })
 
 // Phản hồi trong game chỉ một câu; giải thích đầy đủ để dành cho phần xem lại.
 const firstSentence = (t?: string) => (t ?? '').match(/^.+?[.!?](?=\s|$)/)?.[0] ?? t ?? ''
@@ -73,7 +73,13 @@ const pick = (a: string[]) => a[Math.floor(Math.random() * a.length)]!
 function onAnswer(r: { correct: boolean; detail?: any; fb?: string; fatal?: boolean; loss?: number; note?: string }) {
   const it = item.value
   answered.value++
-  log({ mode, lesson, item: it.id, kind: it.kind, scam: it.scam, chapter: it.chapter, diff: it.diff, correct: r.correct, rtMs: Date.now() - shownAt, detail: r.detail, seed })
+  const attempt = (seen.get(it.id) ?? 0) + 1; seen.set(it.id, attempt)
+  // Mỗi quyết định: đúng/sai, thời gian, lần thử thứ mấy, số câu đã làm trong lượt, tim/chuỗi đúng lúc đó, có hỏi người thân không.
+  log({
+    mode, lesson, item: it.id, kind: it.kind, scam: it.scam, chapter: it.chapter, diff: it.diff, correct: r.correct, rtMs: Date.now() - shownAt,
+    attempt, trial: answered.value, hearts: hearts.value, combo: combo.value, advice: advice.value || undefined, timeout: !!r.detail?.timeout,
+    fatal: !!r.fatal, slow: !!state.value.profile?.slow, detail: r.detail, seed,
+  })
   const text = [r.note, firstSentence(r.fb || it.feedback)].filter(Boolean).join(' ')
   if (r.correct) {
     right.value++; combo.value++
@@ -108,9 +114,14 @@ function check() {
   onAnswer(qref.value.grade())
 }
 
+// Đếm lượt để câu sai quay lại (kể cả khi chỉ còn đúng câu đó) luôn được dựng lại từ đầu.
+const turn = ref(0)
+watch([item, turn], ([it]) => { if (!it) return; ready.value = false; shownAt = Date.now(); if (it.prompt) speak(it.prompt) }, { immediate: true }) // hàng đợi rỗng khi vừa xong câu cuối
 function proceed() {
+  if (!fb.value || over.value) return // chạm đúp nút Tiếp tục
+  turn.value++
   const it = queue.value.shift()!
-  const wasWrong = !fb.value!.correct
+  const wasWrong = !fb.value.correct
   fb.value = null
   const dead = mode === 'vi-tien' ? wallet.value <= 0 || trust.value <= 0 : hearts.value <= 0
   if (dead) return end('lose')
@@ -126,6 +137,8 @@ const phase = ref<'shatter' | 'streak' | 'result'>('result')
 let firstToday = false
 function end(r: 'win' | 'lose') {
   over.value = r
+  // Tóm tắt cả lượt chơi: dùng cho tỉ lệ hoàn thành, thời lượng, điểm.
+  log({ type: 'session', mode, lesson, outcome: r, durMs: Date.now() - startedAt, n: answered.value, right: right.value, score: score.value, hearts: hearts.value, helps: 2 - helpLeft.value, seed })
   owlLine.value = null
   if (mode === 'vi-tien' && !lostReason.value) lostReason.value = wallet.value <= 0 ? 'Ví tiền đã cạn.' : 'Uy tín về 0 vì nghi ngờ nhầm quá nhiều tình huống thật.'
   if (mode === 'bai' && r === 'win') state.value.done[lesson!] = (state.value.done[lesson!] ?? 0) + 1
@@ -158,11 +171,13 @@ const leave = () => router.push(mode === 'bai' ? '/' : '/thu-thach')
 
 // Gọi người thân: gửi tình huống (không kèm đáp án) qua link, rồi tự bấm lại lời khuyên nhận được.
 const helpLeft = ref(2)
+// Bỏ dở giữa chừng cũng là dữ liệu (tỉ lệ bỏ cuộc theo chương/độ khó).
+onBeforeUnmount(() => { if (!over.value && answered.value) log({ type: 'session', mode, lesson, outcome: 'quit', durMs: Date.now() - startedAt, n: answered.value, right: right.value, score: score.value, hearts: hearts.value, helps: 2 - helpLeft.value, seed }) })
 const helping = ref<0 | 1 | 2>(0) // 0 đóng, 1 gửi link, 2 chọn lời khuyên
 const advice = ref('')
 const copied = ref(false)
 let helped = false
-const canHelp = computed(() => helpLeft.value > 0 && !fb.value && !advice.value && ['hotspot', 'inbox', 'call'].includes(item.value.kind))
+const canHelp = computed(() => helpLeft.value > 0 && !fb.value && !advice.value && ['hotspot', 'inbox', 'call'].includes(item.value?.kind ?? ''))
 function helpLink() {
   const it = item.value, st = it.steps?.[0]
   const d = { k: it.kind === 'call' && st?.via !== 'msg' ? 'call' : 'msg', c: st?.channel ?? it.channel, s: st?.sender ?? it.sender ?? it.caller?.name, m: it.message ?? st?.say, x: it.ctx, f: it.facts }
@@ -241,7 +256,7 @@ function gotAdvice(a: string) {
 
       <main class="body">
         <Transition name="slide" mode="out-in">
-          <component :is="comps[item.kind]" :key="(item as any).key ?? item.id" ref="qref" :item="item" :locked="!!fb" :paused="helping > 0" @ready="ready = $event" @answer="onAnswer" />
+          <component :is="comps[item.kind]" v-if="item" :key="`${(item as any).key ?? item.id}-${turn}`" ref="qref" :item="item" :locked="!!fb" :paused="helping > 0" @ready="ready = $event" @answer="onAnswer" />
         </Transition>
         <p v-if="advice" class="advice pop"><Icon name="user" :size="18" /> Người thân bảo: <b>{{ advice }}</b>. Quyết định vẫn là của bạn.</p>
         <button v-if="canHelp" class="helpbtn" @click="helping = 1"><Icon name="phone" :size="20" /> Gọi người thân (còn {{ helpLeft }})</button>

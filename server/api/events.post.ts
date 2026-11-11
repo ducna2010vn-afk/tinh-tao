@@ -8,13 +8,22 @@ export default defineEventHandler(async event => {
   // Chỉ thu dữ liệu nghiên cứu của người từ 18 tuổi (tài liệu thiết kế, mục 13).
   if (body.age === '<13' || body.age === '13-17') throw createError({ statusCode: 403, statusMessage: 'Không thu dữ liệu của người dưới 18 tuổi' })
   const recv = new Date().toISOString()
+  const int = (v: unknown, max = 1e9) => Number.isFinite(v) ? Math.max(-max, Math.min(Math.round(v as number), max)) : undefined
+  const bool = (v: unknown) => typeof v === 'boolean' ? v : undefined
+  const ctx = body.ctx && typeof body.ctx === 'object' ? body.ctx : {}
+  const size = ['md', 'lg', 'xl'].includes(ctx.size) ? ctx.size : undefined
   const rows = body.events.filter((e: any) => e && typeof e === 'object').map((e: any) => {
     const detail = JSON.stringify(e.detail ?? null)
     return {
       recv, player: body.player, age: body.age, t: str(e.t, 30), type: str(e.type, 20), mode: str(e.mode, 20), lesson: str(e.lesson, 10), item: str(e.item, 40), kind: str(e.kind, 12),
-      scam: typeof e.scam === 'boolean' ? e.scam : undefined, chapter: Number.isInteger(e.chapter) ? e.chapter : undefined, diff: Number.isInteger(e.diff) ? e.diff : undefined,
-      correct: typeof e.correct === 'boolean' ? e.correct : undefined, rtMs: Number.isFinite(e.rtMs) ? Math.min(Math.round(e.rtMs), 3_600_000) : undefined,
-      seed: Number.isFinite(e.seed) ? e.seed : undefined, advice: str(e.advice, 30), detail: detail.length <= 1000 ? JSON.parse(detail) : undefined,
+      scam: bool(e.scam), chapter: Number.isInteger(e.chapter) ? e.chapter : undefined, diff: Number.isInteger(e.diff) ? e.diff : undefined,
+      correct: bool(e.correct), rtMs: int(e.rtMs, 3_600_000),
+      attempt: int(e.attempt, 99), trial: int(e.trial, 9999), hearts: int(e.hearts, 99), combo: int(e.combo, 9999),
+      timeout: bool(e.timeout), fatal: bool(e.fatal), slow: bool(e.slow),
+      outcome: ['win', 'lose', 'quit'].includes(e.outcome) ? e.outcome : undefined, durMs: int(e.durMs, 86_400_000), n: int(e.n, 9999), right: int(e.right, 9999), score: int(e.score), helps: int(e.helps, 9),
+      seed: Number.isFinite(e.seed) ? e.seed : undefined, advice: str(e.advice, 30),
+      size, speak: bool(ctx.speak), touch: bool(ctx.touch),
+      detail: detail.length <= 1000 ? JSON.parse(detail) : undefined,
     }
   })
   await appendEvents(rows)

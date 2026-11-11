@@ -1,10 +1,16 @@
-// Xuất toàn bộ nhật ký dạng CSV "dài" (mỗi quyết định một dòng) để phân tích bằng R hoặc Python.
-const COLS = ['recv', 'player', 'age', 't', 'type', 'mode', 'lesson', 'item', 'kind', 'scam', 'chapter', 'diff', 'correct', 'rtMs', 'seed', 'advice', 'detail']
-const cell = (v: unknown) => { const s = v == null ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s }
+import { DATASETS, toCsv } from '../../utils/datasets.js'
+import { writeSav } from '../../utils/sav.js'
+// Xuất dữ liệu: ?dang=quyet-dinh|nguoi-choi|cau-hoi|ma-tran &dinh-dang=csv|sav (sav = SPSS, mở thẳng bằng SPSS 27).
 export default defineEventHandler(async event => {
   await requireAdmin(event)
-  const rows = await readEvents()
+  const q = getQuery(event)
+  const name = String(q.dang ?? 'quyet-dinh'), fmt = q['dinh-dang'] === 'sav' ? 'sav' : 'csv'
+  const ds = (DATASETS as Record<string, any>)[name]
+  if (!ds) throw createError({ statusCode: 400, statusMessage: 'Bộ dữ liệu không có' })
+  const data = ds.build(await readEvents())
+  const file = `tinh-tao-${name}-${new Date().toISOString().slice(0, 10)}.${fmt}`
+  setHeader(event, 'Content-Disposition', `attachment; filename="${file}"`)
+  if (fmt === 'sav') { setHeader(event, 'Content-Type', 'application/x-spss-sav'); return writeSav(data.vars, data.rows, `Tinh Tao - ${ds.title}`) }
   setHeader(event, 'Content-Type', 'text/csv; charset=utf-8')
-  setHeader(event, 'Content-Disposition', `attachment; filename="tinh-tao-${new Date().toISOString().slice(0, 10)}.csv"`)
-  return '﻿' + [COLS.join(','), ...rows.map(r => COLS.map(c => cell(r[c])).join(','))].join('\n')
+  return toCsv(data)
 })

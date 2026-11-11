@@ -35,10 +35,16 @@ npm run check      # kiểm tra dữ liệu câu hỏi và khuôn sinh ngẫu nh
 - `/choi?che-do=on-tap`: ôn lại các câu từng sai (từ trang Thử thách).
 - `/giai-lao`: mini game Gác cổng tên miền, mở từ rương trên lộ trình.
 - `/hoi#...`: trang người thân mở từ link "Gọi người thân" trong bài.
-- `/admin`: thống kê (d′, c, theo tuổi/chương/dạng câu) và xuất CSV.
+- `/admin`: tổng quan, đường cong học, so sánh nhóm (H, F, d′, c), phân tích câu (độ khó p, độ phân biệt), người chơi; xuất 4 bộ dữ liệu dạng CSV hoặc SPSS `.sav` (mở thẳng bằng SPSS 27, đã có nhãn tiếng Việt, nhãn giá trị, thang đo).
 
 ## Dữ liệu
 
 Tiến độ lưu trong `localStorage`. Người chơi từ 18 tuổi đồng ý thì nhật ký quyết định được gửi lô về `POST /api/events`, lưu ở `.data/` (Nitro storage).
 
 Đặt mật khẩu admin: chép `.env.example` thành `.env`, điền `NUXT_ADMIN_PASSWORD` và `NUXT_SESSION_PASSWORD` (ít nhất 32 ký tự).
+
+## Kiểm thử
+
+- `node scripts/check-data.mjs`: kiểm bộ đề, khuôn, ải trùm, công thức d′, cấu trúc file `.sav`.
+- `scripts/bot.js`: bot tự chơi trong trình duyệt (chơi ngẫu nhiên hoặc đi tới màn thắng) để dò lỗi kẹt/lỗi giao diện.
+- `node scripts/make-owl-riv.mjs`: dựng lại `public/owl.riv` (nhân vật Rive) từ mã.

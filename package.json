@@ -11,6 +11,7 @@
     "check": "node scripts/check-data.mjs"
   },
   "dependencies": {
+    "@rive-app/canvas-lite": "^2.50.0",
     "nuxt": "^4.6.4",
     "vue": "^3.5.45",
     "vue-router": "^5.4.0"

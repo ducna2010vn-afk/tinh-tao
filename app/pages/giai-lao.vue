@@ -3,7 +3,8 @@ import { linkPool } from '~/utils/templates.js'
 import { rng } from '~/utils/course'
 // Mini game "Gác cổng tên miền": mỗi chiếc xe mang biển số là một đường link. Xe của chủ nhà thật thì mở cổng, xe giả thì chặn.
 const route = useRoute()
-const { state } = useStore()
+const { state, log } = useStore()
+let shownAt = Date.now()
 const { play } = useSound()
 const R = rng(Date.now() % 1e9)
 const TOTAL = 10
@@ -21,16 +22,20 @@ function judge(open: boolean) {
   if (last.value !== null) return
   const ok = open === !car.value.bad
   last.value = ok
+  // Mỗi xe là một quyết định thật/giả: dùng chung phân tích d′ với bài học (dạng câu "domain").
+  log({ mode: 'gac-cong', item: 'domain:' + car.value.text.slice(0, 30), kind: 'domain', scam: !!car.value.bad, correct: ok, rtMs: Date.now() - shownAt, trial: i.value + 1, hearts: hearts.value })
   if (ok) { right.value++; play('correct') } else { play('wrong'); if (open) hearts.value-- } // chặn nhầm xe thật không mất tim
   setTimeout(() => {
     last.value = null
     if (hearts.value <= 0 || i.value + 1 >= TOTAL) return finish()
     i.value++
+    shownAt = Date.now()
   }, 1500)
 }
 const stars = computed(() => { const p = right.value / TOTAL; return hearts.value <= 0 ? 0 : p >= 1 ? 3 : p >= 0.8 ? 2 : p >= 0.6 ? 1 : 0 })
 function finish() {
   done.value = true
+  log({ type: 'session', mode: 'gac-cong', lesson: route.query.nut as string | undefined, outcome: stars.value >= 2 ? 'win' : 'lose', n: i.value + 1, right: right.value, score: stars.value, hearts: hearts.value })
   const id = route.query.nut as string | undefined
   if (stars.value >= 2) { state.value.xp += 10; if (id) state.value.done[id] = 1; play('done') } else play('lose')
 }
