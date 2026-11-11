@@ -126,7 +126,7 @@ const initial = computed(() => (user.value?.name || '?').trim().charAt(0).toUppe
 .swap-enter-from { opacity: 0; transform: translateY(8px); } .swap-leave-to { opacity: 0; transform: translateY(-6px); }
 .field-enter-active, .field-leave-active { transition: opacity 200ms var(--e), transform 240ms var(--e); }
 .field-enter-from, .field-leave-to { opacity: 0; transform: translateY(-6px); }
-.link { align-self: center; border: 0; background: none; color: var(--brand); font: inherit; font-weight: 800; font-size: calc(14px * var(--k)); padding: 6px; cursor: pointer; }
+.link { align-self: center; border: 0; background: none; color: color-mix(in oklab, var(--brand) 55%, var(--heading)); font: inherit; font-weight: 800; font-size: calc(14px * var(--k)); padding: 6px; cursor: pointer; }
 .link:disabled { color: var(--faint); cursor: default; }
 .link.inline { padding: 0 4px; }
 .lead b { color: var(--heading); }

@@ -87,9 +87,9 @@ function choose(i: number) {
 .hot .plabel { background: var(--red-soft); color: var(--red-ink); animation: throb 0.7s ease-in-out infinite; }
 .hot b { color: var(--red-ink); }
 @keyframes throb { 50% { transform: scale(1.06); } }
-.note { margin: 10px 0 0; padding: 10px 12px; border-radius: 14px; background: var(--brand-soft); color: var(--brand); font-size: calc(15px * var(--k)); }
+.note { margin: 10px 0 0; padding: 10px 12px; border-radius: 14px; background: var(--brand-soft); color: color-mix(in oklab, var(--brand) 55%, var(--heading)); font-size: calc(15px * var(--k)); }
 .intro { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-weight: 800; color: var(--heading); font-size: var(--fs); }
-.face { flex: none; width: 52px; height: 52px; border-radius: 50%; overflow: hidden; background: color-mix(in oklab, var(--brand) 22%, var(--card)); }
+.face { flex: none; width: 52px; height: 52px; border-radius: 50%; overflow: hidden; background: color-mix(in oklab, var(--brand) 30%, #fff); }
 .face img { width: 100%; height: 100%; object-fit: cover; }
 .ask { margin: 14px 0 10px; font-size: calc(var(--fs) + 2px); }
 .opts { display: flex; flex-direction: column; gap: 10px; }

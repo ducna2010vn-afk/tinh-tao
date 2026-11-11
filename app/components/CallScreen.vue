@@ -29,6 +29,15 @@ const KEYS = [['micoff', 'tắt tiếng'], ['keypad', 'bàn phím'], ['audio', '
 
 <template>
   <div class="device" :class="{ video }">
+    <!-- Gọi video: hình người mờ, chập chờn, miệng mấp máy lệch nhịp với lời (dấu hiệu video giả mặt). -->
+    <svg v-if="video" class="feed" viewBox="0 0 200 260" aria-hidden="true">
+      <path d="M10 260c4-52 40-72 90-72s86 20 90 72z" fill="#3b4a6b" />
+      <rect x="84" y="150" width="32" height="44" rx="12" fill="#c98f6b" />
+      <ellipse cx="100" cy="112" rx="46" ry="56" fill="#d9a47c" />
+      <path d="M54 108c-4-46 22-66 48-66s50 18 46 64c-8-22-24-34-48-34s-40 14-46 36z" fill="#2a211c" />
+      <ellipse cx="82" cy="112" rx="5" ry="3.5" fill="#2a211c" /><ellipse cx="118" cy="112" rx="5" ry="3.5" fill="#2a211c" />
+      <ellipse class="mouth" cx="100" cy="142" rx="10" ry="3" fill="#8a4b3c" />
+    </svg>
     <div class="status">
       <span>{{ time }}</span>
       <span class="island"><i /></span>
@@ -80,6 +89,12 @@ const KEYS = [['micoff', 'tắt tiếng'], ['keypad', 'bàn phím'], ['audio', '
 .kb { width: 52px; height: 52px; border-radius: 50%; background: rgba(255, 255, 255, 0.13); display: grid; place-items: center; }
 .hang { width: 58px; height: 58px; border-radius: 50%; background: #ff3b30; display: grid; place-items: center; margin-top: 14px; }
 .home { position: absolute; bottom: 7px; left: 50%; width: 130px; height: 5px; border-radius: 3px; background: #fff; transform: translateX(-50%); }
+.feed { position: absolute; left: 50%; top: 12%; width: 92%; transform: translateX(-50%); filter: blur(5px) saturate(0.8); opacity: 0.85; animation: glitch 2.6s steps(1) infinite; }
+.video > :not(.feed):not(.home) { position: relative; }
+.mouth { transform-box: fill-box; transform-origin: center; animation: talk 0.53s ease-in-out infinite alternate; }
+@keyframes talk { to { transform: scaleY(2.4); } }
+@keyframes glitch { 0%, 100% { filter: blur(5px) saturate(0.8); } 38% { filter: blur(9px) saturate(0.5); transform: translateX(-47%); } 41% { filter: blur(5px); transform: translateX(-50%); } 77% { opacity: 0.55; } 80% { opacity: 0.85; } }
+@media (prefers-reduced-motion: reduce) { .feed, .mouth { animation: none; } }
 .video { background: linear-gradient(180deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.15) 35%, rgba(0, 0, 0, 0.8)), radial-gradient(55% 34% at 50% 34%, #8ea4ab, #26363b); }
 
 </style>
