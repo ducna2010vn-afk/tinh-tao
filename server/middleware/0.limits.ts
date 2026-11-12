@@ -1,4 +1,4 @@
-// Từ chối thân yêu cầu quá lớn trước khi đọc vào bộ nhớ (lớn nhất hợp lệ: tiến độ 300 KB).
+// Từ chối thân yêu cầu quá lớn trước khi đọc vào bộ nhớ (lớn nhất hợp lệ: lô 200 sự kiện của game).
 // Gửi kiểu chunked không có content-length thì không biết trước kích thước: từ chối luôn (game luôn gửi content-length).
 const MAX = 400 * 1024
 export default defineEventHandler(event => {

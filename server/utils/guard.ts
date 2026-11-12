@@ -4,25 +4,25 @@ import { Redis } from '@upstash/redis'
 const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL
 const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN
 const redis = url && token ? new Redis({ url, token }) : null
-const buckets = new Map<string, number[]>()
+const buckets = new Map<string, [number, number][]>() // [thời điểm, lượng]
 
 // Header x-forwarded-for do trình duyệt tự đặt được (giả IP để lách giới hạn), nên chỉ tin khi máy chủ thật sự đứng sau proxy
 // (Vercel, Nginx) và đã bật NUXT_TRUST_PROXY=1; chạy trực tiếp thì lấy địa chỉ kết nối.
 export const clientIp = (event: any) => getRequestIP(event, { xForwardedFor: !!useRuntimeConfig().trustProxy }) ?? 'local'
 
-// by: đếm theo ai (mặc định IP). Truyền email để chặn đoán mã từ nhiều IP.
-export async function rateLimit(event: any, name: string, max: number, windowMs: number, msg = 'Bạn thao tác nhanh quá, đợi một chút nhé', by = clientIp(event)) {
+// by: đếm theo ai (mặc định IP; 'all' = cả trang). cost: mỗi lần tính bao nhiêu (ví dụ số byte ghi vào kho).
+export async function rateLimit(event: any, name: string, max: number, windowMs: number, msg = 'Bạn thao tác nhanh quá, đợi một chút nhé', by = clientIp(event), cost = 1) {
   const key = `${name}|${by}`, now = Date.now()
   if (redis) {
     // Khung cố định: đầu khung mới có thể dồn tới 2×max trong thời gian ngắn, chấp nhận được cho mục đích chống lạm dụng.
     const k = `rl:${key}:${Math.floor(now / windowMs)}`
-    const n = await redis.incr(k)
-    if (n === 1) await redis.pexpire(k, windowMs)
+    const n = await redis.incrby(k, cost)
+    if (n === cost) await redis.pexpire(k, windowMs)
     if (n > max) throw createError({ statusCode: 429, message: msg })
     return
   }
-  const list = (buckets.get(key) ?? []).filter(t => now - t < windowMs)
-  if (list.length >= max) throw createError({ statusCode: 429, message: msg })
-  list.push(now); buckets.set(key, list)
-  if (buckets.size > 20_000) for (const [k, v] of buckets) if (!v.length || now - v.at(-1)! > 864e5) buckets.delete(k) // dọn bớt để không phình RAM
+  const list = (buckets.get(key) ?? []).filter(([t]) => now - t < windowMs)
+  if (list.reduce((a, [, c]) => a + c, 0) + cost > max) throw createError({ statusCode: 429, message: msg })
+  list.push([now, cost]); buckets.set(key, list)
+  if (buckets.size > 20_000) for (const [k, v] of buckets) if (!v.length || now - v.at(-1)![0] > 864e5) buckets.delete(k) // dọn bớt để không phình RAM
 }

@@ -2,7 +2,7 @@
 const AGES = ['<13', '13-17', '18-59', '60+']
 const str = (v: unknown, max: number) => typeof v === 'string' ? v.slice(0, max) : undefined
 export default defineEventHandler(async event => {
-  await rateLimit(event, 'events', 300, 60_000) // mức theo IP: cả lớp chung một Wi-Fi vẫn gửi được; bị chặn thì game giữ lại gửi sau
+  await rateLimit(event, 'events', 120, 60_000) // mức theo IP: cả lớp chung một Wi-Fi vẫn gửi được; bị chặn thì game giữ lại gửi sau
   const body = await readBody(event)
   if (!body || typeof body.player !== 'string' || !/^p_[a-z0-9]{4,12}$/.test(body.player) || !AGES.includes(body.age) || !Array.isArray(body.events) || body.events.length > 200)
     throw createError({ statusCode: 400, message: 'Dữ liệu không hợp lệ' })
@@ -27,6 +27,11 @@ export default defineEventHandler(async event => {
       detail: detail.length <= 1000 ? JSON.parse(detail) : undefined,
     }
   })
+  // Nhật ký không có hạn xóa: chặn một lô quá to và giới hạn tổng số byte ghi mỗi ngày của cả trang,
+  // để không ai làm đầy kho Redis (đầy kho thì đăng nhập, lưu tiến độ cũng hỏng theo).
+  const bytes = JSON.stringify(rows).length
+  if (bytes > 200_000) throw createError({ statusCode: 413, message: 'Lô nhật ký quá lớn' })
+  await rateLimit(event, 'events-bytes', 30_000_000, 864e5, 'Hôm nay máy chủ đã nhận đủ nhật ký, mai gửi tiếp', 'all', bytes)
   await appendEvents(rows)
   return { ok: true, n: rows.length }
 })
