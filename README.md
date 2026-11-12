@@ -2,6 +2,8 @@
 
 Trò chơi luyện nhận diện lừa đảo trực tuyến cho mọi lứa tuổi, giao diện theo kiểu app Duolingo. Đề tài KHKT 2026, THPT chuyên Ngoại ngữ.
 
+Trang thật: https://cybersafe.ai4education.tech (Vercel). DNS ở Hostinger (domain `ai4education.tech` được chia sẻ từ tài khoản khác, nên API DNS của Hostinger không sửa được, phải sửa trong hPanel). Thư gửi từ `no-reply@cybersafe.ai4education.tech` qua Resend.
+
 ## Chạy trên máy
 
 ```bash
