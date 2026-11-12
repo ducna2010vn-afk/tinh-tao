@@ -39,7 +39,7 @@ async function send(text = input.value) {
     const res = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: msgs.value.filter(m => !m.err).slice(-12) }) })
     if (!res.ok || !res.body) {
       const j = await res.json().catch(() => null)
-      throw new Error(j?.statusMessage || j?.message || 'Ớt chưa trả lời được, thử lại nhé')
+      throw new Error(j?.message || 'Ớt chưa trả lời được, thử lại nhé')
     }
     msgs.value.push(reply)
     const reader = res.body.getReader(), dec = new TextDecoder()

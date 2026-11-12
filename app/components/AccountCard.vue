@@ -14,7 +14,7 @@ const vFocus = { mounted: (el: HTMLElement) => el.focus() }
 let timer: ReturnType<typeof setInterval> | undefined
 onBeforeUnmount(() => clearInterval(timer))
 
-const msg = (e: any) => e?.data?.statusMessage || e?.statusMessage || 'Không kết nối được, thử lại nhé'
+const msg = (e: any) => e?.data?.message || 'Không kết nối được, thử lại nhé'
 async function run(fn: () => Promise<void>) {
   error.value = ''; busy.value = true
   try { await fn() } catch (e: any) { error.value = msg(e) } finally { busy.value = false }

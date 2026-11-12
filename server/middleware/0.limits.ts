@@ -5,5 +5,5 @@ export default defineEventHandler(event => {
   if (!['POST', 'PUT', 'PATCH'].includes(event.method)) return
   const len = Number(getRequestHeader(event, 'content-length') ?? 0)
   const chunked = /chunked/i.test(getRequestHeader(event, 'transfer-encoding') ?? '')
-  if (chunked || len > MAX) throw createError({ statusCode: 413, statusMessage: 'Dữ liệu gửi lên quá lớn' })
+  if (chunked || len > MAX) throw createError({ statusCode: 413, message: 'Dữ liệu gửi lên quá lớn' })
 })

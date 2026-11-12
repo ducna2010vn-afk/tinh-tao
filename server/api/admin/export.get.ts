@@ -6,7 +6,7 @@ export default defineEventHandler(async event => {
   const q = getQuery(event)
   const name = String(q.dang ?? 'quyet-dinh'), fmt = q['dinh-dang'] === 'sav' ? 'sav' : 'csv'
   const ds = (DATASETS as Record<string, any>)[name]
-  if (!ds) throw createError({ statusCode: 400, statusMessage: 'Bộ dữ liệu không có' })
+  if (!ds) throw createError({ statusCode: 400, message: 'Bộ dữ liệu không có' })
   const data = ds.build(await readEvents())
   const file = `tinh-tao-${name}-${new Date().toISOString().slice(0, 10)}.${fmt}`
   setHeader(event, 'Content-Disposition', `attachment; filename="${file}"`)

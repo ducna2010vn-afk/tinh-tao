@@ -15,18 +15,19 @@ const MINUTE = 60_000, DAY = 24 * 60 * MINUTE
 
 export default defineEventHandler(async event => {
   const { geminiApiKey, geminiModel } = useRuntimeConfig()
-  if (!geminiApiKey) throw createError({ statusCode: 503, statusMessage: 'Chatbot chưa được cấu hình' })
+  if (!geminiApiKey) throw createError({ statusCode: 503, message: 'Chatbot chưa được cấu hình' })
 
-  // Giới hạn mỗi máy: 8 câu/phút, 150 câu/ngày (khóa API miễn phí có hạn mức).
-  await rateLimit(event, 'chat-min', 8, MINUTE, 'Bạn hỏi nhanh quá, đợi một chút nhé')
-  await rateLimit(event, 'chat-day', 150, DAY, 'Hôm nay bạn đã hỏi nhiều rồi, mai hỏi tiếp nhé')
+  // Mỗi IP (cả lớp có thể chung một Wi-Fi): 40 câu/phút, 300 câu/ngày. Cả trang: 1.000 câu/ngày để không vượt hạn mức khóa API miễn phí.
+  await rateLimit(event, 'chat-min', 40, MINUTE, 'Bạn hỏi nhanh quá, đợi một chút nhé')
+  await rateLimit(event, 'chat-day', 300, DAY, 'Hôm nay bạn đã hỏi nhiều rồi, mai hỏi tiếp nhé')
+  await rateLimit(event, 'chat-all', 1000, DAY, 'Hôm nay Ớt đã trả lời quá nhiều, mai hỏi tiếp nhé', 'all')
 
   const body = await readBody(event).catch(() => null)
   const msgs = Array.isArray(body?.messages) ? body.messages.slice(-12) : []
   const contents = msgs
     .filter((m: any) => (m?.role === 'user' || m?.role === 'model') && typeof m.text === 'string' && m.text.trim())
     .map((m: any) => ({ role: m.role, parts: [{ text: m.text.slice(0, 1500) }] }))
-  if (!contents.length || contents.at(-1).role !== 'user') throw createError({ statusCode: 400, statusMessage: 'Thiếu câu hỏi' })
+  if (!contents.length || contents.at(-1).role !== 'user') throw createError({ statusCode: 400, message: 'Thiếu câu hỏi' })
 
   const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(geminiModel)}:streamGenerateContent?alt=sse`, {
     method: 'POST',
@@ -36,25 +37,30 @@ export default defineEventHandler(async event => {
   }).catch(() => null)
   if (!res || !res.ok || !res.body) {
     const code = res?.status === 429 ? 429 : 502
-    throw createError({ statusCode: code, statusMessage: code === 429 ? 'Ớt đang bận trả lời nhiều người, thử lại sau ít phút nhé' : 'Ớt chưa kết nối được, thử lại sau nhé' })
+    throw createError({ statusCode: code, message: code === 429 ? 'Ớt đang bận trả lời nhiều người, thử lại sau ít phút nhé' : 'Ớt chưa kết nối được, thử lại sau nhé' })
   }
 
   // Đọc luồng SSE của Gemini ("data: {json}"), chỉ chuyển phần chữ về trình duyệt.
   const reader = res.body.getReader(), dec = new TextDecoder(), enc = new TextEncoder()
   let buf = ''
   const stream = new ReadableStream<Uint8Array>({
+    // pull() phải gửi được chữ hoặc đóng luồng mới được trả về: trả về tay không thì trình duyệt không xin đọc tiếp, luồng treo.
     async pull(ctrl) {
-      const { done, value } = await reader.read()
-      if (done) { ctrl.close(); return }
-      buf += dec.decode(value, { stream: true })
-      const lines = buf.split('\n'); buf = lines.pop() ?? ''
-      for (const line of lines) {
-        if (!line.startsWith('data:')) continue
-        try {
-          const j = JSON.parse(line.slice(5))
-          const text = (j.candidates?.[0]?.content?.parts ?? []).map((p: any) => (p.thought ? '' : p.text ?? '')).join('')
-          if (text) ctrl.enqueue(enc.encode(text))
-        } catch { /* dòng chưa trọn vẹn: bỏ qua */ }
+      for (;;) {
+        const { done, value } = await reader.read()
+        if (done) { ctrl.close(); return }
+        buf += dec.decode(value, { stream: true })
+        const lines = buf.split('\n'); buf = lines.pop() ?? ''
+        let sent = false
+        for (const line of lines) {
+          if (!line.startsWith('data:')) continue
+          try {
+            const j = JSON.parse(line.slice(5))
+            const text = (j.candidates?.[0]?.content?.parts ?? []).map((p: any) => (p.thought ? '' : p.text ?? '')).join('')
+            if (text) { ctrl.enqueue(enc.encode(text)); sent = true }
+          } catch { /* dòng chưa trọn vẹn: bỏ qua */ }
+        }
+        if (sent) return
       }
     },
     cancel() { reader.cancel() },

@@ -18,11 +18,11 @@ export async function rateLimit(event: any, name: string, max: number, windowMs:
     const k = `rl:${key}:${Math.floor(now / windowMs)}`
     const n = await redis.incr(k)
     if (n === 1) await redis.pexpire(k, windowMs)
-    if (n > max) throw createError({ statusCode: 429, statusMessage: msg })
+    if (n > max) throw createError({ statusCode: 429, message: msg })
     return
   }
   const list = (buckets.get(key) ?? []).filter(t => now - t < windowMs)
-  if (list.length >= max) throw createError({ statusCode: 429, statusMessage: msg })
+  if (list.length >= max) throw createError({ statusCode: 429, message: msg })
   list.push(now); buckets.set(key, list)
   if (buckets.size > 20_000) for (const [k, v] of buckets) if (!v.length || now - v.at(-1)! > 864e5) buckets.delete(k) // dọn bớt để không phình RAM
 }

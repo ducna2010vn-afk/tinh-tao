@@ -8,12 +8,12 @@ const busy = ref(false)
 const loadedAt = ref('')
 async function load() {
   try { stats.value = await $fetch('/api/admin/stats'); loadedAt.value = new Date().toLocaleTimeString('vi-VN') }
-  catch (e: any) { stats.value = null; if (e?.statusCode !== 401) error.value = e?.statusMessage ?? 'Không tải được dữ liệu' }
+  catch (e: any) { stats.value = null; if (e?.statusCode !== 401) error.value = e?.data?.message ?? 'Không tải được dữ liệu' }
 }
 async function login() {
   busy.value = true; error.value = ''
   try { await $fetch('/api/admin/login', { method: 'POST', body: { password: password.value } }); password.value = ''; await load() }
-  catch (e: any) { error.value = e?.statusMessage ?? 'Đăng nhập thất bại' } finally { busy.value = false }
+  catch (e: any) { error.value = e?.data?.message ?? 'Đăng nhập thất bại' } finally { busy.value = false }
 }
 async function logout() { await $fetch('/api/admin/logout', { method: 'POST' }); stats.value = null }
 onMounted(load)

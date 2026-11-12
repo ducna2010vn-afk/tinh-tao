@@ -25,6 +25,6 @@ export const publicUser = (u: User) => ({ uid: u.uid, email: u.email, name: u.na
 export async function requireUser(event: any): Promise<User> {
   const s = await userSession(event)
   const u = s.data.uid ? await getUser(s.data.uid) : null
-  if (!u) throw createError({ statusCode: 401, statusMessage: 'Chưa đăng nhập' })
+  if (!u) throw createError({ statusCode: 401, message: 'Chưa đăng nhập' })
   return u
 }

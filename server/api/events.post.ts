@@ -2,12 +2,12 @@
 const AGES = ['<13', '13-17', '18-59', '60+']
 const str = (v: unknown, max: number) => typeof v === 'string' ? v.slice(0, max) : undefined
 export default defineEventHandler(async event => {
-  await rateLimit(event, 'events', 60, 60_000) // game gửi theo lô; 60 lô/phút đã dư
+  await rateLimit(event, 'events', 300, 60_000) // mức theo IP: cả lớp chung một Wi-Fi vẫn gửi được; bị chặn thì game giữ lại gửi sau
   const body = await readBody(event)
   if (!body || typeof body.player !== 'string' || !/^p_[a-z0-9]{4,12}$/.test(body.player) || !AGES.includes(body.age) || !Array.isArray(body.events) || body.events.length > 200)
-    throw createError({ statusCode: 400, statusMessage: 'Dữ liệu không hợp lệ' })
+    throw createError({ statusCode: 400, message: 'Dữ liệu không hợp lệ' })
   // Chỉ thu dữ liệu nghiên cứu của người từ 18 tuổi (tài liệu thiết kế, mục 13).
-  if (body.age === '<13' || body.age === '13-17') throw createError({ statusCode: 403, statusMessage: 'Không thu dữ liệu của người dưới 18 tuổi' })
+  if (body.age === '<13' || body.age === '13-17') throw createError({ statusCode: 403, message: 'Không thu dữ liệu của người dưới 18 tuổi' })
   const recv = new Date().toISOString()
   const int = (v: unknown, max = 1e9) => Number.isFinite(v) ? Math.max(-max, Math.min(Math.round(v as number), max)) : undefined
   const bool = (v: unknown) => typeof v === 'boolean' ? v : undefined

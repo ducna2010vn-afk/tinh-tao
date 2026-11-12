@@ -2,12 +2,12 @@
 import { emailUid, takeTicket } from '../../utils/otp'
 import { getUser, hashPassword, publicUser, saveUser, userSession } from '../../utils/users'
 export default defineEventHandler(async event => {
-  await rateLimit(event, 'otp-complete', 20, 10 * 60_000)
+  await rateLimit(event, 'otp-complete', 100, 10 * 60_000)
   const body = await readBody(event).catch(() => null)
   const pw = String(body?.password ?? '')
-  if (pw.length < 8 || pw.length > 128) throw createError({ statusCode: 400, statusMessage: 'Mật khẩu cần ít nhất 8 ký tự' })
+  if (pw.length < 8 || pw.length > 128) throw createError({ statusCode: 400, message: 'Mật khẩu cần ít nhất 8 ký tự' })
   const email = await takeTicket(body?.ticket)
-  if (!email) throw createError({ statusCode: 410, statusMessage: 'Phiên xác minh đã hết hạn' })
+  if (!email) throw createError({ statusCode: 410, message: 'Phiên xác minh đã hết hạn' })
   const uid = emailUid(email), old = await getUser(uid)
   const name = String(body?.name ?? '').trim().slice(0, 40) || old?.name || email.split('@')[0]!
   const user = old ? { ...old, pass: await hashPassword(pw) } : { uid, email, name, pass: await hashPassword(pw), created: Date.now() }
