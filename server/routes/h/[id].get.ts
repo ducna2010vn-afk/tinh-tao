@@ -2,6 +2,7 @@
 import { getHelp } from '../../utils/help'
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!))
 export default defineEventHandler(async event => {
+  localLimit(event, 'help-read', 60, 60_000)
   const id = getRouterParam(event, 'id') ?? ''
   const h = await getHelp(id)
   const origin = getRequestURL(event).origin
