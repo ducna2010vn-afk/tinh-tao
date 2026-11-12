@@ -31,6 +31,7 @@ export default defineEventHandler(async event => {
   const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(geminiModel)}:streamGenerateContent?alt=sse`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-goog-api-key': geminiApiKey },
+    signal: AbortSignal.timeout(25_000), // Google chậm hoặc treo thì báo lỗi thay vì để người dùng chờ mãi
     body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM }] }, contents, generationConfig: { temperature: 0.6, maxOutputTokens: 600 } }),
   }).catch(() => null)
   if (!res || !res.ok || !res.body) {

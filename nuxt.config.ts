@@ -35,7 +35,7 @@ export default defineNuxtConfig({
   // NUXT_GEMINI_API_KEY (chỉ máy chủ, không lộ ra trình duyệt); NUXT_RESEND_KEY + NUXT_MAIL_FROM để gửi mã xác minh qua email.
   // Máy chủ đặt ở Singapore, gần người dùng Việt Nam nhất.
   nitro: { vercel: { regions: ['sin1'] } },
-  runtimeConfig: { adminPassword: '', sessionPassword: '', geminiApiKey: '', geminiModel: 'gemini-flash-latest', trustProxy: '', resendKey: '', mailFrom: 'Tỉnh Táo <ma@example.com>' },
+  runtimeConfig: { adminPassword: '', sessionPassword: '', geminiApiKey: '', geminiModel: 'gemini-3.5-flash-lite', trustProxy: '', resendKey: '', mailFrom: 'Tỉnh Táo <ma@example.com>' },
   app: {
     head: {
       htmlAttrs: { lang: 'vi' },
