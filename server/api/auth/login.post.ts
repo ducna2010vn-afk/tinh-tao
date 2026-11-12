@@ -1,22 +1,16 @@
-// Đăng nhập bằng email + mật khẩu. Sai 5 lần thì khóa theo IP + email trong 5 phút.
+// Đăng nhập bằng email + mật khẩu. Mỗi IP: 30 lần/10 phút; mỗi cặp IP + email: 5 lần/5 phút.
 import { emailUid, normalizeEmail } from '../../utils/otp'
 import { getUser, publicUser, userSession, verifyPassword } from '../../utils/users'
-const fails = new Map<string, { n: number; until: number }>()
 export default defineEventHandler(async event => {
-  rateLimit(event, 'login', 30, 10 * 60_000) // thêm chặn theo IP, ngoài khóa theo email
+  await rateLimit(event, 'login', 30, 10 * 60_000)
   const { ident, password } = await readBody(event).catch(() => null) ?? {}
   const email = normalizeEmail(ident) ?? ''
-  const key = `${clientIp(event)}|${email}`, f = fails.get(key)
-  if (f && f.n >= 5 && Date.now() < f.until) throw createError({ statusCode: 429, statusMessage: 'Sai quá nhiều lần, thử lại sau 5 phút' })
+  // Khóa theo IP + email (không chỉ email) để người khác không khóa được tài khoản của bạn bằng cách cố tình nhập sai.
+  await rateLimit(event, 'login|' + email, 5, 5 * 60_000, 'Sai quá nhiều lần, thử lại sau 5 phút')
   const pw = String(password ?? '')
   // sai định dạng thì từ chối ngay, không tốn công băm scrypt
   const user = email && pw.length <= 128 ? await getUser(emailUid(email)) : null
-  if (!user || !(await verifyPassword(pw, user.pass ?? ''))) {
-    fails.set(key, { n: (f && Date.now() < f.until ? f.n : 0) + 1, until: Date.now() + 5 * 60_000 })
-    if (fails.size > 20_000) fails.clear()
-    throw createError({ statusCode: 401, statusMessage: 'Sai email hoặc mật khẩu' })
-  }
-  fails.delete(key)
+  if (!user || !(await verifyPassword(pw, user.pass ?? ''))) throw createError({ statusCode: 401, statusMessage: 'Sai email hoặc mật khẩu' })
   await (await userSession(event)).update({ uid: user.uid })
   return { user: publicUser(user) }
 })

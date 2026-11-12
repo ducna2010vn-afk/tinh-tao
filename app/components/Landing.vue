@@ -70,7 +70,10 @@ onMounted(() => (small.value = matchMedia('(max-width: 760px)').matches))
     <header class="top" :class="{ cta: ctaGone }">
       <div class="wrap">
         <span class="logo"><img src="/vet.svg" alt="" width="34" height="34">tỉnh táo</span>
-        <button class="btn small" :tabindex="ctaGone ? 0 : -1" @click="emit('start')">Bắt đầu ngay</button>
+        <nav class="menu">
+          <button class="btn small" :tabindex="ctaGone ? 0 : -1" @click="emit('start')">Bắt đầu ngay</button>
+          <NuxtLink to="/gioi-thieu" class="about">Giới thiệu</NuxtLink>
+        </nav>
       </div>
     </header>
 
@@ -189,6 +192,9 @@ onMounted(() => (small.value = matchMedia('(max-width: 760px)').matches))
 .top.cta { box-shadow: 0 2px 0 var(--border); }
 .top .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; }
 .logo { display: flex; align-items: center; gap: 8px; font-size: 28px; font-weight: 900; color: var(--brand); letter-spacing: -0.5px; }
+.menu { display: flex; align-items: center; gap: 16px; }
+.about { font-weight: 800; color: var(--muted); text-decoration: none; padding: 10px 4px; transition: color 120ms; }
+.about:hover { color: var(--brand); }
 .btn.small { width: auto; min-height: 42px; font-size: 13px; padding: 0 18px; opacity: 0; transform: translateY(-6px); pointer-events: none; transition: opacity 200ms, transform 260ms var(--ease); }
 .top.cta .btn.small { opacity: 1; transform: none; pointer-events: auto; }
 

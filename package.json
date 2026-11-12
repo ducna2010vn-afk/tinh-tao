@@ -8,7 +8,8 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
-    "check": "node scripts/check-data.mjs"
+    "check": "node scripts/check-data.mjs",
+    "test": "node --test 'test/*.test.ts'"
   },
   "dependencies": {
     "@rive-app/canvas-lite": "^2.50.0",

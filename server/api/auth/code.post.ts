@@ -2,7 +2,7 @@
 import { emailUid, issueCode, normalizeEmail, sendCode } from '../../utils/otp'
 import { getUser } from '../../utils/users'
 export default defineEventHandler(async event => {
-  rateLimit(event, 'otp-send', 20, 3600_000, 'Bạn gửi nhiều quá, thử lại sau ít phút')
+  await rateLimit(event, 'otp-send', 20, 3600_000, 'Bạn gửi nhiều quá, thử lại sau ít phút')
   const email = normalizeEmail((await readBody(event).catch(() => null))?.ident)
   if (!email) throw createError({ statusCode: 400, statusMessage: 'Email chưa đúng' })
   const r = await issueCode(email)

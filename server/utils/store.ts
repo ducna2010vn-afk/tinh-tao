@@ -6,7 +6,10 @@ export async function appendEvents(rows: object[]) {
 export async function readEvents(): Promise<any[]> {
   const st = useStorage('data')
   const keys = (await st.getKeys('events')).sort()
-  return (await Promise.all(keys.map(k => st.getItem<any[]>(k)))).flatMap(v => Array.isArray(v) ? v : [])
+  // Đọc 1.000 khóa mỗi lệnh (Redis MGET); đọc từng khóa thì mỗi lần mở trang admin tốn cả trăm nghìn lệnh Upstash.
+  const vals: unknown[] = []
+  for (let i = 0; i < keys.length; i += 1000) vals.push(...(await st.getItems(keys.slice(i, i + 1000))).map(r => r.value))
+  return vals.flatMap(v => Array.isArray(v) ? v : [])
     // dữ liệu cũ: câu soi màn hình chưa ghi scam, mà dạng này luôn là tin lừa
     .map(r => (r.kind === 'hotspot' && r.scam == null ? { ...r, scam: true } : r))
 }

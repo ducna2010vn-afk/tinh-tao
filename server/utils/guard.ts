@@ -1,13 +1,26 @@
-// Chặn lạm dụng: IP người gọi và giới hạn số lần gọi theo khung thời gian (trong bộ nhớ, mỗi tiến trình).
-// shortcut: bộ đếm nằm trong RAM của một tiến trình; chạy nhiều máy/serverless thì chuyển sang Redis/KV dùng chung.
+// Chặn lạm dụng: IP người gọi và giới hạn số lần gọi theo khung thời gian.
+// Trên Vercel (có Upstash Redis) bộ đếm nằm ở Redis để mọi instance đếm chung; chạy trên máy thì đếm trong RAM.
+import { Redis } from '@upstash/redis'
+const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL
+const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN
+const redis = url && token ? new Redis({ url, token }) : null
 const buckets = new Map<string, number[]>()
 
 // Header x-forwarded-for do trình duyệt tự đặt được (giả IP để lách giới hạn), nên chỉ tin khi máy chủ thật sự đứng sau proxy
 // (Vercel, Nginx) và đã bật NUXT_TRUST_PROXY=1; chạy trực tiếp thì lấy địa chỉ kết nối.
 export const clientIp = (event: any) => getRequestIP(event, { xForwardedFor: !!useRuntimeConfig().trustProxy }) ?? 'local'
 
-export function rateLimit(event: any, name: string, max: number, windowMs: number, msg = 'Bạn thao tác nhanh quá, đợi một chút nhé') {
-  const key = `${name}|${clientIp(event)}`, now = Date.now()
+// by: đếm theo ai (mặc định IP). Truyền email để chặn đoán mã từ nhiều IP.
+export async function rateLimit(event: any, name: string, max: number, windowMs: number, msg = 'Bạn thao tác nhanh quá, đợi một chút nhé', by = clientIp(event)) {
+  const key = `${name}|${by}`, now = Date.now()
+  if (redis) {
+    // Khung cố định: đầu khung mới có thể dồn tới 2×max trong thời gian ngắn, chấp nhận được cho mục đích chống lạm dụng.
+    const k = `rl:${key}:${Math.floor(now / windowMs)}`
+    const n = await redis.incr(k)
+    if (n === 1) await redis.pexpire(k, windowMs)
+    if (n > max) throw createError({ statusCode: 429, statusMessage: msg })
+    return
+  }
   const list = (buckets.get(key) ?? []).filter(t => now - t < windowMs)
   if (list.length >= max) throw createError({ statusCode: 429, statusMessage: msg })
   list.push(now); buckets.set(key, list)

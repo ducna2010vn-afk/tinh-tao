@@ -18,8 +18,8 @@ export default defineEventHandler(async event => {
   if (!geminiApiKey) throw createError({ statusCode: 503, statusMessage: 'Chatbot chưa được cấu hình' })
 
   // Giới hạn mỗi máy: 8 câu/phút, 150 câu/ngày (khóa API miễn phí có hạn mức).
-  rateLimit(event, 'chat-min', 8, MINUTE, 'Bạn hỏi nhanh quá, đợi một chút nhé')
-  rateLimit(event, 'chat-day', 150, DAY, 'Hôm nay bạn đã hỏi nhiều rồi, mai hỏi tiếp nhé')
+  await rateLimit(event, 'chat-min', 8, MINUTE, 'Bạn hỏi nhanh quá, đợi một chút nhé')
+  await rateLimit(event, 'chat-day', 150, DAY, 'Hôm nay bạn đã hỏi nhiều rồi, mai hỏi tiếp nhé')
 
   const body = await readBody(event).catch(() => null)
   const msgs = Array.isArray(body?.messages) ? body.messages.slice(-12) : []

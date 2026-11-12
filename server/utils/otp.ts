@@ -1,4 +1,4 @@
-// Mã xác minh 6 số gửi qua email: chỉ lưu băm có salt, sống 10 phút, sai 5 lần thì hủy.
+// Mã xác minh 6 số gửi qua email: chỉ lưu băm có salt, sống 10 phút, sai 5 lần thì hủy. Redis tự xóa bản ghi sau 1 giờ (TTL).
 // Nhập đúng thì nhận vé dùng một lần (15 phút) để tạo tài khoản hoặc đặt lại mật khẩu.
 import { createHash, randomBytes, randomInt, timingSafeEqual } from 'node:crypto'
 const TTL = 10 * 60_000, RESEND = 60_000, MAX_TRIES = 5, PER_HOUR = 5, TICKET_TTL = 15 * 60_000
@@ -20,7 +20,7 @@ export async function issueCode(email: string): Promise<{ wait: number } | { cod
   if (now - last < RESEND) return { wait: Math.ceil((RESEND - (now - last)) / 1000) }
   if (sends.length >= PER_HOUR) return { wait: Math.ceil((sends[0]! + 3600_000 - now) / 1000) }
   const code = String(randomInt(0, 1_000_000)).padStart(6, '0'), salt = randomBytes(8).toString('hex')
-  await s.setItem<Rec>(key(email), { salt, hash: sha(salt + code).toString('hex'), exp: now + TTL, tries: 0, sends: [...sends, now] })
+  await s.setItem<Rec>(key(email), { salt, hash: sha(salt + code).toString('hex'), exp: now + TTL, tries: 0, sends: [...sends, now] }, { ttl: 3600 })
   return { code }
 }
 
@@ -29,12 +29,12 @@ export async function checkCode(email: string, code: string): Promise<{ ticket: 
   if (!r || r.exp < Date.now() || r.tries >= MAX_TRIES) return { left: 0 }
   if (!/^\d{6}$/.test(code) || !timingSafeEqual(sha(r.salt + code), Buffer.from(r.hash, 'hex'))) {
     r.tries++
-    await s.setItem(key(email), r) // giữ lại để vẫn tính giới hạn gửi theo giờ
+    await s.setItem(key(email), r, { ttl: 3600 }) // giữ lại để vẫn tính giới hạn gửi theo giờ
     return { left: MAX_TRIES - r.tries }
   }
-  await s.setItem(key(email), { ...r, exp: 0 })
+  await s.setItem(key(email), { ...r, exp: 0 }, { ttl: 3600 })
   const ticket = randomBytes(18).toString('base64url')
-  await s.setItem('ticket:' + ticket, { email, exp: Date.now() + TICKET_TTL })
+  await s.setItem('ticket:' + ticket, { email, exp: Date.now() + TICKET_TTL }, { ttl: TICKET_TTL / 1000 })
   return { ticket }
 }
 

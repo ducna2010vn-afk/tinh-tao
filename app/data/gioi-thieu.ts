@@ -1,0 +1,171 @@
+// Nội dung trang Giới thiệu, rút từ noi-dung-landing.md (bản nháp 12/11/2026). Số liệu dự án là sơ bộ trên 4.084 bản án.
+export const STEPS = ['Tiếp cận', 'Tạo lòng tin', 'Dựng cớ', 'Gây áp lực', 'Yêu cầu hành động', 'Chiếm đoạt']
+
+type Group = { tab: string; title: string; note: string; who: string; script: string[]; variants: [string, string][]; signs: string[]; stop: string }
+export const GROUPS: Group[] = [
+  {
+    tab: 'Giả danh', title: '"Tôi là công an"', who: 'ông bà',
+    note: 'Giả công an, viện kiểm sát, tòa án, ngân hàng, nhà mạng, nhà trường. Giả danh cơ quan nhà nước chiếm 6% bản án.',
+    script: [
+      'Ông Bình nhận cuộc gọi: "Tôi là cán bộ công an, gọi về hồ sơ của ông."',
+      'Người gọi đọc đúng họ tên, ngày sinh, địa chỉ, rồi gửi qua Zalo ảnh "lệnh bắt" có dấu đỏ.',
+      '"Tài khoản của ông dính vào một đường dây rửa tiền."',
+      '"Phải xác minh ngay hôm nay, không thì bị tạm giam. Không được kể với ai, kể cả con cái."',
+      '"Chuyển tiền sang tài khoản tạm giữ để kiểm tra", hoặc "bấm link, cài ứng dụng này để khai báo".',
+      'Tiền vào một tài khoản thuê. Số điện thoại kia tắt máy.',
+    ],
+    variants: [
+      ['Hồ sơ định danh bị lỗi', 'Bấm link, tải ứng dụng "để làm lại". Ứng dụng giả đòi quyền điều khiển máy.'],
+      ['SIM sắp bị khóa', 'Người xưng nhà mạng bảo "nâng cấp SIM", sau đó máy mất sóng vì SIM đã sang tay kẻ gian.'],
+      ['Rút tiền thẻ tín dụng không mất phí', 'Người xưng nhân viên ngân hàng xin số thẻ, mã CVV, rồi mã OTP.'],
+      ['Thầy cô thu tiền', 'Một nick trong nhóm Zalo lớp đưa số tài khoản đứng tên cá nhân, không phải tên trường.'],
+    ],
+    signs: [
+      'Xưng chức danh lớn ngay từ đầu, gửi ảnh giấy tờ hay ảnh mặc sắc phục qua mạng.',
+      'Dọa bắt, dọa khóa tài khoản, kèm hạn chót gấp.',
+      'Cấm kể với ai để cô lập bạn.',
+      'Ngân hàng không gửi link qua tin nhắn hay email, trừ khi bạn yêu cầu.',
+      'Tin viết trơn tru, không lỗi chính tả vẫn có thể là tin lừa.',
+    ],
+    stop: 'Khi bị dặn "không được nói với ai" hoặc bảo "chuyển tiền để xác minh". Cúp máy, tự gọi số chính thức hoặc đến thẳng trụ sở gần nhà.',
+  },
+  {
+    tab: 'Chạy việc', title: '"Anh quen người trên"', who: 'bố mẹ',
+    note: 'Nhận tiền để "lo" việc làm, giấy tờ, đất đai, án. Chiếm 13% bản án, nhiều nhất trong các thủ đoạn, phần lớn diễn ra gặp mặt.',
+    script: [
+      'Một người quen nói với chị Mai: "Nhà mình có người làm to trên tỉnh, lo được cho cháu vào biên chế."',
+      'Họ kể tên vài người "đã được lo xong", rồi dẫn đi gặp một "cán bộ".',
+      '"Suất này phải chi ngoài. Có quen mới được."',
+      '"Đợt này sắp hết suất, tuần sau là đóng."',
+      'Nộp tiền nhiều đợt: tiền "hồ sơ", tiền "cảm ơn", tiền "phát sinh".',
+      'Họ hẹn lần lữa, đưa quyết định giả, rồi bỏ trốn.',
+    ],
+    variants: [
+      ['Lo chuyển đất ruộng thành đất ở', 'Hàng xóm nhận lo thủ tục đất, thu tiền nhiều lần.'],
+      ['Đi làm nước ngoài lương cao', 'Trang mạng thu phí hồ sơ, phí visa rồi biến mất.'],
+      ['Chạy án', 'Có người nhận "lo cho nhẹ tội" khi người nhà đang bị điều tra.'],
+      ['Giải hạn', 'Thầy bói bảo nhà có "vong", phải làm lễ tốn nhiều tiền.'],
+    ],
+    signs: [
+      'Việc có thủ tục công khai lại cần "chi ngoài", "đi cửa sau".',
+      'Không có biên nhận đúng quy định, chỉ có giấy viết tay hoặc lời hứa.',
+      'Bị đòi tiền nhiều lần, mỗi lần một lý do mới.',
+    ],
+    stop: 'Khi bị đòi tiền để "lo" một việc cơ quan nhà nước làm theo thủ tục công khai. Hỏi thẳng cơ quan đó về quy trình và lệ phí.',
+  },
+  {
+    tab: 'Món hời', title: '"Lãi gấp đôi, việc nhẹ lương cao"', who: 'học sinh, sinh viên',
+    note: 'Đầu tư sàn ảo, góp vốn giả (5%), làm nhiệm vụ online, trúng thưởng, vay online, chơi hụi.',
+    script: [
+      'Nam, sinh viên năm nhất, thấy tin tuyển "cộng tác viên chốt đơn tại nhà, 300–500 nghìn mỗi ngày".',
+      'Nhóm chat đông người khoe lãi. Lần đầu Nam làm nhiệm vụ nhỏ và được trả tiền thật.',
+      '"Nhiệm vụ cấp cao lãi nhiều hơn, phải nạp vốn trước."',
+      '"Bạn thao tác sai, tài khoản bị treo. Nộp thêm mới rút được."',
+      'Nam nạp tiền liên tục, lần sau nhiều hơn lần trước.',
+      'Nam không rút được đồng nào. Nhóm chat giải tán.',
+    ],
+    variants: [
+      ['Việc nhẹ tại nhà', 'Dán tem, gấp hộp. Người tuyển đòi số tài khoản và mã OTP "để trả lương", nhắm cả trẻ em.'],
+      ['Trúng thưởng xe máy', 'Muốn nhận giải thì nộp trước "phí vận chuyển", "thuế".'],
+      ['Vay nhanh không thế chấp', 'Ứng dụng đòi "phí giải ngân" trước khi đưa tiền.'],
+      ['Hụi online', 'Nhiều thành viên là nick khống. Đến lượt hốt thì chủ hụi biến mất.'],
+      ['Cổ phiếu nội bộ', 'Một "chuyên gia" mời vào nhóm kín, hứa lãi chắc chắn.'],
+    ],
+    signs: [
+      'Lãi quá cao, việc quá nhẹ.',
+      'Nhóm đông người khen, nhưng phần lớn có thể là người của kẻ lừa.',
+      'Được thắng nhỏ lúc đầu, sau đó bị đòi tiền ngày càng lớn.',
+      'Bị kéo sang ứng dụng chat kín như Telegram "để nhận việc".',
+    ],
+    stop: 'Lần đầu bị đòi nộp thêm để rút tiền của chính mình, hoặc nộp phí trước để nhận tiền. Nộp thêm chỉ mất thêm.',
+  },
+  {
+    tab: 'Người thân', title: '"Mẹ ơi, con đây"', who: 'ông bà',
+    note: 'Giả nick người thân để vay tiền, giả giọng, giả mặt, lừa tình (5%), lừa tình rồi rủ đầu tư, từ thiện giả.',
+    script: [
+      'Bà Hoa nhận tin Messenger từ nick của cháu trai: "Bà ơi, bà có ở nhà không?"',
+      'Tin nhắn gọi "bà" như cháu vẫn gọi, ảnh đại diện là ảnh của cháu.',
+      '"Cháu cần đóng tiền gấp mà tài khoản cháu đang bị lỗi."',
+      '"Trước 5 giờ chiều phải đóng rồi. Bà đừng nói với bố mẹ cháu nhé."',
+      '"Bà chuyển 5 triệu vào số tài khoản này giúp cháu." Chủ tài khoản là người lạ.',
+      'Tiền mất. Nick của cháu tiếp tục nhắn cho người khác trong danh bạ.',
+    ],
+    variants: [
+      ['Gọi video "có mặt người thân"', 'Hình mờ, gọi vài giây rồi tắt vì "mạng yếu". Giọng và mặt có thể làm giả bằng AI.'],
+      ['Con anh chị đang cấp cứu', 'Người xưng giáo viên hoặc bác sĩ gọi, đòi chuyển viện phí ngay.'],
+      ['Bắt cóc online', 'Kẻ gian xưng công an, bảo học sinh rời nhà, thuê phòng ở một mình, rồi gọi bố mẹ đòi tiền "chuộc".'],
+      ['Làm quen rồi tống tiền', 'Một "bạn" trên mạng xin ảnh riêng tư, rồi dọa tung ảnh nếu không chuyển tiền.'],
+      ['Lừa tình rồi rủ đầu tư', 'Hỏi han hằng ngày nhiều tuần theo kịch bản soạn sẵn, rồi mời vào "sàn đầu tư".'],
+      ['Từ thiện giả', 'Ảnh một em bé bệnh nặng, kèm số tài khoản cá nhân.'],
+    ],
+    signs: [
+      'Tên chủ tài khoản nhận tiền khác tên người đang nhờ.',
+      'Chưa từng gặp, không chịu gọi video rõ mặt, nhưng lại nói chuyện tiền.',
+      'Bị dặn "đừng kể với bố mẹ", "chuyện riêng của hai đứa mình".',
+      'Bị bảo rời nhà, giấu gia đình.',
+    ],
+    stop: 'Khi người quen trên mạng hỏi tiền. Gọi lại số đã lưu từ trước, không dùng số họ gửi, và hỏi một chuyện chỉ hai người biết.',
+  },
+  {
+    tab: 'Mua bán', title: '"Ship tận nơi, đất giá hời"', who: 'người bán hàng',
+    note: 'Bán đất, tài sản không có thật (12%), bán hàng online không giao (9%), thuê tài sản rồi cầm bán (8%), bill giả, shipper giả.',
+    script: [
+      'Cô Lan đăng bán tủ lạnh cũ. Có "khách" nhắn mua ngay, không mặc cả.',
+      '"Khách" gửi ảnh chụp màn hình chuyển tiền cọc.',
+      '"Tiền đang treo ở hệ thống, chị bấm link này để nhận."',
+      '"Shipper đang đứng chờ, chị làm nhanh giúp em."',
+      'Trang web giả đòi số thẻ, mật khẩu và mã OTP.',
+      'Tài khoản bị rút sạch.',
+    ],
+    variants: [
+      ['Bill giả ở tiệm tạp hóa', 'Khách xin chuyển khoản để đổi tiền mặt, rồi đưa ảnh biên lai giả.'],
+      ['Shipper giao đơn lạ', '"Chị có đơn thu hộ 289 nghìn" trong khi bạn không đặt gì.'],
+      ['Chuyển nhầm tiền', 'Tiền lạ vào tài khoản, rồi có người gọi nhờ "bấm link hoặc quét QR hoàn giúp".'],
+      ['Vé, phòng giá rẻ', 'Vé máy bay, vé concert rẻ bất thường, đòi cọc ngay.'],
+      ['Đất giá hời', 'Sổ giả, hoặc một mảnh đất bán cho nhiều người.'],
+    ],
+    signs: [
+      'Nhận tiền không bao giờ cần OTP hay mật khẩu.',
+      'Quét QR trong ứng dụng ngân hàng là để chuyển tiền đi.',
+      'Báo tiền vào bằng ảnh chụp, còn số dư trong ứng dụng của bạn không đổi.',
+      'Giá rẻ bất thường, người bán giục đặt cọc ngay.',
+    ],
+    stop: 'Khi bị bảo nhập OTP hay quét QR để "nhận" tiền. Mở ứng dụng ngân hàng xem số dư thật, mở ứng dụng mua sắm xem đơn thật.',
+  },
+  {
+    tab: 'Mượn máy', title: '"Mượn máy tí"', who: 'học sinh, sinh viên',
+    note: 'Nhiều vụ không có màn lừa nào: kẻ gian trộm, nhặt hoặc dùng lén điện thoại, thẻ, mã OTP rồi tự chuyển tiền. Kẻ gian nhiều khi là người quen.',
+    script: [
+      'Bạn cùng phòng mượn điện thoại của Linh "gọi nhờ một cuộc".',
+      'Người quen nên Linh không để ý.',
+      'Bạn ấy đã biết mật khẩu, vì mật khẩu là ngày sinh.',
+      'Không cần gây áp lực, chỉ cần Linh mải việc khác.',
+      'Bạn ấy tự mở ứng dụng ngân hàng, tự đọc OTP gửi về máy.',
+      'Tiền chạy qua nhiều tài khoản trung gian.',
+    ],
+    variants: [
+      ['Link "bóc phốt"', '"Có clip của bạn đang lan truyền." Link dẫn tới trang đăng nhập Facebook giả.'],
+      ['Khôi phục tài khoản', '"Tài khoản của bạn vi phạm, bấm vào đây để kháng nghị."'],
+      ['Mã đăng nhập Telegram, Zalo', '"Mình lỡ gửi mã vào máy bạn, đọc giúp mình." Đó là mã chiếm tài khoản của bạn.'],
+      ['Đồ trong game', '"Tặng skin miễn phí, chỉ cần đăng nhập ở link này."'],
+      ['Ứng dụng điều khiển từ xa', '"Nhân viên kỹ thuật" bảo cài một ứng dụng, từ đó bấm được mọi thứ trên máy.'],
+    ],
+    signs: [
+      'Mật khẩu là ngày sinh, một mã cho cả mở máy và ngân hàng.',
+      'Chụp ảnh mật khẩu, lưu trong máy.',
+      'Cho mượn chiếc máy có SIM nhận tin nhắn ngân hàng.',
+      'Nhập mật khẩu khi có người đứng cạnh.',
+    ],
+    stop: 'Trước khi đưa máy đã mở khóa cho người khác, và bất cứ khi nào có người xin mã OTP hay mã đăng nhập. OTP là chìa khóa két sắt.',
+  },
+]
+
+export const HOOKS: [string, string, string][] = [
+  ['Uy quyền', '"Tôi là công an, ngân hàng."', 'Cúp máy, tự gọi số chính thức.'],
+  ['Khẩn cấp', '"Chỉ còn 10 phút!"', 'Việc thật thì chờ được 10 phút để bạn hỏi lại.'],
+  ['Sợ hãi', '"Không làm sẽ bị bắt."', 'Bị dọa lại bị giục thì càng dễ mắc lừa. Bình tĩnh đã.'],
+  ['Lợi lộc', '"Lãi 30% một tháng."', 'Không ai cho không tiền người lạ.'],
+  ['Thiện cảm', '"Cháu của bà đây."', 'Đòn hay gặp nhất trong bản án: 39%.'],
+  ['Leo thang', '"Nộp thêm chút nữa là rút được."', 'Đã mất thì đừng mất thêm.'],
+  ['Giữ bí mật', '"Đừng nói với ai."', 'Cấm kể là để cô lập bạn. Hãy kể ngay.'],
+]

@@ -8,6 +8,6 @@ export const HELP_ID = /^[a-zA-Z2-9]{6}$/
 export async function getHelp(id: string): Promise<HelpCase | null> {
   if (!HELP_ID.test(id)) return null
   const h = await useStorage('data').getItem<HelpCase>(`help:${id}`)
-  // shortcut: hết hạn chỉ kiểm khi đọc, chưa dọn file cũ; khi lên máy chủ thật dùng driver có TTL (Redis/KV)
+  // Redis tự xóa nhờ TTL lúc ghi; file trên máy và Blob thì không, nên vẫn kiểm hạn khi đọc.
   return h && Date.now() - h.t < HELP_DAYS * 864e5 ? h : null
 }
