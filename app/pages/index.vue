@@ -46,6 +46,7 @@ let cheerTimer: ReturnType<typeof setTimeout> | undefined
 
 const sections = ref<HTMLElement[]>([])
 onMounted(() => {
+  if (!state.value.profile) return // đang hiện landing
   // Mỗi phiên, vẹt Ớt chào một câu khi mở trang Học.
   if (!sessionStorage.getItem('tt-hi')) { sessionStorage.setItem('tt-hi', '1'); setTimeout(() => cheer(streakNow.value ? `Chuỗi ${streakNow.value} ngày, giữ lửa nhé!` : 'Chào bạn! Học một bài nhé!'), 600) }
   const io = new IntersectionObserver(es => {
@@ -62,7 +63,8 @@ const nodeLabel = (n: (typeof flat)[number]) => n.type === 'trum' ? 'Ải trùm 
 </script>
 
 <template>
-  <div class="home" @click="open = null">
+  <Landing v-if="!state.profile" @start="router.push('/chao')" />
+  <div v-else class="home" @click="open = null">
     <header class="top">
       <span class="brand"><Vet :size="34" /><b>Tỉnh Táo</b></span>
       <span class="stat fire" role="button" @click="bump" :class="{ off: !streakNow }" :aria-label="`${streakNow} ngày liên tiếp`"><Icon name="flame" :size="22" />{{ streakNow }}</span>

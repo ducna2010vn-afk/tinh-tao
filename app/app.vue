@@ -2,6 +2,8 @@
 // Thanh điều hướng đứng yên, trang trượt trái/phải theo thứ tự tab; vào màn chơi thì trượt lên.
 const TABS = ['/', '/thu-thach', '/ho-so']
 const route = useRoute()
+const { state } = useStore()
+const tab = computed(() => TABS.includes(route.path) && !!state.value.profile) // người mới ở trang chủ thấy landing, chưa có thanh điều hướng
 const name = ref('fade')
 // Tiếng chạm chung cho mọi nút, thẻ, vùng bấm được.
 const { play } = useSound()
@@ -17,15 +19,15 @@ useRouter().beforeEach((to, from) => {
 <template>
   <NuxtRouteAnnouncer />
   <!-- Bọc trang: các tab chính lùi vào giữa hai cột (sidebar trái, rail phải) trên desktop -->
-  <div class="shell" :class="{ tab: TABS.includes(route.path) }">
+  <div class="shell" :class="{ tab }">
     <NuxtPage :transition="{ name, mode: 'out-in' }" />
   </div>
-  <SideNav v-show="TABS.includes(route.path)" />
-  <RightRail v-show="TABS.includes(route.path)" />
+  <SideNav v-show="tab" />
+  <RightRail v-show="tab" />
   <!-- v-show (không dùng v-if): nút giữ chỗ của v-if bị thay thế làm trang mới không chèn được (lỗi insertBefore) -->
-  <Transition name="nav"><BottomNav v-show="TABS.includes(route.path)" /></Transition>
+  <Transition name="nav"><BottomNav v-show="tab" /></Transition>
   <!-- Hỏi Ớt (chatbot) chỉ ở các tab chính, không hiện trong lúc làm bài -->
-  <VetChat v-show="TABS.includes(route.path)" />
+  <VetChat v-show="tab" />
 </template>
 
 <style>
