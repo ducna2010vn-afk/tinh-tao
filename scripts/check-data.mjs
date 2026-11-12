@@ -114,4 +114,11 @@ assert.equal(lessonStatus('1-2', { '1-0': 1, '1-1': 1 }, true), 'current')
   assert.equal(await otp.takeTicket(ok.ticket), 'c@d.vn'); assert.equal(await otp.takeTicket(ok.ticket), null, 'otp: vé dùng lại được')
   delete globalThis.useStorage
 }
+// Thư mã: đúng loại thư, có mã trong tiêu đề, thân thư và bản chữ, ảnh lấy từ tên miền thật.
+{
+  const { codeMail } = await import('../server/utils/mail.ts')
+  const m1 = codeMail('482913', false, 'https://x.vn'), m2 = codeMail('482913', true, 'https://x.vn')
+  assert.ok(m1.subject.includes('tạo tài khoản') && m2.subject.includes('đặt lại mật khẩu'), 'thư: sai loại')
+  for (const m of [m1, m2]) assert.ok(m.subject.startsWith('482913') && m.html.includes('482 913') && m.text.includes('482913') && m.html.includes('https://x.vn/email/'), 'thư: thiếu mã hoặc ảnh')
+}
 console.log(`OK: ${Q.length} câu trong bộ đề, ${MSG.length} khuôn tin nhắn, ${CALL.length} khuôn cuộc gọi, ${Object.keys(BOSSES).length} ải trùm, ${SC.length} tình huống rẽ nhánh, mã xác minh đúng luật, công thức d′ đúng, xuất SPSS đúng cấu trúc, mỗi bài một dạng câu, khóa bài đúng`)

@@ -47,8 +47,8 @@ export async function takeTicket(ticket: unknown) {
   return v && v.exp > Date.now() ? v.email : null
 }
 
-export async function sendCode(email: string, code: string) {
-  const { resendKey, mailFrom } = useRuntimeConfig()
+export async function sendCode(email: string, code: string, reset = false) {
+  const { resendKey, mailFrom, siteUrl } = useRuntimeConfig()
   if (!resendKey) {
     if (import.meta.dev) { console.log('[otp]', email, code); return true }
     return false
@@ -56,7 +56,7 @@ export async function sendCode(email: string, code: string) {
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { authorization: `Bearer ${resendKey}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ from: mailFrom, to: email, subject: `${code} là mã xác minh Tỉnh Táo`, text: `Mã xác minh: ${code}\nMã hết hạn sau 10 phút.` }),
+    body: JSON.stringify({ from: mailFrom, to: email, ...codeMail(code, reset, siteUrl) }),
   }).catch(() => null)
   return !!r?.ok
 }
