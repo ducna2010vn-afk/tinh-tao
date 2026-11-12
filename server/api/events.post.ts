@@ -31,6 +31,8 @@ export default defineEventHandler(async event => {
   // để không ai làm đầy kho Redis (đầy kho thì đăng nhập, lưu tiến độ cũng hỏng theo).
   const bytes = JSON.stringify(rows).length
   if (bytes > 200_000) throw createError({ statusCode: 413, message: 'Lô nhật ký quá lớn' })
+  // Mỗi IP tối đa 5 MB/ngày (cả lớp chung Wi-Fi vẫn đủ) để một máy không ăn hết 30 MB của cả trang. Bị chặn thì game giữ lại gửi sau.
+  await rateLimit(event, 'events-bytes-ip', 5_000_000, 864e5, 'Hôm nay máy này đã gửi đủ nhật ký, mai gửi tiếp', undefined, bytes)
   await rateLimit(event, 'events-bytes', 30_000_000, 864e5, 'Hôm nay máy chủ đã nhận đủ nhật ký, mai gửi tiếp', 'all', bytes)
   await appendEvents(rows)
   return { ok: true, n: rows.length }
