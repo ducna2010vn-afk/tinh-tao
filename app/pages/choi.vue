@@ -29,7 +29,7 @@ if (mode === 'on-tap') queue.value = buildPractice(state.value.wrong, seed)
 else if (mode === 'bai') queue.value = buildLesson(chap, node, boss, seed, age)
 else { next = challengeStream(seed, age); queue.value = [next(), next()] }
 if (!queue.value.length) queue.value = buildLesson(1, 0, false, seed, age) // danh sách ôn trống hoặc mã cũ không còn
-const isBoss = queue.value[0]?.id.startsWith('boss')
+const isBoss = mode === 'bai' && !!queue.value[0]?.id.startsWith('boss')
 const total = queue.value.length
 const item = computed(() => queue.value[0]!)
 
@@ -410,8 +410,10 @@ function gotAdvice(a: string) {
 .body.chk { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
 .body > * { flex: 1; }
 
-.foot { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; padding: 14px 16px max(16px, env(safe-area-inset-bottom)); border-top: 2px solid var(--border); background: var(--bg); transition: background-color 240ms var(--ease), border-color 240ms; }
+.foot { position: fixed; left: 0; right: 0; bottom: 0; /* fixed: tràn hết bề ngang cửa sổ, không bị khung .player (tối đa 1180px) cắt hai bên */ z-index: 5; padding: 14px 16px max(16px, env(safe-area-inset-bottom)); border-top: 2px solid var(--border); background: var(--bg); transition: background-color 240ms var(--ease), border-color 240ms; }
 @media (min-width: 900px) { .foot { padding-inline: max(24px, calc(50% - 380px)); } }
+/* Thanh đúng/sai cao hơn nút Kiểm tra: chừa chỗ để cuộn cột câu hỏi lên khỏi thanh. */
+@media (min-width: 900px) { .player:has(.foot .fb) .body :deep(.qa-side) { padding-bottom: 96px; } }
 .foot.ok { background: var(--green-soft); border-color: transparent; }
 .foot.bad { background: var(--red-soft); border-color: transparent; }
 .fb { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 14px; }

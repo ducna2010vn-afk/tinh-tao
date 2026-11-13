@@ -49,17 +49,13 @@ watchEffect(() => {
 })
 
 let flushing = false
-// Gửi theo lô 200 sự kiện; lỗi mạng thì giữ lại, lần sau gửi tiếp.
 async function flush() {
   const s = state.value
-  if (flushing || !s.profile?.consent || s.sent >= s.events.length) return
+  if (flushing) return
   flushing = true
   try {
-    const batch = s.events.slice(s.sent, s.sent + 200)
-    await $fetch('/api/events', { method: 'POST', body: { player: s.player, age: s.profile.age, events: batch, ctx: { size: s.settings.size, speak: !!s.settings.speak, touch: matchMedia('(pointer: coarse)').matches } } })
-    s.sent += batch.length
-  } catch { /* mất mạng: thử lại ở lần flush sau */ } finally { flushing = false }
-  if (s.profile?.consent && s.sent < s.events.length) flush()
+    await sendEvents(s, batch => $fetch('/api/events', { method: 'POST', body: { player: s.player, age: s.profile!.age, events: batch, ctx: { size: s.settings.size, speak: !!s.settings.speak, touch: matchMedia('(pointer: coarse)').matches } } }), () => !!s.profile?.consent)
+  } finally { flushing = false }
 }
 // Gửi cả nhật ký của lượt bỏ dở: mỗi lần mở trang, và trong lúc chơi cứ đủ 10 quyết định chưa gửi.
 if (import.meta.client) setTimeout(flush, 3000)

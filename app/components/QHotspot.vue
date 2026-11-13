@@ -32,6 +32,8 @@ type R = { id: string; text: string; type: string; why?: string }
 const regions = computed<R[]>(() => scene.value?.regions ?? [])
 const total = computed(() => regions.value.filter(r => r.type === 'cue').length)
 const picks = computed(() => [...sel.value].map(id => regions.value.find(r => r.id === id)).filter(Boolean) as R[])
+// Chấm xong chỉ giữ dấu hiệu đúng; chỗ chạm nhầm đã hiện đỏ trên điện thoại, không thêm dòng vào sổ.
+const shown = computed(() => graded.value ? picks.value.filter(p => p.type === 'cue') : picks.value)
 const missed = computed(() => graded.value ? regions.value.filter(r => r.type === 'cue' && !sel.value.has(r.id)) : [])
 const empty = computed(() => graded.value ? 0 : Math.max(0, total.value - picks.value.length))
 const clip = (s: string) => s.trim().length > 46 ? s.trim().slice(0, 44) + '…' : s.trim()
@@ -48,11 +50,10 @@ const clip = (s: string) => s.trim().length > 46 ? s.trim().slice(0, 44) + '…'
     <section v-if="total" class="log" :class="{ graded }">
       <header><Vet :mood="graded ? (missed.length ? 'think' : 'happy') : sel.size ? 'determined' : 'lookRight'" :size="64" no-tap /><span><b>Sổ soi của Ớt</b><small>Có {{ total }} dấu hiệu lừa đảo trên màn hình</small></span></header>
       <TransitionGroup tag="ol" name="slot">
-        <li v-for="p in picks" :key="p.id" class="hit" :class="graded && (p.type === 'cue' ? 'ok' : 'bad')">
-          <Icon v-if="graded" :name="p.type === 'cue' ? 'check' : 'close'" :size="16" class="mk" />
+        <li v-for="p in shown" :key="p.id" class="hit" :class="graded && 'ok'">
+          <Icon v-if="graded" name="check" :size="16" class="mk" />
           <q>{{ clip(p.text) }}</q>
           <small v-if="graded && p.why">{{ p.why }}</small>
-          <small v-else-if="graded && p.type !== 'cue'">Chỗ này bình thường</small>
         </li>
         <li v-for="m in missed" :key="m.id" class="hit miss"><Icon name="eye" :size="16" class="mk" /><q>{{ clip(m.text) }}</q><small>{{ m.why || 'Bạn đã bỏ sót chỗ này' }}</small></li>
         <li v-for="i in empty" :key="'e' + i" class="slot">Dấu hiệu {{ picks.length + i }}</li>
@@ -85,12 +86,11 @@ const clip = (s: string) => s.trim().length > 46 ? s.trim().slice(0, 44) + '…'
   .hit .mk { position: absolute; right: 10px; top: 11px; }
   .graded .hit { padding-right: 34px; }
   .hit.ok { background: var(--green-soft); border-color: color-mix(in srgb, var(--green) 40%, transparent); } .ok .mk { color: var(--green-ink); }
-  .hit.bad { background: var(--red-soft); border-color: color-mix(in srgb, var(--red) 40%, transparent); } .bad .mk { color: var(--red-ink); }
   .hit.miss { background: transparent; border: 2px dashed var(--gold); } .miss .mk { color: var(--gold-lip); }
-  .slot-enter-active { transition: opacity 240ms var(--ease), transform 360ms var(--spring); }
-  .slot-enter-from { opacity: 0; transform: translateX(-12px) scale(0.96); }
+  .hit.slot-enter-active { transition: opacity 240ms var(--ease), transform 360ms var(--spring); }
+  .hit.slot-enter-from { opacity: 0; transform: translateX(-12px) scale(0.96); }
   .slot-leave-active { display: none; }
 }
-@media (min-width: 900px) and (prefers-reduced-motion: reduce) { .log, .slot-enter-active { animation: none; transition: none; } }
+@media (min-width: 900px) and (prefers-reduced-motion: reduce) { .log, .hit.slot-enter-active { animation: none; transition: none; } }
 .ctx { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 12px; padding: 10px 12px; border-radius: 14px; background: var(--brand-soft); color: var(--brand); font-size: calc(15px * var(--k)); animation: rise 320ms var(--ease) 60ms both; }
 </style>
