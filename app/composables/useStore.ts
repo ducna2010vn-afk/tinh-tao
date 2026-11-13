@@ -61,6 +61,8 @@ async function flush() {
   } catch { /* mất mạng: thử lại ở lần flush sau */ } finally { flushing = false }
   if (s.profile?.consent && s.sent < s.events.length) flush()
 }
+// Gửi cả nhật ký của lượt bỏ dở: mỗi lần mở trang, và trong lúc chơi cứ đủ 10 quyết định chưa gửi.
+if (import.meta.client) setTimeout(flush, 3000)
 
 // Đồng hồ chung (1 giây) cho bộ đếm ngược nhân đôi điểm.
 const now = ref(Date.now())
@@ -86,7 +88,7 @@ export function useStore() {
   function log(e: Record<string, any>) {
     s.events.push({ t: new Date().toISOString(), ...e })
     if (s.events.length > 5000) { const cut = s.events.length - 5000; s.events.splice(0, cut); s.sent = Math.max(0, s.sent - cut) }
-    clearTimeout(evTimer); evTimer = setTimeout(writeEvents, 800)
+    clearTimeout(evTimer); evTimer = setTimeout(() => { writeEvents(); if (s.events.length - s.sent >= 10) flush() }, 800)
   }
   // Chuỗi chỉ còn hiệu lực nếu chơi hôm nay hoặc hôm qua.
   const streakNow = computed(() => {
