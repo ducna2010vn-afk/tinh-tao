@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Mood } from '~/components/Vet.vue'
-import { buildLesson, buildPractice, challengeStream, CHAPTERS, NODES, formatMoney, lessonStatus, type Item } from '~/utils/course'
+import { CHAPTERS, NODES, formatMoney, lessonStatus, type Item } from '~/utils/course'
+import { buildLesson, buildPractice, challengeStream } from '~/utils/lessons'
 import QChoice from '~/components/QChoice.vue'
 import QOrder from '~/components/QOrder.vue'
 import QHotspot from '~/components/QHotspot.vue'

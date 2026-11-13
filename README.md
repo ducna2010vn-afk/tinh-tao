@@ -29,6 +29,8 @@ npm run check      # kiểm tra dữ liệu câu hỏi và khuôn sinh ngẫu nh
 
 - `app/data/questions.json`: 39 câu (36 câu theo 11 nhóm N1–N11 và 3 câu đối chứng C1–C3), chuyển từ báo cáo *KQ tổng hợp tình huống và bộ câu hỏi lừa đảo trực tuyến*. Giữ nguyên bối cảnh, đáp án, phản hồi và nguồn.
 - `app/utils/templates.js`: 39 khuôn tin nhắn và 8 khuôn cuộc gọi, sinh biến thể ngẫu nhiên có seed, lọc theo nhóm tuổi.
+- `app/data/cases.json`: 790 tình huống dựng từ 747 kịch bản bản án (*Kich-ban-theo-loai-game.md*): 512 rẽ nhánh (hội thoại, giấy tờ), 135 tin nhắn soi dấu hiệu (hộp thư, link), 100 trắc nghiệm an toàn thiết bị, 43 câu sắp xếp thủ đoạn. Trường `src` giữ mã bản án. Đã thay tên người, thương hiệu, tên miền bằng tên hư cấu. Thủ đoạn nhạy cảm (lừa tình, cờ bạc, chạy án…) chỉ hiện cho người lớn (`aud`). Sửa thẳng file này rồi chạy `npm run check`.
+- `app/data/scenarios.json`: 8 tình huống rẽ nhánh lấy từ báo cáo.
 - `app/utils/bosses.js`: 6 ải trùm (mỗi chương một kịch bản nhiều bước, có đồng hồ và thanh áp lực). Mọi thương hiệu, số điện thoại, tên miền đều là hư cấu.
 
 ## Trang khác

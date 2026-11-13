@@ -30737,5 +30737,6412 @@
   "decoys": [],
   "feedback": "Shipper đòi mã thẻ cào trước khi giao là lừa. Đơn \"tiền giả\" còn là hàng phạm pháp.",
   "senderWhy": "Shipper không thu tiền bằng thẻ cào."
+ },
+ {
+  "id": "kb-2212044",
+  "kind": "hotspot",
+  "chapter": 3,
+  "cat": "Bán hàng online không giao",
+  "diff": 1,
+  "scam": true,
+  "src": "#2212044",
+  "channel": "Zalo",
+  "sender": "Tiệm Điện Thoại Minh",
+  "message": "Máy anh cần em đặt về trong 3 ngày, anh cọc trước 50% để em lên đơn.",
+  "cues": [
+   {
+    "start": 12,
+    "end": 34,
+    "why": "Chưa có hàng."
+   },
+   {
+    "start": 40,
+    "end": 53,
+    "why": "Đòi cọc khi không có hàng."
+   }
+  ],
+  "decoys": [],
+  "feedback": "Cửa hàng không có hàng mà đòi cọc nửa tiền: hàng có thể không bao giờ về."
+ },
+ {
+  "id": "kb-1442688",
+  "kind": "hotspot",
+  "chapter": 1,
+  "cat": "Chạy việc, chạy án, xin cho",
+  "diff": 2,
+  "scam": true,
+  "src": "#1442688",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "channel": "SMS",
+  "sender": "Anh Thành công an",
+  "message": "Anh có quan hệ xin được việc vào bệnh viện, em đưa trước 80 triệu, anh lo trong tháng.",
+  "cues": [
+   {
+    "start": 15,
+    "end": 42,
+    "why": "Không ai mua được việc ở bệnh viện công."
+   },
+   {
+    "start": 47,
+    "end": 65,
+    "why": "Đòi tiền chạy việc."
+   }
+  ],
+  "decoys": [],
+  "feedback": "Bệnh viện tuyển công khai. Người nhận tiền chạy việc dù xưng chức danh gì cũng là lừa.",
+  "senderWhy": "Người tự xưng công an nhận lo xin việc."
+ },
+ {
+  "id": "kb-2233203",
+  "kind": "hotspot",
+  "chapter": 4,
+  "cat": "Giả hoặc hack nick người thân, bạn bè",
+  "diff": 3,
+  "scam": true,
+  "src": "#2233203",
+  "channel": "Telegram",
+  "sender": "Giám đốc PGD Hùng",
+  "message": "Chị chuyển tiền tất toán vào tài khoản mới này, tài khoản cũ đang bảo trì. Chuyển trong hôm nay.",
+  "cues": [
+   {
+    "start": 29,
+    "end": 46,
+    "why": "Số tài khoản bị thay."
+   },
+   {
+    "start": 75,
+    "end": 95,
+    "why": "Hối thúc."
+   }
+  ],
+  "decoys": [],
+  "feedback": "Người quen đổi số tài khoản nhận tiền qua tin nhắn: gọi điện xác nhận trước. Có người mất 5 tỷ vì tin nhắn bị sửa.",
+  "senderWhy": "Tài khoản người quen đã bị chiếm và sửa tin nhắn."
+ },
+ {
+  "id": "kb-1910576",
+  "kind": "hotspot",
+  "chapter": 3,
+  "cat": "Giả người mua, lừa người bán",
+  "diff": 1,
+  "scam": true,
+  "src": "#1910576",
+  "channel": "SMS",
+  "sender": "Khách đặt nước",
+  "message": "Anh giao 50 thùng nước tới nhà người quen em ở số 12, giao xong em trả.",
+  "cues": [
+   {
+    "start": 27,
+    "end": 52,
+    "why": "Địa chỉ nhận không phải nhà người đặt."
+   },
+   {
+    "start": 54,
+    "end": 70,
+    "why": "Trả sau khi hàng đã đi."
+   }
+  ],
+  "decoys": [],
+  "feedback": "Khách lạ đặt hàng lớn, giao tới nhà người khác: thu tiền ngay khi giao."
+ },
+ {
+  "id": "kb-2044031",
+  "kind": "hotspot",
+  "chapter": 3,
+  "cat": "Giả người mua, lừa người bán",
+  "diff": 1,
+  "scam": true,
+  "src": "#2044031",
+  "channel": "Messenger",
+  "sender": "Người mua máy",
+  "message": "Em ra đầu xưởng nhé, cho anh cầm máy vào cho vợ xem, vợ anh thích màu đó.",
+  "cues": [
+   {
+    "start": 21,
+    "end": 51,
+    "why": "Cầm máy đi chỗ khác."
+   }
+  ],
+  "decoys": [
+   {
+    "start": 53,
+    "end": 73,
+    "why": "Lý do nghe bình thường."
+   }
+  ],
+  "feedback": "Người mua mang máy đi \"cho vợ xem\" có thể đi cửa sau mất luôn."
+ },
+ {
+  "id": "kb-2053272",
+  "kind": "hotspot",
+  "chapter": 3,
+  "cat": "Giả người mua, lừa người bán",
+  "diff": 1,
+  "scam": true,
+  "src": "#2053272",
+  "channel": "Messenger",
+  "sender": "Người mua xe",
+  "message": "Xe ổn đấy, cho anh chạy thử một vòng, anh để mũ ở đây.",
+  "cues": [
+   {
+    "start": 11,
+    "end": 36,
+    "why": "Chạy thử một mình."
+   }
+  ],
+  "decoys": [
+   {
+    "start": 38,
+    "end": 53,
+    "why": "Đồ để lại không đáng giá."
+   }
+  ],
+  "feedback": "Chạy thử thì đi cùng người mua."
+ },
+ {
+  "id": "kb-2067204",
+  "kind": "hotspot",
+  "chapter": 3,
+  "cat": "Giả người mua, lừa người bán",
+  "diff": 2,
+  "scam": true,
+  "src": "#2067204",
+  "channel": "app",
+  "sender": "Tài xế giao hàng",
+  "message": "Em đến lấy đơn giao cho khách đặt trên sàn. Shop đưa hàng em đi luôn.",
+  "cues": [
+   {
+    "start": 15,
+    "end": 42,
+    "why": "Kẻ gian tự đặt rồi tự nhận làm tài xế."
+   },
+   {
+    "start": 44,
+    "end": 68,
+    "why": "Lấy hàng rồi hủy đơn."
+   }
+  ],
+  "decoys": [],
+  "feedback": "Kiểm tra mã tài xế trong ứng dụng sàn trước khi giao hàng.",
+  "senderWhy": "Người tự nhận tài xế đến lấy hàng cho đơn chưa rõ."
+ },
+ {
+  "id": "kb-2068750",
+  "kind": "hotspot",
+  "chapter": 3,
+  "cat": "Giả người mua, lừa người bán",
+  "diff": 1,
+  "scam": true,
+  "src": "#2068750",
+  "channel": "Zalo",
+  "sender": "Người quen",
+  "message": "Đưa anh laptop trước, cuối tháng anh trả. Anh dùng làm việc.",
+  "cues": [
+   {
+    "start": 22,
+    "end": 40,
+    "why": "Trả sau, không có bảo đảm."
+   }
+  ],
+  "decoys": [
+   {
+    "start": 42,
+    "end": 60,
+    "why": "Lý do bình thường."
+   }
+  ],
+  "feedback": "Bán chịu cho người quen cũng nên có giấy tờ. Có người nhận máy rồi bán lại, bỏ trốn."
+ },
+ {
+  "id": "kb-2073855",
+  "kind": "hotspot",
+  "chapter": 3,
+  "cat": "Giả người mua, lừa người bán",
+  "diff": 2,
+  "scam": true,
+  "src": "#2073855",
+  "channel": "Messenger",
+  "sender": "Cầm Đồ Online",
+  "message": "Em nhận cầm xe, để em mang xe cho người kiểm tra, 30 phút có tiền.",
+  "cues": [
+   {
+    "start": 16,
+    "end": 48,
+    "why": "Mang xe đi nơi khác."
+   }
+  ],
+  "decoys": [],
+  "feedback": "Cầm đồ thì đến tiệm có giấy phép. Người mang xe \"đi kiểm tra\" có thể gắn định vị để lấy xe."
+ },
+ {
+  "id": "kb-2080049",
+  "kind": "hotspot",
+  "chapter": 3,
+  "cat": "Giả người mua, lừa người bán",
+  "diff": 1,
+  "scam": true,
+  "src": "#2080049, #2080059",
+  "channel": "Messenger",
+  "sender": "Thầu công trình",
+  "message": "Có khách cần mua ống nước, anh lấy hàng nợ trước, khách trả là anh trả ngay.",
+  "cues": [
+   {
+    "start": 27,
+    "end": 48,
+    "why": "Nhận hàng chưa trả tiền."
+   }
+  ],
+  "decoys": [],
+  "feedback": "Người lấy hàng nợ để bán lại: không có khách nào. Bán nợ chỉ cho người có bảo đảm."
+ },
+ {
+  "id": "kb-2083483",
+  "kind": "hotspot",
+  "chapter": 3,
+  "cat": "Giả người mua, lừa người bán",
+  "diff": 1,
+  "scam": true,
+  "src": "#2083483",
+  "channel": "Facebook",
+  "sender": "Người mua xe",
+  "message": "Đợi anh tí, tiền đang chuyển, chờ chút, cho anh chạy thử trong lúc đợi.",
+  "cues": [
+   {
+    "start": 12,
+    "end": 38,
+    "why": "Viện cớ chờ tiền."
+   },
+   {
+    "start": 40,
+    "end": 70,
+    "why": "Chạy thử một mình."
+   }
+  ],
+  "decoys": [],
+  "feedback": "Chờ tiền về rồi mới cho chạy thử, và đi cùng."
+ },
+ {
+  "id": "kb-2095223",
+  "kind": "hotspot",
+  "chapter": 3,
+  "cat": "Giả người mua, lừa người bán",
+  "diff": 1,
+  "scam": true,
+  "src": "#2095223",
+  "channel": "Zalo",
+  "sender": "Khách quen",
+  "message": "Em mang mấy máy qua nhà anh cho anh chọn, anh trả tiền mặt.",
+  "cues": [
+   {
+    "start": 16,
+    "end": 40,
+    "why": "Đem hàng tới nơi lạ."
+   }
+  ],
+  "decoys": [
+   {
+    "start": 42,
+    "end": 59,
+    "why": "Hứa trả tiền mặt."
+   }
+  ],
+  "feedback": "Mang hàng đến nhà khách thì đi hai người, thu tiền trước khi rời mắt khỏi máy."
+ },
+ {
+  "id": "kb-2116235",
+  "kind": "hotspot",
+  "chapter": 3,
+  "cat": "Giả người mua, lừa người bán",
+  "diff": 2,
+  "scam": true,
+  "src": "#2116235",
+  "channel": "Zalo",
+  "sender": "Khách mua iPhone",
+  "message": "Anh nhận hàng nhé, cho anh ra xe kiểm tra máy, rồi anh trả.",
+  "cues": [
+   {
+    "start": 19,
+    "end": 45,
+    "why": "Mang máy khuất tầm mắt để tráo."
+   }
+  ],
+  "decoys": [],
+  "feedback": "Kiểm hàng trước mặt người bán. Mang máy ra xe có thể bị tráo máy hỏng."
+ },
+ {
+  "id": "kb-2212136",
+  "kind": "hotspot",
+  "chapter": 3,
+  "cat": "Giả người mua, lừa người bán",
+  "diff": 1,
+  "scam": true,
+  "src": "#2212136",
+  "channel": "Zalo",
+  "sender": "Khách mua xe",
+  "message": "Anh tới cửa hàng, đây là em trai anh ngồi đợi, anh chạy thử chút.",
+  "cues": [
+   {
+    "start": 18,
+    "end": 45,
+    "why": "Người \"nhà\" có thể là người lạ."
+   },
+   {
+    "start": 47,
+    "end": 64,
+    "why": "Chạy thử một mình."
+   }
+  ],
+  "decoys": [],
+  "feedback": "Người đi cùng để lại không bảo đảm gì. Chạy thử thì đi cùng."
+ },
+ {
+  "id": "kb-2270753",
+  "kind": "hotspot",
+  "chapter": 3,
+  "cat": "Giả người mua, lừa người bán",
+  "diff": 2,
+  "scam": true,
+  "src": "#2270753",
+  "channel": "Zalo",
+  "sender": "Khách dịch vụ",
+  "message": "Mình cần thanh toán ví trả sau, hẹn gặp bạn nạp tiền vào ví, bạn chuyển trước mình đưa tiền mặt sau.",
+  "cues": [
+   {
+    "start": 32,
+    "end": 59,
+    "why": "Gặp mặt để thao tác."
+   },
+   {
+    "start": 61,
+    "end": 99,
+    "why": "Chuyển trước, trả sau."
+   }
+  ],
+  "decoys": [],
+  "feedback": "Dịch vụ tiền ví với người lạ: họ nhận tiền rồi bỏ trốn."
+ },
+ {
+  "id": "kb-2284628b",
+  "kind": "hotspot",
+  "chapter": 3,
+  "cat": "Giả người mua, lừa người bán",
+  "diff": 1,
+  "scam": true,
+  "src": "#2284628",
+  "channel": "Messenger",
+  "sender": "Người mua iPhone",
+  "message": "Em mang máy tới nhà anh, anh mang máy đi kiểm tra ở tiệm rồi trả.",
+  "cues": [
+   {
+    "start": 25,
+    "end": 56,
+    "why": "Mang máy đi nơi khác."
+   }
+  ],
+  "decoys": [],
+  "feedback": "Đi cùng người mua đến tiệm kiểm tra, không để máy rời tay."
+ },
+ {
+  "id": "kb-27722",
+  "kind": "hotspot",
+  "chapter": 3,
+  "cat": "Giả người mua, lừa người bán",
+  "diff": 1,
+  "scam": true,
+  "src": "#27722",
+  "channel": "SMS",
+  "sender": "Người mua",
+  "message": "Em xuống xe đi, để anh cầm xe chạy thử.",
+  "cues": [
+   {
+    "start": 16,
+    "end": 38,
+    "why": "Bảo bạn rời xe."
+   }
+  ],
+  "decoys": [],
+  "feedback": "Không rời xe, rời máy khi người mua chưa trả tiền."
+ },
+ {
+  "id": "kb-593480",
+  "kind": "hotspot",
+  "chapter": 3,
+  "cat": "Giả người mua, lừa người bán",
+  "diff": 1,
+  "scam": true,
+  "src": "#593480",
+  "channel": "Messenger",
+  "sender": "Người mua mô tô",
+  "message": "Anh để chứng minh nhân dân làm tin, cho anh chạy thử.",
+  "cues": [
+   {
+    "start": 7,
+    "end": 34,
+    "why": "Giấy tờ làm tin có thể giả, của người khác."
+   },
+   {
+    "start": 36,
+    "end": 52,
+    "why": "Chạy thử một mình."
+   }
+  ],
+  "decoys": [],
+  "feedback": "Giấy tờ để lại có thể giả. Chạy thử thì đi cùng."
+ },
+ {
+  "id": "kb-633802",
+  "kind": "hotspot",
+  "chapter": 3,
+  "cat": "Giả người mua, lừa người bán",
+  "diff": 2,
+  "scam": true,
+  "src": "#633802",
+  "channel": "Messenger",
+  "sender": "Khách đặt đồng hồ",
+  "message": "Mình nhận hàng, vào chỗ khuất kiểm tra chút, không ưng thì trả lại.",
+  "cues": [
+   {
+    "start": 16,
+    "end": 43,
+    "why": "Tráo hàng khi khuất mắt."
+   }
+  ],
+  "decoys": [
+   {
+    "start": 45,
+    "end": 67,
+    "why": "Từ chối nhận sau khi tráo."
+   }
+  ],
+  "feedback": "Kiểm hàng trước mặt người giao. Có người bị tráo đồng hồ rẻ tiền rồi khách từ chối nhận."
+ },
+ {
+  "id": "kb-914046",
+  "kind": "hotspot",
+  "chapter": 3,
+  "cat": "Giả người mua, lừa người bán",
+  "diff": 2,
+  "scam": true,
+  "src": "#914046",
+  "channel": "Zalo",
+  "sender": "Khách chuyển tiền",
+  "message": "Mình cần chuyển tiền ví, hẹn gặp bạn thao tác giúp, bạn đọc mã OTP cho mình kiểm.",
+  "cues": [
+   {
+    "start": 25,
+    "end": 50,
+    "why": "Gặp để nhìn trộm."
+   },
+   {
+    "start": 52,
+    "end": 80,
+    "why": "Đòi OTP."
+   }
+  ],
+  "decoys": [],
+  "feedback": "Người đứng cạnh nhìn trộm OTP thì đồng bọn rút tiền được. Che màn hình, không đọc mã."
+ },
+ {
+  "id": "kb-2150551",
+  "kind": "hotspot",
+  "chapter": 6,
+  "cat": "Góp vốn giả",
+  "diff": 1,
+  "scam": true,
+  "src": "#2150551",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "channel": "Zalo",
+  "sender": "Người quen",
+  "message": "Có khách vay đáo hạn, chị chuyển 100 triệu, mai trả kèm lãi 5%.",
+  "cues": [
+   {
+    "start": 3,
+    "end": 20,
+    "why": "Lý do không kiểm chứng được."
+   },
+   {
+    "start": 44,
+    "end": 62,
+    "why": "Lãi cao trả nhanh."
+   }
+  ],
+  "decoys": [],
+  "feedback": "Cho vay qua người trung gian với lãi cao: rủi ro mất trắng."
+ },
+ {
+  "id": "kb-1135612",
+  "kind": "hotspot",
+  "chapter": 3,
+  "cat": "Thuê, mượn tài sản rồi cầm bán",
+  "diff": 1,
+  "scam": true,
+  "src": "#1135612",
+  "aud": [
+   "13-17",
+   "18-59",
+   "60+"
+  ],
+  "channel": "SMS",
+  "sender": "Người quen",
+  "message": "Cho mình mượn xe kèm giấy đăng ký đi có việc, mai trả.",
+  "cues": [
+   {
+    "start": 17,
+    "end": 33,
+    "why": "Mượn cả giấy tờ."
+   }
+  ],
+  "decoys": [],
+  "feedback": "Mượn xe kèm giấy đăng ký là đủ để bán xe."
+ },
+ {
+  "id": "kb-1732970",
+  "kind": "hotspot",
+  "chapter": 3,
+  "cat": "Thuê, mượn tài sản rồi cầm bán",
+  "diff": 1,
+  "scam": true,
+  "src": "#1732970",
+  "aud": [
+   "13-17",
+   "18-59",
+   "60+"
+  ],
+  "channel": "Messenger",
+  "sender": "Người yêu",
+  "message": "Em cho anh mượn xe đi có việc gấp, tối anh trả.",
+  "cues": [
+   {
+    "start": 19,
+    "end": 33,
+    "why": "Lý do mơ hồ."
+   }
+  ],
+  "decoys": [],
+  "feedback": "Người yêu mượn xe rồi cầm đồ trả nợ: cho mượn tài sản thì biết họ làm gì."
+ },
+ {
+  "id": "kb-2197236",
+  "kind": "hotspot",
+  "chapter": 3,
+  "cat": "Thuê, mượn tài sản rồi cầm bán",
+  "diff": 1,
+  "scam": true,
+  "src": "#2197236",
+  "aud": [
+   "13-17",
+   "18-59",
+   "60+"
+  ],
+  "channel": "Messenger",
+  "sender": "Bạn quen",
+  "message": "Cho mình thuê máy ảnh chụp cưới 3 ngày, trả tiền khi trả máy.",
+  "cues": [
+   {
+    "start": 22,
+    "end": 38,
+    "why": "Thời gian dài."
+   },
+   {
+    "start": 40,
+    "end": 60,
+    "why": "Không cọc."
+   }
+  ],
+  "decoys": [],
+  "feedback": "Cho thuê đồ giá trị thì cọc đủ, có giấy tờ."
+ },
+ {
+  "id": "kb-2260220",
+  "kind": "hotspot",
+  "chapter": 3,
+  "cat": "Thuê, mượn tài sản rồi cầm bán",
+  "diff": 2,
+  "scam": true,
+  "src": "#2260220",
+  "aud": [
+   "13-17",
+   "18-59",
+   "60+"
+  ],
+  "channel": "Facebook",
+  "sender": "Người thuê xe",
+  "message": "Em thuê xe tải dài hạn, cọc trước 5 triệu, giao xe ngay hôm nay.",
+  "cues": [
+   {
+    "start": 24,
+    "end": 41,
+    "why": "Cọc rất nhỏ so với giá xe."
+   },
+   {
+    "start": 43,
+    "end": 63,
+    "why": "Hối thúc."
+   }
+  ],
+  "decoys": [],
+  "feedback": "Cọc nhỏ, thuê dài: xe có thể bị đem cầm. Có hợp đồng, định vị."
+ },
+ {
+  "id": "kb-628186",
+  "kind": "hotspot",
+  "chapter": 3,
+  "cat": "Thuê, mượn tài sản rồi cầm bán",
+  "diff": 1,
+  "scam": true,
+  "src": "#628186",
+  "aud": [
+   "13-17",
+   "18-59",
+   "60+"
+  ],
+  "channel": "SMS",
+  "sender": "Bạn nhậu",
+  "message": "Cho mượn xe đi đón bạn, nửa tiếng về.",
+  "cues": [
+   {
+    "start": 12,
+    "end": 22,
+    "why": "Lý do mượn xe khi đang nhậu."
+   }
+  ],
+  "decoys": [],
+  "feedback": "Bạn nhậu mượn xe có thể đem cầm thay xe đã cầm trước."
+ },
+ {
+  "id": "kb-913803",
+  "kind": "hotspot",
+  "chapter": 3,
+  "cat": "Thuê, mượn tài sản rồi cầm bán",
+  "diff": 1,
+  "scam": true,
+  "src": "#913803",
+  "aud": [
+   "13-17",
+   "18-59",
+   "60+"
+  ],
+  "channel": "SMS",
+  "sender": "Người hứa cho vay",
+  "message": "Em đưa xe anh về nhà lấy tiền cho em vay.",
+  "cues": [
+   {
+    "start": 14,
+    "end": 29,
+    "why": "Mượn xe của chính người vay."
+   }
+  ],
+  "decoys": [],
+  "feedback": "Người cho vay mà mượn xe người vay: xe sẽ bị bán."
+ },
+ {
+  "id": "kb-2112353",
+  "kind": "hotspot",
+  "chapter": 2,
+  "cat": "Thẻ giả, dùng thông tin thẻ người khác",
+  "diff": 2,
+  "scam": true,
+  "src": "#2112353",
+  "channel": "SMS",
+  "sender": "Dịch vụ đáo hạn thẻ",
+  "message": "Có khách cần đáo hạn, chị cho em mượn thẻ tín dụng, phí ưu đãi cho chị.",
+  "cues": [
+   {
+    "start": 22,
+    "end": 50,
+    "why": "Mượn thẻ."
+   },
+   {
+    "start": 52,
+    "end": 70,
+    "why": "Mồi lợi ích."
+   }
+  ],
+  "decoys": [],
+  "feedback": "Đưa thẻ tín dụng cho người khác quẹt là mất hạn mức."
+ },
+ {
+  "id": "kb-2272044",
+  "kind": "hotspot",
+  "chapter": 4,
+  "cat": "Vay mượn không trả, hụi họ",
+  "diff": 2,
+  "scam": true,
+  "src": "#2272044",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "channel": "SMS",
+  "sender": "Người vay",
+  "message": "Anh cho em vay 1 tỷ đáo hạn trong 1 ngày, mai trả kèm lãi.",
+  "cues": [
+   {
+    "start": 15,
+    "end": 40,
+    "why": "Số tiền lớn, thời gian rất ngắn."
+   }
+  ],
+  "decoys": [],
+  "feedback": "Vay lớn \"đáo hạn 1 ngày\" qua người giới thiệu: có người mất 1 tỷ."
+ },
+ {
+  "id": "kb-106502",
+  "kind": "hotspot",
+  "chapter": 6,
+  "cat": "Đầu tư sàn ảo, đa cấp",
+  "diff": 2,
+  "scam": true,
+  "src": "#106502",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "channel": "Facebook",
+  "sender": "Sàn Gian Hàng 4.0",
+  "message": "Mua gian hàng, giới thiệu người mới nhận hoa hồng, thu nhập thụ động mỗi tháng.",
+  "cues": [
+   {
+    "start": 15,
+    "end": 49,
+    "why": "Mô hình đa cấp."
+   },
+   {
+    "start": 51,
+    "end": 78,
+    "why": "Hứa hẹn bất thường."
+   }
+  ],
+  "decoys": [],
+  "feedback": "Hoa hồng từ người mới là mô hình đa cấp lấy tiền người sau trả người trước."
+ },
+ {
+  "id": "kb-1350506",
+  "kind": "hotspot",
+  "chapter": 6,
+  "cat": "Đầu tư sàn ảo, đa cấp",
+  "diff": 2,
+  "scam": true,
+  "src": "#1350506, #1351941",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "channel": "Facebook",
+  "sender": "Quỹ Đầu Tư Phát Triển",
+  "message": "Đầu tư lãi 1,8% mỗi ngày, cây hệ thống báo lãi trên web.",
+  "cues": [
+   {
+    "start": 7,
+    "end": 24,
+    "why": "Lãi phi lý."
+   },
+   {
+    "start": 26,
+    "end": 55,
+    "why": "Lãi ảo trên web."
+   }
+  ],
+  "decoys": [],
+  "feedback": "Lãi 1,8% mỗi ngày là không có thật. Số trên web là ảo."
+ },
+ {
+  "id": "kb-1650431",
+  "kind": "hotspot",
+  "chapter": 6,
+  "cat": "Đầu tư sàn ảo, đa cấp",
+  "diff": 1,
+  "scam": true,
+  "src": "#1650431",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "channel": "Facebook",
+  "sender": "Du Lịch Thông Minh",
+  "message": "Mua gói du lịch, giới thiệu người mới nhận thưởng tiền ảo. Mua mã ID 5 triệu.",
+  "cues": [
+   {
+    "start": 17,
+    "end": 57,
+    "why": "Đa cấp."
+   }
+  ],
+  "decoys": [],
+  "feedback": "Thưởng khi lôi kéo người mới: đa cấp."
+ },
+ {
+  "id": "kb-2168528",
+  "kind": "hotspot",
+  "chapter": 6,
+  "cat": "Đầu tư sàn ảo, đa cấp",
+  "diff": 2,
+  "scam": true,
+  "src": "#2168528",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "channel": "Facebook",
+  "sender": "Dự Án NFT Bất Động Sản",
+  "message": "Sở hữu NFT bất động sản, lợi nhuận 30% mỗi quý.",
+  "cues": [
+   {
+    "start": 7,
+    "end": 23,
+    "why": "Dự án có thể không có thật."
+   },
+   {
+    "start": 25,
+    "end": 46,
+    "why": "Hứa lãi cao."
+   }
+  ],
+  "decoys": [],
+  "feedback": "Dự án số hóa không có thật, lãi cao: huy động lừa."
+ },
+ {
+  "id": "kb-382264",
+  "kind": "hotspot",
+  "chapter": 6,
+  "cat": "Đầu tư sàn ảo, đa cấp",
+  "diff": 1,
+  "scam": true,
+  "src": "#382264",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "channel": "SMS",
+  "sender": "Bạn rủ đầu tư",
+  "message": "Mua mã đầu tư, thưởng theo tầng, gặp quán cà phê nghe giới thiệu.",
+  "cues": [
+   {
+    "start": 15,
+    "end": 31,
+    "why": "Kim tự tháp."
+   }
+  ],
+  "decoys": [],
+  "feedback": "Trả thưởng theo tầng là mô hình kim tự tháp, sẽ sập."
+ },
+ {
+  "id": "kb-686998",
+  "kind": "hotspot",
+  "chapter": 6,
+  "cat": "Đầu tư sàn ảo, đa cấp",
+  "diff": 1,
+  "scam": true,
+  "src": "#686998",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "channel": "Facebook",
+  "sender": "Quỹ Siêu Lợi Nhuận",
+  "message": "Lãi hơn 100% mỗi tháng, gói lớn chỉ mở hôm nay.",
+  "cues": [
+   {
+    "start": 4,
+    "end": 22,
+    "why": "Phi lý."
+   },
+   {
+    "start": 32,
+    "end": 46,
+    "why": "Hối thúc."
+   }
+  ],
+  "decoys": [],
+  "feedback": "Gói lớn tung ra trước khi sập."
+ },
+ {
+  "id": "kb-692648",
+  "kind": "hotspot",
+  "chapter": 6,
+  "cat": "Đầu tư sàn ảo, đa cấp",
+  "diff": 1,
+  "scam": true,
+  "src": "#692648",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "channel": "SMS",
+  "sender": "Hội thảo đầu tư",
+  "message": "Mời dự hội thảo khách sạn, mua mã ID lãi 130% tháng.",
+  "cues": [
+   {
+    "start": 27,
+    "end": 51,
+    "why": "Phi lý."
+   }
+  ],
+  "decoys": [],
+  "feedback": "Hội thảo sang trọng không làm lãi 130% thành thật."
+ },
+ {
+  "id": "kb-2116488",
+  "kind": "hotspot",
+  "chapter": 3,
+  "cat": "Bán hàng online không giao",
+  "diff": 2,
+  "scam": true,
+  "src": "#2116488",
+  "channel": "Telegram",
+  "sender": "ccv.baby",
+  "message": "Gói thông tin thẻ, rút gấp 5 lần. Hệ thống lỗi, nạp thêm để rút.",
+  "cues": [
+   {
+    "start": 19,
+    "end": 32,
+    "why": "Hứa phi lý, hàng phạm pháp."
+   },
+   {
+    "start": 34,
+    "end": 63,
+    "why": "Đòi nạp thêm."
+   }
+  ],
+  "decoys": [],
+  "feedback": "Mua thông tin thẻ người khác là phạm tội, và người bán cũng lừa bạn.",
+  "senderWhy": "Trang bán thông tin thẻ, tiền bẩn."
+ },
+ {
+  "id": "kb-55254",
+  "kind": "hotspot",
+  "chapter": 3,
+  "cat": "Bán hàng online không giao",
+  "diff": 1,
+  "scam": true,
+  "src": "#55254",
+  "channel": "Facebook",
+  "sender": "Shop Công Cụ Hỗ Trợ",
+  "message": "Bán súng hơi cay, dùi cui điện, chuyển khoản trước.",
+  "cues": [
+   {
+    "start": 4,
+    "end": 30,
+    "why": "Hàng bị cấm."
+   }
+  ],
+  "decoys": [],
+  "feedback": "Hàng cấm mua qua mạng: kẻ bán biết bạn không dám trình báo."
+ },
+ {
+  "id": "kb-2222619",
+  "kind": "hotspot",
+  "chapter": 6,
+  "cat": "Đầu tư sàn ảo, đa cấp",
+  "diff": 2,
+  "scam": true,
+  "src": "#2222619",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "channel": "Zalo",
+  "sender": "Chuyên viên sàn",
+  "message": "Trải nghiệm miễn phí, đã rút lãi được rồi đó, nạp gói lớn lãi gấp đôi.",
+  "cues": [
+   {
+    "start": 22,
+    "end": 44,
+    "why": "Cho rút nhỏ để tin."
+   },
+   {
+    "start": 46,
+    "end": 69,
+    "why": "Dụ nạp lớn."
+   }
+  ],
+  "decoys": [],
+  "feedback": "Rút được tiền nhỏ lúc đầu là mồi."
+ },
+ {
+  "id": "kb-369536",
+  "kind": "hotspot",
+  "chapter": 6,
+  "cat": "Đầu tư sàn ảo, đa cấp",
+  "diff": 2,
+  "scam": true,
+  "src": "#369536",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "channel": "SMS",
+  "sender": "Môi giới vàng",
+  "message": "Sàn vàng quốc tế, phần mềm giao dịch chuyên nghiệp, anh nộp 100 triệu.",
+  "cues": [
+   {
+    "start": 18,
+    "end": 50,
+    "why": "Phần mềm thật, sàn giả."
+   }
+  ],
+  "decoys": [],
+  "feedback": "Phần mềm giao dịch nổi tiếng có thể được dùng cho sàn giả."
+ },
+ {
+  "id": "kb-2074461",
+  "kind": "branch",
+  "chapter": 3,
+  "cat": "Bill chuyển khoản giả",
+  "diff": 2,
+  "scam": true,
+  "src": "#2074461",
+  "aud": [
+   "13-17",
+   "18-59",
+   "60+"
+  ],
+  "intro": "Chị Hoa ở Nhật cần đổi tiền Yên. Người đổi gửi ảnh báo đã chuyển tiền Việt cho chị, bảo chị chuyển Yên.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Chỉ chuyển khi tài khoản bạn đã nhận tiền thật.",
+  "steps": [
+   {
+    "sender": "Dịch vụ đổi Yên",
+    "say": "Em chuyển tiền Việt cho chị rồi, ảnh đây. Chị chuyển Yên cho em nhé.",
+    "via": "msg",
+    "channel": "Messenger",
+    "choices": [
+     {
+      "t": "Kiểm tiền về tài khoản",
+      "good": true,
+      "fb": "Không có tiền nào về."
+     },
+     {
+      "t": "Chuyển Yên theo ảnh",
+      "good": false,
+      "fb": "Ảnh từ ứng dụng chuyển tiền ảo.",
+      "loss": 20000000
+     },
+     {
+      "t": "Đổi ở nơi được phép",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Chuyển nửa số Yên",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 6666666
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-2076305",
+  "kind": "branch",
+  "chapter": 3,
+  "cat": "Bill chuyển khoản giả",
+  "diff": 2,
+  "scam": true,
+  "src": "#2076305",
+  "aud": [
+   "13-17",
+   "18-59",
+   "60+"
+  ],
+  "intro": "Chị Ngân là nhà cung cấp vải. Khách quen gửi ảnh giao dịch đủ tiền, nhờ giao hàng.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Ảnh giao dịch sửa được số tiền. Đối chiếu đúng số tiền về.",
+  "steps": [
+   {
+    "sender": "Chủ tiệm váy cưới",
+    "say": "Chị giao hàng đi, em chuyển đủ rồi, ảnh đây.",
+    "via": "msg",
+    "channel": "Zalo",
+    "choices": [
+     {
+      "t": "Đối chiếu số tiền về",
+      "good": true,
+      "fb": "Chỉ về một ít, ảnh bị sửa."
+     },
+     {
+      "t": "Giao hàng",
+      "good": false,
+      "fb": "Mất hàng nhiều lần.",
+      "loss": 30000000
+     },
+     {
+      "t": "Kiểm sao kê",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Giao một nửa cho nhanh",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 10000000
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-2249441",
+  "kind": "branch",
+  "chapter": 3,
+  "cat": "Bill chuyển khoản giả",
+  "diff": 2,
+  "scam": true,
+  "src": "#2249441",
+  "aud": [
+   "13-17",
+   "18-59",
+   "60+"
+  ],
+  "intro": "Anh Hùng chạy taxi đường dài. Khách kể người nhà cấp cứu, vay tiền, đưa ảnh chuyển khoản trả.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Ảnh chuyển khoản không phải tiền. Không cho khách lạ vay.",
+  "caller": {
+   "name": "Khách taxi",
+   "num": ""
+  },
+  "steps": [
+   {
+    "sender": "Khách taxi",
+    "say": "Anh cho em vay 5 triệu, em chuyển trả anh rồi đây, ảnh đây.",
+    "choices": [
+     {
+      "t": "Kiểm tiền về rồi đưa",
+      "good": true,
+      "fb": "Không có tiền."
+     },
+     {
+      "t": "Đưa 5 triệu cho nhanh",
+      "good": false,
+      "fb": "Ảnh giả, khách xuống xe đi mất.",
+      "loss": 5000000
+     },
+     {
+      "t": "Không cho vay",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Đưa 2 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 1666666
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-2291311",
+  "kind": "branch",
+  "chapter": 3,
+  "cat": "Bill chuyển khoản giả",
+  "diff": 2,
+  "scam": true,
+  "src": "#2291311",
+  "aud": [
+   "13-17",
+   "18-59",
+   "60+"
+  ],
+  "intro": "Anh Tâm được nhờ đổi tiền đô Canada sang tiền Việt, người kia nộp séc vào tài khoản anh ở Canada.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Séc cần vài ngày mới thanh toán thật. Chưa có tiền thì không chuyển.",
+  "caller": {
+   "name": "Người đổi tiền",
+   "num": ""
+  },
+  "steps": [
+   {
+    "sender": "Người đổi tiền",
+    "say": "Séc vào tài khoản anh rồi, anh chuyển tiền Việt cho em nhé.",
+    "choices": [
+     {
+      "t": "Đợi séc thanh toán xong",
+      "good": true,
+      "fb": "Séc khống bị trả lại."
+     },
+     {
+      "t": "Chuyển ngay",
+      "good": false,
+      "fb": "Séc khống, anh mất tiền.",
+      "loss": 50000000
+     },
+     {
+      "t": "Hỏi ngân hàng",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Chuyển một nửa cho nhanh",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 16666666
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-1447781",
+  "kind": "branch",
+  "chapter": 3,
+  "cat": "Bán hàng online không giao",
+  "diff": 1,
+  "scam": true,
+  "src": "#1447781",
+  "intro": "Chị Thảo đặt phòng resort qua giám đốc một công ty du lịch quen.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Đặt phòng thì kiểm tra xác nhận từ chính resort.",
+  "steps": [
+   {
+    "sender": "Giám đốc du lịch",
+    "say": "Chị chuyển 20 triệu, em đặt phòng, voucher gửi sau.",
+    "via": "msg",
+    "channel": "Zalo",
+    "choices": [
+     {
+      "t": "Đặt trực tiếp với resort",
+      "good": true,
+      "fb": "Bạn an toàn."
+     },
+     {
+      "t": "Chuyển 20 triệu",
+      "good": false,
+      "fb": "Không có phòng nào được đặt.",
+      "loss": 20000000
+     },
+     {
+      "t": "Đòi xác nhận từ resort",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Chuyển cọc 5 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 6666666
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-1627545",
+  "kind": "branch",
+  "chapter": 3,
+  "cat": "Bán hàng online không giao",
+  "diff": 1,
+  "scam": true,
+  "src": "#1627545",
+  "intro": "Anh Phúc đặt nội thất của một xưởng quảng cáo trên mạng, được gửi hợp đồng qua Zalo.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Hợp đồng qua Zalo không bảo đảm. Kiểm tra xưởng còn hoạt động.",
+  "steps": [
+   {
+    "sender": "Xưởng nội thất",
+    "say": "Anh ký hợp đồng, cọc 50% em sản xuất.",
+    "via": "msg",
+    "channel": "Zalo",
+    "choices": [
+     {
+      "t": "Đến xưởng tận nơi",
+      "good": true,
+      "fb": "Xưởng đã giải tán."
+     },
+     {
+      "t": "Cọc 50%",
+      "good": false,
+      "fb": "Bị cắt liên lạc.",
+      "loss": 30000000
+     },
+     {
+      "t": "Tra mã số thuế",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Cọc 20%",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 10000000
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-78342",
+  "kind": "branch",
+  "chapter": 3,
+  "cat": "Bán hàng online không giao",
+  "diff": 1,
+  "scam": true,
+  "src": "#78342",
+  "intro": "Chị Lan thuê một người chạy quảng cáo fanpage, được gửi ảnh chứng minh nhân dân.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Cấp quyền quản trị cho người lạ là mất fanpage.",
+  "steps": [
+   {
+    "sender": "Dịch vụ chạy quảng cáo",
+    "say": "Chị chuyển 5 triệu, cấp quyền quản trị fanpage cho em chạy.",
+    "via": "msg",
+    "channel": "Messenger",
+    "choices": [
+     {
+      "t": "Không cấp quyền quản trị",
+      "good": true,
+      "fb": "Bạn giữ được fanpage."
+     },
+     {
+      "t": "Chuyển tiền, cấp quyền",
+      "good": false,
+      "fb": "Mất tiền và fanpage.",
+      "loss": 5000000
+     },
+     {
+      "t": "Dùng dịch vụ chính thức",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Chuyển tiền trước",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 1666666
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-1058289",
+  "kind": "branch",
+  "chapter": 3,
+  "cat": "Bán đất, tài sản không có thật",
+  "diff": 2,
+  "scam": true,
+  "src": "#1058289",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Chị Hà được người thân thiết đưa sổ đỏ thế chấp để vay 400 triệu.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Cầm sổ đỏ phải kiểm tra tại văn phòng đăng ký đất đai.",
+  "caller": {
+   "name": "Người thân thiết",
+   "num": ""
+  },
+  "steps": [
+   {
+    "sender": "Người thân thiết",
+    "say": "Em cầm sổ đỏ, cho chị vay 400 triệu.",
+    "choices": [
+     {
+      "t": "Kiểm sổ ở văn phòng đất",
+      "good": true,
+      "fb": "Sổ giả."
+     },
+     {
+      "t": "Cho vay 400 triệu cho nhanh",
+      "good": false,
+      "fb": "Sổ giả, mất tiền.",
+      "loss": 400000000
+     },
+     {
+      "t": "Công chứng thế chấp",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Cho vay 100 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 133333333
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-1074876",
+  "kind": "branch",
+  "chapter": 3,
+  "cat": "Bán đất, tài sản không có thật",
+  "diff": 2,
+  "scam": true,
+  "src": "#1074876",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Anh Toàn mua đất, người bán đưa sổ đỏ, giục cọc trước khi ra xã lập hợp đồng.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Kiểm tra sổ trước khi cọc.",
+  "caller": {
+   "name": "Người bán đất",
+   "num": ""
+  },
+  "steps": [
+   {
+    "sender": "Người bán đất",
+    "say": "Anh cọc 100 triệu, mai ra xã làm hợp đồng.",
+    "choices": [
+     {
+      "t": "Ra xã kiểm tra trước",
+      "good": true,
+      "fb": "Sổ giả bị phát hiện."
+     },
+     {
+      "t": "Cọc 100 triệu cho nhanh",
+      "good": false,
+      "fb": "Mất cọc.",
+      "loss": 100000000
+     },
+     {
+      "t": "Công chứng rồi trả",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Cọc 30 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 33333333
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-1369721",
+  "kind": "branch",
+  "chapter": 3,
+  "cat": "Bán đất, tài sản không có thật",
+  "diff": 2,
+  "scam": true,
+  "src": "#1369721",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Bà Lan được hàng xóm bán đất đấu thầu, đưa phiếu thu có dấu và sổ đỏ.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Phiếu thu có dấu có thể giả.",
+  "caller": {
+   "name": "Hàng xóm",
+   "num": ""
+  },
+  "steps": [
+   {
+    "sender": "Hàng xóm",
+    "say": "Bà đưa thêm 50 triệu, phiếu thu có dấu đây.",
+    "choices": [
+     {
+      "t": "Kiểm tại ủy ban",
+      "good": true,
+      "fb": "Dấu và sổ giả."
+     },
+     {
+      "t": "Đưa 50 triệu luôn",
+      "good": false,
+      "fb": "Mất tiền, hàng xóm lấy lại giấy tờ.",
+      "loss": 50000000
+     },
+     {
+      "t": "Không đưa thêm",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Đưa 20 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 16666666
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-145642",
+  "kind": "branch",
+  "chapter": 3,
+  "cat": "Bán đất, tài sản không có thật",
+  "diff": 1,
+  "scam": true,
+  "src": "#145642",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Anh Hải mua vườn cao su qua người quen giới thiệu. Người bán đòi thêm tiền làm sổ.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Kiểm tra đất đứng tên ai trước khi mua.",
+  "caller": {
+   "name": "Người rao bán",
+   "num": ""
+  },
+  "steps": [
+   {
+    "sender": "Người rao bán",
+    "say": "Anh đưa thêm 30 triệu làm sổ, vườn của em.",
+    "choices": [
+     {
+      "t": "Kiểm tra chủ đất",
+      "good": true,
+      "fb": "Đất của người khác."
+     },
+     {
+      "t": "Đưa 30 triệu luôn",
+      "good": false,
+      "fb": "Mất tiền.",
+      "loss": 30000000
+     },
+     {
+      "t": "Không đưa thêm",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Đưa 10 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 10000000
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-1634716",
+  "kind": "branch",
+  "chapter": 3,
+  "cat": "Bán đất, tài sản không có thật",
+  "diff": 2,
+  "scam": true,
+  "src": "#1634716",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Bà Năm được người thuê trọ làm môi giới rủ góp vốn mua đất, đưa sổ và hợp đồng.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Sổ đỏ, hợp đồng góp vốn làm giả được.",
+  "caller": {
+   "name": "Môi giới đất",
+   "num": ""
+  },
+  "steps": [
+   {
+    "sender": "Môi giới đất",
+    "say": "Bà góp 300 triệu, sổ đỏ và hợp đồng đây.",
+    "choices": [
+     {
+      "t": "Kiểm sổ ở văn phòng đất",
+      "good": true,
+      "fb": "Sổ giả."
+     },
+     {
+      "t": "Góp 300 triệu luôn cho nhanh",
+      "good": false,
+      "fb": "Không có đất.",
+      "loss": 300000000
+     },
+     {
+      "t": "Không góp",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Góp 100 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 100000000
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-1796845",
+  "kind": "branch",
+  "chapter": 3,
+  "cat": "Bán đất, tài sản không có thật",
+  "diff": 2,
+  "scam": true,
+  "src": "#1796845",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Anh Bảo làm môi giới, nhận bán đất của một người đưa sổ đỏ và căn cước. Người này vay thêm tiền.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Môi giới cũng có thể bị lừa. Kiểm tra giấy tờ chủ đất.",
+  "caller": {
+   "name": "Chủ đất",
+   "num": ""
+  },
+  "steps": [
+   {
+    "sender": "Chủ đất",
+    "say": "Anh cho em vay 50 triệu, bán đất xong em trả.",
+    "choices": [
+     {
+      "t": "Kiểm sổ, căn cước",
+      "good": true,
+      "fb": "Đều giả."
+     },
+     {
+      "t": "Cho vay 50 triệu",
+      "good": false,
+      "fb": "Mất tiền.",
+      "loss": 50000000
+     },
+     {
+      "t": "Không cho vay",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Cho vay 20 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 16666666
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-1851162",
+  "kind": "branch",
+  "chapter": 3,
+  "cat": "Bán đất, tài sản không có thật",
+  "diff": 2,
+  "scam": true,
+  "src": "#1851162",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Chị Thủy thuê nhà qua môi giới, đưa hợp đồng cũ và ảnh chuyển khoản.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Thuê nhà thì ký với chủ nhà, xem giấy tờ.",
+  "caller": {
+   "name": "Môi giới nhà",
+   "num": ""
+  },
+  "steps": [
+   {
+    "sender": "Môi giới nhà",
+    "say": "Chị cọc 20 triệu, tiền thuê 3 tháng, em giao nhà tuần sau.",
+    "choices": [
+     {
+      "t": "Gặp chủ nhà thật",
+      "good": true,
+      "fb": "Môi giới không có quyền cho thuê."
+     },
+     {
+      "t": "Cọc và trả trước",
+      "good": false,
+      "fb": "Không có nhà giao.",
+      "loss": 50000000
+     },
+     {
+      "t": "Kiểm giấy tờ nhà",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Cọc 5 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 16666666
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-1859150",
+  "kind": "branch",
+  "chapter": 3,
+  "cat": "Bán đất, tài sản không có thật",
+  "diff": 2,
+  "scam": true,
+  "src": "#1859150",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Anh Tùng được vợ chồng quen đưa sổ đỏ làm tài sản thế chấp vay tiền.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Sổ đỏ thế chấp phải đăng ký tại cơ quan.",
+  "caller": {
+   "name": "Vợ chồng quen",
+   "num": ""
+  },
+  "steps": [
+   {
+    "sender": "Vợ chồng quen",
+    "say": "Anh giữ sổ, cho em vay 200 triệu.",
+    "choices": [
+     {
+      "t": "Kiểm sổ ở văn phòng đất",
+      "good": true,
+      "fb": "Sổ giả, đất đang thế chấp ngân hàng."
+     },
+     {
+      "t": "Cho vay 200 triệu cho nhanh",
+      "good": false,
+      "fb": "Mất tiền.",
+      "loss": 200000000
+     },
+     {
+      "t": "Công chứng thế chấp",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Cho vay 50 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 66666666
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-1876965",
+  "kind": "branch",
+  "chapter": 3,
+  "cat": "Bán đất, tài sản không có thật",
+  "diff": 1,
+  "scam": true,
+  "src": "#1876965",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Chị Hồng được một người xưng chủ đất đưa sổ đỏ để vay tiền.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Sổ đỏ giả đặt được trên mạng.",
+  "caller": {
+   "name": "Người vay",
+   "num": ""
+  },
+  "steps": [
+   {
+    "sender": "Người vay",
+    "say": "Chị giữ sổ, cho em vay 100 triệu.",
+    "choices": [
+     {
+      "t": "Kiểm sổ",
+      "good": true,
+      "fb": "Sổ giả đặt trên mạng."
+     },
+     {
+      "t": "Cho vay",
+      "good": false,
+      "fb": "Mất tiền.",
+      "loss": 100000000
+     },
+     {
+      "t": "Không cho vay",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Cho vay 30 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 33333333
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-1918200",
+  "kind": "branch",
+  "chapter": 3,
+  "cat": "Bán đất, tài sản không có thật",
+  "diff": 2,
+  "scam": true,
+  "src": "#1918200",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Anh Phát mua xe máy cũ, người bán đòi thêm tiền sang tên, đưa giấy đăng ký.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Sang tên làm tại cơ quan đăng ký.",
+  "steps": [
+   {
+    "sender": "Người bán xe",
+    "say": "Anh đưa thêm 3 triệu sang tên, giấy đây.",
+    "via": "msg",
+    "channel": "Facebook",
+    "choices": [
+     {
+      "t": "Kiểm giấy tại cơ quan",
+      "good": true,
+      "fb": "Giấy giả."
+     },
+     {
+      "t": "Đưa 3 triệu cho nhanh",
+      "good": false,
+      "fb": "Giấy giả, xe bị lấy lại.",
+      "loss": 20000000
+     },
+     {
+      "t": "Sang tên cùng nhau",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Đưa 1 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 6666666
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-1941690",
+  "kind": "branch",
+  "chapter": 3,
+  "cat": "Bán đất, tài sản không có thật",
+  "diff": 3,
+  "scam": true,
+  "src": "#1941690",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Anh Lâm mua nhà đang thế chấp ngân hàng. Người bán nói cần tiền giải chấp, chồng gọi xác nhận.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Giải chấp thì trả thẳng cho ngân hàng, có công chứng.",
+  "caller": {
+   "name": "Chủ nhà",
+   "num": ""
+  },
+  "steps": [
+   {
+    "sender": "Chủ nhà",
+    "say": "Anh chuyển thêm 500 triệu giải chấp, chồng em xác nhận rồi.",
+    "choices": [
+     {
+      "t": "Giải chấp qua ngân hàng",
+      "good": true,
+      "fb": "Bạn trả trực tiếp cho ngân hàng."
+     },
+     {
+      "t": "Chuyển 500 triệu cho nhanh",
+      "good": false,
+      "fb": "Nhà không thuộc quyền người bán.",
+      "loss": 500000000
+     },
+     {
+      "t": "Kiểm chủ sở hữu",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Chuyển 100 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 166666666
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-2027558",
+  "kind": "branch",
+  "chapter": 3,
+  "cat": "Bán đất, tài sản không có thật",
+  "diff": 1,
+  "scam": true,
+  "src": "#2027558",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Anh Hưng mua xe qua Facebook, giấy đăng ký đứng tên người bán.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Giấy đăng ký xe làm giả được. Tra số khung, số máy.",
+  "steps": [
+   {
+    "sender": "Người bán xe",
+    "say": "Giấy tên em đây, anh chuyển tiền là lấy xe.",
+    "via": "msg",
+    "channel": "Facebook",
+    "choices": [
+     {
+      "t": "Kiểm giấy tại cơ quan",
+      "good": true,
+      "fb": "Giấy giả."
+     },
+     {
+      "t": "Chuyển tiền",
+      "good": false,
+      "fb": "Xe không thuộc quyền người bán.",
+      "loss": 20000000
+     },
+     {
+      "t": "Tra số khung, số máy",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Cọc trước",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 6666666
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-2083070",
+  "kind": "branch",
+  "chapter": 3,
+  "cat": "Bán đất, tài sản không có thật",
+  "diff": 1,
+  "scam": true,
+  "src": "#2083070",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Anh Quang mua xe trên chợ online, người bán nói xe hợp pháp, có giấy.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Mua xe cũ thì kiểm tra giấy tờ tại cơ quan đăng ký.",
+  "steps": [
+   {
+    "sender": "Người bán xe",
+    "say": "Xe hợp pháp, giấy đầy đủ, anh chuyển đi.",
+    "via": "msg",
+    "channel": "Facebook",
+    "choices": [
+     {
+      "t": "Kiểm giấy tại cơ quan",
+      "good": true,
+      "fb": "Giấy giả."
+     },
+     {
+      "t": "Chuyển tiền luôn cho nhanh",
+      "good": false,
+      "fb": "Xe không rõ nguồn gốc.",
+      "loss": 20000000
+     },
+     {
+      "t": "Tra số khung",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Cọc trước",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 6666666
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-2095878",
+  "kind": "branch",
+  "chapter": 3,
+  "cat": "Bán đất, tài sản không có thật",
+  "diff": 2,
+  "scam": true,
+  "src": "#2095878",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Chị Mai được một người đưa sổ đỏ ghi đã chuyển nhượng cho mình để cầm cố vay tiền.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Kiểm tra sổ đỏ tại văn phòng đăng ký đất đai.",
+  "caller": {
+   "name": "Người vay",
+   "num": ""
+  },
+  "steps": [
+   {
+    "sender": "Người vay",
+    "say": "Chị cầm sổ, cho em vay 100 triệu.",
+    "choices": [
+     {
+      "t": "Kiểm sổ",
+      "good": true,
+      "fb": "Sổ giả."
+     },
+     {
+      "t": "Cho vay",
+      "good": false,
+      "fb": "Mất tiền.",
+      "loss": 100000000
+     },
+     {
+      "t": "Công chứng",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Cho vay 30 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 33333333
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-2101283",
+  "kind": "branch",
+  "chapter": 3,
+  "cat": "Bán đất, tài sản không có thật",
+  "diff": 2,
+  "scam": true,
+  "src": "#2101283",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Anh Tài được môi giới gửi ảnh sổ đỏ qua Zalo, gặp người bán nhận cọc.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Ảnh sổ đỏ qua Zalo không đủ. Kiểm tra bản gốc tại cơ quan.",
+  "steps": [
+   {
+    "sender": "Người bán đất",
+    "say": "Anh cọc 200 triệu, sổ đây.",
+    "via": "msg",
+    "channel": "Zalo",
+    "choices": [
+     {
+      "t": "Kiểm sổ",
+      "good": true,
+      "fb": "Sổ giả."
+     },
+     {
+      "t": "Cọc 200 triệu luôn",
+      "good": false,
+      "fb": "Mất cọc.",
+      "loss": 200000000
+     },
+     {
+      "t": "Công chứng rồi trả",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Cọc 50 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 66666666
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-2112637",
+  "kind": "branch",
+  "chapter": 3,
+  "cat": "Bán đất, tài sản không có thật",
+  "diff": 2,
+  "scam": true,
+  "src": "#2112637",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Chị Hoa mua đất, người bán gửi ảnh sổ đỏ đứng tên mình.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Ảnh sổ đỏ sửa được tên.",
+  "steps": [
+   {
+    "sender": "Người bán đất",
+    "say": "Chị cọc 100 triệu, tuần sau công chứng.",
+    "via": "msg",
+    "channel": "Facebook",
+    "choices": [
+     {
+      "t": "Kiểm sổ trước khi cọc",
+      "good": true,
+      "fb": "Sổ thật đứng tên bố mẹ người bán."
+     },
+     {
+      "t": "Cọc 100 triệu cho nhanh",
+      "good": false,
+      "fb": "Ảnh sổ bị sửa tên.",
+      "loss": 100000000
+     },
+     {
+      "t": "Công chứng rồi trả",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Cọc 30 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 33333333
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-2118180",
+  "kind": "branch",
+  "chapter": 3,
+  "cat": "Bán đất, tài sản không có thật",
+  "diff": 3,
+  "scam": true,
+  "src": "#2118180",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Bà Hạnh mua đất, người bán gửi ảnh sổ và giấy ủy quyền qua Zalo, đòi cọc 3 tỷ.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Ủy quyền qua Zalo không đủ. Kiểm tra tình trạng đất.",
+  "steps": [
+   {
+    "sender": "Người bán đất",
+    "say": "Bà cọc 3 tỷ, ủy quyền đây.",
+    "via": "msg",
+    "channel": "Zalo",
+    "choices": [
+     {
+      "t": "Kiểm tình trạng đất",
+      "good": true,
+      "fb": "Đất đã chuyển nhượng cho người khác."
+     },
+     {
+      "t": "Cọc 3 tỷ cho nhanh",
+      "good": false,
+      "fb": "Mất tiền.",
+      "loss": 3000000000
+     },
+     {
+      "t": "Công chứng tại văn phòng",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Cọc 1 tỷ",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 1000000000
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-2180516",
+  "kind": "branch",
+  "chapter": 3,
+  "cat": "Bán đất, tài sản không có thật",
+  "diff": 2,
+  "scam": true,
+  "src": "#2180516",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Anh Long được môi giới chỉ hai thửa đất, nhận cọc rồi đòi thêm tiền tách thửa.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Môi giới \"chỉ đại\" đất: kiểm tra trước khi cọc.",
+  "caller": {
+   "name": "Môi giới",
+   "num": ""
+  },
+  "steps": [
+   {
+    "sender": "Môi giới",
+    "say": "Anh đưa thêm 50 triệu làm thủ tục tách thửa.",
+    "choices": [
+     {
+      "t": "Kiểm thửa đất",
+      "good": true,
+      "fb": "Không có thửa đất đó."
+     },
+     {
+      "t": "Đưa 50 triệu",
+      "good": false,
+      "fb": "Mất tiền.",
+      "loss": 50000000
+     },
+     {
+      "t": "Không đưa thêm",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Đưa 20 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 16666666
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-2192724",
+  "kind": "branch",
+  "chapter": 3,
+  "cat": "Bán đất, tài sản không có thật",
+  "diff": 1,
+  "scam": true,
+  "src": "#2192724",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Chị Lan được người quen đưa sổ đỏ thế chấp để mua cà phê quy ra tiền.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Sổ đỏ thế chấp phải kiểm tra.",
+  "caller": {
+   "name": "Người quen",
+   "num": ""
+  },
+  "steps": [
+   {
+    "sender": "Người quen",
+    "say": "Chị giữ sổ, cho em lấy cà phê trước.",
+    "choices": [
+     {
+      "t": "Kiểm sổ",
+      "good": true,
+      "fb": "Sổ giả."
+     },
+     {
+      "t": "Giao hàng",
+      "good": false,
+      "fb": "Mất hàng.",
+      "loss": 50000000
+     },
+     {
+      "t": "Không giao hàng nợ",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Giao một nửa luôn",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 16666666
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-2225853",
+  "kind": "branch",
+  "chapter": 3,
+  "cat": "Bán đất, tài sản không có thật",
+  "diff": 1,
+  "scam": true,
+  "src": "#2225853",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Anh Hòa được một người đưa sổ đỏ thế chấp vay tiền, rồi gọi vay thêm.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Sổ đỏ giả đặt được qua mạng.",
+  "caller": {
+   "name": "Người vay",
+   "num": ""
+  },
+  "steps": [
+   {
+    "sender": "Người vay",
+    "say": "Anh cho em vay thêm 50 triệu, sổ anh giữ rồi.",
+    "choices": [
+     {
+      "t": "Kiểm sổ",
+      "good": true,
+      "fb": "Sổ giả."
+     },
+     {
+      "t": "Cho vay thêm",
+      "good": false,
+      "fb": "Mất tiền.",
+      "loss": 50000000
+     },
+     {
+      "t": "Không cho vay thêm",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Cho vay 20 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 16666666
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-2249441b",
+  "kind": "branch",
+  "chapter": 3,
+  "cat": "Bán đất, tài sản không có thật",
+  "diff": 2,
+  "scam": true,
+  "src": "#2249441",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Chị Thơ được rủ góp cọc lô đất đã cọc trên nhóm Facebook.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Bán lại đất đã \"cọc\": kiểm tra hợp đồng gốc với chủ đất.",
+  "steps": [
+   {
+    "sender": "Người bán lô đất",
+    "say": "Em góp 100 triệu cọc, mình bán lại lời.",
+    "via": "msg",
+    "channel": "Facebook",
+    "choices": [
+     {
+      "t": "Kiểm chủ đất",
+      "good": true,
+      "fb": "Đất không thuộc quyền người bán."
+     },
+     {
+      "t": "Góp 100 triệu",
+      "good": false,
+      "fb": "Mất tiền.",
+      "loss": 100000000
+     },
+     {
+      "t": "Không góp",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Góp 30 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 33333333
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-2256442",
+  "kind": "branch",
+  "chapter": 3,
+  "cat": "Bán đất, tài sản không có thật",
+  "diff": 2,
+  "scam": true,
+  "src": "#2256442",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Anh Phong được dẫn xem đất của người tự nhận là chủ dự án, gửi ảnh giấy tờ.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Dẫn xem đất người khác rồi làm sổ giả: kiểm tra dự án.",
+  "caller": {
+   "name": "Chủ dự án",
+   "num": ""
+  },
+  "steps": [
+   {
+    "sender": "Chủ dự án",
+    "say": "Anh trả đủ, tuần sau có sổ.",
+    "choices": [
+     {
+      "t": "Kiểm dự án",
+      "good": true,
+      "fb": "Không có dự án."
+     },
+     {
+      "t": "Trả đủ",
+      "good": false,
+      "fb": "Sổ giả.",
+      "loss": 500000000
+     },
+     {
+      "t": "Công chứng rồi trả",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Trả một nửa luôn",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 166666666
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-2264107",
+  "kind": "branch",
+  "chapter": 3,
+  "cat": "Bán đất, tài sản không có thật",
+  "diff": 2,
+  "scam": true,
+  "src": "#2264107",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Anh Hùng được người xưng cảnh sát giao thông dẫn vào sân công an xem xe thanh lý, đưa biên bản.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Xe vi phạm bán đấu giá công khai.",
+  "steps": [
+   {
+    "sender": "Cán bộ giao thông",
+    "say": "Anh cọc 20 triệu, biên bản thanh lý đây.",
+    "via": "msg",
+    "channel": "Facebook",
+    "choices": [
+     {
+      "t": "Hỏi cơ quan công an",
+      "good": true,
+      "fb": "Không có thanh lý nào."
+     },
+     {
+      "t": "Cọc 20 triệu cho nhanh",
+      "good": false,
+      "fb": "Biên bản giả.",
+      "loss": 20000000
+     },
+     {
+      "t": "Không cọc",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Cọc 5 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 6666666
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-2264949",
+  "kind": "branch",
+  "chapter": 3,
+  "cat": "Bán đất, tài sản không có thật",
+  "diff": 2,
+  "scam": true,
+  "src": "#2264949",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Chị Hà cọc mua đất. Người bán gọi đòi cọc thêm, giảm giá.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Đòi cọc thêm kèm giảm giá: dừng.",
+  "steps": [
+   {
+    "sender": "Người bán đất",
+    "say": "Chị cọc thêm 50 triệu, em giảm 100 triệu giá.",
+    "via": "msg",
+    "channel": "Facebook",
+    "choices": [
+     {
+      "t": "Kiểm sổ",
+      "good": true,
+      "fb": "Sổ giả."
+     },
+     {
+      "t": "Cọc thêm",
+      "good": false,
+      "fb": "Người bán bỏ trốn.",
+      "loss": 50000000
+     },
+     {
+      "t": "Không cọc thêm",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Cọc 20 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 16666666
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-2267166",
+  "kind": "branch",
+  "chapter": 3,
+  "cat": "Bán đất, tài sản không có thật",
+  "diff": 2,
+  "scam": true,
+  "src": "#2267166",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Ông Tâm được người quen giới thiệu chủ đất bán giá hời, gửi ảnh giấy đất.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Mua đất qua trung gian mà không gặp chủ: dừng.",
+  "steps": [
+   {
+    "sender": "Người quen",
+    "say": "Anh chuyển thêm 100 triệu, chủ đất chịu rồi.",
+    "via": "msg",
+    "channel": "Zalo",
+    "choices": [
+     {
+      "t": "Gặp chủ đất",
+      "good": true,
+      "fb": "Không có chủ đất nào."
+     },
+     {
+      "t": "Chuyển 100 triệu",
+      "good": false,
+      "fb": "Mất tiền.",
+      "loss": 100000000
+     },
+     {
+      "t": "Kiểm giấy đất",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Chuyển 30 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 33333333
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-2273820",
+  "kind": "branch",
+  "chapter": 3,
+  "cat": "Bán đất, tài sản không có thật",
+  "diff": 2,
+  "scam": true,
+  "src": "#2273820",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Anh Lâm được một người đưa sổ đỏ đứng tên người sống chung để vay tiền.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Sổ đứng tên người khác thì phải có chủ sổ ký.",
+  "caller": {
+   "name": "Người vay",
+   "num": ""
+  },
+  "steps": [
+   {
+    "sender": "Người vay",
+    "say": "Anh giữ sổ cho em vay 200 triệu.",
+    "choices": [
+     {
+      "t": "Kiểm sổ",
+      "good": true,
+      "fb": "Sổ giả."
+     },
+     {
+      "t": "Cho vay",
+      "good": false,
+      "fb": "Mất tiền.",
+      "loss": 200000000
+     },
+     {
+      "t": "Gặp chủ sổ",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Cho vay 50 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 66666666
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-581205",
+  "kind": "branch",
+  "chapter": 3,
+  "cat": "Bán đất, tài sản không có thật",
+  "diff": 2,
+  "scam": true,
+  "src": "#581205",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Chị Lan đặt cọc căn hộ qua môi giới, có hợp đồng và dấu chủ đầu tư.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Tiền cọc căn hộ chuyển vào tài khoản chủ đầu tư.",
+  "caller": {
+   "name": "Môi giới căn hộ",
+   "num": ""
+  },
+  "steps": [
+   {
+    "sender": "Môi giới căn hộ",
+    "say": "Chị cọc 100 triệu vào tài khoản em, hợp đồng có dấu đây.",
+    "choices": [
+     {
+      "t": "Cọc vào tài khoản chủ đầu tư",
+      "good": true,
+      "fb": "Bạn an toàn."
+     },
+     {
+      "t": "Cọc vào tài khoản môi giới luôn",
+      "good": false,
+      "fb": "Hợp đồng, dấu giả.",
+      "loss": 100000000
+     },
+     {
+      "t": "Kiểm với chủ đầu tư",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Cọc 30 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 33333333
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-723059",
+  "kind": "branch",
+  "chapter": 3,
+  "cat": "Bán đất, tài sản không có thật",
+  "diff": 2,
+  "scam": true,
+  "src": "#723059",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Anh Tú mua ô tô của người quen, có giấy đăng ký. Người quen xin mượn lại xe.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Kiểm giấy đăng ký tại cơ quan trước khi mua.",
+  "caller": {
+   "name": "Người quen",
+   "num": ""
+  },
+  "steps": [
+   {
+    "sender": "Người quen",
+    "say": "Cho em mượn lại xe đi việc.",
+    "choices": [
+     {
+      "t": "Kiểm giấy tại cơ quan",
+      "good": true,
+      "fb": "Giấy giả, xe thuê."
+     },
+     {
+      "t": "Cho mượn",
+      "good": false,
+      "fb": "Xe bị trả cho chủ thật.",
+      "loss": 300000000
+     },
+     {
+      "t": "Không cho mượn",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Mua không kiểm cho nhanh",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 100000000
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-969758",
+  "kind": "branch",
+  "chapter": 3,
+  "cat": "Bán đất, tài sản không có thật",
+  "diff": 1,
+  "scam": true,
+  "src": "#969758",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Chị Hoa được cán bộ quen nói có đất cần bán, chuyển tiền trước.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Mua đất không chuyển tiền trước khi có sổ, công chứng.",
+  "caller": {
+   "name": "Cán bộ quen",
+   "num": ""
+  },
+  "steps": [
+   {
+    "sender": "Cán bộ quen",
+    "say": "Em chuyển trước 200 triệu, sổ anh đưa sau.",
+    "choices": [
+     {
+      "t": "Công chứng rồi trả",
+      "good": true,
+      "fb": "Bạn an toàn."
+     },
+     {
+      "t": "Chuyển trước",
+      "good": false,
+      "fb": "Không có sổ.",
+      "loss": 200000000
+     },
+     {
+      "t": "Kiểm sổ trước",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Chuyển 50 triệu luôn",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 66666666
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-142149",
+  "kind": "branch",
+  "chapter": 1,
+  "cat": "Chạy việc, chạy án, xin cho",
+  "diff": 1,
+  "scam": true,
+  "src": "#142149",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Chị Ngân được người quen lo thi đậu công chức, gửi quyết định tuyển dụng.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Quyết định tuyển dụng kiểm tra tại cơ quan.",
+  "caller": {
+   "name": "Người quen",
+   "num": ""
+  },
+  "steps": [
+   {
+    "sender": "Người quen",
+    "say": "Quyết định đây, em đưa thêm 30 triệu.",
+    "choices": [
+     {
+      "t": "Kiểm quyết định ở cơ quan",
+      "good": true,
+      "fb": "Quyết định giả."
+     },
+     {
+      "t": "Đưa 30 triệu luôn cho nhanh",
+      "good": false,
+      "fb": "Hẹn lần lữa.",
+      "loss": 30000000
+     },
+     {
+      "t": "Không đưa",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Đưa 10 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 10000000
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-1789370",
+  "kind": "branch",
+  "chapter": 1,
+  "cat": "Chạy việc, chạy án, xin cho",
+  "diff": 1,
+  "scam": true,
+  "src": "#1789370",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Ông Bảy được môi giới nhận tách thửa, giao sổ.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Kiểm sổ tại văn phòng đăng ký đất đai.",
+  "caller": {
+   "name": "Môi giới đất",
+   "num": ""
+  },
+  "steps": [
+   {
+    "sender": "Môi giới đất",
+    "say": "Sổ tách thửa đây anh, đưa nốt 20 triệu.",
+    "choices": [
+     {
+      "t": "Kiểm sổ",
+      "good": true,
+      "fb": "Sổ giả."
+     },
+     {
+      "t": "Đưa 20 triệu",
+      "good": false,
+      "fb": "Sổ mua trên mạng.",
+      "loss": 20000000
+     },
+     {
+      "t": "Không đưa",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Đưa 10 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 6666666
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-1973445",
+  "kind": "branch",
+  "chapter": 1,
+  "cat": "Chạy việc, chạy án, xin cho",
+  "diff": 2,
+  "scam": true,
+  "src": "#1973445",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Anh Hùng được người quen Sở Tài nguyên nhận làm sổ đỏ nhanh, đòi cọc qua Zalo.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Sổ đỏ cấp qua thủ tục, không \"làm nhanh\" qua người quen.",
+  "steps": [
+   {
+    "sender": "Người quen Sở",
+    "say": "Anh cọc 30 triệu, sổ có trong tuần.",
+    "via": "msg",
+    "channel": "Zalo",
+    "choices": [
+     {
+      "t": "Làm tại văn phòng đất",
+      "good": true,
+      "fb": "Bạn làm đúng."
+     },
+     {
+      "t": "Cọc 30 triệu cho nhanh",
+      "good": false,
+      "fb": "Sổ giả đặt trên mạng.",
+      "loss": 30000000
+     },
+     {
+      "t": "Không cọc",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Cọc 10 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 10000000
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-1984707",
+  "kind": "branch",
+  "chapter": 1,
+  "cat": "Chạy việc, chạy án, xin cho",
+  "diff": 2,
+  "scam": true,
+  "src": "#1984707",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Bà Thu được người nhận lo cấp sổ gửi ảnh giấy nộp thuế, đòi chuyển tiền thuế.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Thuế nộp tại kho bạc, cơ quan thuế.",
+  "steps": [
+   {
+    "sender": "Người quen lãnh đạo",
+    "say": "Bà chuyển 50 triệu tiền thuế, giấy nộp đây.",
+    "via": "msg",
+    "channel": "Zalo",
+    "choices": [
+     {
+      "t": "Nộp thuế tại cơ quan",
+      "good": true,
+      "fb": "Bạn có biên lai thật."
+     },
+     {
+      "t": "Chuyển 50 triệu cho nhanh",
+      "good": false,
+      "fb": "Giấy giả.",
+      "loss": 50000000
+     },
+     {
+      "t": "Kiểm giấy nộp thuế",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Chuyển 20 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 16666666
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-2074493",
+  "kind": "branch",
+  "chapter": 1,
+  "cat": "Chạy việc, chạy án, xin cho",
+  "diff": 1,
+  "scam": true,
+  "src": "#2074493",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Chị Hà nhờ người quen lo giấy phép gian hàng lễ hội, được gửi ảnh văn bản ủy ban.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Ảnh văn bản gửi qua Zalo có thể giả. Hỏi trực tiếp cơ quan.",
+  "steps": [
+   {
+    "sender": "Người quen",
+    "say": "Văn bản ủy ban đây, chị chuyển thêm 20 triệu.",
+    "via": "msg",
+    "channel": "Zalo",
+    "choices": [
+     {
+      "t": "Hỏi ủy ban trực tiếp",
+      "good": true,
+      "fb": "Văn bản giả."
+     },
+     {
+      "t": "Chuyển 20 triệu cho nhanh",
+      "good": false,
+      "fb": "Văn bản giả, bị đòi nhiều lần.",
+      "loss": 20000000
+     },
+     {
+      "t": "Không chuyển thêm",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Chuyển 5 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 6666666
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-2090369",
+  "kind": "branch",
+  "chapter": 1,
+  "cat": "Chạy việc, chạy án, xin cho",
+  "diff": 1,
+  "scam": true,
+  "src": "#2090369",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Ông Hải nhờ người quen chuyển mục đích đất, được gửi ảnh giấy tờ, đòi tiền thuế.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Thuế nộp tại cơ quan thuế, có biên lai.",
+  "steps": [
+   {
+    "sender": "Người làm dịch vụ đất",
+    "say": "Anh chuyển thêm 30 triệu tiền thuế, giấy đây.",
+    "via": "msg",
+    "channel": "Zalo",
+    "choices": [
+     {
+      "t": "Nộp thuế tại cơ quan",
+      "good": true,
+      "fb": "Bạn có biên lai thật."
+     },
+     {
+      "t": "Chuyển 30 triệu cho nhanh",
+      "good": false,
+      "fb": "Giấy tờ bị sửa.",
+      "loss": 30000000
+     },
+     {
+      "t": "Kiểm giấy tờ",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Chuyển 10 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 10000000
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-2232048",
+  "kind": "branch",
+  "chapter": 1,
+  "cat": "Chạy việc, chạy án, xin cho",
+  "diff": 2,
+  "scam": true,
+  "src": "#2232048",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Anh Toàn đăng ký đi lao động Canada, nhận thư bảo lãnh qua Zalo, đòi nộp tiếp.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Công ty không có giấy phép, thư bảo lãnh qua Zalo: dừng.",
+  "steps": [
+   {
+    "sender": "Công ty môi giới",
+    "say": "Thư bảo lãnh đây, anh nộp thêm 100 triệu xin visa.",
+    "via": "msg",
+    "channel": "Zalo",
+    "choices": [
+     {
+      "t": "Tra giấy phép công ty",
+      "good": true,
+      "fb": "Không có giấy phép."
+     },
+     {
+      "t": "Nộp 100 triệu",
+      "good": false,
+      "fb": "Thư giả.",
+      "loss": 100000000
+     },
+     {
+      "t": "Kiểm thư với đối tác",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Nộp 30 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 33333333
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-2257681",
+  "kind": "branch",
+  "chapter": 1,
+  "cat": "Chạy việc, chạy án, xin cho",
+  "diff": 2,
+  "scam": true,
+  "src": "#2257681",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Chị Mai làm visa đi lao động, đã cọc. Người làm gửi ảnh visa, đòi nốt tiền.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Visa kiểm tra được trên trang của cơ quan cấp.",
+  "steps": [
+   {
+    "sender": "Người làm visa",
+    "say": "Visa có rồi, chị nộp nốt 80 triệu.",
+    "via": "msg",
+    "channel": "Zalo",
+    "choices": [
+     {
+      "t": "Kiểm visa trên trang chính thức",
+      "good": true,
+      "fb": "Visa giả."
+     },
+     {
+      "t": "Nộp 80 triệu luôn cho nhanh",
+      "good": false,
+      "fb": "Visa giả, trì hoãn mãi.",
+      "loss": 80000000
+     },
+     {
+      "t": "Hỏi lãnh sự",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Nộp 30 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 26666666
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-2283509",
+  "kind": "branch",
+  "chapter": 1,
+  "cat": "Chạy việc, chạy án, xin cho",
+  "diff": 2,
+  "scam": true,
+  "src": "#2283509",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Anh Long ký hợp đồng tư vấn đi lao động, được cho xem ảnh visa trên máy tính.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Ảnh trên máy tính không phải visa thật.",
+  "caller": {
+   "name": "Công ty tư vấn",
+   "num": ""
+  },
+  "steps": [
+   {
+    "sender": "Công ty tư vấn",
+    "say": "Visa của anh đây trên máy, anh nộp đợt 3 nhé.",
+    "choices": [
+     {
+      "t": "Kiểm visa chính thức",
+      "good": true,
+      "fb": "Không có visa."
+     },
+     {
+      "t": "Nộp đợt 3 cho nhanh",
+      "good": false,
+      "fb": "Công ty đóng cửa bỏ trốn.",
+      "loss": 50000000
+     },
+     {
+      "t": "Tra chức năng công ty",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Nộp nửa đợt",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 16666666
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-2123821",
+  "kind": "branch",
+  "chapter": 2,
+  "cat": "Giả ngân hàng, nhà mạng, dịch vụ",
+  "diff": 1,
+  "scam": true,
+  "src": "#2123821",
+  "aud": [
+   "13-17",
+   "18-59",
+   "60+"
+  ],
+  "intro": "Anh Phúc được gọi chào bảo hiểm xe, có ấn chỉ đóng dấu sẵn.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Phí bảo hiểm nộp vào tài khoản công ty bảo hiểm.",
+  "caller": {
+   "name": "Nhân viên bảo hiểm",
+   "num": ""
+  },
+  "steps": [
+   {
+    "sender": "Nhân viên bảo hiểm",
+    "say": "Anh chuyển phí vào tài khoản em, em gửi giấy bảo hiểm.",
+    "choices": [
+     {
+      "t": "Mua qua công ty bảo hiểm",
+      "good": true,
+      "fb": "Bạn có hợp đồng thật."
+     },
+     {
+      "t": "Chuyển phí",
+      "good": false,
+      "fb": "Người này đã nghỉ, giữ tiền.",
+      "loss": 3000000
+     },
+     {
+      "t": "Kiểm tra với công ty",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Chuyển nửa phí luôn cho nhanh",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 1000000
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-2179872",
+  "kind": "branch",
+  "chapter": 3,
+  "cat": "Giả người mua, lừa người bán",
+  "diff": 1,
+  "scam": true,
+  "src": "#2179872",
+  "intro": "Công ty âm thanh của anh Tú nhận đơn qua Messenger, khách gửi ảnh chuyển khoản.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Kiểm tiền trong tài khoản công ty, không tin ảnh.",
+  "steps": [
+   {
+    "sender": "Khách đặt hàng",
+    "say": "Chuyển rồi anh, bill đây, gửi hàng giúp em.",
+    "via": "msg",
+    "channel": "Messenger",
+    "choices": [
+     {
+      "t": "Kiểm tài khoản",
+      "good": true,
+      "fb": "Không có tiền."
+     },
+     {
+      "t": "Gửi hàng",
+      "good": false,
+      "fb": "Bill giả.",
+      "loss": 50000000
+     },
+     {
+      "t": "Thu tiền khi giao",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Gửi nửa đơn luôn",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 16666666
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-2282894",
+  "kind": "branch",
+  "chapter": 3,
+  "cat": "Giả người mua, lừa người bán",
+  "diff": 3,
+  "scam": true,
+  "src": "#2282894",
+  "intro": "Ông Năm được một \"tập đoàn\" hỏi mua đất giá cao, có luật sư, thư ký tòa gọi đòi phí kèm văn bản.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Người mua thật không bắt người bán nộp phí. Văn bản tòa gửi qua điện thoại có thể giả.",
+  "caller": {
+   "name": "Thư ký tòa",
+   "num": ""
+  },
+  "steps": [
+   {
+    "sender": "Thư ký tòa",
+    "say": "Ông nộp 50 triệu lệ phí tòa để hoàn tất mua bán.",
+    "choices": [
+     {
+      "t": "Hỏi tòa án trực tiếp",
+      "good": true,
+      "fb": "Không có văn bản nào."
+     },
+     {
+      "t": "Nộp 50 triệu cho nhanh",
+      "good": false,
+      "fb": "Văn bản tòa giả.",
+      "loss": 50000000
+     },
+     {
+      "t": "Hỏi luật sư riêng",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Nộp 20 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 16666666
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-2150406",
+  "kind": "branch",
+  "chapter": 6,
+  "cat": "Góp vốn giả",
+  "diff": 2,
+  "scam": true,
+  "src": "#2150406",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Chị Hằng được người yêu nhờ cho vay lấy lãi, gửi ảnh giấy mượn tiền và sổ đỏ của người vay.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Cho vay qua người khác thì gặp người vay, kiểm giấy tờ.",
+  "caller": {
+   "name": "Người yêu",
+   "num": ""
+  },
+  "steps": [
+   {
+    "sender": "Người yêu",
+    "say": "Em đưa anh 200 triệu, người ta vay lãi cao, có sổ đỏ làm tin.",
+    "choices": [
+     {
+      "t": "Gặp người vay",
+      "good": true,
+      "fb": "Không có người vay nào."
+     },
+     {
+      "t": "Đưa 200 triệu",
+      "good": false,
+      "fb": "Người vay bịa ra.",
+      "loss": 200000000
+     },
+     {
+      "t": "Kiểm sổ đỏ",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Đưa 50 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 66666666
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-2198878",
+  "kind": "branch",
+  "chapter": 6,
+  "cat": "Góp vốn giả",
+  "diff": 1,
+  "scam": true,
+  "src": "#2198878",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Chị Lan được rủ góp vốn buôn bánh trung thu, có hóa đơn, lãi đều.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Hóa đơn tự soạn, lãi trả đều lúc đầu là mồi.",
+  "steps": [
+   {
+    "sender": "Người quen",
+    "say": "Chị góp thêm 50 triệu, mùa này lời to.",
+    "via": "msg",
+    "channel": "Facebook",
+    "choices": [
+     {
+      "t": "Xem hóa đơn gốc",
+      "good": true,
+      "fb": "Hóa đơn tự soạn."
+     },
+     {
+      "t": "Góp 50 triệu luôn",
+      "good": false,
+      "fb": "Lãi ảo, mất vốn.",
+      "loss": 50000000
+     },
+     {
+      "t": "Không góp thêm",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Góp 20 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 16666666
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-2211649",
+  "kind": "branch",
+  "chapter": 6,
+  "cat": "Góp vốn giả",
+  "diff": 2,
+  "scam": true,
+  "src": "#2211649",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Bà Thu có người vay quen trả lãi đều. Người này rủ góp tiền mua nhà lãi 30%, gửi ảnh sổ đỏ.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Lãi 30% nhanh: kiểm tra trước.",
+  "steps": [
+   {
+    "sender": "Người vay quen",
+    "say": "Bà góp 300 triệu mua nhà, bán lời 30%.",
+    "via": "msg",
+    "channel": "Messenger",
+    "choices": [
+     {
+      "t": "Kiểm sổ đỏ",
+      "good": true,
+      "fb": "Ảnh tải trên mạng."
+     },
+     {
+      "t": "Góp 300 triệu",
+      "good": false,
+      "fb": "Mất tiền.",
+      "loss": 300000000
+     },
+     {
+      "t": "Không góp",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Góp 100 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 100000000
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-2213027",
+  "kind": "branch",
+  "chapter": 6,
+  "cat": "Góp vốn giả",
+  "diff": 2,
+  "scam": true,
+  "src": "#2213027",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Anh Tài được gửi hợp đồng đặt cọc đất qua Zalo, rủ góp vốn.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Hợp đồng gửi qua Zalo làm giả được.",
+  "steps": [
+   {
+    "sender": "Người quen",
+    "say": "Anh góp 100 triệu, hợp đồng cọc đây.",
+    "via": "msg",
+    "channel": "Zalo",
+    "choices": [
+     {
+      "t": "Kiểm hợp đồng tại công chứng",
+      "good": true,
+      "fb": "Hợp đồng giả."
+     },
+     {
+      "t": "Góp 100 triệu luôn cho nhanh",
+      "good": false,
+      "fb": "Mất tiền.",
+      "loss": 100000000
+     },
+     {
+      "t": "Không góp",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Góp 30 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 33333333
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-2232689",
+  "kind": "branch",
+  "chapter": 6,
+  "cat": "Góp vốn giả",
+  "diff": 2,
+  "scam": true,
+  "src": "#2232689",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Chị Hoa được họ hàng rủ góp tiền mua đất bán lại, gửi ảnh sổ đỏ, đòi thêm chi phí.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Họ hàng rủ cũng phải kiểm tra sổ, đòi thêm chi phí liên tục: dừng.",
+  "steps": [
+   {
+    "sender": "Người họ hàng",
+    "say": "Chị góp thêm 50 triệu làm sổ, đo đạc, làm đường.",
+    "via": "msg",
+    "channel": "Zalo",
+    "choices": [
+     {
+      "t": "Kiểm sổ",
+      "good": true,
+      "fb": "Ảnh của đất rao bán trên mạng."
+     },
+     {
+      "t": "Góp 50 triệu",
+      "good": false,
+      "fb": "Mất tiền.",
+      "loss": 50000000
+     },
+     {
+      "t": "Không góp thêm",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Góp 20 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 16666666
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-2282142",
+  "kind": "branch",
+  "chapter": 6,
+  "cat": "Góp vốn giả",
+  "diff": 1,
+  "scam": true,
+  "src": "#2282142",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Chị Nga được rủ góp vốn buôn cá ngựa khô lời cao, gửi đơn hàng viết tay.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Đơn hàng viết tay qua Zalo không chứng minh gì.",
+  "steps": [
+   {
+    "sender": "Người quen",
+    "say": "Đơn mới đây chị, góp 50 triệu lời 30%.",
+    "via": "msg",
+    "channel": "Zalo",
+    "choices": [
+     {
+      "t": "Gặp khách hàng thật",
+      "good": true,
+      "fb": "Không có đơn nào."
+     },
+     {
+      "t": "Góp 50 triệu luôn",
+      "good": false,
+      "fb": "Trả gối đầu rồi mất.",
+      "loss": 50000000
+     },
+     {
+      "t": "Không góp",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Góp 20 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 16666666
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-459372",
+  "kind": "branch",
+  "chapter": 6,
+  "cat": "Góp vốn giả",
+  "diff": 2,
+  "scam": true,
+  "src": "#459372",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Anh Lâm quen một người nói góp cổ phần xăng dầu, đưa đơn dầu, vay tiền đầu tư.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Giấy tờ kinh doanh do người vay đưa có thể giả.",
+  "caller": {
+   "name": "Người quen mới",
+   "num": ""
+  },
+  "steps": [
+   {
+    "sender": "Người quen mới",
+    "say": "Anh cho em vay 100 triệu, đơn dầu đây, lời chia anh.",
+    "choices": [
+     {
+      "t": "Kiểm tra công ty",
+      "good": true,
+      "fb": "Giấy tờ giả."
+     },
+     {
+      "t": "Cho vay 100 triệu",
+      "good": false,
+      "fb": "Mất tiền.",
+      "loss": 100000000
+     },
+     {
+      "t": "Không cho vay",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Cho vay 30 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 33333333
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-1538743",
+  "kind": "branch",
+  "chapter": 3,
+  "cat": "Thuê, mượn tài sản rồi cầm bán",
+  "diff": 2,
+  "scam": true,
+  "src": "#1538743",
+  "aud": [
+   "13-17",
+   "18-59",
+   "60+"
+  ],
+  "intro": "Anh Hải cho thuê ô tô tự lái. Người thuê đưa chứng minh nhân dân, xin gia hạn nhiều lần.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Chứng minh nhân dân có thể của người khác. Kiểm tra xe khi xin gia hạn.",
+  "caller": {
+   "name": "Người thuê xe",
+   "num": ""
+  },
+  "steps": [
+   {
+    "sender": "Người thuê xe",
+    "say": "Anh cho em gia hạn thêm một tuần nữa nhé.",
+    "choices": [
+     {
+      "t": "Đòi trả xe kiểm tra",
+      "good": true,
+      "fb": "Xe đã bị giao cho chủ nợ."
+     },
+     {
+      "t": "Đồng ý gia hạn luôn",
+      "good": false,
+      "fb": "Người thuê chặn liên lạc.",
+      "loss": 500000000
+     },
+     {
+      "t": "Kiểm định vị",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Gia hạn ba ngày",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 166666666
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-2099534",
+  "kind": "branch",
+  "chapter": 3,
+  "cat": "Thuê, mượn tài sản rồi cầm bán",
+  "diff": 2,
+  "scam": true,
+  "src": "#2099534",
+  "aud": [
+   "13-17",
+   "18-59",
+   "60+"
+  ],
+  "intro": "Chị Hà cho thuê ô tô. Người thuê nhắn vay thêm tiền.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Người thuê xe vay tiền: kiểm tra xe đang ở đâu.",
+  "steps": [
+   {
+    "sender": "Người thuê xe",
+    "say": "Chị cho em vay 20 triệu, xe em đang thuê chị giữ làm tin.",
+    "via": "msg",
+    "channel": "Zalo",
+    "choices": [
+     {
+      "t": "Đòi trả xe",
+      "good": true,
+      "fb": "Xe đã bị cầm cố bằng giấy giả."
+     },
+     {
+      "t": "Cho vay 20 triệu",
+      "good": false,
+      "fb": "Mất tiền và xe.",
+      "loss": 20000000
+     },
+     {
+      "t": "Không cho vay",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Cho vay 5 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 6666666
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-2056866",
+  "kind": "branch",
+  "chapter": 4,
+  "cat": "Vay mượn không trả, hụi họ",
+  "diff": 1,
+  "scam": true,
+  "src": "#2056866",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Bà Mai được người vay gửi ảnh sổ đỏ làm tin, vay nhiều lần.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Ảnh sổ đỏ qua tin nhắn không phải tài sản bảo đảm.",
+  "steps": [
+   {
+    "sender": "Người vay",
+    "say": "Bà cho cháu vay thêm 50 triệu, sổ đỏ đây.",
+    "via": "msg",
+    "channel": "Zalo",
+    "choices": [
+     {
+      "t": "Kiểm sổ gốc",
+      "good": true,
+      "fb": "Sổ giả."
+     },
+     {
+      "t": "Cho vay",
+      "good": false,
+      "fb": "Mất tiền.",
+      "loss": 50000000
+     },
+     {
+      "t": "Không cho vay",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Cho vay 20 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 16666666
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-2137852b",
+  "kind": "branch",
+  "chapter": 4,
+  "cat": "Vay mượn không trả, hụi họ",
+  "diff": 2,
+  "scam": true,
+  "src": "#2137852",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Chị Lan cho vay, có sổ đỏ tên người quen, \"người bảo lãnh\" nhắn Zalo xác nhận.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Người bảo lãnh qua Zalo có thể là nick giả.",
+  "steps": [
+   {
+    "sender": "Người bảo lãnh",
+    "say": "Chị cho em ấy vay thêm 50 triệu, tôi bảo lãnh.",
+    "via": "msg",
+    "channel": "Zalo",
+    "choices": [
+     {
+      "t": "Gặp người bảo lãnh",
+      "good": true,
+      "fb": "Nick giả."
+     },
+     {
+      "t": "Cho vay thêm",
+      "good": false,
+      "fb": "Mất tiền.",
+      "loss": 50000000
+     },
+     {
+      "t": "Kiểm sổ",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Cho vay 20 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 16666666
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-2150411",
+  "kind": "branch",
+  "chapter": 4,
+  "cat": "Vay mượn không trả, hụi họ",
+  "diff": 1,
+  "scam": true,
+  "src": "#2150411",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Anh Phong được gửi ảnh sổ đỏ và giấy vay của \"khách cần đáo hạn\".",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Cho vay qua trung gian: gặp người vay thật.",
+  "steps": [
+   {
+    "sender": "Người quen",
+    "say": "Anh cho khách vay 100 triệu đáo hạn, giấy tờ đây.",
+    "via": "msg",
+    "channel": "Zalo",
+    "choices": [
+     {
+      "t": "Gặp khách vay",
+      "good": true,
+      "fb": "Không có khách nào."
+     },
+     {
+      "t": "Cho vay",
+      "good": false,
+      "fb": "Giấy tờ giả.",
+      "loss": 100000000
+     },
+     {
+      "t": "Không cho vay",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Cho vay 30 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 33333333
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-2283900",
+  "kind": "branch",
+  "chapter": 4,
+  "cat": "Vay mượn không trả, hụi họ",
+  "diff": 2,
+  "scam": true,
+  "src": "#2283900",
+  "aud": [
+   "18-59",
+   "60+"
+  ],
+  "intro": "Chị Hương được hai người quen nhiều lần vay tiền, nói có tiền tỷ gửi ngân hàng cần lo lót để rút.",
+  "avatar": "/avatars/nguoi-trong.png",
+  "feedback": "Rút tiền gửi của chính mình không cần lo lót.",
+  "steps": [
+   {
+    "sender": "Người quen",
+    "say": "Chị cho em vay 50 triệu lo lót, rút được tiền tỷ trả chị gấp đôi, sổ tiết kiệm đây.",
+    "via": "msg",
+    "channel": "Zalo",
+    "choices": [
+     {
+      "t": "Hỏi ngân hàng",
+      "good": true,
+      "fb": "Không có sổ tiết kiệm nào."
+     },
+     {
+      "t": "Cho vay 50 triệu",
+      "good": false,
+      "fb": "Ảnh sổ tiết kiệm giả.",
+      "loss": 50000000
+     },
+     {
+      "t": "Không cho vay",
+      "good": true,
+      "fb": "Bạn dừng đúng lúc, không mất tiền."
+     },
+     {
+      "t": "Cho vay 20 triệu",
+      "good": false,
+      "fb": "Vẫn mất tiền.",
+      "loss": 16666666
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kb-1407628",
+  "kind": "choice",
+  "chapter": 2,
+  "cat": "Chiếm tài khoản qua OTP, link giả",
+  "diff": 2,
+  "scam": true,
+  "src": "#1407628",
+  "prompt": "Chú Tâm bỏ số điện thoại cũ, nhà mạng cấp số đó cho người khác. Ví điện tử của chú vẫn đăng ký bằng số cũ và liên kết ngân hàng. Rủi ro là gì?",
+  "options": [
+   "Người dùng số mới nhận OTP, rút tiền trong ví",
+   "Không sao vì số cũ đã bị khóa hẳn rồi",
+   "Người dùng số mới chỉ nhận được tin nhắn rác",
+   "Ví điện tử tự hủy khi chủ đổi số điện thoại"
+  ],
+  "answer": 0,
+  "feedback": "Trước khi bỏ số, đổi số đăng ký ở ví và ngân hàng, hủy liên kết."
+ },
+ {
+  "id": "kb-1881580",
+  "kind": "choice",
+  "chapter": 2,
+  "cat": "Chiếm tài khoản qua OTP, link giả",
+  "diff": 2,
+  "scam": true,
+  "src": "#1881580",
+  "prompt": "Chị Hà đổi sang số mới nhưng quên cập nhật số ở ví điện tử. Số cũ được bán lại. Chị nên làm gì?",
+  "options": [
+   "Đổi số đăng ký ở ví và ở ngân hàng",
+   "Không cần làm gì vì đã có số mới rồi",
+   "Gọi người mua số cũ nhờ họ đừng dùng ví",
+   "Chờ ví điện tử tự gửi thông báo cho mình"
+  ],
+  "answer": 0,
+  "feedback": "Người mua số cũ dùng \"quên mật khẩu\" để vào ví còn liên kết ngân hàng."
+ },
+ {
+  "id": "kb-2019657",
+  "kind": "choice",
+  "chapter": 2,
+  "cat": "Chiếm tài khoản qua OTP, link giả",
+  "diff": 1,
+  "scam": true,
+  "src": "#2019657",
+  "prompt": "Anh Bình đặt mật khẩu ứng dụng gọi xe rất đơn giản, ứng dụng liên kết thẻ ngân hàng. Kẻ gian có thể làm gì?",
+  "options": [
+   "Đặt chuyến bằng thẻ, xin tài xế hoàn tiền mặt",
+   "Chỉ xem được lịch sử chuyến đi của anh thôi",
+   "Không làm được gì vì cần mã OTP mới đặt xe",
+   "Chỉ đổi được ảnh đại diện tài khoản của anh"
+  ],
+  "answer": 0,
+  "feedback": "Mật khẩu dễ cộng thẻ liên kết là đủ để kẻ gian rút tiền qua tài xế."
+ },
+ {
+  "id": "kb-279019",
+  "kind": "choice",
+  "chapter": 2,
+  "cat": "Chiếm tài khoản qua OTP, link giả",
+  "diff": 2,
+  "scam": true,
+  "src": "#279019",
+  "prompt": "Chị Lan làm đại lý chuyển tiền. Khách đứng sát quầy khi chị đăng nhập ứng dụng đại lý. Chị nên làm gì?",
+  "options": [
+   "Che màn hình, đổi mật khẩu nếu nghi bị nhìn thấy",
+   "Không sao vì khách không có máy của mình",
+   "Đăng nhập nhanh để khách không kịp nhìn",
+   "Để khách tự nhập số tiền cho đỡ mất thời gian"
+  ],
+  "answer": 0,
+  "feedback": "Có kẻ nhìn mã đăng nhập ở quầy rồi đăng nhập từ máy mình chuyển tiền đi."
+ },
+ {
+  "id": "kb-1008301",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Dùng lén điện thoại, tài khoản của người quen",
+  "diff": 2,
+  "scam": true,
+  "src": "#1008301",
+  "prompt": "Bà Hai thấy tài khoản ngân hàng bị trừ tiền nhiều lần sang một ví điện tử bà không lập. Người sống chung dùng điện thoại bà thường xuyên. Bà nên làm gì?",
+  "options": [
+   "Báo ngân hàng hủy liên kết ví lạ",
+   "Bỏ qua vì chắc là phí dịch vụ ngân hàng",
+   "Hỏi người sống chung rồi cho qua chuyện",
+   "Đợi đến cuối tháng xem sao kê rồi tính"
+  ],
+  "answer": 0,
+  "feedback": "Ví lập bằng số điện thoại của bạn có thể liên kết và rút tiền tài khoản bạn."
+ },
+ {
+  "id": "kb-1042021",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Dùng lén điện thoại, tài khoản của người quen",
+  "diff": 1,
+  "scam": true,
+  "src": "#1042021",
+  "prompt": "Anh Hải nhờ đồng nghiệp đặt mật khẩu ngân hàng điện tử hộ. Đồng nghiệp hay mượn máy nghe nhạc. Anh nên làm gì?",
+  "options": [
+   "Tự đổi mật khẩu, không cho mượn máy nữa",
+   "Cho mượn vì nghe nhạc thì không liên quan",
+   "Đặt mật khẩu mới rồi báo đồng nghiệp biết",
+   "Tắt thông báo ngân hàng cho máy chạy nhẹ hơn"
+  ],
+  "answer": 0,
+  "feedback": "Người đặt mật khẩu hộ biết mật khẩu, cầm máy là chuyển tiền được."
+ },
+ {
+  "id": "kb-1056167",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Dùng lén điện thoại, tài khoản của người quen",
+  "diff": 1,
+  "scam": true,
+  "src": "#1056167",
+  "prompt": "Đồng nghiệp hay mượn điện thoại của chị Mai. Chị phát hiện có ví điện tử lạ liên kết với tài khoản ngân hàng. Chị nên làm gì?",
+  "options": [
+   "Hủy liên kết ví lạ, báo ngân hàng, đổi mật khẩu",
+   "Giữ nguyên vì có thể ví đó có ích về sau",
+   "Hỏi đồng nghiệp rồi để đó tính sau",
+   "Xóa ứng dụng ví, giữ nguyên liên kết"
+  ],
+  "answer": 0,
+  "feedback": "Ví lạ liên kết với tài khoản là cửa để rút tiền."
+ },
+ {
+  "id": "kb-1056219",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Dùng lén điện thoại, tài khoản của người quen",
+  "diff": 1,
+  "scam": true,
+  "src": "#1056219",
+  "prompt": "Đồng nghiệp từng giúp anh lấy lại mật khẩu ngân hàng, nay hỏi mượn máy gọi điện. Anh nên làm gì?",
+  "options": [
+   "Tự gọi giúp rồi đổi mật khẩu ngân hàng",
+   "Đưa máy vì đồng nghiệp đã giúp mình",
+   "Đưa máy rồi đứng gần để quan sát",
+   "Đưa máy nhưng thoát ứng dụng ngân hàng trước"
+  ],
+  "answer": 0,
+  "feedback": "Người biết mật khẩu ngân hàng của bạn mà cầm máy là chuyển được tiền."
+ },
+ {
+  "id": "kb-1112439",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Dùng lén điện thoại, tài khoản của người quen",
+  "diff": 2,
+  "scam": true,
+  "src": "#1112439",
+  "prompt": "Anh Tú giao điện thoại cho cộng sự giữ hộ mấy ngày. Khi lấy lại, anh nên kiểm tra gì trước tiên?",
+  "options": [
+   "Khuôn mặt, vân tay đã cài trong máy",
+   "Pin và dung lượng còn trống trong máy",
+   "Ảnh và video có bị xóa đi không",
+   "Màn hình có bị trầy xước không"
+  ],
+  "answer": 0,
+  "feedback": "Có người thêm mặt mình vào Face ID, đăng nhập ngân hàng chuyển 500 triệu."
+ },
+ {
+  "id": "kb-1114814",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Dùng lén điện thoại, tài khoản của người quen",
+  "diff": 1,
+  "scam": true,
+  "src": "#1114814",
+  "prompt": "Chị Thu nhờ đồng nghiệp khai báo y tế hộ trên điện thoại mình. Ví điện tử trong máy không đặt mã. Rủi ro là gì?",
+  "options": [
+   "Đồng nghiệp chuyển tiền từ ví sang tài khoản khác",
+   "Không có gì vì chỉ khai báo y tế thôi",
+   "Đồng nghiệp chỉ xem được ảnh trong máy",
+   "Ví tự khóa khi có người khác dùng máy"
+  ],
+  "answer": 0,
+  "feedback": "Đặt mã riêng cho ví, không để người khác dùng máy khi ví mở."
+ },
+ {
+  "id": "kb-1155642",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Dùng lén điện thoại, tài khoản của người quen",
+  "diff": 1,
+  "scam": true,
+  "src": "#1155642",
+  "prompt": "Anh Bảo nhờ đồng nghiệp kích hoạt ứng dụng ngân hàng, đồng nghiệp tự đặt mật khẩu. Anh nên làm gì ngay?",
+  "options": [
+   "Tự đổi mật khẩu, không để người khác biết",
+   "Ghi lại mật khẩu đồng nghiệp đặt để nhớ",
+   "Giữ nguyên vì đồng nghiệp là người tốt",
+   "Nhờ đồng nghiệp đổi giúp sang mật khẩu khác"
+  ],
+  "answer": 0,
+  "feedback": "Người đặt mật khẩu hộ có thể chuyển tiền của bạn bất cứ lúc nào."
+ },
+ {
+  "id": "kb-1345503",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Dùng lén điện thoại, tài khoản của người quen",
+  "diff": 2,
+  "scam": true,
+  "src": "#1345503",
+  "prompt": "Người ở chung phòng biết mật khẩu máy của chị Lan. Đêm chị ngủ, máy để cạnh giường. Kẻ gian có thể làm gì?",
+  "options": [
+   "Dùng quên mật khẩu, nhận mã qua máy, chuyển tiền",
+   "Chỉ đọc được tin nhắn, không chuyển được tiền",
+   "Không làm được gì vì ứng dụng ngân hàng có mật khẩu",
+   "Chỉ dùng máy gọi điện thoại mà thôi"
+  ],
+  "answer": 0,
+  "feedback": "Biết mật khẩu máy là đủ để đặt lại mật khẩu ngân hàng bằng mã gửi về chính máy đó."
+ },
+ {
+  "id": "kb-1350033",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Dùng lén điện thoại, tài khoản của người quen",
+  "diff": 2,
+  "scam": true,
+  "src": "#1350033",
+  "prompt": "Anh Phong lưu mật khẩu thẻ tín dụng trong ghi chú. Bạn gái mới quen mượn máy, chụp màn hình. Anh nên làm gì?",
+  "options": [
+   "Đổi mật khẩu thẻ, xóa ghi chú ngay",
+   "Không sao vì bạn gái chỉ chụp ảnh vui",
+   "Xóa ghi chú là đủ, không cần đổi gì",
+   "Đặt mật khẩu ghi chú cho chắc ăn"
+  ],
+  "answer": 0,
+  "feedback": "Có người bị vay trả góp thẻ tín dụng khi đang ngủ."
+ },
+ {
+  "id": "kb-1412038",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Dùng lén điện thoại, tài khoản của người quen",
+  "diff": 1,
+  "scam": true,
+  "src": "#1412038",
+  "prompt": "Chị Ngọc đăng nhập ứng dụng ngân hàng trên máy người yêu. Sau đó chị nên làm gì?",
+  "options": [
+   "Đăng xuất rồi đổi ngay mật khẩu",
+   "Để nguyên cho lần sau đăng nhập nhanh",
+   "Chỉ cần xóa lịch sử trình duyệt",
+   "Không cần làm gì vì là người yêu"
+  ],
+  "answer": 0,
+  "feedback": "Người nhìn bạn đăng nhập có thể nhớ mật khẩu và mã."
+ },
+ {
+  "id": "kb-1424511",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Dùng lén điện thoại, tài khoản của người quen",
+  "diff": 2,
+  "scam": true,
+  "src": "#1424511",
+  "prompt": "Anh Lâm nhờ người quen lập tài khoản sàn đầu tư trên máy người đó. Rủi ro là gì?",
+  "options": [
+   "Người quen đổi số tài khoản rồi rút tiền",
+   "Không sao vì tài khoản đứng tên anh",
+   "Người quen chỉ xem được số dư mà thôi",
+   "Sàn sẽ tự khóa nếu có người lạ đăng nhập"
+  ],
+  "answer": 0,
+  "feedback": "Tài khoản lập trên máy người khác thì họ kiểm soát được."
+ },
+ {
+  "id": "kb-1495338",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Dùng lén điện thoại, tài khoản của người quen",
+  "diff": 1,
+  "scam": true,
+  "src": "#1495338",
+  "prompt": "Người sống chung biết mật khẩu ngân hàng của chị Hà. Chị nên làm gì?",
+  "options": [
+   "Đổi mật khẩu, không cho ai biết nữa",
+   "Giữ nguyên vì sống chung thì tin nhau",
+   "Đổi mật khẩu rồi nói cho người đó biết",
+   "Chỉ đổi mật khẩu mở máy là đủ"
+  ],
+  "answer": 0,
+  "feedback": "Có người chuyển tiền ngay trong lúc ngồi nói chuyện."
+ },
+ {
+  "id": "kb-1502890",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Dùng lén điện thoại, tài khoản của người quen",
+  "diff": 1,
+  "scam": true,
+  "src": "#1502890",
+  "prompt": "Đồng nghiệp cài ứng dụng ngân hàng hộ anh Tùng nên biết mật khẩu. Đồng nghiệp hay mượn máy chơi game. Anh nên làm gì?",
+  "options": [
+   "Đổi mật khẩu, thôi cho mượn máy",
+   "Cho mượn vì chỉ chơi game thôi",
+   "Cho mượn nhưng đứng bên cạnh theo dõi",
+   "Tắt mạng trước khi cho mượn máy"
+  ],
+  "answer": 0,
+  "feedback": "Có người chuyển tiền nạp game ngay trên máy được cho mượn."
+ },
+ {
+  "id": "kb-1541819",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Dùng lén điện thoại, tài khoản của người quen",
+  "diff": 2,
+  "scam": true,
+  "src": "#1541819",
+  "prompt": "Anh Kiên ghi mã khôi phục ví tiền điện tử trên giấy, để trong túi xách. Bạn ở nhờ mượn túi. Rủi ro là gì?",
+  "options": [
+   "Ai có mã là lấy được cả ví",
+   "Không sao vì còn cần máy của anh",
+   "Chỉ xem được số dư, không chuyển được",
+   "Ví sẽ tự khóa nếu đăng nhập máy lạ"
+  ],
+  "answer": 0,
+  "feedback": "Mã khôi phục là chìa khóa của ví. Có người mất 7 bitcoin vì để mã trong túi."
+ },
+ {
+  "id": "kb-1793058",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Dùng lén điện thoại, tài khoản của người quen",
+  "diff": 1,
+  "scam": true,
+  "src": "#1793058",
+  "prompt": "Mật khẩu ngân hàng của chị Thơ là ngày sinh. Người quen đến nhà chơi, dùng điện thoại chị. Chị nên làm gì?",
+  "options": [
+   "Đặt mật khẩu khó đoán, không để máy hở",
+   "Không sao vì người quen không biết ngày sinh",
+   "Đổi sang ngày sinh của con cho khó đoán",
+   "Để máy khóa màn hình là đủ an toàn"
+  ],
+  "answer": 0,
+  "feedback": "Ngày sinh là thứ người quen biết. Đặt mật khẩu không liên quan thông tin cá nhân."
+ },
+ {
+  "id": "kb-1809957",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Dùng lén điện thoại, tài khoản của người quen",
+  "diff": 1,
+  "scam": true,
+  "src": "#1809957",
+  "prompt": "Bạn cùng ký túc xá mượn điện thoại của Hòa, bảo cần nhận một mã gửi về số của Hòa. Hòa nên làm gì?",
+  "options": [
+   "Không cho nhận mã gửi về số của mình",
+   "Cho mượn vì mã đó không phải của ngân hàng",
+   "Cho mượn nhưng xóa tin nhắn ngay sau đó",
+   "Đưa máy để bạn tự đọc tin nhắn cho nhanh"
+  ],
+  "answer": 0,
+  "feedback": "Mã gửi về số của bạn có thể dùng lập ví điện tử liên kết ngân hàng của bạn."
+ },
+ {
+  "id": "kb-1848033",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Dùng lén điện thoại, tài khoản của người quen",
+  "diff": 2,
+  "scam": true,
+  "src": "#1848033",
+  "prompt": "Chị Lan giao nhân viên quản lý tài khoản sàn bán hàng. Nhân viên vừa nghỉ việc. Chị nên làm gì ngay?",
+  "options": [
+   "Đổi mật khẩu, kiểm tra tài khoản rút tiền đã liên kết",
+   "Không cần làm gì cả vì nhân viên đã nghỉ việc rồi",
+   "Chỉ đổi tên shop cho khách dễ nhận ra",
+   "Chờ cuối tháng đối soát rồi mới xem lại"
+  ],
+  "answer": 0,
+  "feedback": "Nhân viên cũ có thể đã liên kết tài khoản của họ để rút tiền sau khi nghỉ."
+ },
+ {
+  "id": "kb-1851824",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Dùng lén điện thoại, tài khoản của người quen",
+  "diff": 1,
+  "scam": true,
+  "src": "#1851824",
+  "prompt": "Anh Tú nhờ bạn lấy lại mã PIN ứng dụng ngân hàng. Xong việc, anh nên làm gì?",
+  "options": [
+   "Tự đặt mã PIN mới mà bạn không biết",
+   "Giữ mã bạn đặt cho đỡ phải nhớ mã mới",
+   "Ghi mã PIN vào ghi chú điện thoại cho tiện",
+   "Nhờ bạn đổi lại mã khác giúp mình"
+  ],
+  "answer": 0,
+  "feedback": "Người giúp lấy lại mã PIN biết mã của bạn."
+ },
+ {
+  "id": "kb-1857562",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Dùng lén điện thoại, tài khoản của người quen",
+  "diff": 2,
+  "scam": true,
+  "src": "#1857562",
+  "prompt": "Vợ chồng chị Hà nhờ người quen giao dịch tiền ảo trên máy mình, người đó thấy mật khẩu màn hình. Nên làm gì sau đó?",
+  "options": [
+   "Đổi mật khẩu màn hình và ứng dụng ngân hàng",
+   "Không cần vì người quen chỉ giúp giao dịch",
+   "Chỉ đổi mật khẩu ví tiền ảo là đủ rồi",
+   "Đổi hình nền để biết máy có bị mở"
+  ],
+  "answer": 0,
+  "feedback": "Người biết mật khẩu màn hình có thể vào ứng dụng ngân hàng của cả hai vợ chồng."
+ },
+ {
+  "id": "kb-1899021",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Dùng lén điện thoại, tài khoản của người quen",
+  "diff": 1,
+  "scam": true,
+  "src": "#1899021",
+  "prompt": "Chị Ngân nhờ người yêu đặt lại mật khẩu ngân hàng. Tiền tiết kiệm online của chị để trong ứng dụng. Chị nên làm gì?",
+  "options": [
+   "Tự đổi lại mật khẩu, không để ai biết",
+   "Giữ mật khẩu người yêu đặt vì tin nhau",
+   "Chuyển tiết kiệm sang người yêu giữ hộ",
+   "Ghi mật khẩu ra giấy để trong ví"
+  ],
+  "answer": 0,
+  "feedback": "Có người bị chuyển tiền tiết kiệm online lúc đang ngủ."
+ },
+ {
+  "id": "kb-1921631",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Dùng lén điện thoại, tài khoản của người quen",
+  "diff": 2,
+  "scam": true,
+  "src": "#1921631",
+  "prompt": "Anh Phúc dùng chung một ví tiền điện tử với người quen, cụm 12 từ khôi phục để ai cũng xem được. Rủi ro là gì?",
+  "options": [
+   "Ai chụp được 12 từ là rút sạch cả ví",
+   "Không sao vì ví còn cần thêm mật khẩu riêng",
+   "Chỉ xem được số dư chứ không rút được",
+   "Ví tự khóa nếu đăng nhập ở máy lạ"
+  ],
+  "answer": 0,
+  "feedback": "Cụm từ khôi phục là chìa khóa của ví. Không chia sẻ cho ai."
+ },
+ {
+  "id": "kb-2034358",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Dùng lén điện thoại, tài khoản của người quen",
+  "diff": 2,
+  "scam": true,
+  "src": "#2034358",
+  "prompt": "Bạn gái mượn sim của anh Long lắp vào máy mình một lúc. Rủi ro lớn nhất là gì?",
+  "options": [
+   "Lập ví điện tử bằng số của anh, liên kết ngân hàng",
+   "Không sao vì sim chỉ dùng để nghe gọi, nhắn tin thường",
+   "Chỉ đọc được tin nhắn cũ trong sim",
+   "Chỉ dùng được dung lượng mạng của anh"
+  ],
+  "answer": 0,
+  "feedback": "Sim là nơi nhận mọi mã OTP của bạn."
+ },
+ {
+  "id": "kb-2063256",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Dùng lén điện thoại, tài khoản của người quen",
+  "diff": 2,
+  "scam": true,
+  "src": "#2063256",
+  "prompt": "Chị Mai mang điện thoại đi sửa, tiệm đòi cả sim và mật khẩu máy. Chị nên làm gì?",
+  "options": [
+   "Tháo sim giữ lại, đăng xuất ứng dụng ngân hàng",
+   "Đưa đủ cả hai vì tiệm cần để kiểm tra máy",
+   "Đưa sim, chỉ giữ lại mật khẩu ngân hàng",
+   "Đưa mật khẩu, nhắn tiệm đừng mở ứng dụng"
+  ],
+  "answer": 0,
+  "feedback": "Có tiệm sửa máy lắp sim sang máy khác lấy OTP vào ví điện tử của khách."
+ },
+ {
+  "id": "kb-2078014",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Dùng lén điện thoại, tài khoản của người quen",
+  "diff": 2,
+  "scam": true,
+  "src": "#2078014",
+  "prompt": "Chị Thảo đưa điện thoại và thông tin đăng nhập ngân hàng cho người yêu thanh toán hộ. Sau đó người yêu nhờ chị quét khuôn mặt. Chị nên làm gì?",
+  "options": [
+   "Đọc kỹ màn hình trước khi quét khuôn mặt",
+   "Quét ngay vì người yêu chỉ thanh toán hộ",
+   "Quét mặt rồi xóa lịch sử cho gọn",
+   "Đưa luôn mật khẩu để khỏi phải quét"
+  ],
+  "answer": 0,
+  "feedback": "Quét khuôn mặt có thể là xác nhận chuyển tiền vượt hạn mức."
+ },
+ {
+  "id": "kb-2093725",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Dùng lén điện thoại, tài khoản của người quen",
+  "diff": 1,
+  "scam": true,
+  "src": "#2093725",
+  "prompt": "Anh Hùng có nhân viên làm thuê biết mật khẩu điện thoại và ngân hàng của anh. Anh nên làm gì?",
+  "options": [
+   "Đổi mật khẩu, tách máy công việc và máy ngân hàng",
+   "Giữ nguyên vì nhân viên đã làm cho mình lâu năm",
+   "Chỉ đổi mật khẩu điện thoại là đủ",
+   "Để nhân viên giữ máy khi mình đi vắng"
+  ],
+  "answer": 0,
+  "feedback": "Người biết mật khẩu ngân hàng của bạn có thể chuyển tiền bất cứ lúc nào."
+ },
+ {
+  "id": "kb-2099274",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Dùng lén điện thoại, tài khoản của người quen",
+  "diff": 2,
+  "scam": true,
+  "src": "#2099274",
+  "prompt": "Người quen biết mật khẩu điện thoại của chị Hằng, từng xem tin nhắn của chị. Ngân hàng báo có yêu cầu cấp lại mã PIN thẻ mà chị không làm. Chị nên làm gì?",
+  "options": [
+   "Gọi ngân hàng khóa thẻ, hủy yêu cầu cấp lại",
+   "Bỏ qua vì chắc ngân hàng gửi nhầm tin thôi",
+   "Đợi xem thẻ mới có được gửi về không",
+   "Hỏi người quen có phải họ đùa không"
+  ],
+  "answer": 0,
+  "feedback": "Có kẻ giả chủ thẻ xin cấp lại PIN rồi lấy thẻ rút tiền."
+ },
+ {
+  "id": "kb-2102462",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Dùng lén điện thoại, tài khoản của người quen",
+  "diff": 1,
+  "scam": true,
+  "src": "#2102462",
+  "prompt": "Bạn cùng phòng trọ biết mật khẩu điện thoại và ngân hàng của Nam. Nam nên làm gì?",
+  "options": [
+   "Đổi mật khẩu, không để máy hở khi đi ngủ",
+   "Không sao vì bạn cùng phòng rất thân thiết với mình",
+   "Đổi mật khẩu rồi báo bạn biết cho tiện",
+   "Chỉ cần tắt thông báo số dư là đủ"
+  ],
+  "answer": 0,
+  "feedback": "Có người bị chuyển tiền khi đang ngủ."
+ },
+ {
+  "id": "kb-2275520",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Dùng lén điện thoại, tài khoản của người quen",
+  "diff": 2,
+  "scam": true,
+  "src": "#2275520",
+  "prompt": "Mật khẩu điện thoại của bà Liên trùng mật khẩu thẻ ngân hàng. Người giúp việc biết mật khẩu điện thoại. Bà nên làm gì?",
+  "options": [
+   "Đổi mật khẩu thẻ khác hẳn mật khẩu điện thoại",
+   "Giữ nguyên vì người giúp việc rất thật thà",
+   "Chỉ đổi mật khẩu điện thoại là đủ an toàn",
+   "Cất thẻ ngân hàng vào ngăn kéo có khóa"
+  ],
+  "answer": 0,
+  "feedback": "Mật khẩu trùng nhau thì lộ một là lộ hết."
+ },
+ {
+  "id": "kb-276867",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Dùng lén điện thoại, tài khoản của người quen",
+  "diff": 2,
+  "scam": true,
+  "src": "#276867",
+  "prompt": "Anh Tâm chủ quán hay đọc mật khẩu ngân hàng khi nhân viên đứng gần. Sim để trong máy dự phòng ở quầy. Anh nên sửa gì?",
+  "options": [
+   "Không đọc mật khẩu thành tiếng, cất sim an toàn",
+   "Đọc nhỏ hơn để nhân viên đứng gần không nghe rõ",
+   "Đổi mật khẩu mỗi năm một lần là đủ",
+   "Đưa sim cho nhân viên tin cậy giữ hộ"
+  ],
+  "answer": 0,
+  "feedback": "Nghe được mật khẩu và lấy được sim là đủ chuyển tiền."
+ },
+ {
+  "id": "kb-311981",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Dùng lén điện thoại, tài khoản của người quen",
+  "diff": 1,
+  "scam": true,
+  "src": "#311981",
+  "prompt": "Chị Nhung kẹp sim dự phòng và thẻ ATM trong ốp điện thoại. Đồng nghiệp hay mượn máy. Rủi ro là gì?",
+  "options": [
+   "Lấy sim và thẻ để lập ví, rút tiền lương",
+   "Không có gì vì thẻ cần mã PIN mới rút",
+   "Chỉ mất sim, làm lại rất nhanh",
+   "Thẻ để trong ốp thì không ai thấy"
+  ],
+  "answer": 0,
+  "feedback": "Sim và thẻ đi cùng nhau đủ để lập ví điện tử đứng tên bạn."
+ },
+ {
+  "id": "kb-473676",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Dùng lén điện thoại, tài khoản của người quen",
+  "diff": 1,
+  "scam": true,
+  "src": "#473676",
+  "prompt": "Đồng nghiệp hay mượn máy của anh Quân. Anh thấy trong máy có thêm một vân tay lạ. Anh nên làm gì?",
+  "options": [
+   "Xóa vân tay lạ, đổi mật khẩu ngân hàng",
+   "Giữ nguyên vì có thể mình tự cài nhầm",
+   "Hỏi đồng nghiệp rồi để đó tính sau",
+   "Tắt cảm biến vân tay cho đỡ phiền"
+  ],
+  "answer": 0,
+  "feedback": "Vân tay lạ mở được cả ứng dụng ngân hàng."
+ },
+ {
+  "id": "kb-495354",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Dùng lén điện thoại, tài khoản của người quen",
+  "diff": 1,
+  "scam": true,
+  "src": "#495354",
+  "prompt": "Chị Hà làm rơi điện thoại, người quen nhặt được và trả lại sau một ngày. Chị nên kiểm tra gì?",
+  "options": [
+   "Vân tay đã cài và lịch sử giao dịch ví",
+   "Pin, ốp lưng và màn hình có bị hỏng không",
+   "Ảnh trong máy có bị xóa không",
+   "Danh bạ có bị thêm số lạ không"
+  ],
+  "answer": 0,
+  "feedback": "Người nhặt có thể cài vân tay mới, nạp tiền vào ví rồi chuyển đi."
+ },
+ {
+  "id": "kb-734288",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Dùng lén điện thoại, tài khoản của người quen",
+  "diff": 1,
+  "scam": true,
+  "src": "#734288",
+  "prompt": "Nửa đêm, bạn cùng phòng đánh thức Long, nhờ mở vân tay điện thoại của Long. Long nên làm gì?",
+  "options": [
+   "Cầm máy xem đang mở ứng dụng gì trước",
+   "Mở vân tay ngay rồi quay lại ngủ tiếp",
+   "Đưa luôn mật khẩu cho bạn khỏi gọi",
+   "Mở giúp vì bạn chắc có việc gấp"
+  ],
+  "answer": 0,
+  "feedback": "Mở vân tay khi ngái ngủ có thể là mở ứng dụng ngân hàng cho người khác."
+ },
+ {
+  "id": "kb-82595",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Dùng lén điện thoại, tài khoản của người quen",
+  "diff": 1,
+  "scam": true,
+  "src": "#82595",
+  "prompt": "Chị Hoa mất thẻ ATM. Đồng nghiệp từng giúp chị đổi mã PIN nhắn: \"Đừng khóa thẻ vội, chắc rơi ở văn phòng.\" Chị nên làm gì?",
+  "options": [
+   "Khóa thẻ ngay rồi mới đi tìm",
+   "Nghe lời, đợi tìm ở văn phòng trước",
+   "Đổi mã PIN qua ứng dụng là đủ",
+   "Nhờ đồng nghiệp tìm giúp rồi tính"
+  ],
+  "answer": 0,
+  "feedback": "Người khuyên đừng khóa thẻ có thể đang giữ thẻ của bạn."
+ },
+ {
+  "id": "kb-872595",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Dùng lén điện thoại, tài khoản của người quen",
+  "diff": 1,
+  "scam": true,
+  "src": "#872595",
+  "prompt": "Mật khẩu màn hình của anh Bình dễ đoán. Đồng nghiệp ngủ cùng phòng. Rủi ro là gì?",
+  "options": [
+   "Mở máy, đặt lại mật khẩu ngân hàng, chuyển tiền",
+   "Chỉ đọc được tin nhắn riêng tư của anh",
+   "Không làm được gì nếu không biết mật khẩu ngân hàng",
+   "Chỉ xem được ảnh và danh bạ trong máy"
+  ],
+  "answer": 0,
+  "feedback": "Mở được máy là đặt lại được mật khẩu ngân hàng bằng mã gửi về chính máy."
+ },
+ {
+  "id": "kb-886769",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Dùng lén điện thoại, tài khoản của người quen",
+  "diff": 1,
+  "scam": true,
+  "src": "#886769",
+  "prompt": "Chị Mai nhờ người quen cài ứng dụng camera trên điện thoại. Người đó đọc một mã vừa gửi về máy. Chị nên làm gì?",
+  "options": [
+   "Hỏi rõ mã gì, không cho đọc mã của mình",
+   "Không sao vì cài camera nào cũng cần mã xác nhận",
+   "Để người quen làm vì họ rành công nghệ",
+   "Xóa tin nhắn mã sau khi họ đọc xong"
+  ],
+  "answer": 0,
+  "feedback": "Mã đó có thể là mã đăng nhập ví điện tử của bạn."
+ },
+ {
+  "id": "kb-914337",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Dùng lén điện thoại, tài khoản của người quen",
+  "diff": 1,
+  "scam": true,
+  "src": "#914337",
+  "prompt": "Bác Hai thấy điện thoại mất sóng, mở ra thì sim không còn trong máy. Bác nên làm gì ngay?",
+  "options": [
+   "Báo nhà mạng khóa sim, báo ngân hàng",
+   "Đợi về nhà rồi mới đi tìm sim",
+   "Mua sim mới khác số dùng tạm",
+   "Hỏi con cháu có lấy sim không"
+  ],
+  "answer": 0,
+  "feedback": "Sim bị tháo là ai đó có thể đang nhận OTP của bạn."
+ },
+ {
+  "id": "kb-91785",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Dùng lén điện thoại, tài khoản của người quen",
+  "diff": 1,
+  "scam": true,
+  "src": "#91785",
+  "prompt": "Anh Đức mang máy tính đi sửa. Trình duyệt lưu sẵn mật khẩu ví điện tử quốc tế. Anh nên làm gì trước?",
+  "options": [
+   "Đăng xuất, xóa mật khẩu đã lưu trên máy",
+   "Không cần vì thợ chỉ sửa phần cứng",
+   "Đổi hình nền để biết máy có bị mở",
+   "Để nguyên cho thợ kiểm tra dễ hơn"
+  ],
+  "answer": 0,
+  "feedback": "Thợ sửa máy có thể xem mật khẩu đã lưu và lấy tài khoản."
+ },
+ {
+  "id": "kb-228791",
+  "kind": "choice",
+  "chapter": 2,
+  "cat": "Thẻ giả, dùng thông tin thẻ người khác",
+  "diff": 1,
+  "scam": true,
+  "src": "#228791",
+  "prompt": "Ăn ở nhà hàng, anh Tùng đưa thẻ tín dụng cho nhân viên mang vào quầy quẹt. Rủi ro là gì?",
+  "options": [
+   "Nhân viên chụp thông tin thẻ để mua hàng online",
+   "Không sao vì thẻ cần mã PIN mỗi khi quẹt",
+   "Chỉ quẹt được đúng số tiền hóa đơn",
+   "Thẻ tự khóa nếu bị chụp ảnh"
+  ],
+  "answer": 0,
+  "feedback": "Quẹt thẻ trước mặt bạn. Bật thông báo giao dịch và hạn mức online."
+ },
+ {
+  "id": "kb-578795",
+  "kind": "choice",
+  "chapter": 2,
+  "cat": "Thẻ giả, dùng thông tin thẻ người khác",
+  "diff": 1,
+  "scam": true,
+  "src": "#578795",
+  "prompt": "Chị Lan để thẻ ngân hàng trên xe khi đi rửa xe. Rủi ro là gì?",
+  "options": [
+   "Người khác ghi số thẻ để nạp tiền trên web",
+   "Không sao vì thẻ không có mã PIN thì vô dụng",
+   "Chỉ mất thẻ, làm lại là xong",
+   "Thẻ để trong xe thì không ai để ý"
+  ],
+  "answer": 0,
+  "feedback": "Số thẻ và mã mặt sau đủ để thanh toán online."
+ },
+ {
+  "id": "kb-595278",
+  "kind": "choice",
+  "chapter": 2,
+  "cat": "Thẻ giả, dùng thông tin thẻ người khác",
+  "diff": 1,
+  "scam": true,
+  "src": "#595278",
+  "prompt": "Nhận phòng khách sạn, thu ngân chụp hai mặt thẻ của anh Phong để \"lưu hồ sơ\". Anh nên làm gì?",
+  "options": [
+   "Từ chối chụp mặt sau thẻ, hỏi lý do",
+   "Đồng ý vì khách sạn nào cũng làm vậy",
+   "Cho chụp rồi đổi thẻ mới về sau",
+   "Cho chụp nhưng che ngày hết hạn"
+  ],
+  "answer": 0,
+  "feedback": "Mặt sau thẻ có mã bảo mật. Có kẻ dùng ảnh thẻ mua thẻ cào, thẻ game."
+ },
+ {
+  "id": "kb-1087411",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Trộm, nhặt máy hoặc thẻ rồi chiếm tài khoản",
+  "diff": 1,
+  "scam": true,
+  "src": "#1087411",
+  "prompt": "Bà Thu dán mật khẩu ATM lên mặt thẻ cho dễ nhớ. Bà làm rơi thẻ. Chuyện gì xảy ra?",
+  "options": [
+   "Người nhặt rút hoặc chuyển hết tiền trong thẻ",
+   "Không sao vì người nhặt không biết bà là ai",
+   "Thẻ tự khóa khi rơi khỏi ví",
+   "Người nhặt chỉ xem được số dư"
+  ],
+  "answer": 0,
+  "feedback": "Không ghi mật khẩu lên thẻ. Mất thẻ thì khóa ngay."
+ },
+ {
+  "id": "kb-1102874",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Trộm, nhặt máy hoặc thẻ rồi chiếm tài khoản",
+  "diff": 1,
+  "scam": true,
+  "src": "#1102874",
+  "prompt": "Điện thoại không cài mật khẩu, ứng dụng ngân hàng lưu sẵn đăng nhập. Nếu rơi máy, điều gì có thể xảy ra?",
+  "options": [
+   "Người nhặt mở ứng dụng, chuyển tiền đi ngay",
+   "Người nhặt chỉ dùng máy gọi điện được mà thôi",
+   "Ngân hàng tự khóa khi máy đổi chủ",
+   "Người nhặt phải biết mật khẩu mới chuyển"
+  ],
+  "answer": 0,
+  "feedback": "Đặt khóa màn hình và tắt lưu đăng nhập ngân hàng."
+ },
+ {
+  "id": "kb-1123341",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Trộm, nhặt máy hoặc thẻ rồi chiếm tài khoản",
+  "diff": 1,
+  "scam": true,
+  "src": "#1123341",
+  "prompt": "Chú Năm chạy xe ôm, để điện thoại ở túi áo ngoài, ngân hàng lưu sẵn mật khẩu. Chú nên sửa gì?",
+  "options": [
+   "Khóa máy, tắt lưu mật khẩu ngân hàng",
+   "Để máy trong cốp xe cho an toàn",
+   "Mua máy cũ rẻ tiền để dùng",
+   "Chỉ dùng ví điện tử thay ngân hàng"
+  ],
+  "answer": 0,
+  "feedback": "Có kẻ giả hỏi xe, móc trộm điện thoại rồi chuyển tiền bằng mật khẩu lưu sẵn."
+ },
+ {
+  "id": "kb-1246773",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Trộm, nhặt máy hoặc thẻ rồi chiếm tài khoản",
+  "diff": 1,
+  "scam": true,
+  "src": "#1246773",
+  "prompt": "Điện thoại của chị Hà không khóa, trong máy có ảnh căn cước. Mật khẩu ngân hàng là ngày sinh. Chị nên sửa gì?",
+  "options": [
+   "Khóa máy, đổi mật khẩu khác ngày sinh",
+   "Xóa ảnh căn cước là đủ an toàn",
+   "Đặt hình nền tối cho khó nhìn",
+   "Chỉ cần mua ốp lưng chống trộm"
+  ],
+  "answer": 0,
+  "feedback": "Ảnh căn cước cho kẻ trộm biết ngày sinh để đoán mật khẩu."
+ },
+ {
+  "id": "kb-1341091",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Trộm, nhặt máy hoặc thẻ rồi chiếm tài khoản",
+  "diff": 1,
+  "scam": true,
+  "src": "#1341091",
+  "prompt": "Anh Toàn để quên điện thoại trên taxi. Máy không khóa, ngân hàng lưu sẵn mật khẩu. Anh nên làm gì đầu tiên?",
+  "options": [
+   "Gọi ngân hàng khóa tài khoản ngay lập tức",
+   "Gọi vào máy mình nhờ tài xế giữ hộ",
+   "Lên hãng taxi hỏi đồ thất lạc trước",
+   "Đợi tài xế liên lạc trả lại máy"
+  ],
+  "answer": 0,
+  "feedback": "Khóa tài khoản trước, tìm máy sau."
+ },
+ {
+  "id": "kb-1345063",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Trộm, nhặt máy hoặc thẻ rồi chiếm tài khoản",
+  "diff": 1,
+  "scam": true,
+  "src": "#1345063",
+  "prompt": "Chị Lan để quên điện thoại đang mở ứng dụng ngân hàng ở khu trọ. Bài học là gì?",
+  "options": [
+   "Thoát ứng dụng ngân hàng ngay khi dùng xong",
+   "Không sao vì hàng xóm khu trọ quen nhau",
+   "Để điện thoại úp xuống là đủ an toàn",
+   "Chỉ cần tắt màn hình là ứng dụng tự đóng"
+  ],
+  "answer": 0,
+  "feedback": "Ứng dụng đang mở thì ai cầm máy cũng quét mã chuyển tiền được."
+ },
+ {
+  "id": "kb-1347441",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Trộm, nhặt máy hoặc thẻ rồi chiếm tài khoản",
+  "diff": 2,
+  "scam": true,
+  "src": "#1347441",
+  "prompt": "Anh Tùng để quên điện thoại ở quán karaoke, mật khẩu máy dễ đoán. Kẻ nhặt có thể làm gì?",
+  "options": [
+   "Mở máy, quên mật khẩu, nhận OTP rồi chuyển tiền",
+   "Chỉ nghe nhạc và gọi điện bằng máy",
+   "Không làm gì được vì ngân hàng có mật khẩu",
+   "Chỉ xem được ảnh trong máy của anh"
+  ],
+  "answer": 0,
+  "feedback": "Mở được máy là đặt lại được mật khẩu ngân hàng."
+ },
+ {
+  "id": "kb-1365785",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Trộm, nhặt máy hoặc thẻ rồi chiếm tài khoản",
+  "diff": 1,
+  "scam": true,
+  "src": "#1365785",
+  "prompt": "Chị Mai để căn cước chung với điện thoại. Cả hai bị trộm. Chị nên làm gì?",
+  "options": [
+   "Khóa sim, khóa tài khoản ngân hàng ngay",
+   "Làm lại căn cước trước rồi mới tính",
+   "Mua máy mới, đăng nhập lại ngân hàng",
+   "Đăng bài nhờ người nhặt được trả lại"
+  ],
+  "answer": 0,
+  "feedback": "Căn cước và sim đủ để đổi mật khẩu ngân hàng."
+ },
+ {
+  "id": "kb-1382630",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Trộm, nhặt máy hoặc thẻ rồi chiếm tài khoản",
+  "diff": 1,
+  "scam": true,
+  "src": "#1382630",
+  "prompt": "Mật khẩu máy của bác Tư là năm sinh, ngân hàng lưu sẵn mật khẩu. Bác để quên máy trên taxi. Rủi ro là gì?",
+  "options": [
+   "Người giữ máy đoán năm sinh, chuyển tiền đi",
+   "Không ai biết năm sinh của bác cả",
+   "Tài xế sẽ trả máy vì có số hãng",
+   "Ngân hàng tự chặn khi máy rời xa bác"
+  ],
+  "answer": 0,
+  "feedback": "Năm sinh là mật khẩu dễ đoán nhất."
+ },
+ {
+  "id": "kb-1488949",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Trộm, nhặt máy hoặc thẻ rồi chiếm tài khoản",
+  "diff": 1,
+  "scam": true,
+  "src": "#1488949",
+  "prompt": "Hùng ngủ gật ở quán game, ngày sinh công khai trên mạng xã hội, mật khẩu máy là ngày sinh. Hùng nên sửa gì?",
+  "options": [
+   "Đổi mật khẩu không theo ngày sinh",
+   "Ẩn ngày sinh trên mạng là đủ",
+   "Đổi sang ngày sinh của bạn thân",
+   "Chỉ không ngủ ở quán game nữa"
+  ],
+  "answer": 0,
+  "feedback": "Kẻ trộm đoán mật khẩu theo ngày sinh công khai."
+ },
+ {
+  "id": "kb-1619346",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Trộm, nhặt máy hoặc thẻ rồi chiếm tài khoản",
+  "diff": 1,
+  "scam": true,
+  "src": "#1619346",
+  "prompt": "Ông Lâm để thẻ ATM chung ví với chứng minh nhân dân, mã PIN là ngày sinh. Ông làm rơi ví. Chuyện gì xảy ra?",
+  "options": [
+   "Người nhặt đoán mã theo ngày sinh, rút tiền",
+   "Không sao vì thẻ còn cần cả vân tay",
+   "Người nhặt chỉ dùng được giấy tờ",
+   "Thẻ tự khóa khi sai mã một lần"
+  ],
+  "answer": 0,
+  "feedback": "Mã PIN theo ngày sinh in ngay trên giấy tờ cùng ví."
+ },
+ {
+  "id": "kb-1772285",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Trộm, nhặt máy hoặc thẻ rồi chiếm tài khoản",
+  "diff": 1,
+  "scam": true,
+  "src": "#1772285",
+  "prompt": "Anh bảo vệ lưu mật khẩu ngân hàng trong ghi chú điện thoại. Máy bị trộm. Vì sao kẻ trộm chuyển được tiền?",
+  "options": [
+   "Đọc ghi chú, nhận OTP qua sim trong máy",
+   "Kẻ trộm đoán mò đúng mật khẩu",
+   "Ngân hàng không cần mật khẩu khi chuyển",
+   "Kẻ trộm nhờ ngân hàng cấp lại tài khoản"
+  ],
+  "answer": 0,
+  "feedback": "Không lưu mật khẩu trong máy."
+ },
+ {
+  "id": "kb-1832672",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Trộm, nhặt máy hoặc thẻ rồi chiếm tài khoản",
+  "diff": 1,
+  "scam": true,
+  "src": "#1832672",
+  "prompt": "Điện thoại của chị Thu không cài mật khẩu. Chị làm rơi máy. Người nhặt có thể làm gì?",
+  "options": [
+   "Mở ngân hàng, chuyển tiền cho quán đổi tiền mặt",
+   "Chỉ gọi được cho những người có trong danh bạ",
+   "Không làm được gì vì máy đã tắt nguồn",
+   "Chỉ xem được tin nhắn quảng cáo"
+  ],
+  "answer": 0,
+  "feedback": "Máy không khóa là ví mở cho bất kỳ ai."
+ },
+ {
+  "id": "kb-2064410",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Trộm, nhặt máy hoặc thẻ rồi chiếm tài khoản",
+  "diff": 1,
+  "scam": true,
+  "src": "#2064410",
+  "prompt": "Anh Hải để mảnh giấy ghi mật khẩu trong ốp điện thoại. Rủi ro khi rơi máy là gì?",
+  "options": [
+   "Người nhặt đọc giấy, mở máy, chuyển tiền đi",
+   "Không sao vì giấy để trong ốp khó thấy",
+   "Chỉ lộ mật khẩu máy, ngân hàng vẫn an toàn",
+   "Người nhặt sẽ trả lại vì có mật khẩu"
+  ],
+  "answer": 0,
+  "feedback": "Mật khẩu ghi trên giấy đi cùng máy là vô dụng."
+ },
+ {
+  "id": "kb-2180962",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Trộm, nhặt máy hoặc thẻ rồi chiếm tài khoản",
+  "diff": 1,
+  "scam": true,
+  "src": "#2180962",
+  "prompt": "Anh Quý nhờ một người mới quen chuyển khoản hộ, để người đó thấy mật khẩu ngân hàng. Tối người đó ngủ nhờ. Anh nên làm gì?",
+  "options": [
+   "Đổi mật khẩu, giữ điện thoại bên mình",
+   "Không sao vì chỉ ngủ nhờ một đêm",
+   "Tắt nguồn máy rồi để trên bàn",
+   "Đổi mật khẩu máy, giữ mật khẩu ngân hàng"
+  ],
+  "answer": 0,
+  "feedback": "Người lạ biết mật khẩu và ở cùng bạn qua đêm: đổi mật khẩu ngay."
+ },
+ {
+  "id": "kb-564902",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Trộm, nhặt máy hoặc thẻ rồi chiếm tài khoản",
+  "diff": 1,
+  "scam": true,
+  "src": "#564902",
+  "prompt": "Chủ trọ lưu sẵn mật khẩu ngân hàng điện tử trên máy tính ở nhà. Bài học là gì?",
+  "options": [
+   "Không lưu mật khẩu ngân hàng trên máy tính",
+   "Không sao vì máy tính để trong nhà",
+   "Đặt mật khẩu máy tính là đủ an toàn",
+   "Chỉ cần đóng cửa phòng khi đi ngủ"
+  ],
+  "answer": 0,
+  "feedback": "Có người đột nhập ban đêm, chuyển hết tiền nhờ mật khẩu lưu sẵn."
+ },
+ {
+  "id": "kb-770257",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Trộm, nhặt máy hoặc thẻ rồi chiếm tài khoản",
+  "diff": 1,
+  "scam": true,
+  "src": "#770257",
+  "prompt": "Điện thoại bị trộm, tin nhắn số dư hiện trên màn hình khóa, sim vẫn trong máy. Kẻ trộm có thể làm gì?",
+  "options": [
+   "Tải ứng dụng ngân hàng, nhận OTP, chuyển tiền",
+   "Chỉ đọc được số dư, không lấy được tiền",
+   "Không làm gì được vì máy đang khóa",
+   "Chỉ dùng sim để gọi điện thoại"
+  ],
+  "answer": 0,
+  "feedback": "Ẩn nội dung thông báo trên màn hình khóa và khóa sim ngay khi mất máy."
+ },
+ {
+  "id": "kb-770257b",
+  "kind": "choice",
+  "chapter": 4,
+  "cat": "Trộm, nhặt máy hoặc thẻ rồi chiếm tài khoản",
+  "diff": 1,
+  "scam": true,
+  "src": "#770257",
+  "prompt": "Ví của anh Dũng có thẻ ATM và chứng minh nhân dân, mã PIN là ngày sinh. Ví bị trộm. Anh nên làm gì đầu tiên?",
+  "options": [
+   "Gọi ngân hàng khóa thẻ ngay lập tức",
+   "Làm lại giấy tờ tùy thân trước tiên",
+   "Đăng tin tìm ví trên mạng xã hội",
+   "Đợi xem có ai nhặt được gọi trả"
+  ],
+  "answer": 0,
+  "feedback": "Kẻ trộm đoán mã PIN theo ngày sinh in trên giấy tờ."
+ },
+ {
+  "id": "kb-1333523",
+  "kind": "choice",
+  "chapter": 2,
+  "cat": "Đổi SIM để nhận OTP",
+  "diff": 2,
+  "scam": true,
+  "src": "#1333523",
+  "prompt": "Điện thoại của chị Hà bỗng mất sóng hoàn toàn, sim không dùng được. Chị từng gửi ảnh căn cước cho đồng nghiệp. Chị nên nghĩ đến gì?",
+  "options": [
+   "Có người làm lại sim, báo nhà mạng và ngân hàng",
+   "Chắc nhà mạng đang bảo trì, đợi mai là có sóng lại",
+   "Tắt máy bật lại vài lần cho có sóng",
+   "Mua sim mới khác số dùng tạm"
+  ],
+  "answer": 0,
+  "feedback": "Mất sóng đột ngột có thể là sim đã bị làm lại để nhận OTP của bạn."
+ },
+ {
+  "id": "kb-1494270",
+  "kind": "choice",
+  "chapter": 2,
+  "cat": "Đổi SIM để nhận OTP",
+  "diff": 2,
+  "scam": true,
+  "src": "#1494270",
+  "prompt": "Anh Tú có thẻ tín dụng. Sim của anh đột nhiên mất sóng. Anh nên làm gì?",
+  "options": [
+   "Gọi nhà mạng và ngân hàng kiểm tra ngay",
+   "Đợi vài ngày xem sim có tự lại không",
+   "Đổi sang dùng wifi cho đỡ tốn tiền",
+   "Không quan trọng vì vẫn còn thẻ"
+  ],
+  "answer": 0,
+  "feedback": "Kẻ gian dùng căn cước giả xin cấp lại sim để lấy OTP thẻ."
+ },
+ {
+  "id": "kb-1710406",
+  "kind": "choice",
+  "chapter": 2,
+  "cat": "Đổi SIM để nhận OTP",
+  "diff": 2,
+  "scam": true,
+  "src": "#1710406",
+  "prompt": "Thông tin cá nhân của chị Lan bị lộ trên mạng. Kẻ gian có thể làm gì để vào ngân hàng của chị?",
+  "options": [
+   "Làm giả giấy tờ xin cấp lại sim, nhận OTP",
+   "Không làm gì được vì không có điện thoại chị",
+   "Chỉ gửi tin nhắn quảng cáo cho chị",
+   "Chỉ đăng nhập được mạng xã hội của chị"
+  ],
+  "answer": 0,
+  "feedback": "Đăng ký khóa đổi sim với nhà mạng nếu có thể, và để ý khi máy mất sóng bất thường."
+ },
+ {
+  "id": "kb7-1856546-2",
+  "kind": "order",
+  "cat": "Bán đất, tài sản không có thật",
+  "diff": 2,
+  "prompt": "Vụ \"bán đất, tài sản không có thật\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Đăng bán xe ô tô che biển số trên nhóm mạng xã hội",
+   "Nói mua nhà được tặng xe, không dùng nên bán",
+   "Gửi ảnh xe, căn cước, hẹn công chứng giao dịch",
+   "Yêu cầu chuyển tiền đặt cọc mua xe",
+   "Nhận tiền cọc vào tài khoản kẻ gian"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"yêu cầu hành động\": lúc đó kiểm tra tiền đã về thật chưa.",
+  "chapter": 3,
+  "scam": true,
+  "src": "#1856546/2",
+  "aud": [
+   "18-59",
+   "60+"
+  ]
+ },
+ {
+  "id": "kb7-1396810",
+  "kind": "order",
+  "cat": "Bán hàng online không giao",
+  "diff": 2,
+  "prompt": "Vụ \"bán hàng online không giao\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Nhắn tin người đăng bài tìm mua hàng Trung Quốc",
+   "Gửi ảnh căn cước, nhận có kho hàng, lập nhóm chat đóng vai",
+   "Gửi ảnh sản phẩm lấy từ trang Trung Quốc, báo giá",
+   "Yêu cầu đặt cọc một phần đơn hàng",
+   "Nhận tiền cọc vào tài khoản ngân hàng"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"yêu cầu hành động\": lúc đó kiểm tra qua kênh chính thức.",
+  "chapter": 3,
+  "scam": true,
+  "src": "#1396810"
+ },
+ {
+  "id": "kb7-1856546-1",
+  "kind": "order",
+  "cat": "Bán hàng online không giao",
+  "diff": 2,
+  "prompt": "Vụ \"bán hàng online không giao\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Đăng bài cho thuê nhà, suất đỗ ô tô trong nhóm cư dân",
+   "Chuyển sang Zalo, gửi giấy tờ xe, căn cước của người khác",
+   "Dựng tin nhắn giả với ban quản lý, đòi đóng đủ hai năm",
+   "Yêu cầu gửi ảnh xe, giấy tờ và chuyển tiền thuê, tiền lót tay",
+   "Nhận tiền thuê chỗ đỗ xe vào tài khoản kẻ gian"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"dựng cớ\": lúc đó kiểm tra qua kênh chính thức.",
+  "chapter": 3,
+  "scam": true,
+  "src": "#1856546/1"
+ },
+ {
+  "id": "kb7-2050212",
+  "kind": "order",
+  "cat": "Bán hàng online không giao",
+  "diff": 2,
+  "prompt": "Vụ \"bán hàng online không giao\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Tìm người mua trong nhóm cây cảnh trên mạng xã hội",
+   "Gửi ảnh, video cây không phải của mình, báo giá",
+   "Gửi ảnh căn cước, gọi video cho xem mặt",
+   "Yêu cầu chuyển tiền đặt cọc mua cây",
+   "Nhận tiền cọc vào tài khoản của mình"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"yêu cầu hành động\": lúc đó kiểm tra qua kênh chính thức.",
+  "chapter": 3,
+  "scam": true,
+  "src": "#2050212"
+ },
+ {
+  "id": "kb7-2110361",
+  "kind": "order",
+  "cat": "Bán hàng online không giao",
+  "diff": 2,
+  "prompt": "Vụ \"bán hàng online không giao\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Đăng bài bán iPhone 11 trên nhóm mua bán",
+   "Nhắn tin xưng có cửa hàng, gửi hàng qua xe khách",
+   "Đề nghị chuyển 100.000 đồng cọc phí chuyển hàng",
+   "Đồng phạm giả nhân viên nhà xe gọi báo hàng đến",
+   "Đòi thanh toán đủ cho người bán mới giao hàng"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"gây áp lực\": lúc đó hỏi người thân.",
+  "chapter": 3,
+  "scam": true,
+  "src": "#2110361"
+ },
+ {
+  "id": "kb7-2115460",
+  "kind": "order",
+  "cat": "Bán hàng online không giao",
+  "diff": 2,
+  "prompt": "Vụ \"bán hàng online không giao\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Tự giới thiệu cán bộ kho hải quan mua được xe rẻ",
+   "Giao xe thật giai đoạn đầu, tặng quà tri ân",
+   "Báo giá xe thấp hơn niêm yết, hẹn 3–6 tháng giao",
+   "Yêu cầu chuyển tiền xe, thuế kho, phí vận chuyển, cọc hải quan",
+   "Nhận tiền vào tài khoản đứng tên mình, không mua xe"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"yêu cầu hành động\": lúc đó kiểm tra qua kênh chính thức.",
+  "chapter": 3,
+  "scam": true,
+  "src": "#2115460"
+ },
+ {
+  "id": "kb7-2144670",
+  "kind": "order",
+  "cat": "Bán hàng online không giao",
+  "diff": 2,
+  "prompt": "Vụ \"bán hàng online không giao\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Đăng bài thanh lý xe đạp điện trên mạng xã hội",
+   "Thỏa thuận qua Messenger, hứa xóa bài đăng sau khi chốt",
+   "Yêu cầu chuyển tiền đặt cọc vào tài khoản kẻ gian",
+   "Nhận tiền cọc",
+   "Đòi chuyển đủ tiền để được ưu đãi, chuyển thêm mới giao xe"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"yêu cầu hành động\": lúc đó kiểm tra qua kênh chính thức.",
+  "chapter": 3,
+  "scam": true,
+  "src": "#2144670"
+ },
+ {
+  "id": "kb7-2181811",
+  "kind": "order",
+  "cat": "Bán hàng online không giao",
+  "diff": 2,
+  "prompt": "Vụ \"bán hàng online không giao\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Nhắn tin mạng xã hội với người cần chứng chỉ tiếng Anh",
+   "Giới thiệu giáo viên trung tâm, gửi danh thiếp Zalo tự tạo",
+   "Nhận đăng ký luyện thi, thi chứng chỉ tiếng Anh",
+   "Yêu cầu nộp lệ phí thi",
+   "Nhận tiền chuyển khoản vào các tài khoản"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"yêu cầu hành động\": lúc đó kiểm tra qua kênh chính thức.",
+  "chapter": 3,
+  "scam": true,
+  "src": "#2181811"
+ },
+ {
+  "id": "kb7-2220591",
+  "kind": "order",
+  "cat": "Bán hàng online không giao",
+  "diff": 2,
+  "prompt": "Vụ \"bán hàng online không giao\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Đăng bài bán xe giả trên nhóm mua bán mạng xã hội",
+   "Gửi ảnh xe và vị trí xem xe giả qua Zalo",
+   "Nói có người khác muốn cọc, không cọc sẽ bán",
+   "Yêu cầu chuyển tiền đặt cọc giữ xe",
+   "Nhận tiền cọc vào tài khoản ngân hàng"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"yêu cầu hành động\": lúc đó kiểm tra qua kênh chính thức.",
+  "chapter": 3,
+  "scam": true,
+  "src": "#2220591"
+ },
+ {
+  "id": "kb7-2052142",
+  "kind": "order",
+  "cat": "Bói toán, tâm linh, giải hạn",
+  "diff": 2,
+  "prompt": "Vụ \"bói toán, tâm linh, giải hạn\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Nhận xem bói, đòi ngày sinh, ảnh bàn tay, khuôn mặt",
+   "Phán có vong nhi, hạn nặng, không giải sẽ không qua khỏi",
+   "Yêu cầu chuyển tiền để làm lễ giải hạn",
+   "Nhận chuyển khoản tiền làm lễ",
+   "Báo lễ không thành, đòi chuyển tiếp để giải vong"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"yêu cầu hành động\": lúc đó hỏi người thân.",
+  "chapter": 1,
+  "scam": true,
+  "src": "#2052142",
+  "aud": [
+   "18-59",
+   "60+"
+  ]
+ },
+ {
+  "id": "kb7-2075327-1",
+  "kind": "order",
+  "cat": "Bói toán, tâm linh, giải hạn",
+  "diff": 2,
+  "prompt": "Vụ \"bói toán, tâm linh, giải hạn\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Đăng bài tặng xem bói, gieo duyên miễn phí trên mạng xã hội",
+   "Phán gia đình gặp vận hạn, cần làm lễ hóa giải",
+   "Liệt kê đồ lễ, đề nghị chuyển tiền",
+   "Nhận tiền đồ lễ vào tài khoản",
+   "Viện nhiều lý do đòi thêm tiền làm lễ khác"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"yêu cầu hành động\": lúc đó hỏi người thân.",
+  "chapter": 1,
+  "scam": true,
+  "src": "#2075327/1",
+  "aud": [
+   "18-59",
+   "60+"
+  ]
+ },
+ {
+  "id": "kb7-2289630",
+  "kind": "order",
+  "cat": "Bói toán, tâm linh, giải hạn",
+  "diff": 2,
+  "prompt": "Vụ \"bói toán, tâm linh, giải hạn\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Nạn nhân xem livestream rồi liên hệ qua Zalo",
+   "Thu phí đặt lịch xem bói 500.000 đồng",
+   "Bịa bị vong âm theo, duyên âm, ma ám",
+   "Dọa nguy hiểm tính mạng nếu không làm lễ",
+   "Nhận tiền làm phép vào ví điện tử, tài khoản ngân hàng"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"gây áp lực\": lúc đó hỏi người thân.",
+  "chapter": 1,
+  "scam": true,
+  "src": "#2289630",
+  "aud": [
+   "18-59",
+   "60+"
+  ]
+ },
+ {
+  "id": "kb7-1025417",
+  "kind": "order",
+  "cat": "Chạy việc, chạy án, xin cho",
+  "diff": 2,
+  "prompt": "Vụ \"chạy việc, chạy án, xin cho\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Khoe chồng làm thanh tra Bộ, xin việc được với 15 triệu",
+   "Bảo đưa hồ sơ và 15 triệu để xin việc",
+   "Nhận hồ sơ và 15 triệu tại nhà hàng",
+   "Báo hồ sơ đã duyệt, đòi 5 triệu mua hoa quả",
+   "Dùng sim rác giả giọng, xưng cán bộ Bộ báo đã được nhận"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"yêu cầu hành động\": lúc đó kiểm tra qua kênh chính thức.",
+  "chapter": 1,
+  "scam": true,
+  "src": "#1025417",
+  "aud": [
+   "18-59",
+   "60+"
+  ]
+ },
+ {
+  "id": "kb7-1365003",
+  "kind": "order",
+  "cat": "Chạy việc, chạy án, xin cho",
+  "diff": 2,
+  "prompt": "Vụ \"chạy việc, chạy án, xin cho\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Làm quen nạn nhân qua mạng xã hội thông qua bạn của nạn nhân",
+   "Khai tên, tuổi giả, nhận là bác sĩ bệnh viện",
+   "Nói có quan hệ với địa chính, làm được sổ đỏ",
+   "Đòi 40 triệu phí đi lại và xin dấu",
+   "Nhận 40 triệu vào tài khoản mình quản lý"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"yêu cầu hành động\": lúc đó kiểm tra qua kênh chính thức.",
+  "chapter": 1,
+  "scam": true,
+  "src": "#1365003",
+  "aud": [
+   "18-59",
+   "60+"
+  ]
+ },
+ {
+  "id": "kb7-1791535",
+  "kind": "order",
+  "cat": "Chạy việc, chạy án, xin cho",
+  "diff": 2,
+  "prompt": "Vụ \"chạy việc, chạy án, xin cho\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Làm quen nạn nhân trên xe buýt",
+   "Tự xưng cán bộ công an, có thể giúp tìm xe bị mất",
+   "Báo đã nhờ cơ quan tìm được xe máy",
+   "Yêu cầu chuyển tiền cảm ơn, hẹn năm ngày giao xe",
+   "Nhận tiền vào tài khoản của kẻ gian"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"yêu cầu hành động\": lúc đó kiểm tra qua kênh chính thức.",
+  "chapter": 1,
+  "scam": true,
+  "src": "#1791535",
+  "aud": [
+   "18-59",
+   "60+"
+  ]
+ },
+ {
+  "id": "kb7-2125378",
+  "kind": "order",
+  "cat": "Chạy việc, chạy án, xin cho",
+  "diff": 2,
+  "prompt": "Vụ \"chạy việc, chạy án, xin cho\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Chủ động liên hệ người muốn đi Úc",
+   "Nói có bạn ở Úc làm được visa lao động",
+   "Yêu cầu đặt cọc trước một phần chi phí",
+   "Nhận chuyển khoản và tiền mặt",
+   "Viết giấy biên nhận, cam kết bồi thường"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"yêu cầu hành động\": lúc đó kiểm tra qua kênh chính thức.",
+  "chapter": 1,
+  "scam": true,
+  "src": "#2125378",
+  "aud": [
+   "18-59",
+   "60+"
+  ]
+ },
+ {
+  "id": "kb7-2290709",
+  "kind": "order",
+  "cat": "Chạy việc, chạy án, xin cho",
+  "diff": 2,
+  "prompt": "Vụ \"chạy việc, chạy án, xin cho\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Quảng cáo mạng xã hội quen thầy, đảm bảo đậu lý thuyết",
+   "Nhận đăng ký nâng hạng bằng lái, báo học phí",
+   "Hẹn gặp nhận hồ sơ, yêu cầu chuyển học phí",
+   "Nhận học phí nhiều lần",
+   "Giả giọng thầy gọi báo nộp phí mới được hoàn tiền"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"yêu cầu hành động\": lúc đó kiểm tra qua kênh chính thức.",
+  "chapter": 1,
+  "scam": true,
+  "src": "#2290709",
+  "aud": [
+   "18-59",
+   "60+"
+  ]
+ },
+ {
+  "id": "kb7-1876127",
+  "kind": "order",
+  "cat": "Đầu tư sàn ảo, đa cấp",
+  "diff": 2,
+  "prompt": "Vụ \"đầu tư sàn ảo, đa cấp\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Kết bạn, xưng trưởng phòng tập đoàn lớn",
+   "Nói chuyện yêu đương, xưng vợ chồng, gọi video",
+   "Giới thiệu quỹ phúc lợi tập đoàn lợi nhuận cao",
+   "Gửi link, hướng dẫn mở tài khoản và nạp tiền",
+   "Cho rút lại tiền gốc kèm lãi lần đầu"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"tạo lòng tin\": lúc đó kiểm tra qua kênh chính thức.",
+  "chapter": 6,
+  "scam": true,
+  "src": "#1876127",
+  "aud": [
+   "18-59",
+   "60+"
+  ]
+ },
+ {
+  "id": "kb7-2051420",
+  "kind": "order",
+  "cat": "Đầu tư sàn ảo, đa cấp",
+  "diff": 2,
+  "prompt": "Vụ \"đầu tư sàn ảo, đa cấp\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Kết bạn, nhắn tin nhận giúp đầu tư an toàn",
+   "Nick ảo khác kể đầu tư lãi lớn, khoe cuộc sống giàu",
+   "Giới thiệu đồng WTO tiềm năng, lãi gấp 6 lần",
+   "Hướng dẫn tạo ví, gửi link web mua WTO",
+   "USDT từ ví nạn nhân chuyển về ví đối tượng qua web"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"yêu cầu hành động\": lúc đó kiểm tra qua kênh chính thức.",
+  "chapter": 6,
+  "scam": true,
+  "src": "#2051420",
+  "aud": [
+   "18-59",
+   "60+"
+  ]
+ },
+ {
+  "id": "kb7-2134705",
+  "kind": "order",
+  "cat": "Đầu tư sàn ảo, đa cấp",
+  "diff": 2,
+  "prompt": "Vụ \"đầu tư sàn ảo, đa cấp\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Gọi điện, nhắn tin, mạng xã hội mời đầu tư",
+   "Giới thiệu sàn chứng khoán quốc tế",
+   "Cho thắng vài lệnh nhỏ, rút được tiền",
+   "Hướng dẫn nạp tiền vào tài khoản gắn sàn",
+   "Tiền nạp vào tài khoản do nhóm quản lý"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"yêu cầu hành động\": lúc đó kiểm tra qua kênh chính thức.",
+  "chapter": 6,
+  "scam": true,
+  "src": "#2134705",
+  "aud": [
+   "18-59",
+   "60+"
+  ]
+ },
+ {
+  "id": "kb7-2086907",
+  "kind": "order",
+  "cat": "Giả danh cơ quan nhà nước",
+  "diff": 2,
+  "prompt": "Vụ \"giả danh cơ quan nhà nước\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Gọi điện xưng nhà mạng, báo số bị chặn hai chiều",
+   "Gọi video mặc trang phục công an, viện kiểm sát",
+   "Gửi ảnh lệnh bắt, ảnh chồng con, dọa xử lý gia đình",
+   "Bắt kết bạn Zalo, liên tục gọi yêu cầu làm việc",
+   "Yêu cầu chuyển 300 triệu để xác minh, ghi nội dung mua đất"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"yêu cầu hành động\": lúc đó kiểm tra qua kênh chính thức.",
+  "chapter": 1,
+  "scam": true,
+  "src": "#2086907",
+  "aud": [
+   "13-17",
+   "18-59",
+   "60+"
+  ]
+ },
+ {
+  "id": "kb7-2088880",
+  "kind": "order",
+  "cat": "Giả danh cơ quan nhà nước",
+  "diff": 2,
+  "prompt": "Vụ \"giả danh cơ quan nhà nước\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Gọi điện giả công an xác nhận tích hợp định danh",
+   "Báo nợ thẻ tín dụng, tài khoản liên quan ma túy, rửa tiền",
+   "Dọa phong tỏa tài sản, bắt tạm giam, yêu cầu ở nơi kín không cho ai biết",
+   "Kết bạn Zalo mang tên cán bộ, gọi video hình người mặc công phục",
+   "Yêu cầu kê khai tài sản, chuyển tiền hoặc cung cấp đăng nhập, OTP"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"yêu cầu hành động\": lúc đó kiểm tra qua kênh chính thức.",
+  "chapter": 1,
+  "scam": true,
+  "src": "#2088880",
+  "aud": [
+   "13-17",
+   "18-59",
+   "60+"
+  ]
+ },
+ {
+  "id": "kb7-1429488",
+  "kind": "order",
+  "cat": "Giả người mua, lừa người bán",
+  "diff": 2,
+  "prompt": "Vụ \"giả người mua, lừa người bán\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Tìm người bán điện thoại trên Chợ Tốt, hỏi mua qua Zalo",
+   "Yêu cầu gửi hàng thu hộ, gửi ảnh giấy nộp tiền giả",
+   "Gọi giả shipper báo người nhận vắng, hỏi lưu kho",
+   "Đòi mã OTP để lưu kho, báo lỗi xin mã lần hai",
+   "Dặn đừng truy cập tài khoản vì đang lưu kho"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"yêu cầu hành động\": lúc đó không đưa OTP, mật khẩu.",
+  "chapter": 3,
+  "scam": true,
+  "src": "#1429488"
+ },
+ {
+  "id": "kb7-2105709",
+  "kind": "order",
+  "cat": "Giả người mua, lừa người bán",
+  "diff": 2,
+  "prompt": "Vụ \"giả người mua, lừa người bán\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Gọi điện xưng cán bộ trường, đơn vị cần mua hàng",
+   "Đặt hàng lớn, giới thiệu công ty cung cấp hàng",
+   "Gửi ảnh lệnh chuyển tiền giả và ảnh căn cước",
+   "Hối thúc đặt hàng gấp, giao trong đêm",
+   "Nick Zalo nhà cung cấp đòi đặt cọc mới giao hàng"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"yêu cầu hành động\": lúc đó kiểm tra tiền đã về thật chưa.",
+  "chapter": 3,
+  "scam": true,
+  "src": "#2105709"
+ },
+ {
+  "id": "kb7-2093066",
+  "kind": "order",
+  "cat": "Gian lận cờ bạc",
+  "diff": 2,
+  "prompt": "Vụ \"gian lận cờ bạc\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Livestream đập đá, bán ổ đá trên mạng xã hội",
+   "Dùng nick ảo giả mua trúng đá quý, tạo mã chuyển tiền giả",
+   "Người xem nhắn Zalo hỏi mua, gửi mã QR tài khoản",
+   "Nhận tiền chuyển khoản của người mua",
+   "Đập ổ đá, tráo viên đá kém chất lượng, nói không trúng"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"yêu cầu hành động\": lúc đó kiểm tra qua kênh chính thức.",
+  "chapter": 6,
+  "scam": true,
+  "src": "#2093066",
+  "aud": [
+   "18-59",
+   "60+"
+  ]
+ },
+ {
+  "id": "kb7-2098527",
+  "kind": "order",
+  "cat": "Gian lận cờ bạc",
+  "diff": 2,
+  "prompt": "Vụ \"gian lận cờ bạc\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Livestream đập, rửa, soi ổ đá trên mạng xã hội",
+   "Nick ảo giả mua trúng đá quý, hiện mã chuyển tiền giả",
+   "Gửi mã QR tài khoản qua Zalo khi người xem hỏi mua",
+   "Nhận tiền chuyển khoản mua ổ đá",
+   "Đập ổ đá, trộn đá rạn nứt kém chất lượng"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"yêu cầu hành động\": lúc đó kiểm tra qua kênh chính thức.",
+  "chapter": 6,
+  "scam": true,
+  "src": "#2098527",
+  "aud": [
+   "18-59",
+   "60+"
+  ]
+ },
+ {
+  "id": "kb7-2101207",
+  "kind": "order",
+  "cat": "Gian lận cờ bạc",
+  "diff": 2,
+  "prompt": "Vụ \"gian lận cờ bạc\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Livestream đổ thạch trên trang mạng xã hội, chạy quảng cáo",
+   "Nói ổ đá khả năng cao có đá quý, thu mua lại giá cao",
+   "Dùng nick ảo giả người mua trúng đá quý, tạo mã chuyển tiền giả",
+   "Qua Zalo gửi mã QR tài khoản để khách chuyển tiền",
+   "Nhận tiền mua ổ đá vào tài khoản của kẻ gian"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"yêu cầu hành động\": lúc đó kiểm tra qua kênh chính thức.",
+  "chapter": 6,
+  "scam": true,
+  "src": "#2101207",
+  "aud": [
+   "18-59",
+   "60+"
+  ]
+ },
+ {
+  "id": "kb7-2130364",
+  "kind": "order",
+  "cat": "Gian lận cờ bạc",
+  "diff": 2,
+  "prompt": "Vụ \"gian lận cờ bạc\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Livestream trên mạng xã hội mời mua ổ đá",
+   "Nói ổ đá có đá quý, sẽ thu mua giá cao",
+   "Nick ảo giả mua trúng đá quý, mã chuyển tiền giả",
+   "Nhắn Zalo gửi mã QR để chuyển tiền",
+   "Nhận tiền rồi đập đá, báo đá kém"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"yêu cầu hành động\": lúc đó kiểm tra qua kênh chính thức.",
+  "chapter": 6,
+  "scam": true,
+  "src": "#2130364",
+  "aud": [
+   "18-59",
+   "60+"
+  ]
+ },
+ {
+  "id": "kb7-2274434",
+  "kind": "order",
+  "cat": "Gian lận cờ bạc",
+  "diff": 2,
+  "prompt": "Vụ \"gian lận cờ bạc\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Livestream đổ thạch tìm đá quý trên mạng xã hội",
+   "Lén bỏ đá nhân tạo vào đá vụn, khoe hóa đơn chuyển tiền giả số tiền lớn",
+   "Định giá đá thô nhặt ven đường, mời mua hoặc góp vốn, hứa mua lại 80 triệu/carat",
+   "Nhắn Zalo, Messenger yêu cầu chuyển tiền đặt mua đá",
+   "Nhận tiền vào tài khoản thuê đứng tên người khác"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"yêu cầu hành động\": lúc đó kiểm tra qua kênh chính thức.",
+  "chapter": 6,
+  "scam": true,
+  "src": "#2274434",
+  "aud": [
+   "18-59",
+   "60+"
+  ]
+ },
+ {
+  "id": "kb7-2108673",
+  "kind": "order",
+  "cat": "Góp vốn giả",
+  "diff": 2,
+  "prompt": "Vụ \"góp vốn giả\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Livestream đập đá tìm đá quý trên mạng xã hội",
+   "Đưa bill chuyển tiền giả cho thấy nhiều người trúng",
+   "Mời góp tiền mua đá, hứa mua lại 80 triệu/carat",
+   "Nhắn Zalo, Messenger yêu cầu chuyển tiền đặt mua đá",
+   "Nhận tiền vào tài khoản thuê"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"yêu cầu hành động\": lúc đó kiểm tra qua kênh chính thức.",
+  "chapter": 6,
+  "scam": true,
+  "src": "#2108673",
+  "aud": [
+   "18-59",
+   "60+"
+  ]
+ },
+ {
+  "id": "kb7-2205213",
+  "kind": "order",
+  "cat": "Góp vốn giả",
+  "diff": 2,
+  "prompt": "Vụ \"góp vốn giả\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Làm quen, thân thiết với khách hay đến gội đầu tại quán",
+   "Nói mình cùng anh trai là cán bộ quân đội đầu tư dự án bất động sản lợi nhuận cao",
+   "Gửi qua Zalo ảnh dự án động thổ, giấy chứng nhận quyền sử dụng đất tải trên mạng",
+   "Gọi điện nhờ huy động vốn chuyển cho anh trai đầu tư",
+   "Nhận tiền chuyển khoản vào tài khoản của mình"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"yêu cầu hành động\": lúc đó kiểm tra qua kênh chính thức.",
+  "chapter": 6,
+  "scam": true,
+  "src": "#2205213",
+  "aud": [
+   "18-59",
+   "60+"
+  ]
+ },
+ {
+  "id": "kb7-1889821",
+  "kind": "order",
+  "cat": "Lừa lần hai: hứa lấy lại tiền",
+  "diff": 2,
+  "prompt": "Vụ \"lừa lần hai: hứa lấy lại tiền\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Tìm người đã chuyển tiền ở live tài xỉu, nhắn tin mạng xã hội",
+   "Báo bị lừa, có cách lấy lại tiền qua Telegram, Zalo",
+   "Gửi danh sách tự làm có tên giao dịch của nạn nhân",
+   "Yêu cầu chuyển số tiền tương ứng kèm cú pháp để hoàn tiền",
+   "Nhận tiền vào tài khoản mượn"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"yêu cầu hành động\": lúc đó kiểm tra qua kênh chính thức.",
+  "chapter": 6,
+  "scam": true,
+  "src": "#1889821",
+  "aud": [
+   "18-59",
+   "60+"
+  ]
+ },
+ {
+  "id": "kb7-2220750",
+  "kind": "order",
+  "cat": "Lừa lần hai: hứa lấy lại tiền",
+  "diff": 2,
+  "prompt": "Vụ \"lừa lần hai: hứa lấy lại tiền\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Nhắn tin làm quen người cần tư vấn đòi nợ",
+   "Kể từng đòi lại được tiền, giới thiệu người giúp",
+   "Đóng giả nhân viên công ty đòi nợ qua điện thoại",
+   "Yêu cầu đặt cọc 10% khoản nợ",
+   "Nhận tiền cọc vào tài khoản mang tên công ty"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"yêu cầu hành động\": lúc đó kiểm tra qua kênh chính thức.",
+  "chapter": 6,
+  "scam": true,
+  "src": "#2220750",
+  "aud": [
+   "18-59",
+   "60+"
+  ]
+ },
+ {
+  "id": "kb7-1034635",
+  "kind": "order",
+  "cat": "Lừa tình",
+  "diff": 2,
+  "prompt": "Vụ \"lừa tình\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Kết bạn mạng xã hội với nạn nhân cùng thôn",
+   "Nhắn tin tình cảm, xin thẻ điện thoại",
+   "Nhân danh bạn gái hỏi vay 1 triệu đồng",
+   "Hẹn ra bãi đất trống, xưng em trai bạn gái đến nhận hộ",
+   "Nhận tiền mặt từ nạn nhân"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"yêu cầu hành động\": lúc đó hỏi người thân.",
+  "chapter": 5,
+  "scam": true,
+  "src": "#1034635",
+  "aud": [
+   "18-59",
+   "60+"
+  ]
+ },
+ {
+  "id": "kb7-2059456",
+  "kind": "order",
+  "cat": "Lừa tình",
+  "diff": 2,
+  "prompt": "Vụ \"lừa tình\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Làm quen nạn nhân qua mạng xã hội",
+   "Bịa bà mất, sửa điện thoại, nhập hàng spa để vay tiền",
+   "Đưa tài khoản của mẹ, nói là tài khoản đối tác",
+   "Nhận tiền chuyển khoản mười bảy lần",
+   "Nhờ đồng phạm gọi điện đóng giả người yêu xóa nghi ngờ"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"yêu cầu hành động\": lúc đó hỏi người thân.",
+  "chapter": 5,
+  "scam": true,
+  "src": "#2059456",
+  "aud": [
+   "18-59",
+   "60+"
+  ]
+ },
+ {
+  "id": "kb7-2283456-2",
+  "kind": "order",
+  "cat": "Lừa tình",
+  "diff": 2,
+  "prompt": "Vụ \"lừa tình\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Giới thiệu anh trai công an chưa vợ để tiến tới hôn nhân",
+   "Gọi điện bằng giọng nam giả làm anh trai",
+   "Kể anh trai bị thương khi làm nhiệm vụ, cần tiền chữa",
+   "Kể chủ nợ đến nhà quấy phá",
+   "Mượn tiền, hứa cơ quan thanh toán sẽ trả"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"yêu cầu hành động\": lúc đó kiểm tra qua kênh chính thức.",
+  "chapter": 5,
+  "scam": true,
+  "src": "#2283456/2",
+  "aud": [
+   "18-59",
+   "60+"
+  ]
+ },
+ {
+  "id": "kb7-625726",
+  "kind": "order",
+  "cat": "Lừa tình",
+  "diff": 2,
+  "prompt": "Vụ \"lừa tình\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Kết bạn mạng xã hội, tự xưng người Mỹ",
+   "Nhắn tin yêu thương, hứa gửi quà và tiền mua nhà",
+   "Báo đã gửi tiền, gửi ảnh vận đơn",
+   "Giả nhân viên hải quan gọi đòi nộp phí, thuế",
+   "Nạn nhân nộp tiền vào tài khoản đứng tên người khác"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"yêu cầu hành động\": lúc đó kiểm tra qua kênh chính thức.",
+  "chapter": 5,
+  "scam": true,
+  "src": "#625726",
+  "aud": [
+   "18-59",
+   "60+"
+  ]
+ },
+ {
+  "id": "kb7-63611",
+  "kind": "order",
+  "cat": "Giả hoặc hack nick người thân, bạn bè",
+  "diff": 2,
+  "prompt": "Vụ \"giả hoặc hack nick người thân, bạn bè\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Gửi đường link vào tin nhắn mạng xã hội của chủ tài khoản",
+   "Giao diện giống mạng xã hội yêu cầu nhập lại tên đăng nhập, mật khẩu",
+   "Đổi mật khẩu, chiếm nick, mạo danh chủ tài khoản",
+   "Nhắn bạn bè đang thiếu tiền, nhờ mua thẻ điện thoại, hẹn trả sau",
+   "Nhận ảnh mã thẻ cào qua tin nhắn"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"dựng cớ\": lúc đó kiểm tra qua kênh chính thức.",
+  "chapter": 4,
+  "scam": true,
+  "src": "#63611"
+ },
+ {
+  "id": "kb7-1144652-1",
+  "kind": "order",
+  "cat": "Trúng thưởng, quà tặng, từ thiện giả",
+  "diff": 2,
+  "prompt": "Vụ \"trúng thưởng, quà tặng, từ thiện giả\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Gọi máy bàn ngẫu nhiên, xưng nhân viên bưu điện, kho bạc",
+   "Báo số điện thoại nhà trúng thưởng hàng trăm triệu",
+   "Cho số giám đốc kho bạc, ngân hàng để hướng dẫn lĩnh thưởng",
+   "Yêu cầu nộp 10% thuế, phí trúng thưởng vào tài khoản",
+   "Nhận tiền nạn nhân nộp tại ngân hàng"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"yêu cầu hành động\": lúc đó kiểm tra qua kênh chính thức.",
+  "chapter": 3,
+  "scam": true,
+  "src": "#1144652/1"
+ },
+ {
+  "id": "kb7-932765",
+  "kind": "order",
+  "cat": "Trúng thưởng, quà tặng, từ thiện giả",
+  "diff": 2,
+  "prompt": "Vụ \"trúng thưởng, quà tặng, từ thiện giả\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Nói dối mất giấy tờ, xin lộ phí, xin số điện thoại",
+   "Kết bạn Zalo, hứa gửi 5 triệu cảm ơn",
+   "Gửi ảnh chụp chuyển tiền giả, bảo ra cửa hàng nhận",
+   "Lấy cớ cửa hàng sắp đóng, đòi tài khoản, mật khẩu ví điện tử",
+   "Đăng nhập ví điện tử, nạp tiền từ ngân hàng rồi chuyển đi"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"gây áp lực\": lúc đó không đưa OTP, mật khẩu.",
+  "chapter": 3,
+  "scam": true,
+  "src": "#932765"
+ },
+ {
+  "id": "kb7-2258168",
+  "kind": "order",
+  "cat": "Tài khoản, vật phẩm game",
+  "diff": 2,
+  "prompt": "Vụ \"tài khoản, vật phẩm game\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Rao bán tài khoản game trên nhóm mạng xã hội",
+   "Nick ảo khác giả quản trị viên làm trung gian",
+   "Gửi ảnh tài khoản game, tin nhắn giao dịch giả",
+   "Gửi mã QR tài khoản, yêu cầu chuyển tiền",
+   "Nhận chuyển khoản vào tài khoản của kẻ gian"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"yêu cầu hành động\": lúc đó kiểm tra qua kênh chính thức.",
+  "chapter": 5,
+  "scam": true,
+  "src": "#2258168"
+ },
+ {
+  "id": "kb7-1681583",
+  "kind": "order",
+  "cat": "Vay mượn không trả, hụi họ",
+  "diff": 2,
+  "prompt": "Vụ \"vay mượn không trả, hụi họ\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Đặt xe taxi, xe ôm công nghệ",
+   "Tự xưng làm nghề cho vay, chủ hiệu cầm đồ",
+   "Nói không muốn lộ tài khoản, tài khoản bị lỗi",
+   "Nhờ tài xế chuyển khoản hộ, hứa trả tiền mặt",
+   "Tài xế chuyển tiền vào tài khoản người khác"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"yêu cầu hành động\": lúc đó kiểm tra tiền đã về thật chưa.",
+  "chapter": 4,
+  "scam": true,
+  "src": "#1681583",
+  "aud": [
+   "18-59",
+   "60+"
+  ]
+ },
+ {
+  "id": "kb7-2085958",
+  "kind": "order",
+  "cat": "Việc nhẹ lương cao, làm nhiệm vụ",
+  "diff": 2,
+  "prompt": "Vụ \"việc nhẹ lương cao, làm nhiệm vụ\": kẻ gian đã làm theo thứ tự nào?",
+  "steps": [
+   "Đăng tin tuyển đánh máy, người xin việc liên hệ",
+   "Đòi thông tin ví, báo ví chưa đủ điểm tin cậy",
+   "Chuyển vài chục nghìn vào ví để xác thực",
+   "Bảo đăng nhập, liên kết ví với tài khoản của kẻ gian",
+   "Dùng ví trả sau mua thẻ cào đến hết tiền"
+  ],
+  "answer": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "feedback": "Nên dừng ngay sau bước \"yêu cầu hành động\": lúc đó không đưa OTP, mật khẩu.",
+  "chapter": 6,
+  "scam": true,
+  "src": "#2085958",
+  "aud": [
+   "13-17",
+   "18-59",
+   "60+"
+  ]
  }
 ]

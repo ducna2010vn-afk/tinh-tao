@@ -7,7 +7,8 @@ import { zscore, sdt } from '../server/utils/sdt.js'
 import { writeSav } from '../server/utils/sav.js'
 import { DATASETS } from '../server/utils/datasets.js'
 import { signal, items } from '../server/utils/analysis.js'
-import { buildLesson, lessonStatus, LESSON_KINDS } from '../app/utils/course.ts'
+import { lessonStatus, LESSON_KINDS } from '../app/utils/course.ts'
+import { buildLesson } from '../app/utils/lessons.ts'
 
 const wc = t => t.trim().split(/\s+/).length
 // Nút trong cuộc gọi, ải trùm, rẽ nhánh: tối đa 8 chữ; lựa chọn đúng không được dài nhất một mình (người chơi đoán bằng mắt).

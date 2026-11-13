@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { buildPractice, type Item } from '~/utils/course'
+import type { Item } from '~/utils/course'
+import { buildPractice } from '~/utils/lessons'
 // Trang admin cho nghiên cứu: đăng nhập, tổng quan, so sánh nhóm, phân tích câu, người chơi, xuất CSV / SPSS (.sav).
 const stats = ref<any>(null)
 const password = ref('')
