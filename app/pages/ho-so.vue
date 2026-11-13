@@ -63,7 +63,7 @@ onMounted(() => { setTimeout(() => (hi.value = true), 400); setTimeout(() => (hi
       <div class="set">
         <span>Giao diện</span>
         <div class="seg">
-          <button v-for="o in modes" :key="o.v" :class="{ on: (s.mode ?? 'auto') === o.v }" @click="s.mode = o.v">{{ o.t }}</button>
+          <button v-for="o in modes" :key="o.v" :class="{ on: (s.mode ?? 'light') === o.v }" @click="s.mode = o.v">{{ o.t }}</button>
         </div>
       </div>
       <div class="set">

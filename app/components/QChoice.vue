@@ -24,11 +24,14 @@ defineExpose({ grade })
 </script>
 
 <template>
-  <div class="q">
-    <template v-if="item.scene">
+  <div class="q qa">
+    <div v-if="item.scene" class="qa-scene">
       <CallScreen v-if="item.scene.type === 'call'" :name="item.scene.sender" :say="item.scene.say" :video="item.scene.video" :ended="result !== null" />
       <PhoneScene v-else :item="{ channel: item.scene.channel, sender: item.scene.sender, message: item.scene.say } as any" />
-      <p v-if="item.scene.ctx" class="ctx"><Icon name="book" :size="18" /> {{ item.scene.ctx }}</p>
+    </div>
+    <div class="qa-side">
+    <template v-if="item.scene">
+      <p v-if="item.scene.ctx" class="ctx qa-lead"><Icon name="book" :size="18" /> {{ item.scene.ctx }}</p>
       <h2 class="prompt ask">{{ item.scene.ask }}</h2>
     </template>
     <h2 v-else class="prompt">{{ item.prompt }}</h2>
@@ -43,12 +46,14 @@ defineExpose({ grade })
       </button>
     </div>
   </div>
+  </div>
 </template>
 
 <style scoped>
 .prompt { margin: 0 0 18px; font-size: calc(var(--fs) + 2px); line-height: 1.45; animation: rise 320ms var(--ease) both; }
 .ctx { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 0; padding: 10px 12px; border-radius: 14px; background: var(--brand-soft); color: var(--brand); font-size: calc(15px * var(--k)); }
 .ask { margin-top: 14px; }
+@media (max-width: 899px) { .qa:has(.qa-scene) .ask, .qa:has(.qa-scene) .ctx { margin: 0; } .qa:has(.qa-scene) .prompt { font-size: var(--fs); } .qa:has(.qa-scene) .card { padding: 10px 12px; } }
 .opts { display: flex; flex-direction: column; gap: 10px; }
 .opts.two { flex-direction: row; }
 .opts.two .card { justify-content: center; text-align: center; min-height: 64px; }

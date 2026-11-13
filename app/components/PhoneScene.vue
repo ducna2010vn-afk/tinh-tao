@@ -166,7 +166,7 @@ const tap = (r: Region) => props.tappable && !props.graded && emit('tap', r.id)
 <style scoped>
 /* Khung máy: viền đen, tai thỏ, thanh home. Màn hình dùng màu thật của từng ứng dụng (luôn sáng). */
 /* Khung theo tỉ lệ iPhone 17 nhưng chỉ cao 80% (402×699) để ít tin vẫn cân đối; rộng tối đa 310px: không giãn theo màn hình to. Nội dung dài cuộn bên trong như máy thật. */
-.phone { --ink: #111; position: relative; display: flex; flex-direction: column; width: min(100%, 310px); aspect-ratio: 402 / 699; margin-inline: auto; border: 10px solid #15191c; border-radius: 42px; overflow: hidden; background: #fff; color: var(--ink); font-family: -apple-system, 'Nunito', system-ui, sans-serif; font-weight: 500; box-shadow: 0 0 0 2px #3a4248, 0 22px 40px -22px rgba(0, 0, 0, 0.55); animation: slideUp 420ms var(--ease) both; }
+.phone { --ink: #111; position: relative; display: flex; flex-direction: column; width: min(100%, var(--phone-max, 310px)); aspect-ratio: 402 / 699; margin-inline: auto; border: 10px solid #15191c; border-radius: 42px; overflow: hidden; background: #fff; color: var(--ink); font-family: -apple-system, 'Nunito', system-ui, sans-serif; font-weight: 500; box-shadow: 0 0 0 2px #3a4248, 0 22px 40px -22px rgba(0, 0, 0, 0.55); animation: slideUp 420ms var(--ease) both; }
 @keyframes slideUp { from { opacity: 0; transform: translateY(18px) scale(0.98); } }
 .status { display: flex; align-items: center; justify-content: space-between; padding: 8px 18px 4px; font-size: calc(13px * var(--k)); font-weight: 700; }
 .island { width: 84px; height: 22px; border-radius: 12px; background: #000; }

@@ -152,6 +152,23 @@ h1, h2, h3 { color: var(--heading); margin: 0; font-weight: 900; letter-spacing:
 :focus:not(:focus-visible) { outline: none; }
 
 
+/* Màn chơi gói trong một màn hình, không cuộn trang.
+   .qa-scene (điện thoại) co theo chiều cao còn lại; .qa-side (câu hỏi, lựa chọn) nằm dưới trên điện thoại, bên phải trên máy tính.
+   .qa-lead là dòng dẫn: trên điện thoại đứng trước khung máy. */
+.qa { display: flex; flex-direction: column; gap: 10px; height: 100%; min-height: 0; }
+.qa-scene { flex: 1 1 0; min-height: 200px; container-type: size; display: grid; place-items: center; }
+.qa-scene > * { --phone-max: min(360px, 100cqh * 402 / 699); }
+.qa-side { display: contents; }
+.qa-lead { order: -1; }
+.qa:not(:has(.qa-scene)) { overflow-y: auto; } /* câu chỉ có chữ: dài thì cuộn trong khung, trang vẫn đứng yên */
+@media (min-width: 900px) {
+  .qa { display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 480px); gap: 0 56px; align-items: center; }
+  .qa-scene { height: 100%; min-height: 0; }
+  .qa-side { display: flex; flex-direction: column; max-height: 100%; overflow-y: auto; padding: 4px 4px 4px 0; }
+  .qa-lead { order: 0; }
+  .qa:not(:has(.qa-scene)) { grid-template-columns: minmax(0, 640px); justify-content: center; }
+}
+
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
 @media (prefers-reduced-motion: reduce) {

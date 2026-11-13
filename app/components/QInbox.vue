@@ -13,9 +13,10 @@ function say(scam: boolean) {
 </script>
 
 <template>
-  <div class="inbox">
-    <p v-if="item.ctx" class="ctx"><Icon name="book" :size="18" /> {{ item.ctx }}</p>
-    <PhoneScene :item="item" />
+  <div class="inbox qa">
+    <div class="qa-scene"><PhoneScene :item="item" /></div>
+    <div class="qa-side">
+    <p v-if="item.ctx" class="ctx qa-lead"><Icon name="book" :size="18" /> {{ item.ctx }}</p>
     <div class="ask">
       <h2>Tin này thật hay lừa?</h2>
       <div class="row stagger">
@@ -24,12 +25,13 @@ function say(scam: boolean) {
       </div>
     </div>
   </div>
+  </div>
 </template>
 
 <style scoped>
-.inbox { display: flex; flex-direction: column; gap: 14px; }
+@media (min-width: 900px) { .inbox .ctx { margin-bottom: 18px; } }
 .ctx { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 10px 12px; border-radius: 14px; background: var(--brand-soft); color: var(--brand); font-size: calc(15px * var(--k)); animation: rise 320ms var(--ease) both; }
-.ask { margin-top: auto; display: flex; flex-direction: column; gap: 12px; padding-bottom: env(safe-area-inset-bottom); }
+.ask { display: flex; flex-direction: column; gap: 12px; }
 .ask h2 { font-size: calc(var(--fs) + 3px); text-align: center; animation: rise 320ms var(--ease) 200ms both; }
 .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .row .btn { min-height: 60px; font-size: calc(16px * var(--k)); }

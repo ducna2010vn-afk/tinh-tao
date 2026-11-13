@@ -29,17 +29,20 @@ defineExpose({ grade })
 </script>
 
 <template>
-  <div class="q">
-    <div class="ask">
+  <div class="q qa">
+    <div class="qa-side">
+    <div class="ask qa-lead">
       <h2>Chạm vào chỗ đáng ngờ</h2>
       <span class="count" :class="{ has: sel.size }">{{ sel.size }}</span>
     </div>
-    <p v-if="item.ctx" class="ctx"><Icon name="book" :size="18" /> {{ item.ctx }}</p>
-    <PhoneScene ref="scene" :item="item" tappable :selected="sel" :graded="graded" @tap="toggle" />
+    <p v-if="item.ctx" class="ctx qa-lead"><Icon name="book" :size="18" /> {{ item.ctx }}</p>
+    </div>
+    <div class="qa-scene"><PhoneScene ref="scene" :item="item" tappable :selected="sel" :graded="graded" @tap="toggle" /></div>
   </div>
 </template>
 
 <style scoped>
+@media (max-width: 899px) { .ask, .ctx { margin: 0 !important; } }
 .ask { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; animation: rise 320ms var(--ease) both; }
 .ask h2 { font-size: calc(var(--fs) + 3px); }
 .count { min-width: 34px; height: 34px; padding: 0 10px; border-radius: 999px; display: grid; place-items: center; background: var(--locked); color: var(--locked-ink); font-weight: 900; transition: background-color 200ms, color 200ms, transform 200ms var(--spring); }

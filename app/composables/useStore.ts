@@ -45,7 +45,7 @@ addEventListener('pagehide', writeEvents)
 watchEffect(() => {
   document.documentElement.dataset.size = state.value.settings.size
   document.documentElement.dataset.theme = state.value.settings.theme ?? 'bien' // bản lưu cũ chưa có theme
-  document.documentElement.dataset.mode = state.value.settings.mode ?? 'auto'
+  document.documentElement.dataset.mode = state.value.settings.mode ?? 'light'
 })
 
 let flushing = false

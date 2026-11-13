@@ -54,13 +54,16 @@ function choose(i: number) {
 </script>
 
 <template>
-  <div class="call">
-    <p v-if="item.intro" class="intro"><span v-if="item.avatar" class="face"><img :src="item.avatar" alt=""></span>{{ item.intro }}</p>
-    <PhoneScene v-if="cur.via === 'msg'" :item="{ channel: cur.channel, sender: cur.sender, message: cur.say } as any" :before="before" />
-    <CallScreen
-      v-else :name="cur.sender ?? item.caller?.name" :num="item.caller?.num" :say="cur.say" :video="cur.via === 'video'" :ended="ended"
-      :label="item.steps!.length > 1 && item.kind !== 'branch' ? `Người gọi · lượt ${step + 1}/${item.steps!.length}` : undefined"
-    />
+  <div class="call qa">
+    <div class="qa-scene">
+      <PhoneScene v-if="cur.via === 'msg'" :item="{ channel: cur.channel, sender: cur.sender, message: cur.say } as any" :before="before" />
+      <CallScreen
+        v-else :name="cur.sender ?? item.caller?.name" :num="item.caller?.num" :say="cur.say" :video="cur.via === 'video'" :ended="ended"
+        :label="item.steps!.length > 1 && item.kind !== 'branch' ? `Người gọi · lượt ${step + 1}/${item.steps!.length}` : undefined"
+      />
+    </div>
+    <div class="qa-side">
+    <p v-if="item.intro" class="intro qa-lead"><span v-if="item.avatar" class="face"><img :src="item.avatar" alt=""></span>{{ item.intro }}</p>
     <div class="timer" :class="{ hot: pressure > 66 }">
       <span class="plabel">{{ pressure > 66 ? 'Áp lực cao' : pressure > 33 ? 'Áp lực tăng' : 'Áp lực' }}</span>
       <span class="ptrack"><span class="pfill" :style="{ width: pressure + '%' }" /></span>
@@ -76,6 +79,7 @@ function choose(i: number) {
       >
         <span class="letter">{{ 'ABCD'[i] }}</span><span>{{ c.t }}</span>
       </button>
+    </div>
     </div>
   </div>
 </template>
@@ -97,6 +101,16 @@ function choose(i: number) {
 .opts { display: flex; flex-direction: column; gap: 10px; }
 .letter { flex: none; width: 30px; height: 30px; border: 2px solid var(--border); border-radius: 10px; display: grid; place-items: center; font-size: calc(14px * var(--k)); color: var(--faint); font-weight: 900; }
 .card.on .letter, .card.ok .letter, .card.bad .letter { border-color: currentColor; color: inherit; }
+/* Điện thoại: bỏ khoảng thừa, lựa chọn xếp 2 cột để khung máy còn đủ cao */
+@media (max-width: 899px) {
+  .timer, .ask { margin: 0; }
+  .intro { margin: 0; }
+  .note { margin: 0; }
+  .ask { font-size: var(--fs); }
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .opts .card { padding: 10px; gap: 8px; font-size: calc(15px * var(--k)); line-height: 1.3; align-items: flex-start; }
+  .opts .letter { width: 24px; height: 24px; border-radius: 8px; font-size: calc(12px * var(--k)); }
+}
 .cap-enter-active, .cap-leave-active { transition: opacity 220ms, transform 260ms var(--ease); }
 .cap-enter-from { opacity: 0; transform: translateY(10px); }
 .cap-leave-to { opacity: 0; transform: translateY(-6px); }

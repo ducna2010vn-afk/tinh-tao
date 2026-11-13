@@ -26,7 +26,8 @@ defineExpose({ grade })
 </script>
 
 <template>
-  <div>
+  <div class="qa">
+  <div class="qa-side">
     <h2 class="prompt">{{ item.prompt }}</h2>
     <ol class="answer" :class="{ ok: result === true, bad: result === false }">
       <TransitionGroup name="chip">
@@ -43,6 +44,7 @@ defineExpose({ grade })
         {{ item.steps![i] }}
       </button>
     </div>
+  </div>
   </div>
 </template>
 

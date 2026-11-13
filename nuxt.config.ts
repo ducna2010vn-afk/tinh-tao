@@ -38,8 +38,8 @@ export default defineNuxtConfig({
   runtimeConfig: { adminPassword: '', sessionPassword: '', geminiApiKey: '', geminiModel: 'gemini-3.5-flash-lite', trustProxy: '', resendKey: '', mailFrom: 'CyberSafe <ma@example.com>', siteUrl: 'https://cybersafe.ai4education.tech' },
   app: {
     head: {
-      htmlAttrs: { lang: 'vi' },
-      title: 'CyberSafe – Luyện mắt nhìn ra lừa đảo',
+      htmlAttrs: { lang: 'vi', 'data-mode': 'light' },
+      title: 'CyberSafe: luyện mắt nhìn ra lừa đảo',
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
         { name: 'theme-color', content: '#0e7490' },

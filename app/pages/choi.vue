@@ -237,7 +237,7 @@ function gotAdvice(a: string) {
 </script>
 
 <template>
-  <div class="player">
+  <div class="player" :class="{ play: !over }">
     <!-- Màn lửa streak -->
     <div v-if="over && phase === 'streak'" class="streak">
       <div class="flame"><Icon name="flame" :size="150" /><span class="spark s1" /><span class="spark s2" /><span class="spark s3" /></div>
@@ -288,6 +288,7 @@ function gotAdvice(a: string) {
         <span v-if="mode === 'vi-tien'" class="score"><Icon name="trophy" :size="20" />{{ score }}</span>
         <span v-else :key="hurt" class="hearts" :class="{ low: hearts === 1, hit: hurt }"><Icon name="heart" :size="24" />{{ hearts }}</span>
         <BoostChip />
+        <button v-if="canHelp" class="helpbtn" aria-label="Gọi người thân" @click="helping = 1"><Icon name="phone" :size="20" /><span>Hỏi người thân</span><b>{{ helpLeft }}</b></button>
       </header>
       <div v-if="!lessonMode" class="sub">
         <span>Điểm <b>{{ score }}</b></span>
@@ -297,12 +298,11 @@ function gotAdvice(a: string) {
       <div v-else-if="boss || mode === 'on-tap'" class="sub"><span class="boss"><Icon :name="boss ? 'crown' : 'target'" :size="18" /> {{ mode === 'on-tap' ? 'Ôn lại câu đã sai' : isBoss ? queue[0]?.cat : `Thử thách cuối chương ${chapter.n}` }}</span></div>
       <div v-if="mode === 'vi-tien'" class="sub money"><span>{{ formatMoney(wallet) }}</span><span>Uy tín {{ trust }}</span></div>
 
-      <main class="body">
+      <main class="body" :class="{ chk: needsCheck }">
         <Transition name="slide" mode="out-in">
           <component :is="comps[item.kind]" v-if="item" :key="`${(item as any).key ?? item.id}-${turn}`" ref="qref" :item="item" :locked="!!fb" :paused="helping > 0" @ready="ready = $event" @answer="onAnswer" />
         </Transition>
         <p v-if="advice" class="advice pop"><Icon name="user" :size="18" /> Người thân bảo: <b>{{ advice }}</b>. Quyết định vẫn là của bạn.</p>
-        <button v-if="canHelp" class="helpbtn" @click="helping = 1"><Icon name="phone" :size="20" /> Gọi người thân (còn {{ helpLeft }})</button>
       </main>
 
       <footer v-if="fb || needsCheck" class="foot" :class="fb && (fb.correct ? 'ok' : 'bad')">
@@ -376,6 +376,9 @@ function gotAdvice(a: string) {
 
 <style scoped>
 .player { min-height: 100dvh; display: flex; flex-direction: column; max-width: 640px; margin: 0 auto; }
+/* Đang chơi: vừa đúng một màn hình, không cuộn trang. Máy tính rộng: chia hai cột (xem .qa trong main.css). */
+.player.play { position: relative; height: 100dvh; overflow: hidden; }
+@media (min-width: 900px) { .player.play { max-width: 1180px; padding-inline: 24px; } }
 .bar { display: flex; align-items: center; gap: 14px; padding: max(12px, env(safe-area-inset-top)) 16px 8px; }
 .x { border: 0; background: none; color: var(--faint); cursor: pointer; padding: 4px; display: grid; transition: transform 160ms var(--ease), color 160ms; }
 .x:active { transform: scale(0.9); color: var(--muted); }
@@ -402,10 +405,12 @@ function gotAdvice(a: string) {
 .combo-enter-active { animation: pop 360ms var(--spring); }
 .combo-leave-active { display: none; }
 .boss { display: inline-flex; align-items: center; gap: 6px; color: var(--gold-ink); font-weight: 900; }
-.body { flex: 1; display: flex; flex-direction: column; padding: 14px 16px var(--pad-b); }
+.body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 10px 16px max(14px, env(safe-area-inset-bottom)); }
+.body.chk { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
 .body > * { flex: 1; }
 
-.foot { position: sticky; bottom: 0; padding: 14px 16px max(16px, env(safe-area-inset-bottom)); border-top: 2px solid var(--border); background: var(--bg); transition: background-color 240ms var(--ease), border-color 240ms; }
+.foot { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; padding: 14px 16px max(16px, env(safe-area-inset-bottom)); border-top: 2px solid var(--border); background: var(--bg); transition: background-color 240ms var(--ease), border-color 240ms; }
+@media (min-width: 900px) { .foot { padding-inline: max(24px, calc(50% - 380px)); } }
 .foot.ok { background: var(--green-soft); border-color: transparent; }
 .foot.bad { background: var(--red-soft); border-color: transparent; }
 .fb { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 14px; }
@@ -493,7 +498,10 @@ function gotAdvice(a: string) {
 .week .on i { background: #ff8a00; }
 .week .today { color: #ff8a00; font-weight: 900; }
 .streak .btn { margin-top: auto; }
-.body > .advice, .body > .helpbtn { flex: none; }
+.body > .advice { flex: none; }
 .advice { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 12px 0 0; padding: 10px 12px; border-radius: 14px; background: var(--brand-soft); color: var(--brand); font-size: calc(15px * var(--k)); }
-.helpbtn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; padding: 12px; border: 0; background: none; color: var(--brand); font-weight: 900; font-size: calc(16px * var(--k)); cursor: pointer; }
+.helpbtn { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 2px solid var(--border); border-radius: 999px; background: var(--card); color: var(--brand); font-weight: 900; font-size: calc(14px * var(--k)); cursor: pointer; transition: transform 120ms var(--ease); }
+.helpbtn:active { transform: scale(0.95); }
+.helpbtn b { min-width: 20px; height: 20px; border-radius: 10px; display: grid; place-items: center; background: var(--brand); color: #fff; font-size: 12px; }
+@media (max-width: 599px) { .helpbtn span { display: none; } .helpbtn { padding: 0 8px; } }
 </style>
