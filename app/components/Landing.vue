@@ -61,6 +61,8 @@ const login = ref<HTMLDialogElement | null>(null)
 // Đăng nhập xong có hồ sơ: tải lại để trang chủ dựng lộ trình từ đầu.
 const { state } = useStore()
 watch(() => state.value.profile, p => p && reloadNuxtApp(), { flush: 'sync' })
+const MAIL = 'aducult1212@gmail.com'
+const REPORT = 'https://docs.google.com/forms/d/e/1FAIpQLSfvwhZM_uO65RXVCXMcqWhIqNSWpttR8vQFop6e41NGfTz-nA/viewform'
 const small = ref(false)
 onMounted(() => (small.value = matchMedia('(max-width: 760px)').matches))
 </script>
@@ -194,6 +196,29 @@ onMounted(() => (small.value = matchMedia('(max-width: 760px)').matches))
       <button class="btn gold" @click="emit('start')">Bắt đầu ngay</button>
     </section>
 
+    <footer class="foot">
+      <div class="wrap cols">
+        <div class="brand">
+          <span class="logo"><img src="/vet.svg" alt="" width="34" height="34">CyberSafe</span>
+          <p>Trò chơi luyện mắt nhìn ra lừa đảo trực tuyến. Đề tài nghiên cứu khoa học của học sinh Trường THPT chuyên Ngoại ngữ.</p>
+        </div>
+        <nav aria-label="Liên kết">
+          <h3>Khám phá</h3>
+          <NuxtLink to="/gioi-thieu">Giới thiệu</NuxtLink>
+          <a href="#ve-chung-toi">Về chúng tôi</a>
+          <button type="button" @click="login?.showModal()">Đăng nhập</button>
+          <button type="button" @click="login?.showModal()">Đăng ký</button>
+        </nav>
+        <div>
+          <h3>Liên hệ</h3>
+          <a :href="`mailto:${MAIL}`" class="mail"><Icon name="mail" :size="18" />{{ MAIL }}</a>
+          <a :href="REPORT" target="_blank" rel="noopener" class="report"><Icon name="warn" :size="18" />Báo cáo lỗi</a>
+          <small>Mô tả lỗi và gửi kèm ảnh chụp hoặc video màn hình.</small>
+        </div>
+      </div>
+      <p class="wrap legal">© 2026 CyberSafe. Cuộc thi Học sinh nghiên cứu khoa học, kỹ thuật cấp trường.</p>
+    </footer>
+
     <dialog ref="login" class="login" @click.self="login?.close()">
       <button class="x" aria-label="Đóng" @click="login?.close()"><Icon name="close" :size="22" /></button>
       <AccountCard />
@@ -206,13 +231,28 @@ onMounted(() => (small.value = matchMedia('(max-width: 760px)').matches))
 .wrap { max-width: var(--w); margin: 0 auto; padding: 0 24px; }
 
 /* Thanh trên: logo, nút Bắt đầu hiện khi cuộn qua hero */
-.top { position: sticky; top: 0; z-index: 20; background: var(--card); transition: box-shadow 200ms; padding-top: env(safe-area-inset-top); }
-.top.cta { box-shadow: 0 2px 0 var(--border); }
+/* Thanh trên: dải màu đậm riêng, tách hẳn khỏi phần dưới ở cả chế độ sáng và tối */
+.top { --bar: color-mix(in srgb, var(--brand) 62%, #04121a); position: sticky; top: 0; z-index: 20; background: var(--bar); color: #fff; box-shadow: 0 4px 0 color-mix(in srgb, var(--bar) 70%, #000); padding-top: env(safe-area-inset-top); }
 .top .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; }
-.logo { display: flex; align-items: center; gap: 8px; font-size: 28px; font-weight: 900; color: var(--brand); letter-spacing: -0.5px; }
-.menu { display: flex; align-items: center; gap: 16px; }
-.about { font-weight: 800; color: var(--muted); text-decoration: none; padding: 10px 4px; transition: color 120ms; }
-.about:hover { color: var(--brand); }
+.logo { display: flex; align-items: center; gap: 8px; font-size: 28px; font-weight: 900; color: #fff; letter-spacing: -0.5px; }
+.menu { display: flex; align-items: center; gap: 20px; }
+.about { font-weight: 800; color: rgba(255, 255, 255, 0.78); text-decoration: none; padding: 10px 2px; transition: color 120ms; }
+.about:hover { color: #fff; }
+.enter { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 16px; border-radius: 999px; border: 2px solid rgba(255, 255, 255, 0.55); background: transparent; color: #fff; font: inherit; font-weight: 800; font-size: 14px; cursor: pointer; transition: background-color 150ms, border-color 150ms; }
+.enter:hover { background: rgba(255, 255, 255, 0.12); border-color: #fff; }
+.top .btn.small { order: 9; }
+html { scroll-behavior: smooth; }
+#ve-chung-toi { scroll-margin-top: 80px; }
+
+/* Về chúng tôi: chữ một bên, thẻ thông tin đề tài một bên */
+.us .meta { margin-top: 18px; font-size: 14px; font-weight: 800; color: var(--brand); }
+.team { position: relative; padding: 28px 28px 20px; border-radius: 24px; background: var(--surface); border: 2px solid var(--border); box-shadow: 0 6px 0 var(--border); }
+.peek { position: absolute; right: 18px; top: -70px; }
+.team dl { margin: 0; display: grid; gap: 18px; }
+.team dt { font-size: 12px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; color: var(--faint); }
+.team dd { margin: 4px 0 0; color: var(--muted); font-size: 15px; line-height: 1.45; }
+.team dd b { display: block; font-size: 19px; color: var(--heading); }
+.team div + div { padding-top: 18px; border-top: 2px dashed var(--border); }
 .btn.small { width: auto; min-height: 42px; font-size: 13px; padding: 0 18px; opacity: 0; transform: translateY(-6px); pointer-events: none; transition: opacity 200ms, transform 260ms var(--ease); }
 .top.cta .btn.small { opacity: 1; transform: none; pointer-events: auto; }
 
@@ -331,6 +371,21 @@ h2 { font-size: 42px; line-height: 1.1; color: var(--brand); margin: 0 0 18px; l
 .end h2 { color: #fff; margin: 0; }
 .end .btn { width: min(100%, 330px); }
 
+/* Chân trang: cùng màu đậm với thanh trên, đóng khung cả trang */
+.foot { --bar: color-mix(in srgb, var(--brand) 62%, #04121a); background: color-mix(in srgb, var(--bar) 80%, #000); color: rgba(255, 255, 255, 0.72); padding: 56px 0 calc(24px + env(safe-area-inset-bottom)); font-size: 15px; }
+.cols { display: grid; grid-template-columns: 1.4fr 1fr 1.2fr; gap: 40px; }
+.foot .logo { margin-bottom: 12px; }
+.foot p { margin: 0; line-height: 1.6; max-width: 24em; }
+.foot h3 { margin: 0 0 14px; font-size: 13px; font-weight: 900; letter-spacing: 1.2px; text-transform: uppercase; color: #fff; }
+.foot nav, .foot .cols > div:last-child { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.foot a, .foot nav button { color: inherit; text-decoration: none; font: inherit; font-weight: 700; background: none; border: 0; padding: 0; cursor: pointer; transition: color 120ms; }
+.foot a:hover, .foot nav button:hover { color: #fff; }
+.mail { display: inline-flex; align-items: center; gap: 8px; word-break: break-all; }
+.foot .report { display: inline-flex; align-items: center; gap: 8px; margin-top: 4px; padding: 10px 16px; border-radius: 12px; background: var(--gold); color: #3d2a00; font-weight: 900; box-shadow: 0 4px 0 var(--gold-lip); transition: transform 120ms, box-shadow 120ms; }
+.foot .report:hover { color: #3d2a00; transform: translateY(2px); box-shadow: 0 2px 0 var(--gold-lip); }
+.foot small { font-size: 13px; opacity: 0.8; }
+.legal { margin-top: 40px !important; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.14); font-size: 13px; max-width: var(--w) !important; }
+
 /* Hộp đăng nhập */
 .login { width: min(100% - 32px, 440px); padding: 0; border: 0; background: none; overflow: visible; }
 .login::backdrop { background: rgba(1, 30, 45, 0.5); }
@@ -358,7 +413,13 @@ h2 { font-size: 42px; line-height: 1.1; color: var(--brand); margin: 0 0 18px; l
   .trail { margin-top: 40px; }
   .node { width: 52px; height: 46px; } .node.last { width: 60px; height: 54px; }
   .box { width: 78%; } .box p { font-size: 13px; }
-  .logo { font-size: 24px; }
+  .logo { font-size: 22px; }
+  .menu { gap: 10px; }
+  .menu .about, .top .btn.small { display: none; }
+  .enter { font-size: 0; padding: 0 11px; gap: 0; }
+  .team { text-align: left; margin-top: 56px; }
+  .cols { grid-template-columns: 1fr 1fr; gap: 32px 24px; }
+  .cols .brand { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .bait .float, .j0, .j1 { animation: none; }
