@@ -70,7 +70,16 @@ for (let ch = 1; ch <= 6; ch++) for (const n of [0, 1, 3, 4]) for (let sd = 1; s
 }
 // Tình huống rẽ nhánh: mỗi bước 4 lựa chọn, nhãn tối đa 8 chữ, nhánh trung tính (good null) trỏ tới bước có thật,
 // không vòng lặp, kết thúc sau 1-4 lựa chọn, có cả kết thúc tốt và xấu; bài 3 của chương có kịch bản thì kịch bản đứng đầu.
-const SC = JSON.parse(readFileSync(new URL('../app/data/scenarios.json', import.meta.url)))
+const CASES = JSON.parse(readFileSync(new URL('../app/data/cases.json', import.meta.url)))
+const SC = [...JSON.parse(readFileSync(new URL('../app/data/scenarios.json', import.meta.url))), ...CASES.filter(c => c.kind === 'branch')]
+// Kho bản án: tin nhắn có vùng chạm đúng chỗ, trắc nghiệm có đáp án, sắp xếp đủ bước; mã không trùng.
+assert.equal(new Set(CASES.map(c => c.id)).size, CASES.length, 'kho bản án: trùng mã')
+for (const c of CASES) {
+  assert.ok(c.chapter >= 1 && c.chapter <= 6 && c.feedback, `${c.id}: chương/bài học`)
+  if (c.kind === 'hotspot') for (const sp of [...c.cues, ...c.decoys]) assert.ok(sp.start >= 0 && sp.end <= c.message.length && sp.start < sp.end, `${c.id}: vùng chạm`)
+  if (c.kind === 'choice') assert.ok(c.answer >= 0 && c.answer < c.options.length, `${c.id}: đáp án`)
+  if (c.kind === 'order') assert.deepEqual([...c.answer].sort(), c.steps.map((_, i) => i), `${c.id}: thứ tự`)
+}
 const words = wc
 for (const sc of SC) {
   assert.equal(sc.kind, 'branch', `${sc.id}: kind`)
@@ -121,4 +130,4 @@ assert.equal(lessonStatus('1-2', { '1-0': 1, '1-1': 1 }, true), 'current')
   assert.ok(m1.subject.includes('tạo tài khoản') && m2.subject.includes('đặt lại mật khẩu'), 'thư: sai loại')
   for (const m of [m1, m2]) assert.ok(m.subject.startsWith('482913') && m.html.includes('482 913') && m.text.includes('482913') && m.html.includes('https://x.vn/email/'), 'thư: thiếu mã hoặc ảnh')
 }
-console.log(`OK: ${Q.length} câu trong bộ đề, ${MSG.length} khuôn tin nhắn, ${CALL.length} khuôn cuộc gọi, ${Object.keys(BOSSES).length} ải trùm, ${SC.length} tình huống rẽ nhánh, mã xác minh đúng luật, công thức d′ đúng, xuất SPSS đúng cấu trúc, mỗi bài một dạng câu, khóa bài đúng`)
+console.log(`OK: ${Q.length} câu trong bộ đề, ${CASES.length} tình huống từ bản án, ${MSG.length} khuôn tin nhắn, ${CALL.length} khuôn cuộc gọi, ${Object.keys(BOSSES).length} ải trùm, ${SC.length} tình huống rẽ nhánh, mã xác minh đúng luật, công thức d′ đúng, xuất SPSS đúng cấu trúc, mỗi bài một dạng câu, khóa bài đúng`)

@@ -1,6 +1,8 @@
 // Lộ trình, ngân hàng câu hỏi và cách ghép một bài / một lượt thử thách.
 import questions from '../data/questions.json' with { type: 'json' }
 import scenarios from '../data/scenarios.json' with { type: 'json' }
+// Kho tình huống dựng từ bản án thật (Kich-ban-theo-loai-game.md): rẽ nhánh, soi tin nhắn, trắc nghiệm, sắp xếp.
+import cases from '../data/cases.json' with { type: 'json' }
 import { MSG, CALL } from './templates.js'
 import { BOSSES } from './bosses.js'
 
@@ -92,7 +94,8 @@ const TPL_CHAPTER: Record<string, number> = {
 }
 
 // Câu soi màn hình trong bộ đề luôn là tin lừa (tìm chi tiết đáng ngờ): ghi rõ scam để tính vào H, F, d′. Trắc nghiệm/sắp xếp đo cách xử lý nên để trống.
-const BANK = (questions as unknown as Item[]).map(q => (q.kind === 'hotspot' && q.scam === undefined ? { ...q, scam: true } : q))
+const CASES = cases as unknown as (Item & { aud?: string[] })[]
+const BANK: (Item & { aud?: string[] })[] = [...(questions as unknown as Item[]).map(q => (q.kind === 'hotspot' && q.scam === undefined ? { ...q, scam: true } : q)), ...CASES.filter(c => c.kind !== 'branch')]
 
 // Ghép parts {cue|decoy} của khuôn thành chuỗi + vị trí các vùng chạm.
 function joinParts(parts: any[]) {
@@ -132,7 +135,7 @@ function templatePool(R: Rng, chapter?: number, age?: string) {
 }
 
 // Tình huống rẽ nhánh: xáo lựa chọn từng bước (to trỏ theo chỉ số bước nên không bị ảnh hưởng).
-const SCENARIOS = scenarios as unknown as Item[]
+const SCENARIOS = [...(scenarios as unknown as Item[]), ...CASES.filter(c => c.kind === 'branch')]
 const branchItem = (R: Rng, s: Item): Item => ({ ...s, steps: s.steps!.map(st => ({ ...st, choices: R.shuffle(st.choices) })) })
 
 // Ải trùm: mỗi bước của kịch bản thành một câu, giữ đúng thứ tự; phương án được xáo.
@@ -156,7 +159,7 @@ export function buildLesson(chapter: number, index: number, boss: boolean, seed:
   const size = boss ? LESSON_SIZE + 2 : LESSON_SIZE
   const kinds = LESSON_KINDS[index]?.kinds ?? ['inbox', 'hotspot', 'choice', 'call']
   // Câu từ bộ đề của đề tài trước (cùng chương, rồi chương khác cho dạng trắc nghiệm vốn ít câu), phần còn lại sinh từ khuôn.
-  const bankOf = (ch?: number) => R.shuffle(BANK.filter(q => kinds.includes(q.kind) && (ch == null || q.chapter === ch)))
+  const bankOf = (ch?: number) => R.shuffle(BANK.filter(q => kinds.includes(q.kind) && (ch == null || q.chapter === ch) && allowed(q.aud, age)))
   const tplOnly = kinds.every(k => k === 'inbox' || k === 'call')
   const picked: Item[] = tplOnly ? [] : bankOf(chapter).slice(0, kinds.includes('choice') ? size : Math.ceil(size / 2))
   if (kinds.includes('choice')) for (const q of bankOf()) { if (picked.length >= size) break; if (!picked.includes(q)) picked.push(q) }
@@ -170,6 +173,7 @@ export function buildLesson(chapter: number, index: number, boss: boolean, seed:
   // Bài có tình huống rẽ nhánh: một kịch bản của chương, đặt đầu bài.
   const sc = kinds.includes('branch') && SCENARIOS.filter(s => s.chapter === chapter && allowed((s as any).aud, age))
   if (sc && sc.length) { picked.length = Math.min(picked.length, size - 1); picked.unshift(branchItem(R, R.pick(sc))) }
+  if (kinds.includes('inbox')) picked.push(...R.shuffle(BANK.filter(q => q.id.startsWith('kb-') && q.kind === 'hotspot' && q.chapter === chapter && allowed(q.aud, age))).slice(0, 2).map(q => ({ ...q, kind: 'inbox' as const })))
   while (picked.length < size) picked.push(make())
   if (sc && sc.length) return [picked[0]!, ...R.shuffle(picked.slice(1))].map((it, i) => ({ ...it, key: `${it.id}-${index}-${i}` }) as Item)
   return R.shuffle(picked).map((it, i) => ({ ...it, key: `${it.id}-${index}-${i}` }) as Item)
@@ -211,7 +215,8 @@ export function challengeStream(seed: number, age?: string) {
     n++
     const maxDiff = n < 6 ? 1 : n < 14 ? 2 : 3
     if (R.chance(0.35)) {
-      const qs = BANK.filter(q => q.diff <= maxDiff)
+      if (R.chance(0.3)) { const sc = SCENARIOS.filter(s => s.diff <= maxDiff && allowed((s as any).aud, age)); if (sc.length) return { ...branchItem(R, R.pick(sc)), key: `c${n}` } }
+      const qs = BANK.filter(q => q.diff <= maxDiff && allowed(q.aud, age))
       return { ...R.pick(qs), key: `c${n}` } as Item
     }
     let it = pool.make()
