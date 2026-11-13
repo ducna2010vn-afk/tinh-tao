@@ -124,12 +124,13 @@ const turn = ref(0)
 watch([item, turn], ([it]) => { if (!it) return; ready.value = false; shownAt = Date.now(); if (it.prompt) speak(it.prompt) }, { immediate: true }) // hàng đợi rỗng khi vừa xong câu cuối
 function proceed() {
   if (!fb.value || over.value) return // chạm đúp nút Tiếp tục
+  // Thua: giữ nguyên màn hình lúc mất mạng cuối (câu đang chấm, thanh đỏ) để vỡ đúng màn đó.
+  const dead = mode === 'vi-tien' ? wallet.value <= 0 || trust.value <= 0 : hearts.value <= 0
+  if (dead) return end('lose')
   turn.value++
   const it = queue.value.shift()!
   const wasWrong = !fb.value.correct
   fb.value = null
-  const dead = mode === 'vi-tien' ? wallet.value <= 0 || trust.value <= 0 : hearts.value <= 0
-  if (dead) return end('lose')
   advice.value = ''
   if (lessonMode) {
     if (wasWrong && !isBoss) queue.value.push(it) // câu sai quay lại cuối bài (ải trùm thì đi tiếp theo kịch bản)
@@ -159,6 +160,7 @@ function countUp(key: 'a' | 'b', to: number, delay: number, ms = 700) {
 }
 
 // Kết thúc: (thua) vỡ màn hình → (lượt đầu trong ngày) lửa streak → kết quả.
+const playerEl = ref<HTMLElement | null>(null)
 const phase = ref<'shatter' | 'streak' | 'boost' | 'result'>('result')
 const endMult = ref(1) // KN bài này được nhân đôi (thưởng đang chạy lúc xong bài)
 const granted = ref(false) // bài này vừa được tặng thưởng nhân đôi
@@ -186,15 +188,9 @@ function end(r: 'win' | 'lose') {
   // Bài tốt (không sai hoặc đúng từ 80%) có thể được tặng 10 phút nhân đôi điểm; bài tốt đầu tiên trong ngày thì chắc chắn.
   granted.value = lessonMode && r === 'win' && maybeBoost(!wrongs.value.length || accuracy.value >= 80)
   const after = () => { if (firstToday) { phase.value = 'streak'; play('fire') } else afterStreak() }
-  if (r === 'lose') { phase.value = 'shatter'; play('shatter'); setTimeout(() => play('lose'), 500); setTimeout(after, 1500) }
+  if (r === 'lose') { phase.value = 'shatter'; setTimeout(() => play('lose'), 1900); setTimeout(after, 3000) }
   else after()
 }
-// Mảnh vỡ: tam giác từ điểm va chạm ra mép màn hình.
-const SHARDS = Array.from({ length: 14 }, (_, i) => {
-  const pt = (k: number) => { const t = ((k % 14) + 0.3) / 14 * 4, s = Math.floor(t), f = (t - s) * 100; return s === 0 ? [f, 0] : s === 1 ? [100, f] : s === 2 ? [100 - f, 100] : [0, 100 - f] }
-  const [a, b] = [pt(i), pt(i + 1)]
-  return { pts: `50,46 ${a[0]},${a[1]} ${b[0]},${b[1]}`, line: a, dx: (Math.random() - 0.5) * 60, r: (Math.random() - 0.5) * 120, d: Math.random() * 180 }
-})
 // 7 ô ngày của tuần này (T2 → CN): sáng các ngày đã qua thuộc chuỗi hiện tại.
 const weekDays = computed(() => {
   const t = (new Date().getDay() + 6) % 7 // 0 = thứ Hai
@@ -238,7 +234,7 @@ function gotAdvice(a: string) {
 </script>
 
 <template>
-  <div class="player" :class="{ play: !over }">
+  <div ref="playerEl" class="player" :class="{ play: !over || phase === 'shatter' }">
     <!-- Màn lửa streak -->
     <div v-if="over && phase === 'streak'" class="streak">
       <div class="flame"><Icon name="flame" :size="150" /><span class="spark s1" /><span class="spark s2" /><span class="spark s3" /></div>
@@ -324,16 +320,14 @@ function gotAdvice(a: string) {
     <!-- Màn thưởng nhân đôi điểm (sau chuỗi ngày, trước kết quả) -->
     <Transition name="shatter-out"><BoostScreen v-if="over && phase === 'boost'" @done="phase = 'result'" /></Transition>
 
-    <!-- Vỡ màn hình khi thua -->
-    <Transition name="shatter-out">
-    <div v-if="phase === 'shatter'" class="shatter" aria-hidden="true">
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-        <polygon v-for="(s, i) in SHARDS" :key="i" class="shard" :points="s.pts" :style="{ '--dx': `${s.dx}px`, '--r': `${s.r}deg`, '--d': `${s.d}ms` }" />
-        <line v-for="(s, i) in SHARDS" :key="'l' + i" class="crack" x1="50" y1="46" :x2="s.line[0]" :y2="s.line[1]" />
-      </svg>
-      <VetSay class="lose-vet" :text="lessonMode ? 'Ối! Hết tim mất rồi…' : 'Ối! Thua mất rồi…'" mood="sad" :size="110" />
-    </div>
-    </Transition>
+    <!-- Vỡ màn hình khi thua: nứt dần qua 3 cú đập rồi vỡ (đưa ra body để bản sao giao diện trong mảnh không chứa chính nó) -->
+    <Teleport to="body">
+      <Transition name="shatter-out">
+        <ScreenBreak v-if="phase === 'shatter'" :target="playerEl" @hit="play('crack')" @break="play('shatter')">
+          <VetSay class="lose-vet" :text="lessonMode ? 'Ối! Hết tim mất rồi…' : 'Ối! Thua mất rồi…'" mood="sad" :size="110" />
+        </ScreenBreak>
+      </Transition>
+    </Teleport>
 
     <!-- Vẹt Ớt ló ra trong lúc chơi -->
     <Transition name="vetpop"><VetSay v-if="vetLine && !over" :key="vetLine.text" class="vet-pop" :text="vetLine.text" :mood="vetLine.mood" /></Transition>
@@ -470,19 +464,9 @@ function gotAdvice(a: string) {
 .modal-enter-from .sheet, .modal-leave-to .sheet { transform: translateY(100%); }
 
 /* Vỡ màn hình */
-.shatter { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; animation: dim 1.5s ease-in forwards; }
-@keyframes dim { 0%, 30% { background: transparent; } 100% { background: rgba(5, 15, 18, 0.85); } }
 .shatter-out-leave-active { transition: opacity 480ms cubic-bezier(0.22, 1, 0.36, 1); }
 .shatter-out-leave-to { opacity: 0; }
-.shatter svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.crack { stroke: rgba(255, 255, 255, 0.95); stroke-width: 0.35; stroke-dasharray: 80; stroke-dashoffset: 80; animation: crack 260ms ease-out forwards, fade 300ms 700ms forwards; }
-@keyframes crack { to { stroke-dashoffset: 0; } }
-@keyframes fade { to { opacity: 0; } }
-.shard { fill: rgba(220, 240, 245, 0.18); stroke: rgba(255, 255, 255, 0.6); stroke-width: 0.15; transform-box: fill-box; transform-origin: center; animation: shard-fall 900ms cubic-bezier(0.55, 0, 0.9, 0.4) forwards; animation-delay: calc(450ms + var(--d)); }
-@keyframes shard-fall { to { transform: translate(var(--dx), 120vh) rotate(var(--r)); opacity: 0.4; } }
-.player:has(.shatter) .bar, .player:has(.shatter) .body, .player:has(.shatter) .foot { animation: quake 400ms ease-out; }
-@keyframes quake { 15% { transform: translate(-8px, 4px); } 35% { transform: translate(7px, -5px); } 55% { transform: translate(-5px, 3px); } 75% { transform: translate(3px, -2px); } }
-.lose-vet { position: relative; animation: e-rise 620ms cubic-bezier(0.22, 1, 0.36, 1) 700ms both; }
+.lose-vet { position: relative; animation: e-rise 620ms cubic-bezier(0.22, 1, 0.36, 1) 1700ms both; }
 
 /* Màn lửa streak */
 .streak { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 30px 18px max(24px, env(safe-area-inset-bottom)); text-align: center; }
