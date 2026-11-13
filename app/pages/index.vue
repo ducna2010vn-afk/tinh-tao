@@ -66,7 +66,7 @@ const nodeLabel = (n: (typeof flat)[number]) => n.type === 'trum' ? 'Ải trùm 
   <Landing v-if="!state.profile" @start="router.push('/chao')" />
   <div v-else class="home" @click="open = null">
     <header class="top">
-      <span class="brand"><Vet :size="34" /><b>Tỉnh Táo</b></span>
+      <span class="brand"><Vet :size="34" /><b>CyberSafe</b></span>
       <span class="stat fire" role="button" @click="bump" :class="{ off: !streakNow }" :aria-label="`${streakNow} ngày liên tiếp`"><Icon name="flame" :size="22" />{{ streakNow }}</span>
       <span class="stat xp" role="button" @click="bump" :aria-label="`${state.xp} kinh nghiệm`"><Icon name="bolt" :size="22" />{{ state.xp }}</span>
       <BoostChip />

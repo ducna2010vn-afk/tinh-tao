@@ -1,4 +1,4 @@
-# Tỉnh Táo
+# CyberSafe
 
 Game web (Nuxt 4 SPA + Nitro) dạy nhận biết lừa đảo trực tuyến. Kế hoạch hiện tại: `docs/plan.md`; cách làm: `docs/implement.md` (đọc mục 0 trước).
 

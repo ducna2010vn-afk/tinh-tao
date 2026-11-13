@@ -1,4 +1,4 @@
-# Tỉnh Táo
+# CyberSafe
 
 Trò chơi luyện nhận diện lừa đảo trực tuyến cho mọi lứa tuổi, giao diện theo kiểu app Duolingo. Đề tài KHKT 2026, THPT chuyên Ngoại ngữ.
 

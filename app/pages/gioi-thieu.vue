@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { STEPS, GROUPS, HOOKS } from '~/data/gioi-thieu'
 // Trang Giới thiệu: bốn chương theo noi-dung-landing.md. Mở được khi chưa có hồ sơ (xem middleware chao).
-useSeoMeta({ title: 'Giới thiệu · Tỉnh Táo', description: 'Trò chơi luyện mắt nhìn ra lừa đảo, kịch bản lấy từ bản án thật.' })
+useSeoMeta({ title: 'Giới thiệu · CyberSafe', description: 'Trò chơi luyện mắt nhìn ra lừa đảo, kịch bản lấy từ bản án thật.' })
 const { state } = useStore()
 const play = computed(() => (state.value.profile ? '/' : '/chao'))
 const g = ref(0)
@@ -54,7 +54,7 @@ function toggle(e: MouseEvent) {
   <div ref="root" class="gt">
     <header class="top">
       <div class="wrap">
-        <NuxtLink to="/" class="logo"><img src="/vet.svg" alt="" width="34" height="34">tỉnh táo</NuxtLink>
+        <NuxtLink to="/" class="logo"><img src="/vet.svg" alt="" width="34" height="34">CyberSafe</NuxtLink>
         <NuxtLink :to="play" class="btn small">Chơi ngay</NuxtLink>
       </div>
     </header>

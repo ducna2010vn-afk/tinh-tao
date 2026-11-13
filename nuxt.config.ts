@@ -35,11 +35,11 @@ export default defineNuxtConfig({
   // NUXT_GEMINI_API_KEY (chỉ máy chủ, không lộ ra trình duyệt); NUXT_RESEND_KEY + NUXT_MAIL_FROM để gửi mã xác minh qua email.
   // Máy chủ đặt ở Singapore, gần người dùng Việt Nam nhất.
   nitro: { vercel: { regions: ['sin1'] } },
-  runtimeConfig: { adminPassword: '', sessionPassword: '', geminiApiKey: '', geminiModel: 'gemini-3.5-flash-lite', trustProxy: '', resendKey: '', mailFrom: 'Tỉnh Táo <ma@example.com>', siteUrl: 'https://cybersafe.ai4education.tech' },
+  runtimeConfig: { adminPassword: '', sessionPassword: '', geminiApiKey: '', geminiModel: 'gemini-3.5-flash-lite', trustProxy: '', resendKey: '', mailFrom: 'CyberSafe <ma@example.com>', siteUrl: 'https://cybersafe.ai4education.tech' },
   app: {
     head: {
       htmlAttrs: { lang: 'vi' },
-      title: 'Tỉnh Táo – Luyện mắt nhìn ra lừa đảo',
+      title: 'CyberSafe – Luyện mắt nhìn ra lừa đảo',
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
         { name: 'theme-color', content: '#0e7490' },

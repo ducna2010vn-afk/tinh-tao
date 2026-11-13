@@ -13,7 +13,7 @@ const { user } = useAccount()
   <nav class="side">
     <div class="brand">
       <Vet :size="44" no-tap />
-      <span class="word">Tỉnh Táo</span>
+      <span class="word">CyberSafe</span>
     </div>
     <ul class="menu">
       <li v-for="it in items" :key="it.to">

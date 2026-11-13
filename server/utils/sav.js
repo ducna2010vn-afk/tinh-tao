@@ -31,7 +31,7 @@ export function writeSav(vars, rows, fileLabel = '') {
   const caseSize = slot - 1
 
   // --- header (176 byte) ---
-  raw(fixed('$FL2', 4)); raw(fixed('@(#) SPSS DATA FILE Tinh Tao export', 60))
+  raw(fixed('$FL2', 4)); raw(fixed('@(#) SPSS DATA FILE CyberSafe export', 60))
   i32(2); i32(caseSize); i32(0); i32(0); i32(rows.length); f64(100)
   const now = new Date(), MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], p2 = n => String(n).padStart(2, '0')
   raw(fixed(`${p2(now.getDate())} ${MON[now.getMonth()]} ${p2(now.getFullYear() % 100)}`, 9)); raw(fixed(`${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())}`, 8))

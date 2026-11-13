@@ -22,8 +22,8 @@ function start(consent: boolean) {
 <template>
   <div class="hello">
     <header>
-      <b class="brand">Tỉnh Táo</b>
-      <VetSay :text="age ? (adult ? 'Một câu hỏi nữa thôi!' : 'Sẵn sàng chưa nào?') : 'Chào bạn! Mình là Ớt, chú vẹt Tỉnh Táo.'" :mood="age ? 'happy' : 'wave'" :size="96" />
+      <b class="brand">CyberSafe</b>
+      <VetSay :text="age ? (adult ? 'Một câu hỏi nữa thôi!' : 'Sẵn sàng chưa nào?') : 'Chào bạn! Mình là Ớt, chú vẹt của CyberSafe.'" :mood="age ? 'happy' : 'wave'" :size="96" />
     </header>
 
     <Transition name="step" mode="out-in">

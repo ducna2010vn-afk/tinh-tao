@@ -69,7 +69,7 @@ onMounted(() => (small.value = matchMedia('(max-width: 760px)').matches))
   <div class="land">
     <header class="top" :class="{ cta: ctaGone }">
       <div class="wrap">
-        <span class="logo"><img src="/vet.svg" alt="" width="34" height="34">tỉnh táo</span>
+        <span class="logo"><img src="/vet.svg" alt="" width="34" height="34">CyberSafe</span>
         <nav class="menu">
           <button class="btn small" :tabindex="ctaGone ? 0 : -1" @click="emit('start')">Bắt đầu ngay</button>
           <NuxtLink to="/gioi-thieu" class="about">Giới thiệu</NuxtLink>
@@ -172,7 +172,7 @@ onMounted(() => (small.value = matchMedia('(max-width: 760px)').matches))
 
     <section class="end">
       <Vet mood="wave" :size="140" no-tap />
-      <h2>tỉnh táo trước mọi chiêu lừa</h2>
+      <h2>vững vàng trước mọi chiêu lừa</h2>
       <button class="btn gold" @click="emit('start')">Bắt đầu ngay</button>
     </section>
 

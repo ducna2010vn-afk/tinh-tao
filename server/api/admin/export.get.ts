@@ -10,7 +10,7 @@ export default defineEventHandler(async event => {
   const data = ds.build(await readEvents())
   const file = `tinh-tao-${name}-${new Date().toISOString().slice(0, 10)}.${fmt}`
   setHeader(event, 'Content-Disposition', `attachment; filename="${file}"`)
-  if (fmt === 'sav') { setHeader(event, 'Content-Type', 'application/x-spss-sav'); return writeSav(data.vars, data.rows, `Tinh Tao - ${ds.title}`) }
+  if (fmt === 'sav') { setHeader(event, 'Content-Type', 'application/x-spss-sav'); return writeSav(data.vars, data.rows, `CyberSafe - ${ds.title}`) }
   setHeader(event, 'Content-Type', 'text/csv; charset=utf-8')
   return toCsv(data)
 })
