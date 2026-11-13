@@ -56,8 +56,8 @@ function sortBy(k: string) { if (sortKey.value === k) sortDir.value *= -1; else 
 const detail = ref<{ row: any; it: Item | null } | null>(null)
 onMounted(() => addEventListener('keydown', e => { if (e.key === 'Escape') detail.value = null }))
 function openItem(row: any) { detail.value = { row, it: buildPractice([row.item], 1)[0] ?? null } }
-const isTemplate = (id: string) => !/^(Q\d|C\d|boss|nhanh-)/.test(id) && !id.startsWith("domain:") // bộ đề: Q…, C…; trùm: boss…; rẽ nhánh: nhanh-…
-const KIND_NAME: Record<string, string> = { choice: 'Trắc nghiệm', order: 'Sắp xếp', hotspot: 'Soi màn hình', inbox: 'Lướt hộp thư', call: 'Cuộc gọi', domain: 'Gác cổng tên miền' }
+const isTemplate = (id: string) => !/^(Q\d|C\d|boss|nhanh-|kb)/.test(id) && !id.startsWith("domain:") // bộ đề: Q…, C…; trùm: boss…; rẽ nhánh: nhanh-…; kho bản án: kb-, kb7-
+const KIND_NAME: Record<string, string> = { choice: 'Trắc nghiệm', order: 'Sắp xếp', hotspot: 'Soi màn hình', inbox: 'Lướt hộp thư', call: 'Cuộc gọi', branch: 'Tình huống rẽ nhánh', domain: 'Gác cổng tên miền' }
 const scatter = computed(() => (s.value?.items ?? []).filter((i: any) => i.disc != null && i.n >= 5).map((i: any) => ({ x: i.p, y: i.disc, label: i.item })))
 
 const EXPORTS = [
@@ -166,7 +166,7 @@ const EXPORTS = [
       <div v-if="detail" class="overlay" @click.self="detail = null">
         <article class="sheet" role="dialog" aria-modal="true" :aria-label="`Nội dung câu ${detail.row.item}`">
           <header class="sh-head">
-            <div><b class="mono">{{ detail.row.item }}</b><small>{{ KIND_NAME[detail.row.kind] ?? detail.row.kind }}<template v-if="detail.it?.cat"> · {{ detail.it.cat }}</template></small></div>
+            <div><b class="mono">{{ detail.row.item }}</b><small>{{ KIND_NAME[detail.row.kind] ?? detail.row.kind }}<template v-if="detail.it?.cat"> · {{ detail.it.cat }}</template><template v-if="(detail.it as any)?.src"> · Bản án {{ (detail.it as any).src }}</template></small></div>
             <button class="btn ghost small" @click="detail = null">Đóng</button>
           </header>
           <div class="chips">

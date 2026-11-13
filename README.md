@@ -52,7 +52,7 @@ npm run check      # kiểm tra dữ liệu câu hỏi và khuôn sinh ngẫu nh
 
 - `NUXT_SESSION_PASSWORD`: chuỗi ngẫu nhiên ≥ 32 ký tự (thiếu thì đăng nhập không chạy).
 - `NUXT_TRUST_PROXY=1`: chỉ đặt khi chạy sau proxy ghi đè `x-forwarded-for` (Vercel, Nginx). Để trống thì giới hạn tần suất tính theo địa chỉ kết nối, không ai giả IP được.
-- `NUXT_ADMIN_PASSWORD`: ≥ 12 ký tự. Mật khẩu ngắn như `admin` chỉ dùng được khi chạy thử (`npm run dev`); bản build sẽ từ chối đăng nhập admin.
+- `NUXT_ADMIN_PASSWORD`: ≥ 10 ký tự. Mật khẩu ngắn như `admin` chỉ dùng được khi chạy thử (`npm run dev`); bản build sẽ từ chối đăng nhập admin.
 - Đã có: header bảo mật (CSP, chống nhúng iframe, HSTS…), giới hạn số lần gọi cho mọi API ghi dữ liệu, chặn thân yêu cầu > 400 KB, cookie phiên httpOnly + SameSite, thoát HTML ở mọi chỗ hiển thị dữ liệu người dùng, chống chèn công thức khi xuất CSV.
 - Bộ đếm giới hạn và kho dữ liệu `.data` nằm trên một máy; chạy nhiều máy/serverless thì đặt kho `data` của Nitro sang Redis/KV.
 - Link nhờ người thân (`/h/<mã>`) hết hạn sau 30 ngày; ảnh xem trước ở `public/og-hoi.png`.

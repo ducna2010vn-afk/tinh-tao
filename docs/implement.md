@@ -24,7 +24,7 @@ cd "/Users/nguyenanhduc/Downloads/Thi KHKT 2026/tinh-tao"
 - Kiểm dữ liệu: `npm run check` (chạy `scripts/check-data.mjs`).
 - Build: `npx nuxt build`, rồi `node .output/server/index.mjs` để thử bản thật (CSP chỉ bật ở bản này).
 - Bot tự chơi: nạp `scripts/bot.js` vào trang `/choi?...` bằng `javascript_tool`, gọi `await __bot({ god: true })`. Kết quả `{ end, steps, errors, stuck }`; `stuck` phải rỗng, `errors` phải rỗng.
-- Mật khẩu admin trên máy: `admin` (người dùng chọn). Bản production từ chối mật khẩu ngắn hơn 12 ký tự.
+- Mật khẩu admin trên máy: `admin` (người dùng chọn). Bản production từ chối mật khẩu ngắn hơn 10 ký tự.
 - `.env` và `.data/` không bao giờ commit.
 - Không sửa file docx báo cáo của người dùng.
 - Không đổi file cấu hình của Claude (headroom, settings).
