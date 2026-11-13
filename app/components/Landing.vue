@@ -71,8 +71,10 @@ onMounted(() => (small.value = matchMedia('(max-width: 760px)').matches))
       <div class="wrap">
         <span class="logo"><img src="/vet.svg" alt="" width="34" height="34">CyberSafe</span>
         <nav class="menu">
-          <button class="btn small" :tabindex="ctaGone ? 0 : -1" @click="emit('start')">Bắt đầu ngay</button>
+          <button class="btn gold small" :tabindex="ctaGone ? 0 : -1" @click="emit('start')">Bắt đầu ngay</button>
           <NuxtLink to="/gioi-thieu" class="about">Giới thiệu</NuxtLink>
+          <a href="#ve-chung-toi" class="about">Về chúng tôi</a>
+          <button class="enter" @click="login?.showModal()"><Icon name="user" :size="18" />Đăng nhập / Đăng ký</button>
         </nav>
       </div>
     </header>
@@ -167,6 +169,22 @@ onMounted(() => (small.value = matchMedia('(max-width: 760px)').matches))
           <p class="dots"><i /><i /><i /></p>
           <p class="a">Rất có thể là lừa đảo. Gác máy, gọi thẳng cho con hoặc nhà trường trước đã.</p>
         </div>
+      </div>
+    </section>
+
+    <section id="ve-chung-toi" class="feat wrap us">
+      <div class="copy">
+        <h2>về chúng tôi</h2>
+        <p>CyberSafe là đề tài nghiên cứu khoa học của học sinh. Đề tài xây dựng một trò chơi để mọi người tập nhận ra các chiêu lừa đảo trực tuyến và biết cách phòng tránh trước khi gặp chúng ngoài đời.</p>
+        <p class="meta">Cuộc thi Học sinh nghiên cứu khoa học, kỹ thuật cấp trường, năm học 2026-2027</p>
+      </div>
+      <div class="team">
+        <div class="peek"><Vet mood="happy" :size="96" no-tap /></div>
+        <dl>
+          <div><dt>Học sinh thực hiện</dt><dd><b>Nguyễn Anh Đức</b>Lớp 11E2, Trường THPT chuyên Ngoại ngữ</dd></div>
+          <div><dt>Giáo viên hướng dẫn</dt><dd><b>Phạm Phúc Đức Anh</b>Giáo viên Trường THPT chuyên Ngoại ngữ</dd></div>
+          <div><dt>Giáo viên hướng dẫn</dt><dd><b>TS. Đinh Tuấn Long</b>Trưởng khoa Công nghệ thông tin, Trường Đại học Mở Hà Nội</dd></div>
+        </dl>
       </div>
     </section>
 

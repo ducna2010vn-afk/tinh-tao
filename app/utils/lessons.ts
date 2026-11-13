@@ -128,3 +128,13 @@ export function challengeStream(seed: number, age?: string) {
   }
 }
 
+
+// Toàn bộ ngân hàng câu (để trang quản trị liệt kê cả câu chưa ai chơi): bộ đề, kho bản án, rẽ nhánh, khuôn, ải trùm.
+export function allItems(): { item: string; kind: string; cat?: string }[] {
+  const out = new Map<string, { item: string; kind: string; cat?: string }>()
+  for (const q of [...BANK, ...SCENARIOS]) out.set(q.id, { item: q.id, kind: q.kind, cat: q.cat })
+  for (const t of MSG as any[]) out.set(t.id, { item: t.id, kind: 'inbox', cat: t.cat })
+  for (const t of CALL as any[]) out.set(t.id, { item: t.id, kind: 'call', cat: t.cat })
+  for (const [ch, b] of Object.entries(BOSSES as any)) (b as any).steps.forEach((_: any, i: number) => out.set(`boss${ch}-${i}`, { item: `boss${ch}-${i}`, kind: 'call', cat: `Trùm: ${(b as any).title}` }))
+  return [...out.values()]
+}

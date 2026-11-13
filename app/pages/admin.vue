@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Item } from '~/utils/course'
-import { buildPractice } from '~/utils/lessons'
+import { buildPractice, allItems } from '~/utils/lessons'
 // Trang admin cho nghiên cứu: đăng nhập, tổng quan, so sánh nhóm, phân tích câu, người chơi, xuất CSV / SPSS (.sav).
 const stats = ref<any>(null)
 const password = ref('')
@@ -50,7 +50,15 @@ const groups = computed(() => (s.value?.[dim.value] ?? []).map((g: any) => ({ ..
 
 // Câu hỏi: sắp xếp theo cột
 const sortKey = ref('p'), sortDir = ref(1)
-const itemRows = computed(() => [...(s.value?.items ?? [])].sort((a: any, b: any) => ((a[sortKey.value] ?? -1) > (b[sortKey.value] ?? -1) ? 1 : -1) * sortDir.value))
+// Ghép câu đã có lượt chơi với toàn bộ ngân hàng câu: câu chưa ai chơi vẫn hiện, số lượt 0.
+const BANK_ALL = allItems()
+const itemFilter = ref<'all' | 'played' | 'unplayed'>('all')
+const mergedItems = computed(() => {
+  const played = new Map((s.value?.items ?? []).map((i: any) => [i.item, i]))
+  const rows = [...played.values(), ...BANK_ALL.filter(b => !played.has(b.item)).map(b => ({ ...b, n: 0 }))]
+  return itemFilter.value === 'all' ? rows : rows.filter((r: any) => itemFilter.value === 'played' ? r.n > 0 : !r.n)
+})
+const itemRows = computed(() => [...mergedItems.value].sort((a: any, b: any) => ((a[sortKey.value] ?? -1) > (b[sortKey.value] ?? -1) ? 1 : -1) * sortDir.value))
 function sortBy(k: string) { if (sortKey.value === k) sortDir.value *= -1; else { sortKey.value = k; sortDir.value = 1 } }
 // Bấm tên câu: dựng lại nội dung từ mã câu (bộ đề, khuôn tin nhắn/cuộc gọi, ải trùm) giống chế độ ôn tập.
 const detail = ref<{ row: any; it: Item | null } | null>(null)
@@ -125,6 +133,8 @@ const EXPORTS = [
       <section v-show="tab === 'cau'">
         <div class="card2"><h2>Độ khó × độ phân biệt</h2><p class="sub">Mỗi chấm là một câu (≥ 5 lượt). Câu tốt nằm giữa trục ngang và cao trên trục dọc.</p>
           <AdminChart type="scatter" :points="scatter" :x-min="0" :x-max="1" :y-min="-1" :y-max="1" :ref0="0" x-title="Độ khó p (tỉ lệ đúng)" y-title="Độ phân biệt" :xfmt="(v: number) => Math.round(v * 100) + '%'" :fmt="(v: number) => v.toFixed(2)" /></div>
+        <p class="sub">Ngân hàng có {{ BANK_ALL.length }} câu, {{ (s?.items ?? []).length }} câu đã có lượt chơi.
+          <select v-model="itemFilter"><option value="all">Tất cả</option><option value="played">Đã có lượt chơi</option><option value="unplayed">Chưa ai chơi</option></select></p>
         <div class="scroll">
           <table>
             <thead><tr>
