@@ -1,7 +1,6 @@
 // Các bộ dữ liệu xuất cho nghiên cứu. Mỗi bộ = danh sách biến (tên, nhãn, kiểu, thang đo, nhãn giá trị) + các dòng.
 // Cùng một định nghĩa sinh ra cả CSV và SPSS .sav, nên hai định dạng luôn khớp nhau.
 import { participants, PHASES, PHASE_LABEL, GROUP_LABEL } from './research.js'
-import { ITEMS, CHOICE_QS, OPEN_QS, SCALES, scaleScore } from '../../app/utils/survey.js'
 import { AGE_CODE, AGE_LABEL, KINDS, KIND_LABEL, MODES, MODE_LABEL, CHAPTER_LABEL, isDecision, players, items, matrix, TACTIC_LABEL } from './analysis.js'
 
 const YESNO = { 0: 'Không', 1: 'Có' }
@@ -101,26 +100,11 @@ export const DATASETS = {
           pct(`hit_${ph}`, `H: nhận ra lừa đảo – ${PHASE_LABEL[ph]}`), pct(`fa_${ph}`, `F: nghi nhầm tin thật – ${PHASE_LABEL[ph]}`),
           num(`d_${ph}`, `d′ khả năng phân biệt – ${PHASE_LABEL[ph]}`, { decimals: 3 }), num(`c_${ph}`, `c xu hướng nghi ngờ – ${PHASE_LABEL[ph]}`, { decimals: 3 }),
           num(`rt_${ph}`, `Thời gian trung bình (ms) – ${PHASE_LABEL[ph]}`)]),
-        num('readMin', 'Phút đọc tài liệu', { decimals: 1 }), num('playMin', 'Phút chơi game giữa đo trước và đo ngay sau', { decimals: 1 }), num('interMin', 'Phút can thiệp máy chủ ghi nhận (mọi máy)', { decimals: 1 }),
+        num('readMin', 'Phút đọc tài liệu', { decimals: 1 }), num('playMin', 'Phút chơi game giữa đo trước và đo ngay sau', { decimals: 1 }), num('playAfterMin', 'Phút chơi thêm giữa đo ngay sau và đo sau 2 tuần', { decimals: 1 }), num('interMin', 'Phút can thiệp máy chủ ghi nhận (mọi máy)', { decimals: 1 }),
         { name: 'joined', label: 'Thời điểm vào', type: 'str', width: 24 }, { name: 'preAt', label: 'Xong đo trước', type: 'str', width: 24 },
         { name: 'post1At', label: 'Xong đo ngay sau', type: 'str', width: 24 }, { name: 'post2At', label: 'Xong đo sau 2 tuần', type: 'str', width: 24 },
       ]
       return { vars, rows: P.map(p => vars.map(v => v.name === 'group' ? (p.group === 'game' ? 1 : p.group === 'doc' ? 2 : null) : v.name === 'age' ? AGE_CODE[p.age] ?? null : p[v.name] ?? null)) }
-    },
-  },
-  'khao-sat': {
-    title: 'Khảo sát thang đo: mỗi phiếu một dòng',
-    build(_all, { surveys = [] } = {}) {
-      const LIK = { 1: 'Hoàn toàn không đồng ý', 2: 'Không đồng ý', 3: 'Phân vân', 4: 'Đồng ý', 5: 'Hoàn toàn đồng ý' }
-      const vars = [
-        { name: 'at', label: 'Thời điểm gửi', type: 'str', width: 24 }, { name: 'player', label: 'Mã người chơi (ẩn danh)', type: 'str', width: 16 }, AGE,
-        { name: 'xcode', label: 'Mã tham gia thực nghiệm (nếu có)', type: 'str', width: 24 },
-        ...CHOICE_QS.map(q => nominal(q.id, q.t, Object.fromEntries(q.options.map((o, i) => [i + 1, o])))),
-        ...ITEMS.map(i => num(i.id, (i.rev ? '(đảo chiều) ' : '') + i.t, { measure: 'ordinal', values: LIK })),
-        ...SCALES.map(s => num(`m_${s.id}`, `Điểm trung bình ${s.id} – ${s.t} (đã đảo câu ngược)`, { decimals: 3 })),
-        ...OPEN_QS.map(q => ({ name: q.id, label: q.t + ' (file SPSS giữ 255 ký tự đầu, CSV giữ đủ)', type: 'str', width: 255 })),
-      ]
-      return { vars, rows: surveys.map(r => vars.map(v => v.name === 'age' ? AGE_CODE[r.age] ?? null : v.name.startsWith('m_') ? scaleScore(r, v.name.slice(2)) : r[v.name] ?? null)) }
     },
   },
 }

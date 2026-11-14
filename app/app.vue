@@ -26,8 +26,8 @@ useRouter().beforeEach((to, from) => {
   <RightRail v-show="tab" />
   <!-- v-show (không dùng v-if): nút giữ chỗ của v-if bị thay thế làm trang mới không chèn được (lỗi insertBefore) -->
   <Transition name="nav"><BottomNav v-show="tab" /></Transition>
-  <!-- Hỏi Ớt (chatbot) chỉ ở các tab chính, không hiện trong lúc làm bài -->
-  <VetChat v-show="tab" />
+  <!-- Hỏi Ớt (chatbot) chỉ ở các tab chính, không hiện trong lúc làm bài, không mở cho người thực nghiệm chưa được chơi -->
+  <VetChat v-show="tab && !expLocked(state.exp)" />
 </template>
 
 <style>

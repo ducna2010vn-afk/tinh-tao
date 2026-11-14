@@ -18,11 +18,6 @@ export async function readEvents(): Promise<any[]> {
     .map(r => (r.kind === 'hotspot' && r.scam == null ? { ...r, scam: true } : r))
     .map(enrich)
 }
-export async function readSurveys(): Promise<any[]> {
-  const st = useStorage('data'), keys = (await st.getKeys('survey')).sort(), out: any[] = []
-  for (let i = 0; i < keys.length; i += 100) out.push(...(await st.getItems(keys.slice(i, i + 100))).map(r => r.value))
-  return out.filter(Boolean)
-}
 // Nhóm thủ đoạn và kênh: dòng mới đã ghi cat/channel; dòng cũ thì tra theo mã câu trong ngân hàng câu.
 let BANK: Map<string, { cat?: string; channel?: string }> | undefined
 function enrich(r: any) {

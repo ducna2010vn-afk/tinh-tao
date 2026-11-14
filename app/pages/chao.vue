@@ -18,7 +18,7 @@ function start(consent: boolean) {
   const old = age.value === '60+'
   state.value.profile = { age: age.value!, consent, slow: old }
   if (old) Object.assign(state.value.settings, { size: 'lg', speak: true })
-  // Vào từ link thực nghiệm / khảo sát thì quay lại đúng trang đó.
+  // Vào từ link thực nghiệm thì quay lại đúng trang đó.
   const next = useRoute().query.next
   navigateTo(typeof next === 'string' && next.startsWith('/') && !next.startsWith('//') ? next : '/')
 }

@@ -1,8 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert'
-import { tP, welch, paired, alpha, experiment, survey } from '../server/utils/research.js'
+import { tP, fP, welch, paired, experiment, mixedAnova } from '../server/utils/research.js'
 import { POLICIES, masteryOf } from '../app/utils/bkt.js'
-import { ITEMS } from '../app/utils/survey.js'
 
 test('giá trị p của phân phối t khớp bảng tra', () => {
   assert.ok(Math.abs(tP(2.0, 10) - 0.0734) < 1e-3)
@@ -10,12 +9,10 @@ test('giá trị p của phân phối t khớp bảng tra', () => {
   assert.ok(Math.abs(tP(1.96, 1e6) - 0.05) < 1e-3)
 })
 
-test('t-test Welch, t cặp và Cronbach α', () => {
+test('t-test Welch và t cặp', () => {
   const w = welch([1, 2, 3, 4, 5], [3, 4, 5, 6, 7])!
   assert.ok(Math.abs(w.t + 2) < 1e-9 && Math.abs(w.df - 8) < 1e-9)
   assert.ok(paired([1, 2, 3, 4], [2, 3, 5, 5])!.gain === 1.25)
-  // Ba câu giống hệt nhau: α = 1
-  assert.ok(Math.abs(alpha([{ a: 1, b: 1, c: 1 }, { a: 3, b: 3, c: 3 }, { a: 5, b: 5, c: 5 }], ['a', 'b', 'c'])! - 1) < 1e-9)
 })
 
 test('thực nghiệm: điểm d′ theo người, nhóm, lần đo; bỏ câu làm lại', () => {
@@ -32,26 +29,20 @@ test('thực nghiệm: điểm d′ theo người, nhóm, lần đo; bỏ câu l
   assert.equal(r.counts.game, 1)
 })
 
-test('khảo sát: câu đảo chiều, điểm nhóm', () => {
-  const row = Object.fromEntries(ITEMS.map(i => [i.id, 5]))
-  const s = survey([{ ...row, freq: 1, channel: 2, victim: 1 }])
-  assert.equal(s.n, 1)
-  assert.equal(s.scales.find(x => x.id === 'NT')!.mean, (5 + 1 + 5 + 1 + 5) / 5) // NT2*, NT4* đổi thành 1
-})
-
 test('chọn câu thích ứng ưu tiên nhóm yếu nhất', () => {
   const { L } = masteryOf([{ tactic: 2, correct: true }, { tactic: 2, correct: true }, { tactic: 3, correct: false }])
   assert.equal(POLICIES.adaptive(0, L, () => 0, [2, 3, 4]), 3)
   assert.equal(POLICIES.fixed(5, L, () => 0, [2, 3]), 3)
 })
 
-test('phiếu khảo sát: từ chối giá trị ngoài thang và câu thiếu', async () => {
-  const { cleanSurvey, ITEMS: IT } = await import('../app/utils/survey.js')
-  const ok = { freq: 1, channel: 2, victim: 1, ...Object.fromEntries(IT.map(i => [i.id, 3])), OP1: ' hay ', OP9: 'x' }
-  assert.equal(cleanSurvey(ok)!.OP1, 'hay')
-  assert.equal((cleanSurvey(ok) as any).OP9, undefined) // trường lạ bị bỏ
-  assert.equal(cleanSurvey({ ...ok, NT1: 7 }), null)
-  assert.equal(cleanSurvey({ ...ok, NT1: 2.5 }), null)
-  const { freq, ...noFreq } = ok
-  assert.equal(cleanSurvey(noFreq), null)
+test('ANOVA hỗn hợp: khớp t-test ở trường hợp 2 lần đo, hai nhóm bằng nhau', () => {
+  assert.ok(Math.abs(fP(4, 1, 10) - 0.0734) < 1e-3) // F(1, df) = t²
+  const A = [[1, 3], [2, 5], [3, 4], [2, 6]], B = [[2, 2], [1, 2], [3, 3], [2, 4]]
+  const r = mixedAnova([...A.map(v => ({ group: 'game', v })), ...B.map(v => ({ group: 'doc', v }))])!
+  const gain = welch(A.map(v => v[1]! - v[0]!), B.map(v => v[1]! - v[0]!))!
+  const subj = welch(A.map(v => (v[0]! + v[1]!) / 2), B.map(v => (v[0]! + v[1]!) / 2))!
+  assert.ok(Math.abs(r.inter.F! - gain.t ** 2) < 1e-9) // tương tác Nhóm × Thời điểm = so sánh mức tăng
+  assert.ok(Math.abs(r.group.F! - subj.t ** 2) < 1e-9) // hiệu ứng nhóm = so sánh điểm trung bình mỗi người
+  assert.equal(r.inter.df2, 6)
+  assert.equal(mixedAnova([{ group: 'game', v: [1, 2] }]), null)
 })

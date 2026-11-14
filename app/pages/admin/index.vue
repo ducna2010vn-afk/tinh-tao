@@ -24,7 +24,7 @@ const dec = (v: number | null | undefined, k = 2) => v == null ? '–' : v.toFix
 const sec = (ms: number | null | undefined) => ms == null ? '–' : (ms / 1000).toFixed(1) + ' s'
 const AGE: Record<string, string> = { '<13': 'Dưới 12', '13-17': '12–17', '18-59': '18–54', '60+': 'Từ 55', 1: 'Dưới 12', 2: '12–17', 3: '18–54', 4: 'Từ 55' }
 
-const TABS = [{ id: 'tong', t: 'Tổng quan' }, { id: 'nhom', t: 'So sánh nhóm' }, { id: 'cau', t: 'Câu hỏi' }, { id: 'nguoi', t: 'Người chơi' }, { id: 'tn', t: 'Thực nghiệm' }, { id: 'ks', t: 'Khảo sát' }, { id: 'mp', t: 'Mô phỏng' }, { id: 'xuat', t: 'Xuất dữ liệu' }]
+const TABS = [{ id: 'tong', t: 'Tổng quan' }, { id: 'nhom', t: 'So sánh nhóm' }, { id: 'cau', t: 'Câu hỏi' }, { id: 'nguoi', t: 'Người chơi' }, { id: 'tn', t: 'Thực nghiệm' }, { id: 'mp', t: 'Mô phỏng' }, { id: 'xuat', t: 'Xuất dữ liệu' }]
 const tab = ref('tong')
 
 const s = computed(() => stats.value)
@@ -74,16 +74,22 @@ const GR: Record<string, string> = { game: 'Trò chơi', doc: 'Đọc tài liệ
 const x = computed(() => s.value?.experiment)
 const pv = (p: number | null | undefined) => p == null ? '–' : p < 0.001 ? '< 0,001' : p.toFixed(3)
 const tt = (r: any) => r ? `t(${r.df.toFixed(1)}) = ${r.t.toFixed(2)}, p ${pv(r.p).startsWith('<') ? '' : '= '}${pv(r.p)}, d = ${dec(r.d)}` : 'chưa đủ dữ liệu'
+const ft = (r: any) => r?.F != null ? `F(${r.df1}, ${r.df2}) = ${r.F.toFixed(2)}, p ${pv(r.p).startsWith('<') ? '' : '= '}${pv(r.p)}, η²p = ${dec(r.eta)}` : 'chưa đủ dữ liệu'
 const dChart = computed(() => x.value && ['game', 'doc'].map(g => ({ name: GR[g]!, values: ['pre', 'post1', 'post2'].map(ph => x.value.cells.find((c: any) => c.group === g && c.phase === ph)?.d ?? null) })))
-// Khảo sát
-const sv = computed(() => s.value?.survey)
 // Mô phỏng người học ảo: chạy ngay trên trình duyệt.
 const sim = ref<any>(null), simN = ref(500), simBusy = ref(false)
 async function runSim() {
   simBusy.value = true
-  const { sensitivity, POLICY_LABEL } = await import('~/utils/simulate.js')
+  const { sensitivity, simulate, LEARNER, POLICY_LABEL } = await import('~/utils/simulate.js')
   await new Promise(r => setTimeout(r, 30))
-  sim.value = { rows: sensitivity({ n: simN.value }), label: POLICY_LABEL }
+  const rows = sensitivity({ n: simN.value })
+  // Đề cương (Hình 2): hiệu chỉnh tham số từ dữ liệu thật rồi chạy lại người học ảo. Người học ảo lấy quanh bộ tham số ước lượng (±50%).
+  const p = s.value?.bktParams
+  if (p?.fitted) {
+    const near = (v: number) => [Math.max(0.01, v * 0.5), Math.min(0.95, v * 1.5)]
+    rows.unshift({ id: 'fit', t: 'Theo tham số ước lượng từ dữ liệu thật', res: simulate({ n: simN.value, range: { ...LEARNER, L0: near(p.L0), T: near(p.T), S: near(p.S), G: near(p.G) }, sys: { mastered: 0.95, ...p } }) })
+  }
+  sim.value = { rows, label: POLICY_LABEL }
   simBusy.value = false
 }
 
@@ -92,7 +98,6 @@ const EXPORTS = [
   { id: 'nguoi-choi', t: 'Theo người chơi', d: 'Mỗi dòng một người: tỉ lệ đúng, H, F, d′, c, tiến bộ đầu–cuối, thời gian, số lượt, số ngày, độ chính xác theo chương và dạng câu. Dùng cho t-test, ANOVA theo tuổi, tương quan.' },
   { id: 'cau-hoi', t: 'Phân tích câu', d: 'Mỗi dòng một câu: độ khó p, độ phân biệt (tương quan câu–tổng), thời gian, cảnh báo câu quá dễ/khó.' },
   { id: 'thuc-nghiem', t: 'Thực nghiệm', d: 'Mỗi dòng một người tham gia: nhóm (trò chơi / đọc tài liệu), tuổi, H, F, d′, c, tỉ lệ đúng ở ba lần đo, phút can thiệp. Dùng cho ANOVA hỗn hợp Nhóm × Thời điểm (Analyze › General Linear Model › Repeated Measures).' },
-  { id: 'khao-sat', t: 'Khảo sát', d: 'Mỗi dòng một phiếu: 3 câu thực trạng, 17 câu Likert (NT, AWA, DET, RES, PRE), điểm trung bình từng nhóm (đã đảo câu ngược), 3 câu hỏi mở.' },
   { id: 'ma-tran', t: 'Ma trận đáp án', d: 'Người × câu, 1 = đúng, 0 = sai, trống = chưa gặp (lần thử đầu). Dùng cho Cronbach α / KR-20 (Analyze › Scale › Reliability) và IRT.' },
 ]
 </script>
@@ -208,40 +213,18 @@ const EXPORTS = [
             <thead><tr><th>Nhóm</th><th>Lần đo</th><th>n</th><th>d′ (SD)</th><th>c (SD)</th><th>Đúng</th><th>H</th><th>F</th></tr></thead>
             <tbody><tr v-for="c in x.cells" :key="c.group + c.phase"><td>{{ GR[c.group] }}</td><td>{{ PH[c.phase] }}</td><td>{{ c.n }}</td><td>{{ dec(c.d) }} ({{ dec(c.dSd) }})</td><td>{{ dec(c.c) }} ({{ dec(c.cSd) }})</td><td>{{ pct(c.acc) }}</td><td>{{ pct(c.hit) }}</td><td>{{ pct(c.fa) }}</td></tr></tbody>
           </table></div>
-          <div class="card2"><h2>Kiểm định</h2><p class="sub">Welch t-test giữa hai nhóm, t-test cặp trong từng nhóm so với đo trước. d: hệ số ảnh hưởng Cohen. Phân tích chính (ANOVA hỗn hợp) chạy trong SPSS bằng file xuất "Thực nghiệm".</p>
+          <div class="card2"><h2>Kiểm định</h2><p class="sub">ANOVA hỗn hợp Nhóm × Thời điểm (người làm đủ ba lần đo, giả định cầu), Welch t-test giữa hai nhóm, t-test cặp trong từng nhóm so với đo trước. d: hệ số ảnh hưởng Cohen. Kiểm tra Mauchly và hiệu chỉnh Greenhouse–Geisser trong SPSS bằng file xuất "Thực nghiệm".</p>
             <ul class="tests">
+              <li v-for="m in ['d', 'c']" :key="'a' + m"><b>ANOVA hỗn hợp trên {{ m === 'd' ? 'd′' : 'c' }} (n = {{ x.anova?.[m]?.n ?? 0 }}).</b> Nhóm: {{ ft(x.anova?.[m]?.group) }}. Thời điểm: {{ ft(x.anova?.[m]?.time) }}. Nhóm × Thời điểm: {{ ft(x.anova?.[m]?.inter) }}.</li>
               <li v-for="b in x.between" :key="'b' + b.phase"><b>{{ PH[b.phase] }}, trò chơi so với đọc tài liệu.</b> d′: {{ tt(b.d) }}. c: {{ tt(b.c) }}.</li>
               <li v-for="g in x.gain" :key="'g' + g.phase"><b>Mức tăng d′ (từ đo trước tới {{ PH[g.phase].toLowerCase() }}), so hai nhóm.</b> {{ tt(g.d) }}.</li>
               <li v-for="w in x.within" :key="'w' + w.group + w.phase"><b>{{ GR[w.group] }}: đo trước → {{ PH[w.phase].toLowerCase() }}.</b> d′ tăng {{ dec(w.d?.gain) }}: {{ tt(w.d) }}. c: {{ tt(w.c) }}.</li>
             </ul>
           </div>
           <div class="scroll"><table>
-            <thead><tr><th>Mã</th><th>Nhóm</th><th>Tuổi</th><th>d′ trước</th><th>d′ ngay sau</th><th>d′ 2 tuần</th><th>c trước</th><th>c ngay sau</th><th>Phút can thiệp</th></tr></thead>
-            <tbody><tr v-for="p in x.people" :key="p.code"><td>{{ p.code }}</td><td>{{ GR[p.group] ?? '–' }}</td><td>{{ AGE[p.age] ?? '–' }}</td><td>{{ dec(p.d_pre) }}</td><td>{{ dec(p.d_post1) }}</td><td>{{ dec(p.d_post2) }}</td><td>{{ dec(p.c_pre) }}</td><td>{{ dec(p.c_post1) }}</td><td>{{ dec(p.group === 'doc' ? p.readMin : p.playMin, 0) }}</td></tr></tbody>
+            <thead><tr><th>Mã</th><th>Nhóm</th><th>Tuổi</th><th>d′ trước</th><th>d′ ngay sau</th><th>d′ 2 tuần</th><th>c trước</th><th>c ngay sau</th><th>Phút can thiệp</th><th>Chơi thêm trước đo 2 tuần</th></tr></thead>
+            <tbody><tr v-for="p in x.people" :key="p.code"><td>{{ p.code }}</td><td>{{ GR[p.group] ?? '–' }}</td><td>{{ AGE[p.age] ?? '–' }}</td><td>{{ dec(p.d_pre) }}</td><td>{{ dec(p.d_post1) }}</td><td>{{ dec(p.d_post2) }}</td><td>{{ dec(p.c_pre) }}</td><td>{{ dec(p.c_post1) }}</td><td>{{ dec(p.group === 'doc' ? p.readMin : p.playMin, 0) }}</td><td>{{ dec(p.playAfterMin, 0) }}</td></tr></tbody>
           </table></div>
-        </template>
-      </section>
-
-      <!-- Khảo sát -->
-      <section v-show="tab === 'ks'">
-        <p v-if="!sv?.n" class="empty">Chưa có phiếu nào. Link phiếu: /khao-sat</p>
-        <template v-else>
-          <div class="tiles"><div class="tile"><small>Số phiếu</small><b>{{ sv.n }}</b><span>ẩn danh</span></div>
-            <div v-for="sc in sv.scales" :key="sc.id" class="tile"><small>{{ sc.id }}: {{ sc.t }}</small><b>{{ dec(sc.mean) }}</b><span>SD {{ dec(sc.sd) }} · α {{ dec(sc.alpha) }}</span></div></div>
-          <div v-for="f in sv.freq" :key="f.id" class="card2"><h2>{{ f.t }}</h2>
-            <table><tbody><tr v-for="o in f.rows" :key="o.label"><td>{{ o.label }}</td><td>{{ o.n }}</td><td><span class="bar"><i :style="{ width: pct(o.n / sv.n) }" /></span>{{ pct(o.n / sv.n) }}</td></tr></tbody></table>
-          </div>
-          <div class="scroll"><table>
-            <thead><tr><th>Câu</th><th>Nội dung</th><th>Trung bình</th><th>SD</th></tr></thead>
-            <tbody><tr v-for="it in sv.items" :key="it.id"><td>{{ it.id }}</td><td class="wrap">{{ it.t }}</td><td>{{ dec(it.mean) }}</td><td>{{ dec(it.sd) }}</td></tr></tbody>
-          </table></div>
-          <div class="card2"><h2>Tương quan Pearson giữa các nhóm</h2>
-            <table><thead><tr><th /><th v-for="i in sv.corr.ids" :key="i">{{ i }}</th></tr></thead>
-              <tbody><tr v-for="(row, a) in sv.corr.m" :key="a"><th>{{ sv.corr.ids[a] }}</th><td v-for="(v, b) in row" :key="b">{{ dec(v) }}</td></tr></tbody></table>
-          </div>
-          <div v-for="o in sv.open" :key="o.id" class="card2"><h2>{{ o.id }}: {{ o.t }}</h2><p class="sub">{{ o.answers.length }} câu trả lời gần nhất</p>
-            <ul class="answers"><li v-for="(a, i) in o.answers" :key="i">{{ a }}</li></ul>
-          </div>
         </template>
       </section>
 

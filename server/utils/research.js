@@ -1,7 +1,6 @@
-// Phân tích cho pha 2 (thực nghiệm có nhóm đối chứng) và khảo sát thang đo, theo đề cương mục VI.
-// Trang admin hiện số liệu mô tả và kiểm định t để xem nhanh; phân tích chính (ANOVA hỗn hợp) làm trong SPSS từ file xuất.
+// Phân tích cho pha 2 (thực nghiệm có nhóm đối chứng), theo đề cương mục VI.
+// Trang admin hiện số liệu mô tả, kiểm định t và ANOVA hỗn hợp Nhóm × Thời điểm; file xuất dùng để chạy lại trong SPSS.
 import { sdt } from './sdt.js'
-import { ITEMS, SCALES, CHOICE_QS, OPEN_QS, scaleScore } from '../../app/utils/survey.js'
 
 const fin = a => a.filter(Number.isFinite)
 export const mean = a => { const s = fin(a); return s.length ? s.reduce((x, y) => x + y, 0) / s.length : null }
@@ -37,6 +36,29 @@ function ibeta(a, b, x) {
   return x < (a + 1) / (a + b + 2) ? bt * betacf(a, b, x) / a : 1 - bt * betacf(b, a, 1 - x) / b
 }
 export const tP = (t, df) => ibeta(df / 2, 0.5, df / (df + t * t)) // p hai phía
+export const fP = (F, d1, d2) => F > 0 ? ibeta(d2 / 2, d1 / 2, d2 / (d2 + d1 * F)) : 1 // P(F > giá trị quan sát)
+
+// ANOVA hỗn hợp hai yếu tố (đề cương mục VI): Nhóm (giữa người) × Thời điểm (lặp lại trong người).
+// rows: mỗi người { group, v: [giá trị ở từng lần đo] }; chỉ người có đủ mọi lần đo.
+// shortcut: giả định cầu (sphericity), chưa hiệu chỉnh Greenhouse–Geisser; khi Mauchly có ý nghĩa thì đọc bảng hiệu chỉnh trong SPSS.
+export function mixedAnova(rows) {
+  rows = rows.filter(r => r.v.every(Number.isFinite))
+  const groups = [...new Set(rows.map(r => r.group))], N = rows.length, k = rows[0]?.v.length ?? 0, G = groups.length
+  if (G < 2 || N - G < 1 || k < 2) return null
+  const all = rows.flatMap(r => r.v), gm = mean(all), sq = x => x * x
+  const sub = rows.map(r => mean(r.v)), byG = g => rows.filter(r => r.group === g)
+  const tMean = j => mean(rows.map(r => r.v[j]))
+  const ssTotal = all.reduce((s, x) => s + sq(x - gm), 0)
+  const ssSubj = k * sub.reduce((s, m) => s + sq(m - gm), 0)
+  const ssGroup = k * groups.reduce((s, g) => s + byG(g).length * sq(mean(byG(g).flatMap(r => r.v)) - gm), 0)
+  const ssTime = N * Array.from({ length: k }, (_, j) => sq(tMean(j) - gm)).reduce((a, b) => a + b, 0)
+  const ssCells = groups.reduce((s, g) => s + Array.from({ length: k }, (_, j) => byG(g).length * sq(mean(byG(g).map(r => r.v[j])) - gm)).reduce((a, b) => a + b, 0), 0)
+  const ssGxT = ssCells - ssGroup - ssTime
+  const errB = ssSubj - ssGroup, errW = ssTotal - ssSubj - ssTime - ssGxT
+  const dfB = N - G, dfW = (N - G) * (k - 1)
+  const eff = (ss, df, err, dfe) => { const F = err > 0 ? (ss / df) / (err / dfe) : null; return { F, df1: df, df2: dfe, p: F == null ? null : fP(F, df, dfe), eta: ss + err > 0 ? ss / (ss + err) : null } }
+  return { n: N, group: eff(ssGroup, G - 1, errB, dfB), time: eff(ssTime, k - 1, errW, dfW), inter: eff(ssGxT, (G - 1) * (k - 1), errW, dfW) }
+}
 // t-test Welch hai nhóm độc lập và t-test cặp; kèm hệ số ảnh hưởng d của Cohen.
 export function welch(a, b) {
   a = fin(a); b = fin(b)
@@ -82,6 +104,8 @@ export function participants(all, records = {}) {
     row.readMin = all.filter(r => r.type === 'exp' && r.step === 'read' && r.xcode === code).reduce((s, r) => s + (r.durMs ?? 0), 0) / 60000
     const from = rec.pre ?? '', to = rec.post1 ?? '9999'
     row.playMin = all.filter(r => r.type === 'session' && players.has(r.player) && String(r.t) > from && String(r.t) < to).reduce((s, r) => s + (r.durMs ?? 0), 0) / 60000
+    // Chơi thêm giữa đo ngay sau và đo sau hai tuần (chỉ nhóm trò chơi được chơi): ghi lại để biết mức duy trì có lẫn luyện thêm.
+    row.playAfterMin = all.filter(r => r.type === 'session' && players.has(r.player) && rec.post1 && String(r.t) > rec.post1 && String(r.t) < (rec.post2 ?? '9999')).reduce((s, r) => s + (r.durMs ?? 0), 0) / 60000
     row.interMin = (rec.interMs ?? 0) / 60000 // máy chủ cộng từ mọi máy của mã (chơi hoặc đọc)
     Object.assign(row, { joined: rec.joined ?? '', preAt: rec.pre ?? '', post1At: rec.post1 ?? '', post2At: rec.post2 ?? '' })
     return row
@@ -103,35 +127,8 @@ export function experiment(all, records = {}) {
     d: paired(by(g).map(p => p.d_pre), by(g).map(p => p[`d_${ph}`])), c: paired(by(g).map(p => p.c_pre), by(g).map(p => p[`c_${ph}`])) })))
   // So sánh mức tiến bộ của hai nhóm (gain score) — tương đương tương tác Nhóm × Thời điểm trong ANOVA hỗn hợp hai mức.
   const gain = ['post1', 'post2'].map(ph => ({ phase: ph, d: welch(by('game').map(p => p[`d_${ph}`] - p.d_pre), by('doc').map(p => p[`d_${ph}`] - p.d_pre)) }))
+  // ANOVA hỗn hợp 2 nhóm × 3 lần đo trên d′ và c (người làm đủ ba lần đo).
+  const anova = Object.fromEntries(['d', 'c'].map(m => [m, mixedAnova(P.filter(p => p.group).map(p => ({ group: p.group, v: PHASES.map(ph => p[`${m}_${ph}`]) })))]))
   const counts = { joined: P.length, game: by('game').length, doc: by('doc').length, ...Object.fromEntries(PHASES.map(ph => [ph, P.filter(p => p[`n_${ph}`] > 0).length])) }
-  return { counts, cells, between, within, gain, people: P }
-}
-
-// ---- Khảo sát ----
-// Cronbach α: k/(k−1) · (1 − Σ phương sai từng câu / phương sai tổng).
-export function alpha(rows, ids) {
-  const ok = rows.filter(r => ids.every(i => Number.isFinite(r[i])))
-  if (ok.length < 3 || ids.length < 2) return null
-  const varOf = a => sd(a) ** 2
-  const totalVar = varOf(ok.map(r => ids.reduce((s, i) => s + r[i], 0)))
-  return totalVar ? (ids.length / (ids.length - 1)) * (1 - ids.reduce((s, i) => s + varOf(ok.map(r => r[i])), 0) / totalVar) : null
-}
-const pearson = (x, y) => {
-  const pairs = x.map((v, i) => [v, y[i]]).filter(([a, b]) => Number.isFinite(a) && Number.isFinite(b))
-  if (pairs.length < 3) return null
-  const mx = mean(pairs.map(p => p[0])), my = mean(pairs.map(p => p[1]))
-  let sxy = 0, sxx = 0, syy = 0
-  for (const [a, b] of pairs) { sxy += (a - mx) * (b - my); sxx += (a - mx) ** 2; syy += (b - my) ** 2 }
-  return sxx && syy ? sxy / Math.sqrt(sxx * syy) : null
-}
-export function survey(rows) {
-  // Câu đảo chiều được đổi điểm (6 − x) trước khi tính α và điểm nhóm.
-  const rec = rows.map(r => ({ ...r, ...Object.fromEntries(ITEMS.filter(i => i.rev).map(i => [i.id, 6 - r[i.id]])) }))
-  const items = ITEMS.map(i => ({ id: i.id + (i.rev ? '*' : ''), t: i.t, scale: i.scale, mean: mean(rows.map(r => r[i.id])), sd: sd(rows.map(r => r[i.id])) }))
-  const scales = SCALES.map(s => { const v = rows.map(r => scaleScore(r, s.id)); return { id: s.id, t: s.t, mean: mean(v), sd: sd(v), alpha: alpha(rec, s.items.map(([k]) => k)) } })
-  const ids = SCALES.map(s => s.id), score = Object.fromEntries(ids.map(id => [id, rows.map(r => scaleScore(r, id))]))
-  const corr = ids.map(a => ids.map(b => pearson(score[a], score[b])))
-  const freq = CHOICE_QS.map(q => ({ id: q.id, t: q.t, rows: q.options.map((o, i) => ({ label: o, n: rows.filter(r => r[q.id] === i + 1).length })) }))
-  const open = OPEN_QS.map(q => ({ id: q.id, t: q.t, answers: rows.map(r => r[q.id]).filter(Boolean).slice(-200) }))
-  return { n: rows.length, items, scales, corr: { ids, m: corr }, freq, open }
+  return { counts, cells, between, within, gain, anova, people: P }
 }

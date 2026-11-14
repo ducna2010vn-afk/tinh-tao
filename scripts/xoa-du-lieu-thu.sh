@@ -1,6 +1,6 @@
 #!/bin/bash
 # Xoá dữ liệu thử trong .data của bản chạy ở máy (không đụng tới dữ liệu trên trang thật, vốn nằm ở Redis).
-#   bash scripts/xoa-du-lieu-thu.sh          xoá buổi, mã và dữ liệu thực nghiệm, khảo sát, tham số BKT đã lưu
+#   bash scripts/xoa-du-lieu-thu.sh          xoá buổi, mã và dữ liệu thực nghiệm, khảo sát cũ, tham số BKT đã lưu
 #   bash scripts/xoa-du-lieu-thu.sh --tat-ca xoá toàn bộ thư mục .data (cả nhật ký chơi, tài khoản thử)
 set -euo pipefail
 KV="$(cd "$(dirname "$0")/.." && pwd)/.data/kv"

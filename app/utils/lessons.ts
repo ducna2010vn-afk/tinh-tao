@@ -67,6 +67,12 @@ const bossStep = (R: Rng, chapter: number, i: number): Item => {
 }
 
 
+// Câu dùng trong bài đo thực nghiệm (mọi nhóm tuổi, ba lần đo) không xuất hiện khi luyện tập, để nhóm trò chơi không gặp trước đúng câu sẽ đo.
+// Khuôn tin nhắn sinh nội dung khác nhau mỗi lần nên vẫn dùng chung; chỉ loại các câu cố định (kho bản án kb-).
+let TRAIN: typeof BANK | undefined
+export const testKbIds = () => new Set(([undefined, '<13', '13-17', '18-59', '60+'] as const).flatMap(a => TEST_PHASES.flatMap(ph => buildTest(ph, a).map(i => i.id))).filter(id => id.startsWith('kb-')))
+const train = () => (TRAIN ??= (ids => BANK.filter(q => !ids.has(q.id)))(testKbIds()))
+
 export function buildLesson(chapter: number, index: number, boss: boolean, seed: number, age?: string): Item[] {
   const R = rng(seed)
   const B = (BOSSES as any)[chapter]
@@ -74,7 +80,7 @@ export function buildLesson(chapter: number, index: number, boss: boolean, seed:
   const size = boss ? LESSON_SIZE + 2 : LESSON_SIZE
   const kinds = LESSON_KINDS[index]?.kinds ?? ['inbox', 'hotspot', 'choice', 'call']
   // Câu từ bộ đề của đề tài trước (cùng chương, rồi chương khác cho dạng trắc nghiệm vốn ít câu), phần còn lại sinh từ khuôn.
-  const bankOf = (ch?: number) => R.shuffle(BANK.filter(q => kinds.includes(q.kind) && (ch == null || q.chapter === ch) && allowed(q.aud, age)))
+  const bankOf = (ch?: number) => R.shuffle(train().filter(q => kinds.includes(q.kind) && (ch == null || q.chapter === ch) && allowed(q.aud, age)))
   const tplOnly = kinds.every(k => k === 'inbox' || k === 'call')
   const picked: Item[] = tplOnly ? [] : bankOf(chapter).slice(0, kinds.includes('choice') ? size : Math.ceil(size / 2))
   if (kinds.includes('choice')) for (const q of bankOf()) { if (picked.length >= size) break; if (!picked.includes(q)) picked.push(q) }
@@ -94,7 +100,7 @@ export function buildLesson(chapter: number, index: number, boss: boolean, seed:
   // Bài có tình huống rẽ nhánh: một kịch bản của chương, đặt đầu bài.
   const sc = kinds.includes('branch') && SCENARIOS.filter(s => s.chapter === chapter && allowed((s as any).aud, age))
   if (sc && sc.length) { picked.length = Math.min(picked.length, size - 1); picked.unshift(branchItem(R, R.pick(sc))) }
-  if (kinds.includes('inbox')) picked.push(...R.shuffle(BANK.filter(q => q.id.startsWith('kb-') && q.kind === 'hotspot' && q.chapter === chapter && allowed(q.aud, age))).slice(0, 2).map(q => ({ ...q, kind: 'inbox' as const })))
+  if (kinds.includes('inbox')) picked.push(...R.shuffle(train().filter(q => q.id.startsWith('kb-') && q.kind === 'hotspot' && q.chapter === chapter && allowed(q.aud, age))).slice(0, 2).map(q => ({ ...q, kind: 'inbox' as const })))
   while (picked.length < size) picked.push(make())
   if (sc && sc.length) return [picked[0]!, ...R.shuffle(picked.slice(1))].map((it, i) => ({ ...it, key: `${it.id}-${index}-${i}` }) as Item)
   return R.shuffle(picked).map((it, i) => ({ ...it, key: `${it.id}-${index}-${i}` }) as Item)
@@ -123,7 +129,7 @@ export function tacticPicker(seed: number, age?: string) {
   const R = rng(seed)
   const used = new Set<string>()
   const msgs = (MSG as any[]).filter(t => allowed(t.aud, age)), calls = (CALL as any[]).filter(t => allowed(t.aud, age))
-  const kb = BANK.filter(q => q.id.startsWith('kb-') && q.kind === 'hotspot' && allowed(q.aud, age))
+  const kb = train().filter(q => q.id.startsWith('kb-') && q.kind === 'hotspot' && allowed(q.aud, age))
   let legitNext = R.chance(0.5)
   // Nhóm có tin lừa để luyện (nhóm "hối thúc" hiện chưa có loại lừa nào xếp riêng nên không chọn tới).
   const tactics = TACTICS.filter(t => [...msgs, ...calls, ...kb].some(x => x.scam && tacticOf(x.cat) === t))
@@ -172,7 +178,7 @@ export function challengeStream(seed: number, age?: string) {
     const maxDiff = n < 6 ? 1 : n < 14 ? 2 : 3
     if (R.chance(0.35)) {
       if (R.chance(0.3)) { const sc = SCENARIOS.filter(s => s.diff <= maxDiff && allowed((s as any).aud, age)); if (sc.length) return { ...branchItem(R, R.pick(sc)), key: `c${n}` } }
-      const qs = BANK.filter(q => q.diff <= maxDiff && allowed(q.aud, age))
+      const qs = train().filter(q => q.diff <= maxDiff && allowed(q.aud, age))
       return { ...R.pick(qs), key: `c${n}` } as Item
     }
     let it = pool.make()

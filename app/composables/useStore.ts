@@ -67,6 +67,10 @@ if (import.meta.client) setTimeout(flush, 3000)
 // Đồng hồ chung (1 giây) cho bộ đếm ngược nhân đôi điểm.
 const now = ref(Date.now())
 if (import.meta.client) setInterval(() => (now.value = Date.now()), 1000)
+// Đang trong thực nghiệm mà chưa được chơi: chưa làm bài đo trước (cả hai nhóm), hoặc thuộc nhóm đọc tài liệu và chưa xong bài đo sau hai tuần.
+// Giữ đúng thiết kế đối chứng: nhóm đối chứng chỉ đọc tài liệu, không chơi game hay hỏi chatbot cho tới khi đo xong.
+export const expLocked = (e?: { group: string; pre?: string; post2?: string }) => !!e && !e.post2 && (e.group === 'doc' || !e.pre)
+
 export const BOOST_MS = 10 * 60_000
 
 export function useStore() {

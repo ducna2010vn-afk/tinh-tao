@@ -9,6 +9,7 @@ const code = ref(typeof route.query.ma === 'string' ? route.query.ma : state.val
 const busy = ref(false), error = ref('')
 const exp = computed(() => state.value.exp)
 const tooYoung = computed(() => state.value.profile?.age === '<13')
+const locked = computed(() => expLocked(state.value.exp))
 
 async function join() {
   error.value = ''; busy.value = true
@@ -34,7 +35,7 @@ const steps = computed(() => {
   if (!e) return []
   return [
     { k: 'pre', t: 'Bài đo trước', d: '20 tin nhắn: lừa hay thật?', done: !!e.pre, open: !e.pre },
-    { k: 'mid', t: e.group === 'game' ? 'Chơi CyberSafe' : 'Đọc tài liệu cảnh báo', d: `Ít nhất ${MIN_MIN} phút. Đã được ${Math.floor(doneMin.value)} phút.`, done: doneMin.value >= MIN_MIN, open: !!e.pre && !e.post1 },
+    { k: 'mid', t: e.group === 'game' ? 'Chơi CyberSafe, hỏi Ớt khi cần' : 'Đọc tài liệu cảnh báo', d: `Ít nhất ${MIN_MIN} phút. Đã được ${Math.floor(doneMin.value)} phút.`, done: doneMin.value >= MIN_MIN, open: !!e.pre && !e.post1 },
     { k: 'post1', t: 'Bài đo ngay sau', d: '20 tin nhắn khác', done: !!e.post1, open: !!e.pre && doneMin.value >= MIN_MIN && !e.post1 },
     { k: 'post2', t: 'Bài đo sau hai tuần', d: post2At.value && !e.post2 ? `Mở từ ${post2At.value.toLocaleDateString('vi-VN')}` : '20 tin nhắn khác', done: !!e.post2, open: !!e.post1 && !e.post2 && Date.now() >= post2At.value!.getTime() },
   ]
@@ -48,7 +49,7 @@ function go(k: string) {
 <template>
   <div class="page">
     <header class="head">
-      <NuxtLink to="/" class="back" aria-label="Về trang chủ"><Icon name="back" :size="22" /></NuxtLink>
+      <NuxtLink v-if="!locked" to="/" class="back" aria-label="Về trang chủ"><Icon name="back" :size="22" /></NuxtLink>
       <h1>Thực nghiệm</h1>
     </header>
 
@@ -75,8 +76,8 @@ function go(k: string) {
           <button v-if="s.open" class="btn small" @click="go(s.k)">{{ s.k === 'mid' ? 'Mở' : 'Làm bài' }}</button>
         </li>
       </ol>
+      <p v-if="locked" class="note">{{ exp.group === 'doc' ? 'Bạn chơi CyberSafe được sau bài đo cuối.' : 'Làm bài đo trước rồi mới chơi nhé.' }}</p>
       <p v-if="exp.post2" class="note">Bạn đã hoàn thành thực nghiệm. Cảm ơn bạn!</p>
-      <NuxtLink :to="{ path: '/khao-sat', query: { ma: exp.code } }" class="survey"><Icon name="book" :size="18" />Phiếu khảo sát (không bắt buộc)</NuxtLink>
     </template>
   </div>
 </template>
@@ -106,5 +107,4 @@ function go(k: string) {
 .txt small { color: var(--muted); }
 .btn.small { width: auto; min-height: 42px; padding: 0 16px; font-size: 13px; }
 .note { text-align: center; color: var(--muted); font-weight: 700; }
-.survey { display: flex; justify-content: center; align-items: center; gap: 8px; color: var(--brand); font-weight: 800; text-decoration: none; }
 </style>
