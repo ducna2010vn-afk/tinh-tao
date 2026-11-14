@@ -1,3 +1,4 @@
+import { BANKS, SHOP, tld, fakeDomain } from './links.js'
 /* =========================================================================
  * NỘI DUNG KỊCH BẢN – "khuôn" sinh tình huống ngẫu nhiên
  * Mọi tên ngân hàng, cửa hàng, tên miền, số điện thoại, số tài khoản đều là
@@ -13,12 +14,6 @@
  *   { caller:{name,num}, steps:[{say, choices:[{t, good, to?, loss?, fatal?, trust?, fb}]}], explain, facts }
  * ========================================================================= */
 
-  const BANKS = [
-    { name: "Ngân hàng ABC", sms: "ABCBank", base: "abcbank", domain: "abcbank.com.vn" },
-    { name: "Ngân hàng Sao Việt", sms: "SaoVietBank", base: "saovietbank", domain: "saovietbank.com.vn" },
-    { name: "Ngân hàng Hồng Hà", sms: "HongHaBank", base: "honghabank", domain: "honghabank.com.vn" },
-  ];
-  const SHOP = { app: "ShopVui", ship: "Giao Nhanh 24h", domain: "shopvui.vn" };
   const ELDERS = [
     { n: "Bình", g: "ông" }, { n: "Hoa", g: "bà" }, { n: "Tâm", g: "ông" },
     { n: "Lan", g: "bà" }, { n: "Sơn", g: "ông" }, { n: "Mai", g: "bà" },
@@ -34,16 +29,7 @@
   const phone = (R) => `0${R.pick(PREFIX)}${R.int(0, 9)} ••• ${R.int(100, 999)}`;
   const acct = (R) => String(R.int(1000, 9999)) + String(R.int(100000, 999999)) + String(R.int(10, 99));
   const person = (R) => `${R.pick(SURN)} ${R.pick(MID)} ${R.pick(GIVEN)}`;
-  const tld = (R) => R.pick(["top", "xyz", "cc", "vip", "online", "info"]);
 
-  function fakeDomain(R, b) {
-    return R.pick([
-      `${b.base}-capnhat.${tld(R)}`,
-      `${b.domain}.${R.pick(["xacminh-tk", "hotro-kh", "secure-id"])}.${tld(R)}`,
-      `${b.base.replace("n", "m")}.com.vn`,
-      `${b.base}.vn-${R.pick(["sinhtrachoc", "eid", "xacthuc"])}.com`,
-    ]);
-  }
   const domainWhy = (b) => `Không phải tên miền chính thức (${b.domain}). Đọc phần trước dấu "/" từ PHẢI sang TRÁI: tên miền thật là phần cuối cùng.`;
 
   /* ----------------------------- TIN NHẮN ------------------------------ */
@@ -528,13 +514,6 @@
     },
   ];
 
-  /* Danh sách tên miền cho mini game "Chém link" */
-  function linkPool(R) {
-    const b = R.pick(BANKS);
-    return R.chance(0.45)
-      ? { text: R.pick([b.domain, SHOP.domain, "dichvucong.gov.vn", "vneid.gov.vn"]), bad: false }
-      : { text: R.pick([fakeDomain(R, b), `vneid-capnhat.${tld(R)}`, `shopvui-sale.${tld(R)}`, `dichvucong.gov.vn.${R.pick(["hotro", "nopphat"])}.${tld(R)}`]), bad: true };
-  }
 
 
   /* ============ 23 khuôn bổ sung (thiet-ke/Kich-ban-man-choi.md) ============
@@ -862,5 +841,101 @@
     },
   );
 
-  export { MSG, CALL, linkPool, money };
+  /* ============ 17 khuôn tin thật chỉ dùng trong bài đo thực nghiệm (test: true) ============
+   * Không xuất hiện khi luyện tập, để nhóm trò chơi không luyện trước đúng các tin thật sẽ đo; cùng các khuôn tin thật khác,
+   * mỗi nhóm tuổi có ít nhất 30 khuôn để ba lần đo không lặp câu. Mọi tin đều không đòi tiền, mã, cài đặt hay bấm link lạ. */
+  const realMsg = (id, cat, diff, g) => ({ id, cat, scam: false, test: true, w: 1, diff, gen: (R) => ({ loss: 0, ...g(R) }) });
+  const inApp = (q) => [{ tool: "Kiểm tra nguồn", q, a: "✅ Thông báo hiển thị trong ứng dụng chính thức đã cài từ kho ứng dụng.", bad: false }];
+  MSG.push(
+    realMsg("t_grade_app", "Giả danh nhà trường", 1, (R) => ({
+      ch: "app", sender: "Sổ liên lạc điện tử",
+      parts: [`Điểm kiểm tra giữa kỳ môn ${R.pick(["Toán", "Ngữ văn", "Vật lý"])} của em đã được cập nhật: ${R.pick(["7,5", "8,0", "8,5"])}. Phụ huynh và học sinh xem chi tiết trong mục Kết quả học tập.`],
+      explain: "Thông báo nằm trong ứng dụng sổ liên lạc của trường, chỉ báo điểm, không đòi gì.", facts: inApp("Sổ liên lạc điện tử"),
+    })),
+    realMsg("t_uniform_zalo", "Giả danh nhà trường", 2, (R) => ({
+      ch: "zalo", sender: `Cô ${R.pick(["Hạnh", "Thu", "Nga"])} – GVCN`, ctx: "Nhóm Zalo lớp do cô chủ nhiệm lập từ đầu năm học.",
+      parts: ["Thứ Hai tuần sau trường kiểm tra nề nếp, các em mặc đồng phục và đeo thẻ học sinh. Lớp mình trực tuần nên ", { decoy: "đến sớm 15 phút", why: "Dặn dò bình thường của giáo viên, không liên quan tiền hay thông tin." }, " nhé."],
+      explain: "Tin trong nhóm lớp quen thuộc, nội dung là dặn dò nề nếp, không đòi tiền hay mã.", facts: [{ tool: "Hỏi bạn cùng lớp", q: "đồng phục", a: "✅ Cô cũng dặn trên lớp.", bad: false }],
+    })),
+    realMsg("t_homework_app", "Giả danh nhà trường", 3, () => ({
+      ch: "app", sender: "Lớp Học Số",
+      parts: ["Bạn còn 2 bài tập chưa nộp: Ngữ văn, Tiếng Anh. ", { decoy: "Hạn nộp 23:00 tối nay", why: "Có hạn chót nhưng là bài tập trong ứng dụng học tập của lớp, không đòi tiền hay mã." }, ". Mở mục Bài tập để nộp."],
+      explain: "Nhắc hạn nộp bài trong ứng dụng học tập thầy cô đã cho cài. Có hạn chót không có nghĩa là lừa.", facts: inApp("Lớp Học Số"),
+    })),
+    realMsg("t_ride_app", "Mua bán trực tuyến", 1, (R) => ({
+      ch: "app", sender: "XeNhanh", ctx: "Bạn vừa đặt xe trong ứng dụng XeNhanh để về nhà.",
+      parts: [`Tài xế ${R.pick(["Trần Văn H.", "Lê Minh T.", "Phạm Đức A."])} đang đến điểm đón, khoảng 3 phút. Cước ${money(R.pick([28, 32, 41]) * 1000)}, trả tiền mặt khi đến nơi.`],
+      explain: "Khớp với chuyến xe bạn vừa đặt, trả tiền khi đến nơi, mọi thứ nằm trong ứng dụng.", facts: inApp("XeNhanh"),
+    })),
+    realMsg("t_movie_app", "Mua bán trực tuyến", 1, (R) => ({
+      ch: "app", sender: "Rạp Sao Xanh", ctx: "Tối qua bạn đặt và thanh toán vé trong ứng dụng của rạp.",
+      parts: [`Đặt vé thành công: ghế ${R.pick(["G7, G8", "E5, E6", "H10, H11"])}, suất 19:30 thứ Bảy. Đưa mã vé trong mục Vé của tôi cho nhân viên soát vé.`],
+      explain: "Xác nhận đúng đơn bạn đã đặt, không yêu cầu thêm gì.", facts: inApp("Rạp Sao Xanh"),
+    })),
+    realMsg("t_delivered_app", "Mua bán trực tuyến", 2, (R) => ({
+      ch: "app", sender: SHOP.app, ctx: `Hôm qua bạn nhận một đơn hàng đặt trên ${SHOP.app}.`,
+      parts: [`Đơn hàng #SV${R.int(100000, 999999)} đã giao thành công. Nếu chưa nhận được hàng, bấm Yêu cầu hỗ trợ trong ứng dụng trong vòng 3 ngày.`],
+      explain: "Thông báo trong ứng dụng mua sắm, hỗ trợ cũng nằm trong ứng dụng, không đòi chuyển khoản.", facts: inApp(SHOP.app),
+    })),
+    realMsg("t_mom_zalo", "Giả danh người thân", 1, () => ({
+      ch: "zalo", sender: "Mẹ", ctx: "Số của mẹ đã lưu trong danh bạ từ lâu, mẹ hay nhắn như vậy.",
+      parts: ["Tối nay mẹ tăng ca về muộn, cơm canh mẹ để trong tủ lạnh, con hâm lại ăn trước nhé. Nhớ khóa cửa."],
+      explain: "Người thân nhắn chuyện thường ngày, không xin tiền, không nhờ làm gì lạ.", facts: [{ tool: "Kiểm tra người gửi", q: "Mẹ", a: "✅ Số đã lưu, cách nhắn quen thuộc.", bad: false }],
+    })),
+    realMsg("t_friend_notes", "Giả danh người thân", 2, (R) => ({
+      ch: "Messenger", sender: `${R.pick(KIDS)} (bạn cùng lớp)`,
+      parts: ["Ê mai kiểm tra 15 phút Hóa phải không? Cô dặn ôn bài nào thế, ", { decoy: "chụp giúp tớ trang vở ghi", why: "Nhờ chụp vở ghi bài là chuyện học bình thường, không phải giấy tờ hay mã." }, " với."],
+      explain: "Bạn cùng lớp hỏi bài, không vay tiền, không xin mã, không gửi link.", facts: [{ tool: "Hỏi lại trên lớp", q: "kiểm tra Hóa", a: "✅ Đúng là mai có kiểm tra.", bad: false }],
+    })),
+    realMsg("t_football_zalo", "Giả danh người thân", 2, () => ({
+      ch: "zalo", sender: "Nhóm Đá bóng lớp", ctx: "Nhóm bạn trong lớp, bạn ở trong nhóm từ năm lớp 10.",
+      parts: ["Chiều thứ Sáu 5h đá ở sân trường nhé, ai đi thì thả tim. Tiền nước ", { decoy: "mỗi đứa tự mang 10 nghìn", why: "Góp tiền mặt khi gặp nhau, không chuyển khoản cho người lạ." }, "."],
+      explain: "Hẹn đá bóng trong nhóm bạn quen, tiền góp trả tận tay khi gặp.", facts: [{ tool: "Kiểm tra nhóm", q: "Nhóm Đá bóng", a: "✅ Nhóm bạn cùng lớp từ lâu.", bad: false }],
+    })),
+    realMsg("t_power_sms", "Giả danh cơ quan nhà nước", 2, (R) => ({
+      ch: "sms", sender: "DIENLUC",
+      parts: [`Dien luc thong bao: tam ngung cap dien de bao tri luoi dien tu 7h30 den 11h30 ngay thu Nam tai to 3, 4 ${R.pick(WARDS)}. Mong quy khach thong cam.`],
+      explain: "Chỉ báo lịch cắt điện, không link, không đòi tiền hay thông tin.", facts: [{ tool: "Tra lịch cắt điện", q: "điện lực", a: "✅ Lịch có trên trang của điện lực.", bad: false }],
+    })),
+    realMsg("t_post_sms", "Mua bán trực tuyến", 3, (R) => ({
+      ch: "sms", sender: "BUUDIEN",
+      parts: [`Buu cuc ${R.pick(WARDS)} thong bao: quy khach co 1 buu pham can nhan. Vui long mang CCCD den buu cuc trong gio hanh chinh de nhan. Khong thu phi.`],
+      explain: "Mời đến tận bưu cục, mang giấy tờ để đối chiếu tại chỗ, không link, không chuyển khoản.", facts: [{ tool: "Gọi bưu cục (số niêm yết)", q: "bưu phẩm", a: "✅ Có bưu phẩm đứng tên bạn.", bad: false }],
+    })),
+    realMsg("t_vaccine_zalo", "Giả danh cơ quan nhà nước", 2, (R) => ({
+      ch: "zalo", sender: `Trạm Y tế ${R.pick(WARDS)}`, ctx: "Trạm y tế được tổ trưởng thêm vào nhóm Zalo khu phố bạn tham gia nhiều năm.",
+      parts: ["Thứ Bảy này trạm y tế tiêm nhắc vắc xin cho trẻ dưới 5 tuổi tại nhà văn hóa, từ 7h30. Mang theo sổ tiêm chủng. Miễn phí."],
+      explain: "Thông báo trong nhóm khu phố quen, mời đến tận nơi, miễn phí.", facts: [{ tool: "Hỏi tổ trưởng", q: "tiêm chủng", a: "✅ Tổ trưởng xác nhận lịch tiêm.", bad: false }],
+    })),
+    realMsg("t_card_sms", "Giả mạo ngân hàng", 3, (R) => {
+      const b = R.pick(BANKS);
+      return {
+        ch: "sms", sender: b.sms,
+        parts: ["Ngan hang thong bao: the ghi no cua quy khach het han vao thang 12. Quy khach vui long ", { decoy: "den chi nhanh gan nhat, mang CCCD", why: "Mời đến tận chi nhánh, không xin số thẻ, mã hay mật khẩu qua tin nhắn." }, " de doi the moi mien phi."],
+        explain: "Tin thật: từ tên ngân hàng bạn dùng, mời đến chi nhánh, không link, không hỏi mã.", facts: [{ tool: "Xem hạn trên thẻ", q: "thẻ ngân hàng", a: "✅ Thẻ hết hạn tháng 12.", bad: false }],
+      };
+    }),
+    realMsg("t_music_app", "Mua bán trực tuyến", 2, () => ({
+      ch: "app", sender: "NhạcVui", ctx: "Bố mẹ đăng ký gói nghe nhạc gia đình cho cả nhà từ năm ngoái.",
+      parts: [`Gói Gia đình đã gia hạn thành công, ${money(89000)} trừ vào phương thức thanh toán đã lưu. Hủy gia hạn bất kỳ lúc nào trong Cài đặt > Gói của tôi.`],
+      explain: "Gia hạn gói đang dùng, mọi thao tác nằm trong ứng dụng, không link ngoài.", facts: inApp("NhạcVui"),
+    })),
+    realMsg("t_union_zalo", "Giả danh nhà trường", 2, () => ({
+      ch: "zalo", sender: "Bí thư Chi đoàn", ctx: "Bạn bí thư chi đoàn lớp mình, ngồi bàn trên.",
+      parts: ["Đoàn trường tổ chức Chủ nhật xanh, dọn vệ sinh công viên sáng Chủ nhật. Bạn nào tham gia đăng ký trực tiếp với mình ở lớp trước thứ Năm, được cộng điểm rèn luyện."],
+      explain: "Bạn quen nhắn về hoạt động của trường, đăng ký trực tiếp, không thu tiền.", facts: [{ tool: "Hỏi trên lớp", q: "Chủ nhật xanh", a: "✅ Có thông báo trên bảng tin trường.", bad: false }],
+    })),
+    realMsg("t_game_login", "Chiếm đoạt tài khoản", 3, () => ({
+      ch: "app", sender: "Đảo Phiêu Lưu",
+      parts: ["Tài khoản của bạn vừa đăng nhập trên thiết bị mới (iPhone). Nếu không phải bạn, vào Cài đặt > Bảo mật trong game để đăng xuất khỏi mọi thiết bị."],
+      explain: "Cảnh báo nằm trong game, hướng dẫn tự vào cài đặt, không link, không xin mã.", facts: inApp("Đảo Phiêu Lưu"),
+    })),
+    realMsg("t_scholar_app", "Trúng thưởng, quà tặng", 3, () => ({
+      ch: "app", sender: "Sổ liên lạc điện tử",
+      parts: ["Chúc mừng em được nhận ", { decoy: "học bổng khuyến khích học tập", why: "Tin vui nhưng đến từ ứng dụng của trường và không đòi phí." }, " học kỳ I. Học bổng trao tại buổi chào cờ thứ Hai, em không cần làm thủ tục hay nộp khoản phí nào."],
+      explain: "Tin vui từ kênh chính thức của trường, trao trực tiếp, không bắt nộp phí để nhận.", facts: inApp("Sổ liên lạc điện tử"),
+    })),
+  );
+
+  export { MSG, CALL, money };
 

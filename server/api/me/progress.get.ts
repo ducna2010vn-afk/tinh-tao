@@ -1,7 +1,7 @@
-// Tiến độ đã lưu trong đám mây của người chơi.
-import { requireUser } from '../../utils/users'
+// Tiến độ của tài khoản (máy chủ là bản gốc) kèm cài đặt, hồ sơ. Trao thưởng xếp hạng kỳ trước nếu chưa trao, để người thắng thấy quà ngay.
 export default defineEventHandler(async event => {
   localLimit(event, 'me', 120, 60_000)
+  await payRanks(Date.now()).catch(e => console.error('[rank] trao thưởng lỗi', e))
   const u = await requireUser(event)
-  return { progress: u.progress ?? null, at: u.progressAt ?? 0 }
+  return { progress: { ...progressOf(u), ...(await getPrefs(u.uid)) } }
 })

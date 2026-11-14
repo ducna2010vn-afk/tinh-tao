@@ -7,7 +7,7 @@ const GAMES = [
   { id: 'mini-thongbao', comp: GameNotify, title: 'Lướt thông báo cừ lắm!', tip: 'Thông báo kèm link, đòi tiền hay giục gấp là dấu hiệu lừa. Thông báo thật không bắt bạn bấm link.' },
 ]
 const route = useRoute()
-const { state, log } = useStore()
+const { log } = useStore()
 const { play } = useSound()
 const nut = route.query.nut as string | undefined
 const chapter = Number(nut?.split('-')[0]) || 1
@@ -15,10 +15,14 @@ const game = GAMES[(chapter - 1) % GAMES.length]!
 
 const result = ref<null | { right: number; total: number; hearts: number }>(null)
 const stars = computed(() => { const r = result.value; if (!r || r.hearts <= 0) return 0; const p = r.right / r.total; return p >= 1 ? 3 : p >= 0.8 ? 2 : p >= 0.6 ? 1 : 0 })
+// Rương trên lộ trình: thắng (từ 2 sao) thì mở bài kế; KN chỉ ở lần mở đầu tiên (máy chủ tính với tài khoản).
+const runner = useRun()
+const run = nut ? runner.start('ruong', nut).catch(() => null) : Promise.resolve(null)
 function finish(r: { right: number; total: number; hearts: number }) {
   result.value = r
   log({ type: 'session', mode: game.id, lesson: nut, outcome: stars.value >= 2 ? 'win' : 'lose', n: r.total, right: r.right, score: stars.value, hearts: r.hearts })
-  if (stars.value >= 2) { state.value.xp += 10; if (nut) state.value.done[nut] = 1; play('done') } else play('lose')
+  run.then(x => x && runner.end(x.id, stars.value >= 2)).catch(() => { /* rương: lần sau mở lại vẫn nhận được */ })
+  play(stars.value >= 2 ? 'done' : 'lose')
 }
 </script>
 

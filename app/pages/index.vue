@@ -67,9 +67,7 @@ const nodeLabel = (n: (typeof flat)[number]) => n.type === 'trum' ? 'Ải trùm 
   <div v-else class="home" @click="open = null">
     <header class="top">
       <span class="brand"><Vet :size="34" /><b>CyberSafe</b></span>
-      <span class="stat fire" role="button" @click="bump" :class="{ off: !streakNow }" :aria-label="`${streakNow} ngày liên tiếp`"><Icon name="flame" :size="22" />{{ streakNow }}</span>
-      <span class="stat xp" role="button" @click="bump" :aria-label="`${state.xp} kinh nghiệm`"><Icon name="bolt" :size="22" />{{ state.xp }}</span>
-      <BoostChip />
+      <StatChips />
     </header>
 
     <Transition name="unit" mode="out-in">
@@ -135,11 +133,6 @@ const nodeLabel = (n: (typeof flat)[number]) => n.type === 'trum' ? 'Ải trùm 
 .home { min-height: 100dvh; max-width: 640px; margin: 0 auto; padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
 .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; padding: max(8px, env(safe-area-inset-top)) 16px 8px; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 2px solid var(--border); }
 .brand { display: flex; align-items: center; gap: 6px; margin-right: auto; color: var(--brand); font-size: calc(20px * var(--k)); font-weight: 900; }
-.stat { display: inline-flex; align-items: center; gap: 4px; font-weight: 900; font-size: calc(18px * var(--k)); }
-.fire { color: #f97316; } .fire.off { color: var(--faint); }
-.fire:not(.off) .icon { animation: flicker 1.6s ease-in-out infinite; transform-origin: bottom; }
-@keyframes flicker { 50% { transform: scale(1.08, 0.94); } }
-.xp { color: var(--gold-ink); }
 
 .unit { position: sticky; top: 58px; z-index: 4; margin: 12px 12px 0; padding: 12px 12px 12px 16px; border-radius: 18px; background: var(--c); color: #fff; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 5px 0 var(--lip); overflow: hidden; }
 .unit::before { content: ''; position: absolute; inset: -40% -10% auto auto; width: 160px; height: 160px; border-radius: 50%; background: rgba(255, 255, 255, 0.1); }

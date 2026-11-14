@@ -20,7 +20,7 @@ function grade() {
   result.value = picked.value === props.item.answer
   return { correct: result.value, detail: { picked: picked.value } }
 }
-defineExpose({ grade })
+defineExpose({ grade, response: () => ({ picked: picked.value }) })
 </script>
 
 <template>

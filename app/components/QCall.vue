@@ -2,7 +2,8 @@
 import type { Item } from '~/utils/course'
 // Cuộc gọi nóng: kẻ gọi nói từng lượt, có đồng hồ đếm ngược và thanh áp lực tăng dần.
 // Lựa chọn trung tính (good: null) dẫn sang lượt sau. Bước của ải trùm có thể là tin nhắn (via: 'msg').
-const props = defineProps<{ item: Item; locked: boolean; paused?: boolean }>()
+// judge: máy chủ chấm từng lựa chọn (câu gửi xuống chưa có đáp án); trả về lựa chọn đầy đủ (good, fb, to…).
+const props = defineProps<{ item: Item; locked: boolean; paused?: boolean; judge?: (step: number, i: number) => Promise<any> }>()
 const emit = defineEmits<{ answer: [{ correct: boolean; detail: any; fb?: string; fatal?: boolean; loss?: number }] }>()
 const { state } = useStore()
 
@@ -32,11 +33,14 @@ onBeforeUnmount(() => clearInterval(tick))
 // Áp lực: tăng theo thời gian trôi và theo từng lượt kẻ gian nói.
 const pressure = computed(() => Math.min(100, (1 - left.value / LIMIT) * 70 + step.value * 30))
 
-function choose(i: number) {
-  if (props.locked || ended.value) return
+async function choose(i: number) {
+  if (props.locked || ended.value || picked.value !== null) return
+  picked.value = i
+  if (props.judge) {
+    try { Object.assign(cur.value.choices[i], await props.judge(step.value, i)) } catch { picked.value = null; return } // mất mạng: chọn lại
+  }
   const c = cur.value.choices[i]
   path.push(i); route.push(c.t)
-  picked.value = i
   if (c.good === null) {
     const sent = cur.value.via === 'msg' ? [{ text: cur.value.say }, ...(c.say ? [{ me: true, text: c.say }] : [])] : []
     note.value = c.fb

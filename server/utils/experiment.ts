@@ -5,6 +5,13 @@ export type ExpGroup = 'game' | 'doc'
 export type ExpRecord = { group: ExpGroup; joined: string; session?: string; pre?: string; post1?: string; post2?: string; interMs?: number }
 export type ExpSession = { id: string; name: string; created: string; codes: string[] }
 export const EXP_PHASES = ['pre', 'post1', 'post2'] as const
+export const GAP_DAYS = 13 // đo lại sau khoảng hai tuần (khớp trang /thuc-nghiem)
+// Lần đo này đã được làm chưa: đúng thứ tự, và bài đo cuối chỉ mở sau GAP_DAYS ngày kể từ bài đo ngay sau.
+export function phaseReady(r: ExpRecord, phase: (typeof EXP_PHASES)[number], now = Date.now()) {
+  if (phase === 'pre') return true
+  if (phase === 'post1') return !!r.pre
+  return !!r.post1 && now >= new Date(r.post1).getTime() + GAP_DAYS * 864e5
+}
 export const normCode = (v: unknown) => typeof v === 'string' && /^[A-Za-z0-9_-]{3,24}$/.test(v.trim()) ? v.trim().toUpperCase() : null
 const st = () => useStorage('data')
 export const getExp = (code: string) => st().getItem<ExpRecord>(`exp:${code}`)

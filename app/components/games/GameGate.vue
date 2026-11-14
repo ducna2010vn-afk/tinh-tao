@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Mood } from '../Vet.vue'
-import { linkPool } from '~/utils/templates.js'
+import { linkPool } from '~/utils/links.js'
 import { rng } from '~/utils/course'
 // Gác cổng tên miền: mỗi xe mang biển số là một đường link. Xe chủ nhà thật thì mở cổng, xe giả thì chặn.
 // Xe chạy vào (nổ máy, nhả khói), dừng chờ; mở cổng thì rú ga chạy qua, chặn thì bấm còi rồi lùi ra.

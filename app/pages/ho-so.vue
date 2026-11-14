@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { CHAPTERS, NODES } from '~/utils/course'
 import { TACTIC_LABEL } from '~/utils/bkt.js'
-import { computeBadges, type Badge } from '~/utils/badges'
-import { allItems } from '~/utils/lessons'
+import type { Badge } from '~/utils/badges'
+import { levelInfo, titleOf, MILESTONES } from '~/utils/reward'
 const { state, streakNow } = useStore()
 const { speak } = useSound()
 const s = state.value.settings
@@ -20,21 +20,20 @@ const mastery = computed(() => { void state.value.xp; return currentMastery() })
 const skills = computed(() => TACTIC_POOL.map(t => ({ t, name: TACTIC_LABEL[t as 1], L: mastery.value.L[t]!, n: mastery.value.n[t]! })))
 const weakest = computed(() => [...skills.value].filter(k => k.L < bktParams().mastered).sort((a, b) => a.L - b.L)[0])
 // Huy hiệu: tính từ dữ liệu trên máy (utils/badges.ts). Đạt rồi thì ghi vào state.badges để giữ lại.
-const bank = allItems()
-const badges = computed(() => {
-  void state.value.xp // nhật ký không phản ứng; xp đổi sau mỗi bài nên tính lại khi quay về hồ sơ
-  const list = computeBadges({ done: state.value.done, streak: state.value.streak, events: state.value.events, seen: state.value.seen, age: state.value.profile?.age, bank, totalLessons })
-  const kept = new Set(state.value.badges ?? [])
-  return list.map(b => ({ ...b, on: !!user.value && (b.on || kept.has(b.id)) }))
-})
-// Huy hiệu chỉ trao và lưu khi đã đăng nhập (lưu theo tài khoản, dùng được trên nhiều máy).
+// Huy hiệu chỉ trao khi đã đăng nhập: máy chủ trao (kèm KN) sau mỗi lượt chơi, lưu theo tài khoản.
 const { user } = useAccount()
-const login = () => document.getElementById('tai-khoan')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-watchEffect(() => {
-  if (!user.value) return
-  const got = badges.value.filter(b => b.on).map(b => b.id)
-  if (got.some(id => !(state.value.badges ?? []).includes(id))) state.value.badges = [...new Set([...(state.value.badges ?? []), ...got])]
+// Máy chủ tính (cần kho câu hỏi); tải lại sau mỗi lượt chơi (KN đổi).
+const { data: badgeList } = useFetch<Badge[]>('/api/badges', { server: false, watch: [() => state.value.xp, user] })
+const badges = computed(() => {
+  const kept = new Set(state.value.badges)
+  return (badgeList.value ?? []).map(b => ({ ...b, on: !!user.value && (b.on || kept.has(b.id)) }))
 })
+const login = () => document.getElementById('tai-khoan')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+// Level: thẻ level và đường mốc 1 → 50 (vẹt đứng ở level hiện tại).
+const lvOn = computed(() => !expActive(state.value.exp))
+const info = computed(() => levelInfo(state.value.xp))
+const MAP = [1, ...MILESTONES]
+const at = (l: number) => (l < 10 ? ((l - 1) / 9) * 20 : 20 + ((l - 10) / 40) * 80) // vị trí trên đường (%)
 const open = ref<Badge | null>(null)
 const TIER: Record<string, string> = { bronze: 'Đồng', silver: 'Bạc', gold: 'Vàng', legend: 'Huyền thoại' }
 const barText = (b: { cur: number; need: number; pct?: boolean }) => b.pct ? `${Math.round(b.cur * 100)}% / ${Math.round(b.need * 100)}%` : `${Math.min(b.cur, b.need)} / ${b.need}`
@@ -64,11 +63,31 @@ onMounted(() => { setTimeout(() => (hi.value = true), 400); setTimeout(() => (hi
 
     <AccountCard />
 
-    <div class="grid stagger">
+    <section v-if="lvOn" class="lvcard">
+      <div class="lvtop">
+        <span class="lvbadge" @pointerdown="bump"><Icon name="badge" :size="72" /><b>{{ info.level }}</b></span>
+        <div>
+          <small>Level {{ info.level }}</small>
+          <h2>{{ info.title }}</h2>
+          <p>{{ info.max ? 'Đã đạt level tối đa' : `Còn ${info.toMile} level tới mốc ${info.mile}` }}</p>
+        </div>
+      </div>
+      <span class="xpbar"><span class="fill" :style="{ width: (info.max ? 100 : (info.cur / info.need) * 100) + '%' }" /></span>
+      <p class="xpline"><span><Icon name="bolt" :size="16" /><b>{{ state.xp }}</b> KN</span><span>{{ info.max ? 'Tối đa' : `Còn ${info.toNext} KN lên level ${info.level + 1}` }}</span></p>
+      <div class="map" role="img" :aria-label="`Đường mốc level, đang ở level ${info.level}`">
+        <span class="line"><span class="done" :style="{ width: at(info.level) + '%' }" /></span>
+        <Vet class="me" :size="40" no-tap :style="{ left: at(info.level) + '%' }" />
+        <span v-for="m in MAP" :key="m" class="stop" :class="{ passed: info.level >= m, next: m === info.mile && !info.max }" :style="{ left: at(m) + '%' }">
+          <i><Icon :name="m === 50 ? 'crown' : m === 1 ? 'star' : 'badge'" :size="16" /></i>
+          <b>{{ m }}</b>
+          <small>{{ m === 50 ? 'Tối đa' : titleOf(m) }}</small>
+        </span>
+      </div>
+    </section>
+    <div class="mini stagger">
       <div class="tile" @click="bump" style="--i: 0; --c: #f97316"><b><Icon name="flame" />{{ streakNow }}</b><small>Ngày liên tiếp</small></div>
-      <div class="tile" @click="bump" style="--i: 1; --c: var(--gold-ink)"><b><Icon name="bolt" />{{ state.xp }}</b><small>Tổng KN</small></div>
-      <div class="tile" @click="bump" style="--i: 2; --c: var(--brand)"><b><Icon name="book" />{{ lessons }}/{{ totalLessons }}</b><small>Bài đã xong</small></div>
-      <div class="tile" @click="bump" style="--i: 3; --c: var(--gold-ink)"><b><Icon name="trophy" />{{ Math.max(0, ...Object.values(state.best)) }}</b><small>Điểm cao nhất</small></div>
+      <div class="tile" @click="bump" style="--i: 1; --c: var(--brand)"><b><Icon name="book" />{{ lessons }}/{{ totalLessons }}</b><small>Bài đã xong</small></div>
+      <div class="tile" @click="bump" style="--i: 2; --c: var(--gold-ink)"><b><Icon name="trophy" />{{ Math.max(0, ...Object.values(state.best)) }}</b><small>Điểm cao nhất</small></div>
     </div>
 
     <h2>Năng lực nhận diện</h2>
@@ -146,6 +165,7 @@ onMounted(() => { setTimeout(() => (hi.value = true), 400); setTimeout(() => (hi
       </div>
       <label v-if="state.profile" class="set"><span>Chơi thong thả<small>Gấp đôi thời gian trả lời</small></span><input v-model="state.profile.slow" type="checkbox" class="sw"></label>
       <label v-if="state.profile && state.profile.age !== '<13'" class="set"><span>Góp dữ liệu nghiên cứu<small>Ẩn danh, chỉ câu trả lời trong game</small></span><input v-model="state.profile.consent" type="checkbox" class="sw"></label>
+      <label v-if="user" class="set"><span>Viết tắt tên trên bảng xếp hạng<small>Ví dụ: N.A.Đ.</small></span><input v-model="s.shortName" type="checkbox" class="sw"></label>
       <label class="set"><span>Âm thanh</span><input v-model="s.sound" type="checkbox" class="sw"></label>
       <label class="set"><span>Đọc to câu hỏi</span><input v-model="s.speak" type="checkbox" class="sw" @change="s.speak && speak('Đã bật đọc to', true)"></label>
     </div>
@@ -159,7 +179,33 @@ onMounted(() => { setTimeout(() => (hi.value = true), 400); setTimeout(() => (hi
 .head h1 { font-size: calc(26px * var(--k)); }
 .head p { margin: 4px 0 0; color: var(--muted); font-weight: 600; font-size: calc(14px * var(--k)); }
 h2 { font-size: calc(20px * var(--k)); margin: 26px 0 12px; }
-.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.mini { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+.mini .tile { padding: 10px 12px; }
+.mini .tile b { font-size: calc(18px * var(--k)); }
+.mini .tile small { font-size: calc(12px * var(--k)); }
+.lvcard { background: var(--card); border: 2px solid var(--border); border-radius: 20px; box-shadow: 0 4px 0 var(--border); padding: 16px 16px 12px; }
+.lvtop { display: flex; align-items: center; gap: 14px; }
+.lvbadge { position: relative; display: grid; place-items: center; color: var(--gold); filter: drop-shadow(0 4px 0 var(--gold-lip, #c47a06)); cursor: pointer; }
+.lvbadge b { position: absolute; padding-bottom: 6px; font-size: 26px; font-weight: 900; color: #6b3500; }
+.lvtop small { color: var(--muted); font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px; font-size: calc(12px * var(--k)); }
+.lvtop h2 { margin: 0; font-size: calc(24px * var(--k)); }
+.lvtop p { margin: 2px 0 0; color: var(--muted); font-weight: 700; font-size: calc(14px * var(--k)); }
+.xpbar { position: relative; display: block; height: 14px; margin-top: 14px; border-radius: 99px; background: var(--border); overflow: hidden; }
+.xpbar .fill { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--gold), #ffd65c); transition: width 600ms var(--ease); }
+.xpline { display: flex; justify-content: space-between; gap: 10px; margin: 6px 0 0; color: var(--muted); font-weight: 700; font-size: calc(13px * var(--k)); }
+.xpline span:first-child { display: inline-flex; align-items: center; gap: 3px; color: var(--gold-ink); }
+.map { position: relative; height: 92px; margin: 18px 14px 0; }
+.map .line { position: absolute; left: 0; right: 0; top: 46px; height: 6px; border-radius: 99px; background: var(--border); }
+.map .done { display: block; height: 100%; border-radius: 99px; background: var(--gold); transition: width 700ms var(--ease); }
+.map .me { position: absolute; top: 0; translate: -50% 0; transition: left 700ms var(--ease); }
+.stop { position: absolute; top: 37px; translate: -50% 0; display: flex; flex-direction: column; align-items: center; }
+.stop i { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--card); border: 2px solid var(--border); color: var(--faint); }
+.stop.passed i { background: var(--gold); border-color: var(--gold); color: #fff; }
+.stop.next i { border-color: var(--gold); color: var(--gold-ink); animation: ping 1.6s ease-out infinite; }
+@keyframes ping { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--gold) 60%, transparent); } 100% { box-shadow: 0 0 0 10px transparent; } }
+.stop b { font-size: calc(13px * var(--k)); font-weight: 900; color: var(--heading); }
+.stop small { font-size: 10px; font-weight: 800; color: var(--muted); white-space: nowrap; }
+@media (max-width: 479px) { .stop small { display: none; } }
 .tile { background: var(--card); box-shadow: 0 3px 0 var(--border); border: 2px solid var(--border); border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; }
 .tile b { display: inline-flex; align-items: center; gap: 6px; font-size: calc(21px * var(--k)); color: var(--c); }
 .tile small { color: var(--muted); font-size: calc(14px * var(--k)); }

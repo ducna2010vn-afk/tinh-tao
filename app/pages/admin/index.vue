@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { Item } from '~/utils/course'
-import { buildPractice, allItems } from '~/utils/lessons'
 // Trang admin cho nghiên cứu: đăng nhập, tổng quan, so sánh nhóm, phân tích câu, người chơi, xuất CSV / SPSS (.sav).
 const stats = ref<any>(null)
 const password = ref('')
@@ -51,11 +50,11 @@ const groups = computed(() => (s.value?.[dim.value] ?? []).map((g: any) => ({ ..
 // Câu hỏi: sắp xếp theo cột
 const sortKey = ref('p'), sortDir = ref(1)
 // Ghép câu đã có lượt chơi với toàn bộ ngân hàng câu: câu chưa ai chơi vẫn hiện, số lượt 0.
-const BANK_ALL = allItems()
+const BANK_ALL = computed<any[]>(() => (s.value as any)?.bank ?? [])
 const itemFilter = ref<'all' | 'played' | 'unplayed'>('all')
 const mergedItems = computed(() => {
   const played = new Map((s.value?.items ?? []).map((i: any) => [i.item, i]))
-  const rows = [...played.values(), ...BANK_ALL.filter(b => !played.has(b.item)).map(b => ({ ...b, n: 0 }))]
+  const rows = [...played.values(), ...BANK_ALL.value.filter(b => !played.has(b.item)).map(b => ({ ...b, n: 0 }))]
   return itemFilter.value === 'all' ? rows : rows.filter((r: any) => itemFilter.value === 'played' ? r.n > 0 : !r.n)
 })
 const itemRows = computed(() => [...mergedItems.value].sort((a: any, b: any) => ((a[sortKey.value] ?? -1) > (b[sortKey.value] ?? -1) ? 1 : -1) * sortDir.value))
@@ -63,7 +62,7 @@ function sortBy(k: string) { if (sortKey.value === k) sortDir.value *= -1; else 
 // Bấm tên câu: dựng lại nội dung từ mã câu (bộ đề, khuôn tin nhắn/cuộc gọi, ải trùm) giống chế độ ôn tập.
 const detail = ref<{ row: any; it: Item | null } | null>(null)
 onMounted(() => addEventListener('keydown', e => { if (e.key === 'Escape') detail.value = null }))
-function openItem(row: any) { detail.value = { row, it: buildPractice([row.item], 1)[0] ?? null } }
+async function openItem(row: any) { detail.value = { row, it: await $fetch<any>('/api/admin/item', { query: { id: row.item } }).catch(() => null) } }
 const isTemplate = (id: string) => !/^(Q\d|C\d|boss|nhanh-|kb)/.test(id) && !id.startsWith("domain:") // bộ đề: Q…, C…; trùm: boss…; rẽ nhánh: nhanh-…; kho bản án: kb-, kb7-
 const KIND_NAME: Record<string, string> = { choice: 'Trắc nghiệm', order: 'Sắp xếp', hotspot: 'Soi màn hình', inbox: 'Lướt hộp thư', call: 'Cuộc gọi', branch: 'Tình huống rẽ nhánh', domain: 'Gác cổng tên miền' }
 const scatter = computed(() => (s.value?.items ?? []).filter((i: any) => i.disc != null && i.n >= 5).map((i: any) => ({ x: i.p, y: i.disc, label: i.item })))

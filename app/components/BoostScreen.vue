@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Màn thưởng "Nhân đôi điểm 10 phút": tia sáng xoay, huy hiệu ×2 rơi xuống và loé sáng, tia lửa bung ra, vẹt reo, rồi chữ và nút.
+// Màn thưởng "×2 KN trong 10 phút": tia sáng xoay, huy hiệu ×2 rơi xuống và loé sáng, tia lửa bung ra, vẹt reo, rồi chữ và nút.
 const emit = defineEmits<{ done: [] }>()
 const { play } = useSound()
 const SPARKS = Array.from({ length: 14 }, (_, i) => ({ a: (360 / 14) * i + (i % 2) * 9, d: 90 + (i % 3) * 34, s: 6 + (i % 4) * 2 }))
@@ -11,7 +11,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="boost" role="dialog" aria-label="Nhân đôi điểm trong 10 phút">
+  <div class="boost" role="dialog" aria-label="Nhân đôi KN trong 10 phút">
     <div class="rays" aria-hidden="true" />
     <div class="glow" aria-hidden="true" />
     <div class="center">
@@ -24,8 +24,8 @@ onMounted(() => {
         </div>
       </div>
       <div class="vet-row"><Vet :size="110" :mood="mood" /></div>
-      <h1>Nhân đôi điểm!</h1>
-      <p>Bài làm xuất sắc. Mọi điểm KN bạn kiếm được trong <b>10 phút</b> tới đều được nhân đôi.</p>
+      <h1>Nhân đôi KN!</h1>
+      <p>Bài làm xuất sắc, lại thêm chút may mắn. KN từ bài học và thử thách trong <b>10 phút</b> tới được nhân đôi.</p>
       <div class="timer"><Icon name="clock" :size="18" /> 10:00</div>
     </div>
     <button class="btn gold shine-btn" @click="emit('done')">Tuyệt vời!</button>

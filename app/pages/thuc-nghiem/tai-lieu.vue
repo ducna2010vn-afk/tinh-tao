@@ -7,15 +7,19 @@ if (state.value.exp?.group !== 'doc') navigateTo('/thuc-nghiem', { replace: true
 // Nội dung tờ rơi nằm ở app/data/tai-lieu.ts.
 const ms = ref(state.value.exp?.readMs ?? 0)
 let timer: ReturnType<typeof setInterval> | undefined
-onMounted(() => { timer = setInterval(() => { if (document.visibilityState === 'visible') ms.value += 1000 }, 1000) })
-function save() {
-  clearInterval(timer)
+// Lưu số phút cả khi trang bị ẩn (vuốt sang app khác, tắt màn hình, đóng tab): lúc đó trình duyệt có thể đóng trang mà không báo.
+function persist() {
   if (!state.value.exp) return
   const add = ms.value - (state.value.exp.readMs ?? 0)
   state.value.exp.readMs = ms.value
   if (add > 0) log({ type: 'exp', step: 'read', durMs: add, xcode: state.value.exp.code, xgroup: 'doc' })
 }
-onBeforeUnmount(save)
+const onHide = () => { if (document.hidden) persist() }
+onMounted(() => {
+  timer = setInterval(() => { if (document.visibilityState === 'visible') ms.value += 1000 }, 1000)
+  document.addEventListener('visibilitychange', onHide)
+})
+onBeforeUnmount(() => { clearInterval(timer); document.removeEventListener('visibilitychange', onHide); persist() })
 </script>
 
 <template>

@@ -1,21 +1,25 @@
 <script setup lang="ts">
-import { buildTest, TEST_PHASES, type TestPhase } from '~/utils/lessons'
+import type { Item } from '~/utils/course'
+const TEST_PHASES = ['pre', 'post1', 'post2'] as const
+type TestPhase = (typeof TEST_PHASES)[number]
 // Bài đo: 20 tin "lừa hay thật" (10 lừa, 10 thật). Không báo đúng sai để lần đo không thành lần học.
 const { state, log, flush } = useStore()
 const route = useRoute()
 const phase = (TEST_PHASES as readonly string[]).includes(route.query.lan as string) ? route.query.lan as TestPhase : null
 const exp = state.value.exp
-if (!exp || !phase || exp[phase]) navigateTo('/thuc-nghiem', { replace: true })
-const items = phase ? buildTest(phase, state.value.profile?.age) : []
+if (!exp || !phase || !useExpSteps().value.find(s => s.k === phase)?.open) navigateTo('/thuc-nghiem', { replace: true }) // đúng thứ tự, đủ phút can thiệp, đủ hai tuần
+// Đề lấy từ máy chủ (kho câu hỏi không nằm trong mã trình duyệt).
+const items = ref<Item[]>([])
+if (phase) $fetch<Item[]>('/api/exp/test', { query: { phase, age: state.value.profile?.age } }).then(r => { items.value = r; shownAt = Date.now() }).catch(() => {})
 const i = ref(0)
 const saving = ref(false)
 let shownAt = Date.now()
 const TITLE: Record<TestPhase, string> = { pre: 'Bài đo trước', post1: 'Bài đo ngay sau', post2: 'Bài đo sau hai tuần' }
 
 async function onAnswer(r: { correct: boolean; detail?: any }) {
-  const it = items[i.value]!
+  const it = items.value[i.value]!
   log({ mode: 'bai-do', phase, xcode: exp!.code, xgroup: exp!.group, item: it.id, kind: it.kind, scam: it.scam, cat: it.cat, channel: it.channel, correct: r.correct, rtMs: Date.now() - shownAt, trial: i.value + 1, detail: r.detail })
-  if (i.value + 1 < items.length) { i.value++; shownAt = Date.now(); return }
+  if (i.value + 1 < items.value.length) { i.value++; shownAt = Date.now(); return }
   saving.value = true
   await flush()
   const done = await $fetch<any>('/api/exp/done', { method: 'POST', body: { code: exp!.code, phase } }).catch(() => null)

@@ -1,12 +1,12 @@
 <script setup lang="ts">
-// Chip "×2 9:41" ở thanh trên cùng khi đang nhân đôi điểm.
-const { boostLeft } = useStore()
+// Chip "×2 9:41" ở thanh trên cùng khi đang tăng KN (×2 hoặc ×3).
+const { boostLeft, boostX } = useStore()
 const label = computed(() => { const s = Math.ceil(boostLeft.value / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` })
 </script>
 
 <template>
   <Transition name="chip">
-    <span v-if="boostLeft > 0" class="boost-chip" :title="`Nhân đôi điểm còn ${label}`" aria-live="off"><Icon name="bolt" :size="16" /><b>×2</b>{{ label }}</span>
+    <span v-if="boostLeft > 0" class="boost-chip" :title="`×${boostX} KN còn ${label}`" aria-live="off"><Icon name="bolt" :size="16" /><b>×{{ boostX }}</b>{{ label }}</span>
   </Transition>
 </template>
 

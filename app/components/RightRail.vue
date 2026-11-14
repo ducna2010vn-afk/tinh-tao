@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Cột thông tin phải (>= 1200px): thống kê, tài khoản, ôn câu sai, mẹo theo ngày.
 import { CHAPTERS } from '~/utils/course'
-const { state, streakNow } = useStore()
+const { state } = useStore()
 const { user } = useAccount()
 // Mẹo đổi theo ngày: cùng một mẹo cho cả ngày, sang ngày thì thay.
 const TIPS = CHAPTERS.flatMap(c => [...c.tips])
@@ -12,9 +12,7 @@ const tip = computed(() => TIPS[Math.floor(Date.now() / 86400000) % TIPS.length]
   <aside class="rail">
     <!-- Hàng thống kê: không phải thẻ, chỉ là một hàng -->
     <div class="stats">
-      <span class="stat"><Icon name="flame" :size="24" class="flame" /><b>{{ streakNow }}</b></span>
-      <span class="stat"><Icon name="bolt" :size="24" class="xp" /><b>{{ state.xp }}</b></span>
-      <BoostChip />
+      <StatChips />
     </div>
     <!-- Thẻ tài khoản: kêu gọi đăng nhập hoặc chào người dùng -->
     <div class="card" style="--i: 1">
@@ -55,10 +53,6 @@ const tip = computed(() => TIPS[Math.floor(Date.now() / 86400000) % TIPS.length]
     width: 340px; padding: 24px; overflow-y: auto;
   }
   .stats { display: flex; align-items: center; gap: 14px; }
-  .stat { display: inline-flex; align-items: center; gap: 6px; font-size: calc(17px * var(--k)); }
-  .stat b { font-weight: 900; font-variant-numeric: tabular-nums; }
-  .flame { color: #f97316; }
-  .xp { color: var(--gold-ink); }
   .card {
     background: var(--card); border: 2px solid var(--border); border-radius: 18px;
     padding: 16px; box-shadow: 0 3px 0 var(--border);

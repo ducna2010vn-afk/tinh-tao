@@ -54,10 +54,13 @@ export function mixedAnova(rows) {
   const ssTime = N * Array.from({ length: k }, (_, j) => sq(tMean(j) - gm)).reduce((a, b) => a + b, 0)
   const ssCells = groups.reduce((s, g) => s + Array.from({ length: k }, (_, j) => byG(g).length * sq(mean(byG(g).map(r => r.v[j])) - gm)).reduce((a, b) => a + b, 0), 0)
   const ssGxT = ssCells - ssGroup - ssTime
+  // Hiệu ứng Thời điểm theo Type III như SPSS: trung bình các nhóm không trọng số (hai nhóm khác cỡ thì khác cách trên).
+  const um = Array.from({ length: k }, (_, j) => mean(groups.map(g => mean(byG(g).map(r => r.v[j])))))
+  const ssTime3 = (G * G / groups.reduce((s, g) => s + 1 / byG(g).length, 0)) * um.reduce((s, m) => s + sq(m - mean(um)), 0)
   const errB = ssSubj - ssGroup, errW = ssTotal - ssSubj - ssTime - ssGxT
   const dfB = N - G, dfW = (N - G) * (k - 1)
   const eff = (ss, df, err, dfe) => { const F = err > 0 ? (ss / df) / (err / dfe) : null; return { F, df1: df, df2: dfe, p: F == null ? null : fP(F, df, dfe), eta: ss + err > 0 ? ss / (ss + err) : null } }
-  return { n: N, group: eff(ssGroup, G - 1, errB, dfB), time: eff(ssTime, k - 1, errW, dfW), inter: eff(ssGxT, (G - 1) * (k - 1), errW, dfW) }
+  return { n: N, group: eff(ssGroup, G - 1, errB, dfB), time: eff(ssTime3, k - 1, errW, dfW), inter: eff(ssGxT, (G - 1) * (k - 1), errW, dfW) }
 }
 // t-test Welch hai nhóm độc lập và t-test cặp; kèm hệ số ảnh hưởng d của Cohen.
 export function welch(a, b) {

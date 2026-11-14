@@ -1,10 +1,7 @@
 <script setup lang="ts">
 // Thanh điều hướng đứng cho màn hình máy tính (>= 1024px); trên mobile thì ẩn hẳn.
-const items = [
-  { to: '/', label: 'Học', icon: 'home' },
-  { to: '/thu-thach', label: 'Thử thách', icon: 'bolt' },
-  { to: '/ho-so', label: 'Hồ sơ', icon: 'user' },
-]
+const { state } = useStore()
+const items = computed(() => NAV.filter(i => !i.lv || !expActive(state.value.exp)))
 const route = useRoute()
 const { user } = useAccount()
 </script>

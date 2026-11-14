@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Thanh điều hướng đứng yên, trang trượt trái/phải theo thứ tự tab; vào màn chơi thì trượt lên.
-const TABS = ['/', '/thu-thach', '/ho-so']
+const TABS = NAV.map(i => i.to)
 const route = useRoute()
 const { state } = useStore()
 const tab = computed(() => TABS.includes(route.path) && !!state.value.profile) // người mới ở trang chủ thấy landing, chưa có thanh điều hướng
@@ -28,6 +28,7 @@ useRouter().beforeEach((to, from) => {
   <Transition name="nav"><BottomNav v-show="tab" /></Transition>
   <!-- Hỏi Ớt (chatbot) chỉ ở các tab chính, không hiện trong lúc làm bài, không mở cho người thực nghiệm chưa được chơi -->
   <VetChat v-show="tab && !expLocked(state.exp)" />
+  <NoteToast />
 </template>
 
 <style>

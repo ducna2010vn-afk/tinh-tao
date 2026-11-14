@@ -6,7 +6,7 @@ const emit = defineEmits<{ answer: [{ correct: boolean; detail: any }] }>()
 const choice = ref<boolean | null>(null)
 
 function say(scam: boolean) {
-  if (props.locked) return
+  if (props.locked || choice.value !== null) return // đang chờ máy chủ chấm: không đổi ý
   choice.value = scam
   emit('answer', { correct: scam === props.item.scam, detail: { saidScam: scam } })
 }

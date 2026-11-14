@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import type { Item, Span } from '~/utils/course'
+import type { Item } from '~/utils/course'
+import { bodyRegions, type Region } from '~/utils/grade'
 // Màn hình điện thoại thật (SMS / Zalo / Email / thông báo ứng dụng).
 // Ở chế độ chạm: tên người gửi, địa chỉ email, nút trong thư và từng cụm chữ đều chạm được,
 // nhưng trông như tin nhắn bình thường để không lộ đâu là dấu hiệu.
@@ -7,7 +8,6 @@ import type { Item, Span } from '~/utils/course'
 const props = defineProps<{ item: Item; tappable?: boolean; selected?: Set<string>; graded?: boolean; before?: { me?: boolean; text: string }[] }>()
 const emit = defineEmits<{ tap: [id: string] }>()
 
-type Region = { id: string; text: string; type: 'cue' | 'decoy' | 'plain' | 'punct'; why?: string }
 
 const kind = computed(() => {
   const c = props.item.channel ?? ''
@@ -30,30 +30,11 @@ const sent = new Date(Date.now() - 4 * 60e3).toLocaleTimeString('vi-VN', { hour:
 const hue = computed(() => [...name.value].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7))
 const attr = (r: Region) => props.tappable ? { role: 'button', tabindex: 0 } : {}
 
-// Tách nội dung thành vùng: dấu hiệu, chi tiết nhiễu, cụm chữ thường (theo dấu câu).
-const body = computed<Region[]>(() => {
-  const msg = props.item.message ?? ''
-  const marks: (Span & { type: Region['type'] })[] = [
-    ...(props.item.cues ?? []).map(s => ({ ...s, type: 'cue' as const })),
-    ...(props.item.decoys ?? []).map(s => ({ ...s, type: 'decoy' as const })),
-  ].sort((a, b) => a.start - b.start)
-  const out: Region[] = []
-  // Dấu câu đứng riêng gắn vào cụm trước để không thành ô chạm và không thừa dấu cách.
-  const plain = (t: string) => t.split(/(?<=[,.:;!?])\s+/).forEach(p => {
-    if (!p) return
-    if (/^[\s\p{P}]+$/u.test(p) && out.length) out[out.length - 1]!.text += p.trim()
-    else out.push({ id: `b${out.length}`, text: p.trim(), type: 'plain' })
-  })
-  let at = 0
-  for (const m of marks) {
-    if (m.start < at) continue
-    plain(msg.slice(at, m.start))
-    out.push({ id: `b${out.length}`, text: msg.slice(m.start, m.end), type: m.type, why: m.why })
-    at = m.end
-  }
-  plain(msg.slice(at))
-  return out
-})
+// Tách nội dung thành vùng (utils/grade.ts, máy chủ chấm cùng cách). Bản chưa trả lời chỉ có vị trí các cụm (marks), chưa biết loại.
+const body = computed<Region[]>(() => bodyRegions(props.item.message ?? '', props.item.marks ?? [
+  ...(props.item.cues ?? []).map(s => ({ ...s, type: 'cue' as const })),
+  ...(props.item.decoys ?? []).map(s => ({ ...s, type: 'decoy' as const })),
+]))
 const head = computed<Region>(() => ({ id: 'sender', text: name.value, type: props.item.senderWhy ? 'cue' : props.item.senderDecoy ? 'decoy' : 'plain', why: props.item.senderWhy ?? props.item.senderDecoy }))
 const from = computed<Region | null>(() => props.item.from ? { id: 'from', text: props.item.from, type: props.item.fromWhy ? 'cue' : 'plain', why: props.item.fromWhy } : null)
 const cta = computed<Region | null>(() => props.item.cta ? { id: 'cta', text: props.item.cta, type: props.item.ctaWhy ? 'cue' : 'plain', why: props.item.ctaWhy } : null)

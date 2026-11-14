@@ -25,12 +25,12 @@ function grade() {
   const correct = found >= Math.ceil(total * 0.6) && decoys === 0 && stray <= 1
   return { correct, detail: { found, total, decoys, stray, picked: [...sel.value] }, note: `Tìm được ${found}/${total} dấu hiệu.` }
 }
-defineExpose({ grade })
+defineExpose({ grade, response: () => ({ picked: [...sel.value] }) })
 
 // Sổ soi (chỉ trên máy tính): mỗi dấu hiệu một ô; chạm chỗ nào thì ô điền chỗ đó, chấm xong hiện đúng sai, lý do và chỗ bỏ sót.
 type R = { id: string; text: string; type: string; why?: string }
 const regions = computed<R[]>(() => scene.value?.regions ?? [])
-const total = computed(() => regions.value.filter(r => r.type === 'cue').length)
+const total = computed(() => props.item.cueN ?? regions.value.filter(r => r.type === 'cue').length) // bản chưa trả lời chỉ có số dấu hiệu (cueN)
 const picks = computed(() => [...sel.value].map(id => regions.value.find(r => r.id === id)).filter(Boolean) as R[])
 // Chấm xong chỉ giữ dấu hiệu đúng; chỗ chạm nhầm đã hiện đỏ trên điện thoại, không thêm dòng vào sổ.
 const shown = computed(() => graded.value ? picks.value.filter(p => p.type === 'cue') : picks.value)

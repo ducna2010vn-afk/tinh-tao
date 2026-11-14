@@ -46,3 +46,19 @@ test('ANOVA hỗn hợp: khớp t-test ở trường hợp 2 lần đo, hai nhó
   assert.equal(r.inter.df2, 6)
   assert.equal(mixedAnova([{ group: 'game', v: [1, 2] }]), null)
 })
+
+test('ANOVA hỗn hợp: hai nhóm khác cỡ khớp Type III (tính bằng điểm tương phản trực chuẩn)', () => {
+  const A = [[1, 3, 2], [2, 5, 4], [3, 4, 4], [2, 6, 5], [1, 2, 3], [4, 6, 5]], B = [[2, 2, 2], [1, 2, 1], [3, 3, 4]]
+  const r = mixedAnova([...A.map(v => ({ group: 'game', v })), ...B.map(v => ({ group: 'doc', v }))])!
+  const m = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length
+  const C = [[-1 / Math.SQRT2, 0, 1 / Math.SQRT2], [1 / Math.sqrt(6), -2 / Math.sqrt(6), 1 / Math.sqrt(6)]]
+  let ssT = 0, ssI = 0, ssE = 0
+  for (const c of C) {
+    const ys = [A, B].map(G => G.map(v => v.reduce((s, x, j) => s + x * c[j]!, 0))), mg = ys.map(m), gm = m(ys.flat())
+    ssI += ys.reduce((s, y, i) => s + y.length * (mg[i]! - gm) ** 2, 0)
+    ssE += ys.reduce((s, y, i) => s + y.reduce((a, x) => a + (x - mg[i]!) ** 2, 0), 0)
+    ssT += m(mg) ** 2 / ((1 / A.length + 1 / B.length) / 4)
+  }
+  assert.ok(Math.abs(r.time.F! - (ssT / 2) / (ssE / 14)) < 1e-9)
+  assert.ok(Math.abs(r.inter.F! - (ssI / 2) / (ssE / 14)) < 1e-9)
+})

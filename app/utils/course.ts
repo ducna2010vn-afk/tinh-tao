@@ -36,6 +36,10 @@ export type Item = {
   avatar?: string
   // Câu trong bộ đề có lời thoại: hiện thành cuộc gọi hoặc tin nhắn thay cho đoạn chữ dài.
   scene?: { type: 'call' | 'msg'; channel?: string; sender: string; say: string; ctx?: string; ask: string; video?: boolean }
+  // Bản giấu đáp án gửi trình duyệt (utils/grade.ts): vị trí câu trong lượt chơi, vị trí các cụm đánh dấu.
+  ri?: number
+  marks?: { start: number; end: number }[]
+  cueN?: number
 }
 
 // Bộ sinh số có seed để tái hiện đúng một lượt khi phân tích.

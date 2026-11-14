@@ -1,0 +1,125 @@
+// Chống gian lận: đáp án chỉ ở máy chủ. Mỗi lượt chơi, máy chủ dựng câu (ưu tiên câu chưa làm), giữ bản đầy đủ trong khoá
+// runs:<id> và chỉ gửi bản đã giấu đáp án (utils/grade.ts). Người chơi trả lời từng câu, máy chủ chấm, ghi kết quả rồi mới trả lời giải.
+// Khi kết thúc, KN, level, vật phẩm, nhiệm vụ được tính từ các câu máy chủ đã chấm, không từ số liệu trình duyệt gửi lên.
+import { Redis } from '@upstash/redis'
+import { ADAPT_SIZE, CHALLENGES, freshProgress, inPeriod, PROGRESS_KEYS, type Answer, type Period, type Progress } from '../../app/utils/reward.ts'
+import { challengeStream, tacticPicker } from '../../app/utils/lessons.ts'
+import { prep } from '../../app/utils/grade.ts'
+import { rng, type Item } from '../../app/utils/course.ts'
+
+export type RunRec = {
+  id: string; uid?: string; mode: string; lesson?: string; age?: string; seed: number; t0: number; lastAt: number
+  items: Item[] // bản đầy đủ (đã xáo lựa chọn), đúng thứ tự gửi đi; ri = vị trí trong mảng
+  did0?: string[] // câu đã làm lúc bắt đầu: dựng tiếp câu thử thách / luyện năng lực theo đúng cách đã dựng câu đầu
+  tacs?: number[] // nhóm thủ đoạn đã xin cho "luyện theo năng lực"
+  tactics?: number[]
+  answers: Answer[] // các câu máy chủ đã chấm, theo thứ tự
+  last: Record<number, boolean> // kết quả lần trả lời gần nhất của từng câu
+  lost: number // số lần sai (mất tim / mất mạng)
+  call?: { ri: number; route: number[]; at: number } // cuộc gọi đang chơi dở: các lựa chọn đã chọn
+}
+export type Prefs = { settings?: Record<string, unknown>; profile?: { age?: string; consent?: boolean; slow?: boolean } }
+export const MIN_ANSWER_MS = 1500 // nhanh hơn mức này mỗi câu là không phải người đọc
+const LIVES: Record<string, number> = { 'mot-mang': 1, 'ba-mang': 3, 'vi-tien': 10 }
+export const livesOf = (mode: string) => LIVES[mode] ?? 5
+export const isBoss = (run: RunRec) => !!run.items[0]?.id.startsWith('boss')
+
+// Tiến độ của tài khoản; bản cũ (trước hệ thống level) thì bắt đầu lại.
+export function progressOf(u: { progress?: any }): Progress {
+  const p = u.progress
+  return p?.pv === 2 ? p : freshProgress()
+}
+// Tiến độ khách do trình duyệt gửi (chỉ để tính thưởng cho chính máy đó): giữ đúng kiểu từng trường.
+export function guestProgress(x: any): Progress {
+  const p: any = freshProgress()
+  if (!x || typeof x !== 'object' || JSON.stringify(x).length > 300_000) return p
+  for (const k of PROGRESS_KEYS) {
+    const v = x[k], d = p[k]
+    if (v === undefined || v === null) continue
+    const ok = Array.isArray(d) ? Array.isArray(v) : d !== undefined && typeof d === 'object' ? typeof v === 'object' && !Array.isArray(v) : d === undefined ? typeof v === 'object' || typeof v === 'string' : typeof v === typeof d
+    if (ok) p[k] = v
+  }
+  p.pv = 2
+  return p
+}
+
+// Kiểm một câu trả lời trước khi chấm; trả về lỗi hoặc null.
+export function canAnswer(run: RunRec, ri: number, now: number): string | null {
+  const it = run.items[ri]
+  if (!Number.isInteger(ri) || !it) return 'Câu không thuộc lượt chơi'
+  if (run.lost >= livesOf(run.mode)) return 'Lượt chơi đã kết thúc'
+  if (now - run.lastAt < MIN_ANSWER_MS) return 'Trả lời nhanh bất thường'
+  if (CHALLENGES.includes(run.mode)) return ri === run.answers.length ? null : 'Câu không khớp lượt chơi' // thử thách: đúng thứ tự, mỗi câu một lần
+  if (run.last[ri] === true || (isBoss(run) && ri in run.last)) return 'Câu này đã trả lời' // câu sai được làm lại (trừ ải trùm)
+  if (run.answers.length >= run.items.length + 5) return 'Lượt chơi đã kết thúc'
+  return null
+}
+export function record(run: RunRec, ri: number, ok: boolean, h: boolean, now: number) {
+  run.answers.push(h && ok ? { id: run.items[ri]!.id, ok, h: true } : { id: run.items[ri]!.id, ok })
+  run.last[ri] = ok
+  if (!ok) run.lost++
+  run.lastAt = now
+}
+
+// Thử thách: luôn có sẵn 2 câu phía trước câu đang làm. Dựng lại dòng câu từ seed (cùng cách dựng lúc đầu) tới câu cần.
+export function fillChallenge(run: RunRec) {
+  const want = run.answers.length + 2
+  if (run.items.length >= want) return []
+  const next = challengeStream(run.seed, run.age, run.did0 ?? [])
+  const all = Array.from({ length: want }, next)
+  const add = all.slice(run.items.length).map((it, k) => prep(rng(run.seed + 7919 * (run.items.length + k)), it))
+  run.items.push(...add)
+  return add
+}
+// Luyện theo năng lực: trình duyệt chọn nhóm thủ đoạn (theo mức thành thạo BKT của mình), máy chủ chọn câu trong nhóm đó.
+export function nextAdaptive(run: RunRec, tactic: number): Item | string {
+  if (!run.tactics?.includes(tactic)) return 'Nhóm thủ đoạn không hợp lệ'
+  if (run.items.length >= ADAPT_SIZE) return 'Đã đủ câu'
+  run.tacs = [...(run.tacs ?? []), tactic]
+  const pick = tacticPicker(run.seed, run.age, run.did0 ?? [])
+  let it!: Item
+  for (const t of run.tacs) it = pick(t)
+  const out = prep(rng(run.seed + 7919 * run.items.length), it)
+  run.items.push(out)
+  return out
+}
+
+// Lưu, đọc, lấy-và-xoá lượt chơi. Lấy-và-xoá dùng GETDEL của Redis để một lượt chỉ kết thúc được một lần, kể cả khi gửi hai lần cùng lúc.
+const RUN_TTL = 6 * 3600
+const ID = /^[0-9a-f-]{36}$/
+export const runKey = (id: unknown) => typeof id === 'string' && ID.test(id) ? `runs:${id}` : null
+export async function getRun(id: unknown) { const k = runKey(id); return k ? useStorage('data').getItem<RunRec>(k) : null }
+export async function saveRun(run: RunRec) { await useStorage('data').setItem(`runs:${run.id}`, run, { ttl: RUN_TTL }) }
+let redis: Redis | null | undefined
+export async function takeRun(id: unknown): Promise<RunRec | null> {
+  const k = runKey(id)
+  if (!k) return null
+  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL, token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN
+  redis ??= url && token ? new Redis({ url, token }) : null
+  if (redis) { const v = await redis.getdel<RunRec | string>(k); return typeof v === 'string' ? JSON.parse(v) : v }
+  // chạy trên máy (kho file): một người dùng, không cần nguyên tử
+  const st = useStorage('data'), v = await st.getItem<RunRec>(k)
+  await st.removeItem(k)
+  return v
+}
+
+// Cài đặt và hồ sơ (tuổi…) ở khoá riêng prefs:<uid>: đổi cài đặt không bao giờ ghi đè lên tiến độ vừa tính.
+export const getPrefs = async (uid: string) => (await useStorage('data').getItem<Prefs>(`prefs:${uid}`)) ?? {}
+
+// Tên trên bảng xếp hạng: đầy đủ, hoặc viết tắt nếu người chơi chọn ("Nguyễn Anh Đức" → "N.A.Đ.", "NguyenAnhDuc" → "N.A.D.").
+export function shownName(name: string, short?: unknown) {
+  if (!short) return name
+  const words = name.trim().split(/\s+/).flatMap(w => w.split(/(?=\p{Lu})/u)).filter(Boolean)
+  return words.map(w => w[0]!.toUpperCase() + '.').join('')
+}
+
+// Bảng xếp hạng một kỳ: cộng KN theo ngày (xpDay) trong kỳ; bằng KN thì xếp theo tên (a → z).
+export type Row = { uid: string; name: string; xp: number }
+export function board(users: { uid: string; name: string; progress?: any; short?: unknown }[], per: Period, d: string): Row[] {
+  return users.map(u => {
+    const p = progressOf(u)
+    let xp = 0
+    for (const [day, n] of Object.entries(p.xpDay)) if (inPeriod(day, per, d)) xp += n
+    return { uid: u.uid, name: shownName(u.name, u.short), xp }
+  }).filter(r => r.xp > 0).sort((a, b) => b.xp - a.xp || a.name.localeCompare(b.name, 'vi'))
+}

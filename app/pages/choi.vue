@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { Mood } from '~/components/Vet.vue'
-import { CHAPTERS, NODES, formatMoney, lessonStatus, rng, type Item } from '~/utils/course'
-import { buildLesson, buildPractice, challengeStream, tacticPicker } from '~/utils/lessons'
-import { POLICIES, tacticOf } from '~/utils/bkt.js'
+import { CHAPTERS, NODES, formatMoney, rng, type Item } from '~/utils/course'
+import { POLICIES } from '~/utils/bkt.js'
+import { ITEM_NAME, type Result } from '~/utils/reward'
 import QChoice from '~/components/QChoice.vue'
 import QOrder from '~/components/QOrder.vue'
 import QHotspot from '~/components/QHotspot.vue'
@@ -12,7 +12,8 @@ import QCall from '~/components/QCall.vue'
 // Một trang cho bài học (?bai=chương-nút), ôn câu sai (?che-do=on-tap) và thử thách (?che-do=mot-mang|ba-mang|vi-tien).
 const route = useRoute()
 const router = useRouter()
-const { state, finish, log, streakNow, boostLeft, maybeBoost } = useStore()
+const { state, log, streakNow } = useStore()
+const runner = useRun()
 const { play, speak } = useSound()
 
 const lesson = route.query.bai as string | undefined
@@ -20,25 +21,49 @@ const mode = (route.query['che-do'] as string) || 'bai'
 const [chap, node] = (lesson ?? '1-0').split('-').map(Number) as [number, number]
 const chapter = CHAPTERS[chap - 1] ?? CHAPTERS[0]
 const boss = NODES[node] === 'trum'
-const seed = Date.now() % 1e9
+const seed = Date.now() % 1e9 // chỉ để ghi nhật ký; câu do máy chủ dựng
 
 const queue = ref<Item[]>([])
-let next: (() => Item) | null = null
 const lessonMode = mode === 'bai' || mode === 'on-tap' || mode === 'thich-ung' // có điểm kết thúc, 5 tim, câu sai quay lại
 // Luyện theo năng lực: mỗi câu mới lấy từ nhóm thủ đoạn có P(L) thấp nhất (BKT), tính lại sau từng câu.
 const ADAPT_SIZE = 10
 // Đang ở giữa đo trước và đo ngay sau của thực nghiệm (nhóm trò chơi): gắn mã để máy chủ cộng phút chơi.
 const expTag = () => { const e = state.value.exp; return e?.pre && !e.post1 ? { xcode: e.code, xgroup: e.group } : {} }
-const pickAdaptive = mode === 'thich-ung' ? (() => { const pick = tacticPicker(seed, state.value.profile?.age), R = rng(seed + 1); let step = 0; return () => pick(POLICIES.adaptive(step++, currentMastery().L, R.next, pick.tactics, bktParams())) })() : null
+// Lượt chơi do máy chủ dựng và chấm (useRun): câu nhận về chưa có đáp án; trả lời xong máy chủ mới gửi lời giải.
+let runId = ''
+let tactics: number[] = []
+const pending: Item[] = [] // câu thử thách máy chủ gửi trước, chưa vào hàng
+let received = 0 // số câu đã nhận (để máy chủ trả lại đúng kết quả khi phải gửi lại)
 let made = 0
-const age = state.value.profile?.age
-if (mode === 'on-tap') queue.value = buildPractice(state.value.wrong, seed)
-else if (pickAdaptive) { queue.value = [pickAdaptive()]; made = 1 }
-else if (mode === 'bai') queue.value = buildLesson(chap, node, boss, seed, age)
-else { next = challengeStream(seed, age); queue.value = [next(), next()] }
-if (!queue.value.length) queue.value = buildLesson(1, 0, false, seed, age) // danh sách ôn trống hoặc mã cũ không còn
-const isBoss = mode === 'bai' && !!queue.value[0]?.id.startsWith('boss')
-const total = pickAdaptive ? ADAPT_SIZE : queue.value.length
+const total = ref(0)
+const isBoss = ref(false)
+const loaded = ref(false)
+const busy = ref(false) // đang chờ máy chủ chấm
+const netErr = ref('')
+let retryFn: (() => void) | null = null
+function fail(e: any, again?: () => void) { netErr.value = e?.message ?? 'Mất kết nối với máy chủ'; retryFn = e?.code ? null : again ?? null }
+const R = rng(seed + 1)
+let adaptStep = 0
+async function moreAdaptive() {
+  const r = await runner.next(runId, POLICIES.adaptive(adaptStep++, currentMastery().L, R.next, tactics, bktParams()), made)
+  made++; received++
+  return r.item
+}
+async function begin() {
+  netErr.value = ''
+  try {
+    const r = await runner.start(mode, lesson)
+    runId = r.id; tactics = r.tactics ?? []; received = r.items.length
+    queue.value = mode === 'thich-ung' ? [await moreAdaptive()] : [...r.items]
+    isBoss.value = !!r.boss
+    total.value = mode === 'thich-ung' ? ADAPT_SIZE : queue.value.length
+    loaded.value = true
+  } catch (e: any) {
+    if (e?.code === 403) return navigateTo('/', { replace: true }) // bài còn khoá
+    fail(e, begin)
+  }
+}
+begin()
 const item = computed(() => queue.value[0]!)
 
 const hearts = ref(mode === 'mot-mang' ? 1 : mode === 'ba-mang' ? 3 : 5)
@@ -48,9 +73,6 @@ const score = ref(0)
 const combo = ref(0)
 const right = ref(0)
 const answered = ref(0)
-// Mở bài bằng đường link khi bài còn khóa (đã đăng nhập): quay về lộ trình. Phiên đăng nhập có thể tải xong sau trang, nên theo dõi.
-const { user } = useAccount()
-watch(user, u => { if (mode === 'bai' && lesson && u && !answered.value && lessonStatus(lesson, state.value.done, true) === 'locked') navigateTo('/', { replace: true }) }, { immediate: true })
 const seen = new Map<string, number>() // số lần mỗi câu đã hiện trong lượt (câu sai quay lại = lần 2)
 const wrongs = ref<Item[]>([])
 const startedAt = Date.now()
@@ -65,7 +87,7 @@ const hurt = ref(0) // đổi giá trị để chạy lại hiệu ứng mất t
 
 const comps: Record<Item['kind'], any> = { choice: QChoice, order: QOrder, hotspot: QHotspot, inbox: QInbox, call: QCall, branch: QCall }
 const needsCheck = computed(() => ['choice', 'order', 'hotspot'].includes(item.value?.kind ?? ''))
-const progress = computed(() => lessonMode ? right.value / total : Math.min(combo.value / 10, 1))
+const progress = computed(() => lessonMode ? right.value / Math.max(total.value, 1) : Math.min(combo.value / 10, 1))
 const best = computed(() => state.value.best[mode] ?? 0)
 
 
@@ -75,7 +97,7 @@ const PRAISE = ['Tuyệt vời!', 'Chính xác!', 'Giỏi lắm!', 'Rất cảnh
 // Vẹt Ớt ló ra động viên, không quá dày: cách nhau ít nhất 3 câu, trừ mốc chuỗi đúng.
 const VET_GOOD = ['Tuyệt vời!', 'Mắt tinh thật!', 'Quá đỉnh!', 'Kẻ gian hết đường!', 'Cảnh giác lắm!', 'Cứ thế nhé!']
 const VET_BAD = ['Không sao, thử lại nhé!', 'Đọc chậm lại một chút!', 'Lần sau sẽ nhận ra!', 'Ai cũng có lúc nhầm mà!']
-const vetLine = ref<{ text: string; mood: Mood } | null>({ text: isBoss ? 'Trùm đây rồi! Bình tĩnh nhé.' : lessonMode ? 'Bắt đầu nào! Đọc kỹ nhé.' : 'Phá kỷ lục nào!', mood: isBoss ? 'determined' : 'wave' })
+const vetLine = ref<{ text: string; mood: Mood } | null>({ text: boss ? 'Trùm đây rồi! Bình tĩnh nhé.' : lessonMode ? 'Bắt đầu nào! Đọc kỹ nhé.' : 'Phá kỷ lục nào!', mood: boss ? 'determined' : 'wave' })
 let sinceVet = 0, vetTimer: ReturnType<typeof setTimeout> | undefined
 function vetSay(text: string, mood: Mood) {
   vetLine.value = { text, mood }; sinceVet = 0
@@ -87,9 +109,6 @@ function onAnswer(r: { correct: boolean; detail?: any; fb?: string; fatal?: bool
   const it = item.value
   answered.value++
   const attempt = (seen.get(it.id) ?? 0) + 1; seen.set(it.id, attempt)
-  // Ghi câu đã gặp theo nhóm thủ đoạn (giữ mãi, đồng bộ theo tài khoản) cho huy hiệu thành thạo.
-  const tac = tacticOf(it.cat, it.kind)
-  if (tac) { const sv = (state.value.seen ??= {}), k = String(tac); if (!sv[k]?.includes(it.id)) sv[k] = [...(sv[k] ?? []), it.id] }
   // Mỗi quyết định: đúng/sai, thời gian, lần thử thứ mấy, số câu đã làm trong lượt, tim/chuỗi đúng lúc đó, có hỏi người thân không.
   log({
     mode, lesson, item: it.id, kind: it.kind, scam: it.scam, chapter: it.chapter, diff: it.diff, cat: it.cat, channel: it.channel ?? it.scene?.channel, correct: r.correct, rtMs: Date.now() - shownAt,
@@ -99,9 +118,9 @@ function onAnswer(r: { correct: boolean; detail?: any; fb?: string; fatal?: bool
   const text = [r.note, firstSentence(r.fb || it.feedback)].filter(Boolean).join(' ')
   if (r.correct) {
     right.value++; combo.value++
-    if (mode === 'on-tap') state.value.wrong = state.value.wrong.filter(id => id !== it.id) // ôn đúng thì gạch khỏi danh sách
-    if (helped) { score.value += 30; helped = false }
-    score.value += Math.round(100 * Math.min(1 + 0.25 * (combo.value - 1), 3)) * (boostLeft.value > 0 ? 2 : 1) // đang nhân đôi điểm
+    // Cùng cách tính với máy chủ (scoreOf trong reward.ts): 10 điểm × chuỗi đúng (tối đa ×3), +3 nếu đã hỏi người thân.
+    score.value += Math.round(10 * Math.min(1 + 0.25 * (combo.value - 1), 3)) + (helped ? 3 : 0)
+    helped = false
     play('correct')
     sinceVet++
     if ([3, 5, 8, 12, 20].includes(combo.value)) { play('combo'); vetSay(`${combo.value} câu đúng liền!`, 'happy') }
@@ -111,7 +130,6 @@ function onAnswer(r: { correct: boolean; detail?: any; fb?: string; fatal?: bool
   }
   combo.value = 0
   if (!wrongs.value.some(w => w.id === it.id)) wrongs.value.push(it)
-  if (!state.value.wrong.includes(it.id)) state.value.wrong.push(it.id)
   helped = false
   play('wrong')
   if (++sinceVet >= 3 && Math.random() < 0.5) vetSay(pick(VET_BAD), 'sad')
@@ -125,29 +143,71 @@ function onAnswer(r: { correct: boolean; detail?: any; fb?: string; fatal?: bool
   fb.value = { correct: false, title: it.scam === false ? 'Đây là tình huống thật' : 'Chưa đúng', text }
 }
 
-function check() {
-  if (!ready.value || fb.value) return
-  onAnswer(qref.value.grade())
+// Thay câu đang làm bằng bản đầy đủ máy chủ gửi về (giữ key để không dựng lại giao diện câu).
+const swap = (full: Item) => { queue.value[0] = { ...full, key: item.value.key } }
+async function grade(detail: any) {
+  busy.value = true
+  try {
+    const g = await runner.answer(runId, item.value.ri!, detail, helped, answered.value, received)
+    pending.push(...g.next); received += g.next.length
+    swap(g.item)
+    await nextTick()
+    return g
+  } finally { busy.value = false }
+}
+// Trắc nghiệm, sắp xếp, soi màn hình: gửi lựa chọn cho máy chủ chấm, nhận đáp án rồi hiện đúng/sai như cũ.
+async function check() {
+  if (!ready.value || fb.value || busy.value) return
+  try {
+    const g = await grade(qref.value.response())
+    const local = qref.value.grade() // tô màu đúng/sai theo đáp án vừa nhận
+    onAnswer({ ...local, correct: g.correct, note: g.note ?? local.note })
+  } catch (e) { fail(e, check) }
+}
+// Lướt hộp thư và cuộc gọi tự báo khi người chơi chọn xong.
+let lastFinal: { correct: boolean } | null = null
+let callK = 0 // số lựa chọn đã gửi trong cuộc gọi đang làm
+async function onEmit(r: { correct: boolean; detail?: any; fb?: string; fatal?: boolean; loss?: number }) {
+  const kind = item.value.kind
+  if ((kind === 'call' || kind === 'branch') && !r.detail?.timeout) return onAnswer({ ...r, correct: !!lastFinal?.correct })
+  try { const g = await grade(r.detail); onAnswer({ ...r, correct: g.correct }) } catch (e) { fail(e, () => onEmit(r)) }
+}
+// Cuộc gọi: mỗi lựa chọn hỏi máy chủ; lựa chọn kết thúc cuộc gọi thì máy chủ ghi kết quả và gửi bản đầy đủ.
+async function judge(st: number, i: number) {
+  try {
+    const r = await runner.step(runId, item.value.ri!, st, i, callK, helped, answered.value)
+    callK++
+    if (r.next?.length) { pending.push(...r.next); received += r.next.length }
+    if (r.final) { lastFinal = r.final; swap(r.final.item); await nextTick() }
+    return r.choice ?? r.final!.item.steps![st]!.choices[i]
+  } catch (e) { fail(e); throw e }
 }
 
 // Đếm lượt để câu sai quay lại (kể cả khi chỉ còn đúng câu đó) luôn được dựng lại từ đầu.
 const turn = ref(0)
-watch([item, turn], ([it]) => { if (!it) return; ready.value = false; shownAt = Date.now(); if (it.prompt) speak(it.prompt) }, { immediate: true }) // hàng đợi rỗng khi vừa xong câu cuối
-function proceed() {
-  if (!fb.value || over.value) return // chạm đúp nút Tiếp tục
+watch([item, turn], ([it]) => { if (!it) return; ready.value = false; callK = 0; lastFinal = null; shownAt = Date.now(); if (it.prompt) speak(it.prompt) }, { immediate: true }) // hàng đợi rỗng khi vừa xong câu cuối
+async function proceed() {
+  if (!fb.value || over.value || busy.value) return // chạm đúp nút Tiếp tục
   // Thua: giữ nguyên màn hình lúc mất mạng cuối (câu đang chấm, thanh đỏ) để vỡ đúng màn đó.
   const dead = mode === 'vi-tien' ? wallet.value <= 0 || trust.value <= 0 : hearts.value <= 0
   if (dead) return end('lose')
+  // Luyện theo năng lực: xin câu kế (nhóm yếu nhất sau câu vừa rồi) trước khi rời câu này.
+  let more: Item | null = null
+  if (mode === 'thich-ung' && made < ADAPT_SIZE) {
+    busy.value = true
+    try { more = await moreAdaptive() } catch (e) { return fail(e, proceed) } finally { busy.value = false }
+  }
   turn.value++
   const it = queue.value.shift()!
   const wasWrong = !fb.value.correct
   fb.value = null
   advice.value = ''
   if (lessonMode) {
-    if (pickAdaptive && made < ADAPT_SIZE) { queue.value.push(pickAdaptive()); made++ }
-    if (wasWrong && !isBoss) queue.value.push(it) // câu sai quay lại cuối bài (ải trùm thì đi tiếp theo kịch bản)
+    if (more) queue.value.push(more)
+    if (wasWrong && !isBoss.value) queue.value.push(it) // câu sai quay lại cuối bài (ải trùm thì đi tiếp theo kịch bản)
     if (!queue.value.length) return end('win')
-  } else queue.value.push(next!())
+  } else if (pending.length) queue.value.push(pending.shift()!)
+  else return end('lose') // hết câu máy chủ chuẩn bị (không xảy ra khi mạng ổn)
 }
 
 // Màn kết thúc: vẹt hiện ở tư thế nghỉ, đổi sang tâm trạng thật khi đã đứng yên; số liệu đếm dần lên theo từng ô.
@@ -173,10 +233,11 @@ function countUp(key: 'a' | 'b', to: number, delay: number, ms = 700) {
 
 // Kết thúc: (thua) vỡ màn hình → (lượt đầu trong ngày) lửa streak → kết quả.
 const playerEl = ref<HTMLElement | null>(null)
-const phase = ref<'shatter' | 'streak' | 'boost' | 'result'>('result')
-const endMult = ref(1) // KN bài này được nhân đôi (thưởng đang chạy lúc xong bài)
-const granted = ref(false) // bài này vừa được tặng thưởng nhân đôi
-const afterStreak = () => { phase.value = granted.value ? 'boost' : 'result'; if (!granted.value) play(over.value === 'win' || newBest.value ? 'done' : 'lose') }
+const phase = ref<'wait' | 'shatter' | 'streak' | 'boost' | 'level' | 'result'>('result')
+const reward = ref<Result | null>(null) // phần thưởng máy chủ (hoặc máy, với khách) tính cho lượt này
+const saveErr = ref('') // không lưu được kết quả (mất mạng…): báo trên màn kết quả
+const afterBoost = () => { phase.value = reward.value && reward.value.to > reward.value.from ? 'level' : 'result'; if (phase.value === 'result') play(over.value === 'win' || newBest.value ? 'done' : 'lose') }
+const afterStreak = () => { if (reward.value?.boost) phase.value = 'boost'; else afterBoost() }
 // phase mặc định đã là 'result' nên phải theo dõi cả over (thắng không qua màn chuỗi ngày thì phase không đổi)
 let endShown = false
 watch([over, phase], ([o, p]) => {
@@ -186,20 +247,15 @@ watch([over, phase], ([o, p]) => {
   countUp('a', lessonMode ? xpEarned.value : score.value, 900)
   countUp('b', accuracy.value, 1040)
 })
-let firstToday = false
-function end(r: 'win' | 'lose') {
-  endMult.value = boostLeft.value > 0 ? 2 : 1
+async function end(r: 'win' | 'lose') {
+  phase.value = 'wait'
   over.value = r
   // Tóm tắt cả lượt chơi: dùng cho tỉ lệ hoàn thành, thời lượng, điểm.
   log({ type: 'session', ...expTag(), mode, lesson, outcome: r, durMs: Date.now() - startedAt, n: answered.value, right: right.value, score: score.value, hearts: hearts.value, helps: 2 - helpLeft.value, seed })
   vetLine.value = null
   if (mode === 'vi-tien' && !lostReason.value) lostReason.value = wallet.value <= 0 ? 'Ví tiền đã cạn.' : 'Uy tín về 0 vì nghi ngờ nhầm quá nhiều tình huống thật.'
-  if (mode === 'bai' && r === 'win') state.value.done[lesson!] = (state.value.done[lesson!] ?? 0) + 1
-  if (!lessonMode && score.value > best.value) state.value.best[mode] = score.value
-  firstToday = finish(xpEarned.value)
-  // Bài tốt (không sai hoặc đúng từ 80%) có thể được tặng 10 phút nhân đôi điểm; bài tốt đầu tiên trong ngày thì chắc chắn.
-  granted.value = lessonMode && r === 'win' && maybeBoost(!wrongs.value.length || accuracy.value >= 80)
-  const after = () => { if (firstToday) { phase.value = 'streak'; play('fire') } else afterStreak() }
+  const wait = runId ? runner.end(runId).catch((e: Error) => { saveErr.value = e.message; return null }) : Promise.resolve(null)
+  const after = async () => { reward.value = await wait; if (reward.value?.first) { phase.value = 'streak'; play('fire') } else afterStreak() }
   if (r === 'lose') { phase.value = 'shatter'; setTimeout(() => play('lose'), 1900); setTimeout(after, 3000) }
   else after()
 }
@@ -208,7 +264,7 @@ const weekDays = computed(() => {
   const t = (new Date().getDay() + 6) % 7 // 0 = thứ Hai
   return ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((d, i) => ({ d, on: i <= t && t - i < streakNow.value, today: i === t }))
 })
-const xpEarned = computed(() => endMult.value * (lessonMode ? (over.value === 'win' ? (boss ? 25 : 10) + (wrongs.value.length ? 0 : 5) : 0) : Math.floor(score.value / 50)))
+const xpEarned = computed(() => reward.value?.xp ?? 0)
 const accuracy = computed(() => Math.round((right.value / Math.max(answered.value, 1)) * 100))
 const minutes = computed(() => { const s = Math.round((Date.now() - startedAt) / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` })
 const newBest = computed(() => !lessonMode && score.value > 0 && score.value >= best.value)
@@ -267,12 +323,17 @@ function gotAdvice(a: string) {
       <p class="e-sub">{{ endSub }}</p>
       <p v-if="mode === 'vi-tien'" class="reason e-sub">{{ lostReason }}</p>
       <div class="stats">
-        <div v-if="lessonMode" class="stat gold" style="--i: 0"><small>{{ endMult > 1 ? 'KN ×2' : 'Tổng KN' }}</small><b><Icon name="bolt" :size="20" />{{ shown.a }}</b></div>
+        <div v-if="lessonMode && reward" class="stat gold" style="--i: 0"><small>{{ reward.mult > 1 ? `KN ×${reward.mult}` : 'Tổng KN' }}</small><b><Icon name="bolt" :size="20" />{{ shown.a }}</b></div>
         <div v-else class="stat gold" style="--i: 0"><small>Điểm</small><b><Icon name="trophy" :size="20" />{{ shown.a }}</b></div>
         <div class="stat green" style="--i: 1"><small>Chính xác</small><b><Icon name="target" :size="20" />{{ shown.b }}%</b></div>
         <div class="stat brand" style="--i: 2"><small>Thời gian</small><b><Icon name="clock" :size="20" />{{ minutes }}</b></div>
       </div>
-      <p v-if="!lessonMode" class="bestline e-late">Kỷ lục: {{ Math.max(best, score) }} điểm</p>
+      <p v-if="!lessonMode" class="bestline e-late">Kỷ lục: {{ Math.max(best, score) }} điểm<template v-if="reward"> · +{{ reward.xp }} KN</template></p>
+      <p v-if="saveErr" class="save-err e-late"><Icon name="warn" :size="18" />{{ saveErr }}</p>
+      <ul v-if="reward && (reward.parts.length > 1 || reward.items.length)" class="gains e-late">
+        <li v-for="g in reward.parts" :key="g.label"><span>{{ g.label }}</span><b>+{{ g.xp }} KN</b></li>
+        <li v-for="(it, i) in reward.items" :key="i"><span class="gift"><BoostIcon :kind="it" :size="26" />Quà</span><b>{{ ITEM_NAME[it] }}</b></li>
+      </ul>
       <details v-if="wrongs.length" class="review e-late">
         <summary>Xem lại {{ wrongs.length }} tình huống sai</summary>
         <ul><li v-for="(w, i) in wrongs" :key="i"><b>{{ w.cat }}</b> {{ w.feedback }}</li></ul>
@@ -309,7 +370,7 @@ function gotAdvice(a: string) {
 
       <main class="body" :class="{ chk: needsCheck }">
         <Transition name="slide" mode="out-in">
-          <component :is="comps[item.kind]" v-if="item" :key="`${(item as any).key ?? item.id}-${turn}`" ref="qref" :item="item" :locked="!!fb" :paused="helping > 0" @ready="ready = $event" @answer="onAnswer" />
+          <component :is="comps[item.kind]" v-if="item" :key="`${(item as any).key ?? item.id}-${turn}`" ref="qref" :item="item" :locked="!!fb || busy" :paused="helping > 0" v-bind="item.kind === 'call' || item.kind === 'branch' ? { judge } : {}" @ready="ready = $event" @answer="onEmit" />
         </Transition>
         <p v-if="advice" class="advice pop"><Icon name="user" :size="18" /> Người thân bảo: <b>{{ advice }}</b>. Quyết định vẫn là của bạn.</p>
       </main>
@@ -325,12 +386,19 @@ function gotAdvice(a: string) {
           </div>
         </Transition>
         <button v-if="fb" class="btn" :class="fb.correct ? 'green' : 'red'" @click="proceed">Tiếp tục</button>
-        <button v-else-if="needsCheck" class="btn" :class="{ shine: ready }" :disabled="!ready" @click="check">Kiểm tra</button>
+        <button v-else-if="needsCheck" class="btn" :class="{ shine: ready }" :disabled="!ready || busy" @click="check">Kiểm tra</button>
       </footer>
     </template>
 
+    <!-- Mất kết nối / máy chủ từ chối: báo, cho thử lại hoặc thoát -->
+    <div v-if="netErr" class="net" role="alert">
+      <p><Icon name="warn" :size="20" />{{ netErr }}</p>
+      <div><button v-if="retryFn" class="btn small" @click="netErr = ''; retryFn!()">Thử lại</button><button class="btn small ghost" @click="leave">Thoát</button></div>
+    </div>
     <!-- Màn thưởng nhân đôi điểm (sau chuỗi ngày, trước kết quả) -->
-    <Transition name="shatter-out"><BoostScreen v-if="over && phase === 'boost'" @done="phase = 'result'" /></Transition>
+    <Transition name="shatter-out"><BoostScreen v-if="over && phase === 'boost'" @done="afterBoost" /></Transition>
+    <!-- Màn lên level (sau thưởng, trước kết quả) -->
+    <Transition name="shatter-out"><LevelUp v-if="over && phase === 'level' && reward" :result="reward" @done="phase = 'result'; play('done')" /></Transition>
 
     <!-- Vỡ màn hình khi thua: nứt dần qua 3 cú đập rồi vỡ (đưa ra body để bản sao giao diện trong mảnh không chứa chính nó) -->
     <Teleport to="body">
@@ -460,6 +528,15 @@ function gotAdvice(a: string) {
 .stat b { display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 10px 0; color: var(--c); font-size: calc(18px * var(--k)); }
 .stat.gold { --c: var(--gold-ink); } .stat.green { --c: var(--green); } .stat.brand { --c: var(--brand); }
 .bestline { margin: 0; color: var(--muted); }
+.gains { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: 6px; }
+.gains li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 14px; border: 2px solid var(--border); border-radius: 14px; background: var(--card); font-weight: 700; font-size: calc(15px * var(--k)); }
+.gains b { color: var(--gold-ink); white-space: nowrap; }
+.gains .gift { display: inline-flex; align-items: center; gap: 8px; }
+.net { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); translate: -50% 0; z-index: 40; width: min(440px, calc(100vw - 24px)); padding: 12px 14px; border-radius: 16px; background: var(--card); border: 2px solid var(--red); box-shadow: 0 4px 0 var(--red); }
+.net p { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; color: var(--red-ink); font-weight: 800; }
+.net div { display: flex; gap: 8px; }
+.net .btn { flex: 1; }
+.save-err { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; border-radius: 14px; background: color-mix(in srgb, var(--red) 12%, var(--card)); color: var(--red-ink); font-weight: 800; }
 .review { width: 100%; text-align: left; border: 2px solid var(--border); border-radius: 16px; padding: 10px 14px; font-size: calc(15px * var(--k)); background: var(--card); }
 .review summary { cursor: pointer; color: var(--brand); font-weight: 900; }
 .review li { margin: 8px 0; font-weight: 600; }

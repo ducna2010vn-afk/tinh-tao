@@ -22,7 +22,7 @@ function grade() {
   result.value = chosen.value.every((v, k) => v === (props.item.answer as number[])[k])
   return { correct: result.value, detail: { order: chosen.value } }
 }
-defineExpose({ grade })
+defineExpose({ grade, response: () => ({ order: chosen.value }) })
 </script>
 
 <template>

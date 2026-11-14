@@ -1,5 +1,7 @@
-import { tacticOf, isDecision } from './bkt.js'
-// Huy hiệu: 12 cái, 4 bậc khó (đồng, bạc, vàng, huyền thoại). Tính từ dữ liệu trên máy; đạt rồi thì giữ (lưu trong state.badges).
+import { tacticOf } from './bkt.js'
+import { levelOf, MILESTONES } from './reward.ts'
+// Huy hiệu: 12 cái theo thành tích + 5 cái theo mốc level, 4 bậc khó (đồng, bạc, vàng, huyền thoại).
+// Tính từ tiến độ (máy chủ tính cho tài khoản để trao KN); đạt rồi thì giữ (lưu trong badges).
 
 export type Tier = 'bronze' | 'silver' | 'gold' | 'legend'
 export type Bar = { label: string; cur: number; need: number; pct?: boolean }
@@ -17,27 +19,25 @@ const TACTIC_BADGES = [
 ]
 
 type Bank = { item: string; kind: string; cat?: string; aud?: string[] }[]
-export function computeBadges(o: { done: Record<string, number>; streak: number; events: any[]; seen?: Record<string, string[]>; age?: string; bank: Bank; totalLessons: number }): Badge[] {
-  const catOf = new Map(o.bank.map(b => [b.item, b.cat]))
-  const dec = o.events.filter(isDecision)
-    .map(e => ({ ...e, tactic: tacticOf(e.cat ?? catOf.get(e.item), e.kind) }))
+export function computeBadges(o: { done: Record<string, number>; streak: number; tac: Record<string, [number, number]>; eye: number[]; did: string[]; xp: number; age?: string; bank: Bank; totalLessons: number }): Badge[] {
   const done = Object.keys(o.done), bosses = done.filter(id => id.endsWith('-5')).length
+  const did = new Set(o.did)
 
   const mastery = TACTIC_BADGES.map(b => {
     const pool = o.bank.filter(x => tacticOf(x.cat, x.kind) === b.t && (!x.aud || !o.age || x.aud.includes(o.age)))
-    const mine = dec.filter(d => d.tactic === b.t)
-    // Câu đã gặp: nhật ký trên máy (tối đa 5.000 dòng gần nhất) cộng danh sách lưu riêng (không bao giờ bị cắt).
-    const seen = new Set([...mine.map(d => d.item), ...(o.seen?.[String(b.t)] ?? [])]).size, need = Math.max(1, Math.ceil(pool.length * MASTER_SHARE))
-    const acc = mine.length ? mine.filter(d => d.correct).length / mine.length : 0
+    const seen = pool.filter(x => did.has(x.item)).length, need = Math.max(1, Math.ceil(pool.length * MASTER_SHARE))
+    const [n, ok] = o.tac[String(b.t)] ?? [0, 0]
+    const acc = n ? ok / n : 0
     return { ...b, on: seen >= need && acc >= MASTER_ACC, bars: [
       { label: 'Số câu đã gặp', cur: seen, need },
       { label: 'Độ chính xác', cur: acc, need: MASTER_ACC, pct: true },
     ] as Bar[] }
   })
 
-  const lab = dec.filter(d => typeof d.scam === 'boolean').slice(-EYE.n)
-  const sc = lab.filter(d => d.scam), real = lab.filter(d => !d.scam)
-  const hit = sc.length ? sc.filter(d => d.correct).length / sc.length : 0, cr = real.length ? real.filter(d => d.correct).length / real.length : 0
+  // eye: 2 = tin lừa, +1 = trả lời đúng
+  const lab = o.eye.slice(-EYE.n)
+  const sc = lab.filter(e => e >= 2), real = lab.filter(e => e < 2)
+  const hit = sc.length ? sc.filter(e => e % 2).length / sc.length : 0, cr = real.length ? real.filter(e => e % 2).length / real.length : 0
   const eyeOn = lab.length >= EYE.n && sc.length >= 30 && real.length >= 30 && hit >= EYE.hit && cr >= EYE.cr
 
   const list: Badge[] = [
@@ -59,5 +59,8 @@ export function computeBadges(o: { done: Record<string, number>; streak: number;
     { label: 'Nhóm thành thạo', cur: masters, need: 5 },
     { label: 'Mắt tinh', cur: eyeOn ? 1 : 0, need: 1 },
   ] })
+  const level = levelOf(o.xp)
+  const LV_TIER: Tier[] = ['bronze', 'silver', 'silver', 'gold', 'legend']
+  MILESTONES.forEach((m, i) => list.push({ id: `lv${m}`, icon: m === 50 ? 'crown' : 'shield', tier: LV_TIER[i]!, name: `Level ${m}`, how: `Đạt level ${m}.`, on: level >= m, bars: [{ label: 'Level', cur: level, need: m }] }))
   return list
 }
