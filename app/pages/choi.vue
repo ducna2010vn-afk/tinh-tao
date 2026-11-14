@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { Mood } from '~/components/Vet.vue'
-import { CHAPTERS, NODES, formatMoney, lessonStatus, type Item } from '~/utils/course'
-import { buildLesson, buildPractice, challengeStream } from '~/utils/lessons'
+import { CHAPTERS, NODES, formatMoney, lessonStatus, rng, type Item } from '~/utils/course'
+import { buildLesson, buildPractice, challengeStream, tacticPicker } from '~/utils/lessons'
+import { POLICIES, tacticOf } from '~/utils/bkt.js'
 import QChoice from '~/components/QChoice.vue'
 import QOrder from '~/components/QOrder.vue'
 import QHotspot from '~/components/QHotspot.vue'
@@ -23,14 +24,21 @@ const seed = Date.now() % 1e9
 
 const queue = ref<Item[]>([])
 let next: (() => Item) | null = null
-const lessonMode = mode === 'bai' || mode === 'on-tap' // có điểm kết thúc, 5 tim, câu sai quay lại
+const lessonMode = mode === 'bai' || mode === 'on-tap' || mode === 'thich-ung' // có điểm kết thúc, 5 tim, câu sai quay lại
+// Luyện theo năng lực: mỗi câu mới lấy từ nhóm thủ đoạn có P(L) thấp nhất (BKT), tính lại sau từng câu.
+const ADAPT_SIZE = 10
+// Đang ở giữa đo trước và đo ngay sau của thực nghiệm (nhóm trò chơi): gắn mã để máy chủ cộng phút chơi.
+const expTag = () => { const e = state.value.exp; return e?.pre && !e.post1 ? { xcode: e.code, xgroup: e.group } : {} }
+const pickAdaptive = mode === 'thich-ung' ? (() => { const pick = tacticPicker(seed, state.value.profile?.age), R = rng(seed + 1); let step = 0; return () => pick(POLICIES.adaptive(step++, currentMastery().L, R.next, pick.tactics, bktParams())) })() : null
+let made = 0
 const age = state.value.profile?.age
 if (mode === 'on-tap') queue.value = buildPractice(state.value.wrong, seed)
+else if (pickAdaptive) { queue.value = [pickAdaptive()]; made = 1 }
 else if (mode === 'bai') queue.value = buildLesson(chap, node, boss, seed, age)
 else { next = challengeStream(seed, age); queue.value = [next(), next()] }
 if (!queue.value.length) queue.value = buildLesson(1, 0, false, seed, age) // danh sách ôn trống hoặc mã cũ không còn
 const isBoss = mode === 'bai' && !!queue.value[0]?.id.startsWith('boss')
-const total = queue.value.length
+const total = pickAdaptive ? ADAPT_SIZE : queue.value.length
 const item = computed(() => queue.value[0]!)
 
 const hearts = ref(mode === 'mot-mang' ? 1 : mode === 'ba-mang' ? 3 : 5)
@@ -79,9 +87,12 @@ function onAnswer(r: { correct: boolean; detail?: any; fb?: string; fatal?: bool
   const it = item.value
   answered.value++
   const attempt = (seen.get(it.id) ?? 0) + 1; seen.set(it.id, attempt)
+  // Ghi câu đã gặp theo nhóm thủ đoạn (giữ mãi, đồng bộ theo tài khoản) cho huy hiệu thành thạo.
+  const tac = tacticOf(it.cat, it.kind)
+  if (tac) { const sv = (state.value.seen ??= {}), k = String(tac); if (!sv[k]?.includes(it.id)) sv[k] = [...(sv[k] ?? []), it.id] }
   // Mỗi quyết định: đúng/sai, thời gian, lần thử thứ mấy, số câu đã làm trong lượt, tim/chuỗi đúng lúc đó, có hỏi người thân không.
   log({
-    mode, lesson, item: it.id, kind: it.kind, scam: it.scam, chapter: it.chapter, diff: it.diff, correct: r.correct, rtMs: Date.now() - shownAt,
+    mode, lesson, item: it.id, kind: it.kind, scam: it.scam, chapter: it.chapter, diff: it.diff, cat: it.cat, channel: it.channel ?? it.scene?.channel, correct: r.correct, rtMs: Date.now() - shownAt,
     attempt, trial: answered.value, hearts: hearts.value, combo: combo.value, advice: advice.value || undefined, timeout: !!r.detail?.timeout,
     fatal: !!r.fatal, slow: !!state.value.profile?.slow, detail: r.detail, seed,
   })
@@ -133,6 +144,7 @@ function proceed() {
   fb.value = null
   advice.value = ''
   if (lessonMode) {
+    if (pickAdaptive && made < ADAPT_SIZE) { queue.value.push(pickAdaptive()); made++ }
     if (wasWrong && !isBoss) queue.value.push(it) // câu sai quay lại cuối bài (ải trùm thì đi tiếp theo kịch bản)
     if (!queue.value.length) return end('win')
   } else queue.value.push(next!())
@@ -143,7 +155,7 @@ const startBest = state.value.best[mode] ?? 0
 const endMood = ref<Mood>('idle')
 const shown = reactive({ a: 0, b: 0 })
 const endTitle = computed(() => lessonMode
-  ? (over.value === 'win' ? (mode === 'on-tap' ? 'Ôn tập xong!' : boss ? 'Đã hạ trùm!' : 'Hoàn thành bài học!') : 'Hết tim mất rồi')
+  ? (over.value === 'win' ? (mode === 'on-tap' ? 'Ôn tập xong!' : mode === 'thich-ung' ? 'Luyện xong!' : boss ? 'Đã hạ trùm!' : 'Hoàn thành bài học!') : 'Hết tim mất rồi')
   : (newBest.value ? 'Kỷ lục mới!' : 'Hết mạng rồi'))
 const endSub = computed(() => {
   if (lessonMode) return over.value === 'win'
@@ -179,7 +191,7 @@ function end(r: 'win' | 'lose') {
   endMult.value = boostLeft.value > 0 ? 2 : 1
   over.value = r
   // Tóm tắt cả lượt chơi: dùng cho tỉ lệ hoàn thành, thời lượng, điểm.
-  log({ type: 'session', mode, lesson, outcome: r, durMs: Date.now() - startedAt, n: answered.value, right: right.value, score: score.value, hearts: hearts.value, helps: 2 - helpLeft.value, seed })
+  log({ type: 'session', ...expTag(), mode, lesson, outcome: r, durMs: Date.now() - startedAt, n: answered.value, right: right.value, score: score.value, hearts: hearts.value, helps: 2 - helpLeft.value, seed })
   vetLine.value = null
   if (mode === 'vi-tien' && !lostReason.value) lostReason.value = wallet.value <= 0 ? 'Ví tiền đã cạn.' : 'Uy tín về 0 vì nghi ngờ nhầm quá nhiều tình huống thật.'
   if (mode === 'bai' && r === 'win') state.value.done[lesson!] = (state.value.done[lesson!] ?? 0) + 1
@@ -209,7 +221,7 @@ const leave = () => router.push(mode === 'bai' ? '/' : '/thu-thach')
 // Gọi người thân: gửi tình huống (không kèm đáp án) qua link, rồi tự bấm lại lời khuyên nhận được.
 const helpLeft = ref(2)
 // Bỏ dở giữa chừng cũng là dữ liệu (tỉ lệ bỏ cuộc theo chương/độ khó).
-onBeforeUnmount(() => { if (!over.value && answered.value) log({ type: 'session', mode, lesson, outcome: 'quit', durMs: Date.now() - startedAt, n: answered.value, right: right.value, score: score.value, hearts: hearts.value, helps: 2 - helpLeft.value, seed }) })
+onBeforeUnmount(() => { if (!over.value && answered.value) log({ type: 'session', ...expTag(), mode, lesson, outcome: 'quit', durMs: Date.now() - startedAt, n: answered.value, right: right.value, score: score.value, hearts: hearts.value, helps: 2 - helpLeft.value, seed }) })
 const helping = ref<0 | 1 | 2>(0) // 0 đóng, 1 gửi link, 2 chọn lời khuyên
 const advice = ref('')
 const copied = ref(false)

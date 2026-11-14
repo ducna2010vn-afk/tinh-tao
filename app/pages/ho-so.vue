@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { CHAPTERS, NODES } from '~/utils/course'
+import { TACTIC_LABEL } from '~/utils/bkt.js'
+import { computeBadges, type Badge } from '~/utils/badges'
+import { allItems } from '~/utils/lessons'
 const { state, streakNow } = useStore()
 const { speak } = useSound()
 const s = state.value.settings
@@ -11,6 +14,30 @@ const byChapter = computed(() => CHAPTERS.map(c => {
   const ev = state.value.events.filter(e => e.chapter === c.n)
   return { ...c, n: c.n, count: ev.length, acc: ev.length ? Math.round(100 * ev.filter(e => e.correct).length / ev.length) : null }
 }))
+// Năng lực theo từng nhóm thủ đoạn (BKT, đề cương): P(L) và gợi ý nhóm cần luyện thêm.
+const TACTIC_POOL = [2, 3, 4, 5, 6]
+const mastery = computed(() => { void state.value.xp; return currentMastery() }) // xp đổi sau mỗi bài: tính lại khi quay về hồ sơ
+const skills = computed(() => TACTIC_POOL.map(t => ({ t, name: TACTIC_LABEL[t as 1], L: mastery.value.L[t]!, n: mastery.value.n[t]! })))
+const weakest = computed(() => [...skills.value].filter(k => k.L < bktParams().mastered).sort((a, b) => a.L - b.L)[0])
+// Huy hiệu: tính từ dữ liệu trên máy (utils/badges.ts). Đạt rồi thì ghi vào state.badges để giữ lại.
+const bank = allItems()
+const badges = computed(() => {
+  void state.value.xp // nhật ký không phản ứng; xp đổi sau mỗi bài nên tính lại khi quay về hồ sơ
+  const list = computeBadges({ done: state.value.done, streak: state.value.streak, events: state.value.events, seen: state.value.seen, age: state.value.profile?.age, bank, totalLessons })
+  const kept = new Set(state.value.badges ?? [])
+  return list.map(b => ({ ...b, on: !!user.value && (b.on || kept.has(b.id)) }))
+})
+// Huy hiệu chỉ trao và lưu khi đã đăng nhập (lưu theo tài khoản, dùng được trên nhiều máy).
+const { user } = useAccount()
+const login = () => document.getElementById('tai-khoan')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+watchEffect(() => {
+  if (!user.value) return
+  const got = badges.value.filter(b => b.on).map(b => b.id)
+  if (got.some(id => !(state.value.badges ?? []).includes(id))) state.value.badges = [...new Set([...(state.value.badges ?? []), ...got])]
+})
+const open = ref<Badge | null>(null)
+const TIER: Record<string, string> = { bronze: 'Đồng', silver: 'Bạc', gold: 'Vàng', legend: 'Huyền thoại' }
+const barText = (b: { cur: number; need: number; pct?: boolean }) => b.pct ? `${Math.round(b.cur * 100)}% / ${Math.round(b.need * 100)}%` : `${Math.min(b.cur, b.need)} / ${b.need}`
 const modes = [{ v: 'auto', t: 'Theo máy' }, { v: 'light', t: 'Sáng' }, { v: 'dark', t: 'Tối' }] as const
 const sizes = [{ v: 'md', t: 'Vừa' }, { v: 'lg', t: 'To' }, { v: 'xl', t: 'Rất to' }] as const
 const themes = [
@@ -44,6 +71,51 @@ onMounted(() => { setTimeout(() => (hi.value = true), 400); setTimeout(() => (hi
       <div class="tile" @click="bump" style="--i: 3; --c: var(--gold-ink)"><b><Icon name="trophy" />{{ Math.max(0, ...Object.values(state.best)) }}</b><small>Điểm cao nhất</small></div>
     </div>
 
+    <h2>Năng lực nhận diện</h2>
+    <p class="hint">Theo từng nhóm thủ đoạn. Thanh đầy là đã thành thạo.</p>
+    <div class="bars">
+      <div v-for="k in skills" :key="k.t" class="row skill" :class="{ weak: k.t === weakest?.t }">
+        <span class="name">{{ k.name }}</span>
+        <span class="track"><span class="fill" :style="{ width: Math.round(k.L * 100) + '%', background: k.L >= bktParams().mastered ? 'var(--green)' : k.t === weakest?.t ? 'var(--red)' : 'var(--brand)' }" /></span>
+        <span class="pct">{{ k.n ? Math.round(k.L * 100) + '%' : '–' }}</span>
+      </div>
+    </div>
+    <NuxtLink v-if="weakest" :to="{ path: '/choi', query: { 'che-do': 'thich-ung' } }" class="btn practice"><Icon name="bolt" :size="20" />Luyện nhóm yếu</NuxtLink>
+
+    <h2>Huy hiệu</h2>
+    <div class="badge-wrap" :class="{ locked: !user }">
+    <div class="badges" :inert="!user">
+      <button v-for="b in badges" :key="b.id" type="button" class="badge" :class="[b.tier, { on: b.on }]" :aria-label="`${b.name}${b.on ? ', đã đạt' : ''}`" @click="open = b"><span><Icon :name="b.icon" :size="24" /></span><small>{{ b.name }}</small></button>
+    </div>
+    <div v-if="!user" class="lockbox">
+      <svg class="lk" viewBox="0 0 64 72" width="64" height="72" aria-hidden="true">
+        <path class="shackle" d="M18 32V22a14 14 0 0 1 28 0v10" fill="none" stroke-width="7" stroke-linecap="round" />
+        <rect class="lip" x="8" y="34" width="48" height="36" rx="11" />
+        <rect class="body" x="8" y="30" width="48" height="36" rx="11" />
+        <rect class="shine" x="14" y="35" width="20" height="5" rx="2.5" />
+        <path class="hole" d="M32 42a5 5 0 0 1 3 9l1.6 7.5h-9.2L29 51a5 5 0 0 1 3-9z" />
+      </svg>
+      <b>Cần đăng nhập để nhận huy hiệu</b>
+      <button class="btn small" @click="login">Đăng nhập / Đăng ký</button>
+    </div>
+    </div>
+    <Transition name="sheet">
+      <div v-if="open" class="sheet-bg" @click.self="open = null">
+        <div class="sheet" role="dialog" :aria-label="open.name">
+          <button class="x" aria-label="Đóng" @click="open = null"><Icon name="close" :size="22" /></button>
+          <span class="big badge on" :class="open.tier"><span><Icon :name="open.icon" :size="40" /></span></span>
+          <p class="tier" :class="open.tier">{{ TIER[open.tier] }}</p>
+          <h3>{{ open.name }}</h3>
+          <p class="how">{{ open.how }}</p>
+          <div v-for="bar in open.bars" :key="bar.label" class="pbar">
+            <span class="pl"><span>{{ bar.label }}</span><b>{{ barText(bar) }}</b></span>
+            <span class="track"><span class="fill" :class="{ full: bar.cur >= bar.need }" :style="{ width: Math.min(100, (bar.cur / bar.need) * 100) + '%' }" /></span>
+          </div>
+          <p class="state" :class="{ ok: open.on }">{{ open.on ? 'Đã đạt' : 'Chưa đạt' }}</p>
+        </div>
+      </div>
+    </Transition>
+
     <h2>Độ chính xác theo chủ đề</h2>
     <div class="bars">
       <div v-for="c in byChapter" :key="c.n" class="row">
@@ -73,7 +145,7 @@ onMounted(() => { setTimeout(() => (hi.value = true), 400); setTimeout(() => (hi
         </div>
       </div>
       <label v-if="state.profile" class="set"><span>Chơi thong thả<small>Gấp đôi thời gian trả lời</small></span><input v-model="state.profile.slow" type="checkbox" class="sw"></label>
-      <label v-if="state.profile && state.profile.age !== '<13' && state.profile.age !== '13-17'" class="set"><span>Góp dữ liệu nghiên cứu<small>Ẩn danh, chỉ câu trả lời trong game</small></span><input v-model="state.profile.consent" type="checkbox" class="sw"></label>
+      <label v-if="state.profile && state.profile.age !== '<13'" class="set"><span>Góp dữ liệu nghiên cứu<small>Ẩn danh, chỉ câu trả lời trong game</small></span><input v-model="state.profile.consent" type="checkbox" class="sw"></label>
       <label class="set"><span>Âm thanh</span><input v-model="s.sound" type="checkbox" class="sw"></label>
       <label class="set"><span>Đọc to câu hỏi</span><input v-model="s.speak" type="checkbox" class="sw" @change="s.speak && speak('Đã bật đọc to', true)"></label>
     </div>
@@ -91,6 +163,54 @@ h2 { font-size: calc(20px * var(--k)); margin: 26px 0 12px; }
 .tile { background: var(--card); box-shadow: 0 3px 0 var(--border); border: 2px solid var(--border); border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; }
 .tile b { display: inline-flex; align-items: center; gap: 6px; font-size: calc(21px * var(--k)); color: var(--c); }
 .tile small { color: var(--muted); font-size: calc(14px * var(--k)); }
+.hint { margin: -6px 0 12px; color: var(--muted); font-size: calc(14px * var(--k)); }
+.row.skill { grid-template-columns: minmax(150px, 42%) 1fr 44px; }
+.row.weak .name, .row.weak .pct { color: var(--red-ink); font-weight: 900; }
+.practice { text-decoration: none; margin-top: 14px; display: flex; gap: 8px; align-items: center; justify-content: center; }
+.badge-wrap { position: relative; }
+.badge-wrap.locked .badges { filter: blur(2px) grayscale(1); opacity: 0.45; pointer-events: none; user-select: none; }
+.lockbox { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 16px; border-radius: 20px; border: 2px dashed var(--border); background: color-mix(in srgb, var(--bg) 40%, transparent); }
+.lk { overflow: visible; filter: drop-shadow(0 6px 10px rgba(1, 30, 45, 0.18)); animation: lk-sway 3.6s var(--ease) infinite; transform-origin: 50% 0; }
+.lk .shackle { stroke: color-mix(in srgb, var(--brand) 55%, #8aa3b3); }
+.lk .body { fill: var(--gold); } .lk .lip { fill: var(--gold-lip); }
+.lk .shine { fill: #fff; opacity: 0.45; } .lk .hole { fill: var(--gold-lip); }
+@keyframes lk-sway { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-6deg); } 90% { transform: rotate(5deg); } 95% { transform: rotate(-2deg); } }
+@media (prefers-reduced-motion: reduce) { .lk { animation: none; } }
+.lockbox b { color: var(--heading); font-size: calc(17px * var(--k)); }
+.lockbox .btn { width: auto; padding: 0 22px; }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+.badge { --t: #aab8c0; --tl: #7f8f98; font: inherit; color: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 12px 6px; border-radius: 16px; border: 2px solid var(--border); background: var(--card); transition: transform 120ms var(--spring); }
+.badge:active { transform: scale(0.96); }
+.badge.bronze { --t: #c9814b; --tl: #9a5a2c; } .badge.silver { --t: #8fa6b6; --tl: #627a8b; } .badge.gold { --t: var(--gold); --tl: var(--gold-lip); } .badge.legend { --t: #8b5cf6; --tl: #5b34b8; }
+.badge > span { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--locked); color: color-mix(in srgb, var(--t) 55%, var(--locked-ink)); border: 2px dashed color-mix(in srgb, var(--t) 50%, transparent); }
+.badge:not(.on) small { opacity: 0.55; }
+.badge.on { box-shadow: 0 4px 0 var(--border); }
+.badge.on > span { background: var(--t); color: #fff; border: 0; box-shadow: 0 4px 0 var(--tl); }
+.badge.legend.on > span { background: linear-gradient(135deg, #a78bfa, #6d28d9 60%, #f5a201); }
+.badge small { font-size: calc(12px * var(--k)); font-weight: 800; line-height: 1.25; color: var(--muted); }
+.sheet-bg { position: fixed; inset: 0; z-index: 60; background: rgba(1, 30, 45, 0.45); display: grid; place-items: end center; }
+@media (min-width: 700px) { .sheet-bg { place-items: center; } }
+.sheet { position: relative; width: min(100%, 440px); background: var(--card); border-radius: 24px 24px 0 0; padding: 28px 22px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; }
+@media (min-width: 700px) { .sheet { border-radius: 24px; } }
+.sheet .x { position: absolute; right: 12px; top: 12px; border: 0; background: none; color: var(--muted); cursor: pointer; padding: 6px; }
+.sheet .big { border: 0; padding: 0; background: none; cursor: default; }
+.sheet .big > span { width: 84px; height: 84px; }
+.tier { margin: 6px 0 0; font-size: 12px; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; color: var(--tl, var(--muted)); }
+.tier.bronze { color: #9a5a2c; } .tier.silver { color: #627a8b; } .tier.gold { color: var(--gold-ink, #8a5a00); } .tier.legend { color: #6d28d9; }
+.sheet h3 { margin: 0; font-size: calc(22px * var(--k)); color: var(--heading); }
+.how { margin: 2px 0 10px; color: var(--muted); line-height: 1.5; }
+.pbar { width: 100%; display: grid; gap: 4px; margin-top: 8px; text-align: left; }
+.pl { display: flex; justify-content: space-between; font-size: calc(14px * var(--k)); font-weight: 700; }
+.pl b { font-variant-numeric: tabular-nums; }
+.pbar .track { height: 12px; border-radius: 999px; background: var(--border); overflow: hidden; }
+.pbar .fill { display: block; height: 100%; border-radius: inherit; background: var(--brand); transition: width 500ms var(--ease); }
+.pbar .fill.full { background: var(--green); }
+.state { margin: 14px 0 0; font-weight: 900; color: var(--muted); }
+.state.ok { color: var(--green-ink); }
+.sheet-enter-active, .sheet-leave-active { transition: opacity 200ms; }
+.sheet-enter-active .sheet, .sheet-leave-active .sheet { transition: transform 320ms var(--ease); }
+.sheet-enter-from, .sheet-leave-to { opacity: 0; }
+.sheet-enter-from .sheet, .sheet-leave-to .sheet { transform: translateY(40px); }
 .bars { display: flex; flex-direction: column; gap: 12px; }
 .row { display: grid; grid-template-columns: 96px 1fr 44px; align-items: center; gap: 10px; font-size: calc(15px * var(--k)); }
 .name { color: var(--heading); }

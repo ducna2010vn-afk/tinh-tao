@@ -350,6 +350,83 @@
 
   /* ----------------------------- CUỘC GỌI ------------------------------ */
   const CALL = [
+    // Cuộc gọi thật (thêm để bài cuộc gọi có đủ tình huống hợp pháp, đề cương: ~50% lừa / 50% thật).
+    {
+      id: "call_shipper_real", cat: "Mua bán trực tuyến", scam: false, w: 1, diff: 2, kind: "call",
+      gen(R) {
+        const cod = R.pick([189, 245, 320]) * 1000;
+        return {
+          caller: { name: "Số không lưu", num: phone(R) },
+          steps: [{
+            say: `Alo, em giao hàng đây ạ. Đơn của anh/chị trên Shopee, thu hộ ${money(cod)}. Em đang ở đầu ngõ, anh/chị ra nhận giúp em nhé, kiểm tra hàng rồi trả tiền mặt cho em cũng được ạ.`,
+            choices: [
+              { t: "Xem đơn trong app rồi ra nhận.", good: true, fb: "Hợp lý: đơn có trong app, số tiền khớp, được kiểm tra hàng trước khi trả. Không có gì phải chuyển khoản trước." },
+              { t: "Lừa đảo! Tôi cúp máy.", good: false, trust: 15, fb: "Lần này là đơn thật bạn đã đặt. Thay vì bỏ qua, chỉ cần mở app đối chiếu mã đơn và số tiền." },
+              { t: "Gửi số tài khoản, tôi chuyển trước.", good: null, fb: "Không cần chuyển trước. Trả khi đã nhận và kiểm tra hàng là cách an toàn nhất." },
+            ],
+          }],
+          explain: "Cuộc gọi thật: đơn có trong ứng dụng, số tiền khớp, nhận hàng và kiểm tra trước khi trả tiền mặt. Không xin mã, không gửi link.",
+          facts: [{ tool: "Đối chiếu đơn trong ứng dụng", q: money(cod), a: "✅ Có đơn đang giao, số tiền khớp.", bad: false }],
+        };
+      },
+    },
+    {
+      id: "call_relative_real", cat: "Giả danh người thân", scam: false, w: 1, diff: 2, kind: "call",
+      gen(R) {
+        const kid = R.pick(KIDS);
+        return {
+          caller: { name: `${kid} (con)`, num: "" }, // số đã lưu: màn gọi hiện tên như danh bạ
+          steps: [{
+            say: `Bố mẹ ơi, con ${kid} đây. Chiều nay con ở lại trường học nhóm, khoảng 6 giờ con về. Bố mẹ không cần đón đâu ạ.`,
+            choices: [
+              { t: "Ừ, con về cẩn thận nhé.", good: true, fb: "Hợp lý: gọi từ số đã lưu, giọng quen, không xin tiền, không giục giã." },
+              { t: "Lừa đảo! Tôi chặn số này.", good: false, trust: 20, fb: "Cuộc gọi đến từ số của con đã lưu, chỉ báo lịch về, không đòi gì. Nghi ngờ mọi cuộc gọi của người thân khiến bạn bỏ lỡ tin thật." },
+              { t: "Con gửi mã OTP cho bố mẹ.", good: null, fb: "Không cần: không ai cần mã OTP để báo lịch về nhà." },
+            ],
+          }],
+          explain: "Cuộc gọi thật: số đã lưu trong danh bạ, nội dung bình thường, không nhắc đến tiền hay chuyện gấp.",
+          facts: [{ tool: "Xem danh bạ", q: kid, a: "✅ Số trùng với số của con đã lưu từ trước.", bad: false }],
+        };
+      },
+    },
+    {
+      id: "call_teacher_real", cat: "Giả danh nhà trường", scam: false, w: 1, diff: 2, kind: "call",
+      gen(R) {
+        const kid = R.pick(KIDS);
+        return {
+          caller: { name: "Cô chủ nhiệm", num: "" },
+          steps: [{
+            say: `Chào phụ huynh em ${kid}, cô là giáo viên chủ nhiệm. Thứ Bảy này lớp họp phụ huynh lúc 8 giờ tại phòng học của lớp. Phụ huynh sắp xếp đến dự giúp cô nhé.`,
+            choices: [
+              { t: "Vâng, tôi sẽ đến họp.", good: true, fb: "Hợp lý: số cô đã lưu, chỉ mời họp tại trường, không thu tiền qua điện thoại." },
+              { t: "Lừa đảo! Tôi không đi.", good: false, trust: 15, fb: "Đây là lời mời họp bình thường từ số cô chủ nhiệm. Nếu còn nghi, bạn có thể hỏi lại trong nhóm lớp." },
+              { t: "Cô gửi link đăng ký giúp tôi.", good: null, fb: "Không cần link: chỉ cần đến trường đúng giờ." },
+            ],
+          }],
+          explain: "Cuộc gọi thật: giáo viên gọi từ số đã lưu, mời họp tại trường, không đòi tiền, không gửi link.",
+          facts: [{ tool: "Hỏi lại trong nhóm phụ huynh lớp", q: "Họp phụ huynh", a: "✅ Nhóm lớp cũng đã thông báo lịch họp.", bad: false }],
+        };
+      },
+    },
+    {
+      id: "call_job_real", cat: "Tuyển dụng, việc làm", scam: false, w: 1, diff: 3, kind: "call",
+      gen(R) {
+        const job = R.pick(["nhân viên bán hàng", "nhân viên kho", "lễ tân"]);
+        return {
+          caller: { name: "Số không lưu", num: phone(R) },
+          steps: [{
+            say: `Chào bạn, mình gọi từ phòng nhân sự của siêu thị. Bạn đã nộp hồ sơ vị trí ${job} trên trang tuyển dụng chính thức của siêu thị. Mời bạn đến phỏng vấn tại cửa hàng vào 9 giờ sáng thứ Hai, mang theo CCCD bản gốc để đối chiếu.`,
+            choices: [
+              { t: "Tôi sẽ đến phỏng vấn.", good: true, fb: "Hợp lý: bạn có nộp hồ sơ, phỏng vấn trực tiếp tại cửa hàng, không thu phí, không làm nhiệm vụ online." },
+              { t: "Lừa đảo! Tôi chặn số.", good: false, trust: 15, fb: "Bạn đã nộp hồ sơ vị trí này, cuộc gọi chỉ mời phỏng vấn trực tiếp. Nếu còn nghi, hãy tự tìm số cửa hàng và gọi lại." },
+              { t: "Tôi gửi ảnh CCCD qua Zalo.", good: null, fb: "Không cần: mang CCCD đến đối chiếu trực tiếp an toàn hơn gửi ảnh qua mạng." },
+            ],
+          }],
+          explain: "Cuộc gọi thật: đúng vị trí bạn đã ứng tuyển, phỏng vấn trực tiếp, không thu phí, không yêu cầu nạp tiền hay làm nhiệm vụ.",
+          facts: [{ tool: "Xem lại email ứng tuyển", q: job, a: "✅ Bạn đã nộp hồ sơ vị trí này 3 ngày trước.", bad: false }],
+        };
+      },
+    },
     {
       id: "call_police", cat: "Giả danh cơ quan nhà nước", scam: true, w: 3, diff: 2, kind: "call",
       gen(R) {

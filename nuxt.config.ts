@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
@@ -34,7 +35,8 @@ export default defineNuxtConfig({
   // Đặt qua biến môi trường NUXT_ADMIN_PASSWORD và NUXT_SESSION_PASSWORD (ít nhất 32 ký tự), xem .env.example.
   // NUXT_GEMINI_API_KEY (chỉ máy chủ, không lộ ra trình duyệt); NUXT_RESEND_KEY + NUXT_MAIL_FROM để gửi mã xác minh qua email.
   // Máy chủ đặt ở Singapore, gần người dùng Việt Nam nhất.
-  nitro: { vercel: { regions: ['sin1'] } },
+  // Máy chủ dùng chung ngân hàng câu với game (gắn nhóm thủ đoạn cho nhật ký): gói thẳng app/utils thay vì để ngoài bản dựng.
+  nitro: { vercel: { regions: ['sin1'] }, externals: { inline: [fileURLToPath(new URL('./app/utils', import.meta.url))] } },
   runtimeConfig: { adminPassword: '', sessionPassword: '', geminiApiKey: '', geminiModel: 'gemini-3.5-flash-lite', trustProxy: '', resendKey: '', mailFrom: 'CyberSafe <ma@example.com>', siteUrl: 'https://cybersafe.ai4education.tech' },
   app: {
     head: {

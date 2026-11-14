@@ -1,5 +1,5 @@
 // Lưu tiến độ lên đám mây: chỉ giữ các trường của tiến độ (khớp PROGRESS trong app/composables/useAccount.ts), tối đa 50 KB.
-const KEYS = ['xp', 'streak', 'lastDay', 'done', 'best', 'wrong', 'boost', 'boostDay']
+const KEYS = ['xp', 'streak', 'lastDay', 'done', 'best', 'wrong', 'boost', 'boostDay', 'badges', 'seen']
 import { requireUser, saveUser } from '../../utils/users'
 import { mergeProgress } from '../../utils/progress'
 export default defineEventHandler(async event => {

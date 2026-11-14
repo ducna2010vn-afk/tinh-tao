@@ -98,8 +98,12 @@ for (const sc of SC) {
       else { assert.ok(depth + 1 <= 4, `${sc.id}: nhánh dài quá 4 lựa chọn`); ends.add(c.good) }
     }
   }
-  walk(0, 0, [])
+  walk(0, 0, []) // DFS: vòng lặp, bước thiếu, lựa chọn thiếu phản hồi, nhánh quá dài
   assert.ok(ends.has(true) && ends.has(false), `${sc.id}: cần kết thúc tốt và xấu`)
+  // BFS từ bước đầu: mọi bước đều phải tới được (không có nút mồ côi).
+  const reach = new Set([0]), queue = [0]
+  while (queue.length) for (const c of sc.steps[queue.shift()].choices) if (c.good === null && !reach.has(c.to)) { reach.add(c.to); queue.push(c.to) }
+  assert.equal(reach.size, sc.steps.length, `${sc.id}: có bước không tới được (${sc.steps.map((_, i) => i).filter(i => !reach.has(i)).join(', ')})`)
   for (let sd = 1; sd < 5; sd++) assert.equal(buildLesson(sc.chapter, 3, false, sd)[0].kind, 'branch', `${sc.id}: chưa vào bài 3`)
 }
 assert.equal(lessonStatus('1-0', {}, true), 'current'); assert.equal(lessonStatus('1-1', {}, true), 'locked')

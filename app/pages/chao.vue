@@ -3,19 +3,24 @@ import type { Age } from '~/composables/useStore'
 // Màn chào lần đầu: chọn nhóm tuổi (để lọc nội dung, bật chế độ Thong thả) và hỏi đồng ý nghiên cứu.
 const { state } = useStore()
 const AGES: { v: Age; t: string; d: string }[] = [
-  { v: '<13', t: 'Dưới 13', d: 'Học sinh nhỏ' },
-  { v: '13-17', t: '13 đến 17', d: 'Học sinh' },
-  { v: '18-59', t: '18 đến 59', d: 'Người lớn' },
-  { v: '60+', t: 'Từ 60 tuổi', d: 'Chữ to hơn, đọc to, chơi thong thả' },
+  { v: '<13', t: 'Dưới 12', d: 'Học sinh nhỏ' },
+  { v: '13-17', t: '12 đến 17', d: 'Học sinh' },
+  { v: '18-59', t: '18 đến 54', d: 'Người lớn' },
+  { v: '60+', t: 'Từ 55 tuổi', d: 'Chữ to hơn, đọc to, chơi thong thả' },
 ]
 const age = ref<Age | null>(null)
+// Mã nhóm tuổi giữ tên cũ (đã dùng trong dữ liệu kịch bản) nhưng khoảng tuổi theo đề cương: <12, 12–17, 18–54, ≥55.
+// Đối tượng nghiên cứu từ 12 tuổi; nhóm 12–17 tham gia khi đã có giấy đồng ý của phụ huynh.
 const adult = computed(() => age.value === '18-59' || age.value === '60+')
+const canConsent = computed(() => !!age.value && age.value !== '<13')
 
 function start(consent: boolean) {
   const old = age.value === '60+'
   state.value.profile = { age: age.value!, consent, slow: old }
   if (old) Object.assign(state.value.settings, { size: 'lg', speak: true })
-  navigateTo('/')
+  // Vào từ link thực nghiệm / khảo sát thì quay lại đúng trang đó.
+  const next = useRoute().query.next
+  navigateTo(typeof next === 'string' && next.startsWith('/') && !next.startsWith('//') ? next : '/')
 }
 </script>
 
@@ -23,7 +28,7 @@ function start(consent: boolean) {
   <div class="hello">
     <header>
       <b class="brand">CyberSafe</b>
-      <VetSay :text="age ? (adult ? 'Một câu hỏi nữa thôi!' : 'Sẵn sàng chưa nào?') : 'Chào bạn! Mình là Ớt, chú vẹt của CyberSafe.'" :mood="age ? 'happy' : 'wave'" :size="96" />
+      <VetSay :text="age ? (canConsent ? 'Một câu hỏi nữa thôi!' : 'Sẵn sàng chưa nào?') : 'Chào bạn! Mình là Ớt, chú vẹt của CyberSafe.'" :mood="age ? 'happy' : 'wave'" :size="96" />
     </header>
 
     <Transition name="step" mode="out-in">
@@ -37,12 +42,13 @@ function start(consent: boolean) {
         <p class="foot">Không cần tài khoản. Không cần cài đặt.</p>
       </section>
 
-      <section v-else-if="adult" key="b">
+      <section v-else-if="canConsent" key="b">
         <h1>Giúp đề tài nghiên cứu nhé?</h1>
         <ul class="facts stagger">
           <li style="--i: 0"><Icon name="check" :size="20" />Chỉ ghi lại câu trả lời trong game và nhóm tuổi của bạn.</li>
           <li style="--i: 1"><Icon name="check" :size="20" />Không tên, không số điện thoại, không vị trí.</li>
           <li style="--i: 2"><Icon name="check" :size="20" />Dùng để nghiên cứu cách giúp mọi người nhận ra lừa đảo. Đổi ý lúc nào cũng được trong Hồ sơ.</li>
+          <li v-if="!adult" style="--i: 3"><Icon name="check" :size="20" />Em chỉ bấm đồng ý khi bố mẹ đã ký giấy đồng ý cho em tham gia.</li>
         </ul>
         <button class="btn shine" @click="start(true)">Đồng ý và bắt đầu</button>
         <button class="btn ghost" @click="start(false)">Không, chỉ chơi thôi</button>

@@ -11,6 +11,14 @@ const busy = ref(false)
 const mood = ref<Mood>('wave')
 const list = ref<HTMLElement | null>(null)
 const field = ref<HTMLTextAreaElement | null>(null)
+// Nhiều người không để ý chiếc đuôi ở góc: thỉnh thoảng (lần đầu sau 6 giây, rồi mỗi 30 giây) ló chữ "Hỏi Ớt" ra khoảng 2 giây.
+const shout = ref(false)
+if (import.meta.client) {
+  let t: ReturnType<typeof setTimeout> | undefined
+  const cycle = (wait: number) => { t = setTimeout(() => { if (!open.value && !matchMedia('(prefers-reduced-motion: reduce)').matches) { shout.value = true; setTimeout(() => (shout.value = false), 2000) } cycle(30_000) }, wait) }
+  onMounted(() => cycle(6000))
+  onBeforeUnmount(() => clearTimeout(t))
+}
 const SUGGEST = ['Tin nhắn này có phải lừa đảo không?', 'Lỡ bấm vào link lạ thì làm gì?', 'Cách nhận ra cuộc gọi giả công an?']
 
 onMounted(() => { try { msgs.value = JSON.parse(sessionStorage.getItem(KEY) || '[]') } catch { /* bỏ qua */ } })
@@ -62,15 +70,17 @@ function clear() { msgs.value = [] }
 
 // Hiển thị an toàn: thoát HTML trước, rồi mới thêm **đậm** và gạch đầu dòng.
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!))
+// Dòng "Mức cảnh báo: …" (Thấp, Cần kiểm chứng, Cao, Khẩn cấp) hiện thành nhãn màu.
+const LEVEL: Record<string, string> = { 'thấp': 'lv1', 'cần kiểm chứng': 'lv2', 'cao': 'lv3', 'khẩn cấp': 'lv4' }
 function render(t: string) {
-  return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').split('\n').map(l => /^\s*[-*•]\s+/.test(l) ? `<span class="li">${l.replace(/^\s*[-*•]\s+/, '')}</span>` : l).join('<br>')
+  return esc(t).replace(/^\s*\**Mức cảnh báo:?\**\s*\**(Thấp|Cần kiểm chứng|Cao|Khẩn cấp)\**\.?\s*$/im, (_, l: string) => `<span class="lvl ${LEVEL[l.toLowerCase()]}">Mức cảnh báo: ${l}</span>`).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').split('\n').map(l => /^\s*[-*•]\s+/.test(l) ? `<span class="li">${l.replace(/^\s*[-*•]\s+/, '')}</span>` : l).join('<br>')
 }
 </script>
 
 <template>
   <div class="vchat" :class="{ open }">
     <!-- Chóp đuôi vẹt ló ra ở mép màn hình -->
-    <button class="tail" type="button" aria-label="Hỏi vẹt Ớt" :tabindex="open ? -1 : 0" :aria-hidden="open" @click="toggle(true)">
+    <button class="tail" :class="{ shout }" type="button" aria-label="Hỏi vẹt Ớt" :tabindex="open ? -1 : 0" :aria-hidden="open" @click="toggle(true)">
       <span class="hint">Hỏi Ớt</span>
       <svg viewBox="0 0 64 64" width="92" height="92" aria-hidden="true">
         <g class="feathers">
@@ -128,7 +138,13 @@ function render(t: string) {
 .feathers { transform-origin: 64px 36px; animation: wag 4.2s var(--e) infinite; }
 @keyframes wag { 0%, 70%, 100% { transform: rotate(0); } 76% { transform: rotate(-9deg); } 82% { transform: rotate(6deg); } 88% { transform: rotate(-4deg); } 94% { transform: rotate(2deg); } }
 .hint { margin-right: -6px; padding: 5px 10px; border-radius: 12px; background: var(--card); border: 2px solid var(--border); color: var(--heading); font-weight: 900; font-size: calc(13px * var(--k)); white-space: nowrap; opacity: 0; transform: translateX(8px); transition: opacity 200ms var(--e), transform 260ms var(--e); }
-.tail:hover .hint, .tail:focus-visible .hint { opacity: 1; transform: none; }
+.tail:hover .hint, .tail:focus-visible .hint, .tail.shout .hint { opacity: 1; transform: none; }
+.tail.shout { transform: translateX(8px); animation-play-state: paused; }
+/* Máy tính màn rộng: lúc tự hiện thì chữ to hẳn để kéo sự chú ý; rê chuột vẫn là cỡ nhỏ */
+@media (min-width: 900px) and (pointer: fine) {
+  .tail.shout .hint { font-size: calc(22px * var(--k)); padding: 12px 22px; border-radius: 18px; border-width: 3px; margin-right: 0; box-shadow: 0 6px 0 var(--border), 0 12px 28px rgba(1, 30, 45, 0.16); animation: hint-pop 520ms var(--spring, cubic-bezier(0.34, 1.56, 0.64, 1)); }
+  @keyframes hint-pop { 0% { transform: translateX(16px) scale(0.6); } 100% { transform: none; } }
+}
 .open .tail { transform: translateX(100px); opacity: 0; pointer-events: none; animation: none; }
 
 /* Khung chat */
@@ -186,4 +202,9 @@ function render(t: string) {
   .feathers, .tail { animation: none; }
   .vc-enter-from, .vc-leave-to { transform: none; }
 }
+.msgs :deep(.lvl) { display: inline-block; margin-bottom: 4px; padding: 3px 10px; border-radius: 999px; font-weight: 900; font-size: 13px; }
+.msgs :deep(.lv1) { background: var(--green-soft); color: var(--green-ink); }
+.msgs :deep(.lv2) { background: #fff6dd; color: #8a5a00; }
+.msgs :deep(.lv3) { background: var(--red-soft); color: var(--red-ink); }
+.msgs :deep(.lv4) { background: var(--red); color: #fff; }
 </style>

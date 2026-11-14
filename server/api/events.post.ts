@@ -6,8 +6,8 @@ export default defineEventHandler(async event => {
   const body = await readBody(event)
   if (!body || typeof body.player !== 'string' || !/^p_[a-z0-9]{4,12}$/.test(body.player) || !AGES.includes(body.age) || !Array.isArray(body.events) || body.events.length > 200)
     throw createError({ statusCode: 400, message: 'Dữ liệu không hợp lệ' })
-  // Chỉ thu dữ liệu nghiên cứu của người từ 18 tuổi (tài liệu thiết kế, mục 13).
-  if (body.age === '<13' || body.age === '13-17') throw createError({ statusCode: 403, message: 'Không thu dữ liệu của người dưới 18 tuổi' })
+  // Đối tượng nghiên cứu theo đề cương: từ 12 tuổi (12–17 có giấy đồng ý của phụ huynh). Dưới 12 không thu.
+  if (body.age === '<13') throw createError({ statusCode: 403, message: 'Không thu dữ liệu của người dưới 12 tuổi' })
   const recv = new Date().toISOString()
   const int = (v: unknown, max = 1e9) => Number.isFinite(v) ? Math.max(-max, Math.min(Math.round(v as number), max)) : undefined
   const bool = (v: unknown) => typeof v === 'boolean' ? v : undefined
@@ -17,7 +17,9 @@ export default defineEventHandler(async event => {
     const detail = JSON.stringify(e.detail ?? null)
     return {
       recv, player: body.player, age: body.age, t: str(e.t, 30), type: str(e.type, 20), mode: str(e.mode, 20), lesson: str(e.lesson, 10), item: str(e.item, 40), kind: str(e.kind, 12),
-      scam: bool(e.scam), chapter: Number.isInteger(e.chapter) ? e.chapter : undefined, diff: Number.isInteger(e.diff) ? e.diff : undefined,
+      scam: bool(e.scam), cat: str(e.cat, 60), channel: str(e.channel, 20),
+      // Thực nghiệm: lần đo (pre/post1/post2), mã tham gia, nhóm (game/doc), bước (đọc tài liệu…).
+      phase: ['pre', 'post1', 'post2'].includes(e.phase) ? e.phase : undefined, xcode: normCode(e.xcode) ?? undefined, xgroup: ['game', 'doc'].includes(e.xgroup) ? e.xgroup : undefined, step: str(e.step, 20), chapter: Number.isInteger(e.chapter) ? e.chapter : undefined, diff: Number.isInteger(e.diff) ? e.diff : undefined,
       correct: bool(e.correct), rtMs: int(e.rtMs, 3_600_000),
       attempt: int(e.attempt, 99), trial: int(e.trial, 9999), hearts: int(e.hearts, 99), combo: int(e.combo, 9999),
       timeout: bool(e.timeout), fatal: bool(e.fatal), slow: bool(e.slow),
@@ -35,5 +37,13 @@ export default defineEventHandler(async event => {
   await rateLimit(event, 'events-bytes-ip', 5_000_000, 864e5, 'Hôm nay máy này đã gửi đủ nhật ký, mai gửi tiếp', undefined, bytes)
   await rateLimit(event, 'events-bytes', 30_000_000, 864e5, 'Hôm nay máy chủ đã nhận đủ nhật ký, mai gửi tiếp', 'all', bytes)
   await appendEvents(rows)
+  // Thực nghiệm: cộng phút chơi game / đọc tài liệu vào bản ghi của mã (đổi máy vẫn tính đủ để mở bài đo ngay sau).
+  // Chơi game chỉ tính cho nhóm trò chơi, đọc tài liệu chỉ tính cho nhóm đối chứng (addInterMs đối chiếu với nhóm của mã).
+  const inter: Record<string, { game: number; doc: number }> = {}
+  for (const r of rows) {
+    const kind = r.type === 'session' ? 'game' : r.type === 'exp' && r.step === 'read' ? 'doc' : null
+    if (r.xcode && r.durMs && kind) (inter[r.xcode] ??= { game: 0, doc: 0 })[kind] += r.durMs
+  }
+  if (Object.keys(inter).length) await addInterMs(inter)
   return { ok: true, n: rows.length }
 })

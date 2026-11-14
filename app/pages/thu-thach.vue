@@ -21,6 +21,11 @@ onMounted(() => { setTimeout(() => (hi.value = true), 400); setTimeout(() => (hi
         <p>Chơi tới khi hết mạng. Càng đúng liên tiếp, điểm càng cao.</p>
       </div>
     </header>
+    <NuxtLink class="mode review" :to="{ path: '/choi', query: { 'che-do': 'thich-ung' } }" style="--c: var(--brand); --lip: var(--brand-lip)">
+      <span class="ico" @pointerdown="bump"><Icon name="bolt" :size="30" /></span>
+      <span class="txt"><b>Luyện theo năng lực</b><small>10 câu, tập trung vào nhóm thủ đoạn bạn còn yếu nhất.</small></span>
+      <span class="best"><Icon name="chev" :size="18" /></span>
+    </NuxtLink>
     <NuxtLink v-if="state.wrong.length" class="mode review" :to="{ path: '/choi', query: { 'che-do': 'on-tap' } }" style="--c: var(--green); --lip: var(--green-lip)">
       <span class="ico" @pointerdown="bump"><Icon name="target" :size="30" /></span>
       <span class="txt"><b>Ôn câu sai</b><small>Làm lại {{ Math.min(state.wrong.length, 10) }} câu bạn từng sai. Đúng thì gạch khỏi danh sách.</small></span>

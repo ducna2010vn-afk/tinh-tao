@@ -7,6 +7,7 @@ import cases from '../data/cases.json' with { type: 'json' }
 import { MSG, CALL } from './templates.js'
 import { BOSSES } from './bosses.js'
 import { rng, LESSON_SIZE, LESSON_KINDS, type Item, type Rng } from './course.ts'
+import { tacticOf, TACTICS } from './bkt.js'
 
 const TPL_CHAPTER: Record<string, number> = {
   'Giả danh cơ quan nhà nước': 1, 'Giả mạo ngân hàng': 2, 'Mua bán trực tuyến': 3, 'Lừa đảo lần hai': 3,
@@ -79,10 +80,16 @@ export function buildLesson(chapter: number, index: number, boss: boolean, seed:
   if (kinds.includes('choice')) for (const q of bankOf()) { if (picked.length >= size) break; if (!picked.includes(q)) picked.push(q) }
   const pool = templatePool(R, chapter, age), any = templatePool(R, undefined, age)
   const msgs = (scam?: boolean) => { const f = (ts: any[]) => ts.filter(t => scam == null || t.scam === scam); return f(pool.msgs).length ? f(pool.msgs) : f(any.msgs) }
+  // Đề cương: tình huống "lừa hay thật" chia đều 50% lừa, 50% hợp pháp, để đo được cả nghi nhầm (F, c).
+  // Câu tiếp theo là tin thật khi trong bài tin thật đang ít hơn tin lừa. Soi màn hình vốn là tìm dấu hiệu trong tin lừa nên giữ nguyên.
+  const needLegit = () => picked.filter(p => p.scam === false).length < picked.filter(p => p.scam === true).length
   const make = (): Item => {
-    if (kinds.includes('call')) return fromTemplate(R, R.pick(pool.calls.length ? pool.calls : any.calls), 'call')
+    if (kinds.includes('call')) {
+      const cs = pool.calls.length ? pool.calls : any.calls, real = cs.filter(t => !t.scam)
+      return fromTemplate(R, R.pick(needLegit() && real.length ? real : cs.filter(t => t.scam).length ? cs.filter(t => t.scam) : cs), 'call')
+    }
     if (kinds.includes('hotspot')) return fromTemplate(R, R.pick(msgs(true)), 'hotspot')
-    return fromTemplate(R, R.pick(msgs()), 'inbox')
+    return fromTemplate(R, R.pick(msgs(needLegit() ? false : true)), 'inbox')
   }
   // Bài có tình huống rẽ nhánh: một kịch bản của chương, đặt đầu bài.
   const sc = kinds.includes('branch') && SCENARIOS.filter(s => s.chapter === chapter && allowed((s as any).aud, age))
@@ -110,6 +117,52 @@ export function buildPractice(ids: string[], seed: number): Item[] {
   })
 }
 
+// Luyện theo năng lực: mỗi câu lấy từ nhóm thủ đoạn mà cách chọn (POLICIES trong bkt.js) chỉ ra.
+// Các câu đều là dạng "lừa hay thật" (lướt hộp thư, cuộc gọi, soi màn hình) để BKT và d′ cùng dùng được; xen kẽ tin thật và tin lừa (~50/50).
+export function tacticPicker(seed: number, age?: string) {
+  const R = rng(seed)
+  const used = new Set<string>()
+  const msgs = (MSG as any[]).filter(t => allowed(t.aud, age)), calls = (CALL as any[]).filter(t => allowed(t.aud, age))
+  const kb = BANK.filter(q => q.id.startsWith('kb-') && q.kind === 'hotspot' && allowed(q.aud, age))
+  let legitNext = R.chance(0.5)
+  // Nhóm có tin lừa để luyện (nhóm "hối thúc" hiện chưa có loại lừa nào xếp riêng nên không chọn tới).
+  const tactics = TACTICS.filter(t => [...msgs, ...calls, ...kb].some(x => x.scam && tacticOf(x.cat) === t))
+  const pick = (tactic: number): Item => {
+    const of = (xs: any[], scam: boolean) => xs.filter(t => !!t.scam === scam && tacticOf(t.cat) === tactic)
+    const fresh = (xs: any[]) => { const f = xs.filter(x => !used.has(x.id)); return f.length ? f : xs }
+    const want = legitNext; legitNext = !legitNext
+    // Tin thật: khuôn hợp pháp cùng nhóm, nhóm không có thì khuôn hợp pháp bất kỳ. Tin lừa: khuôn, cuộc gọi hoặc tin nhắn từ bản án.
+    const legit = [...of(msgs, false), ...of(calls, false)]
+    const pool = want ? (legit.length ? legit : [...msgs, ...calls].filter(t => !t.scam)) : [...of(msgs, true), ...of(calls, true), ...of(kb, true)]
+    const src = R.pick(fresh(pool.length ? pool : msgs))
+    used.add(src.id)
+    const it: Item = src.gen ? fromTemplate(R, src, calls.includes(src) ? 'call' : src.scam && R.chance(0.3) ? 'hotspot' : 'inbox') : { ...src, kind: 'inbox' }
+    return { ...it, key: `${it.id}-a${used.size}-${R.int(0, 1e6)}` } as Item
+  }
+  return Object.assign(pick, { tactics })
+}
+
+// Bài đo thực nghiệm (đề cương pha 2): ba đề cho ba lần đo, mỗi đề 20 tin "lừa hay thật", đúng 10 lừa và 10 thật, xen kẽ ngẫu nhiên.
+// Tin lừa của ba đề không trùng nhau (nửa từ khuôn, nửa từ bản án). Tin thật chỉ có 17 khuôn nên các đề có dùng chung khuôn,
+// nhưng mỗi đề sinh biến thể khác (tên, số tiền, giờ…). Mỗi đề cố định theo seed để mọi người cùng làm một đề.
+export const TEST_PHASES = ['pre', 'post1', 'post2'] as const
+export type TestPhase = (typeof TEST_PHASES)[number]
+export const TEST_SIZE = 20
+export function buildTest(phase: TestPhase, age?: string): Item[] {
+  const f = TEST_PHASES.indexOf(phase), base = rng(20261026)
+  const legit = base.shuffle((MSG as any[]).filter(t => !t.scam && allowed(t.aud, age)))
+  const tplScam = base.shuffle((MSG as any[]).filter(t => t.scam && allowed(t.aud, age)))
+  const kbScam = base.shuffle(BANK.filter(q => q.id.startsWith('kb-') && q.kind === 'hotspot' && allowed(q.aud, age)))
+  const half = TEST_SIZE / 2, R = rng(1000 + f)
+  const rot = <T>(xs: T[], from: number, n: number) => Array.from({ length: Math.min(n, xs.length) }, (_, i) => xs[(from + i) % xs.length]!)
+  const items: Item[] = [
+    ...rot(legit, f * 6, half).map(t => fromTemplate(R, t, 'inbox')),
+    ...rot(tplScam, f * 5, half / 2).map(t => fromTemplate(R, t, 'inbox')),
+    ...rot(kbScam, f * 5, half / 2).map(q => ({ ...q, kind: 'inbox' as const })),
+  ]
+  return R.shuffle(items).map((it, i) => ({ ...it, key: `${phase}-${i}` }) as Item)
+}
+
 export function challengeStream(seed: number, age?: string) {
   const R = rng(seed)
   const pool = templatePool(R, undefined, age)
@@ -130,11 +183,11 @@ export function challengeStream(seed: number, age?: string) {
 
 
 // Toàn bộ ngân hàng câu (để trang quản trị liệt kê cả câu chưa ai chơi): bộ đề, kho bản án, rẽ nhánh, khuôn, ải trùm.
-export function allItems(): { item: string; kind: string; cat?: string }[] {
-  const out = new Map<string, { item: string; kind: string; cat?: string }>()
-  for (const q of [...BANK, ...SCENARIOS]) out.set(q.id, { item: q.id, kind: q.kind, cat: q.cat })
-  for (const t of MSG as any[]) out.set(t.id, { item: t.id, kind: 'inbox', cat: t.cat })
-  for (const t of CALL as any[]) out.set(t.id, { item: t.id, kind: 'call', cat: t.cat })
-  for (const [ch, b] of Object.entries(BOSSES as any)) (b as any).steps.forEach((_: any, i: number) => out.set(`boss${ch}-${i}`, { item: `boss${ch}-${i}`, kind: 'call', cat: `Trùm: ${(b as any).title}` }))
+export function allItems(): { item: string; kind: string; cat?: string; channel?: string; aud?: string[] }[] {
+  const out = new Map<string, { item: string; kind: string; cat?: string; channel?: string; aud?: string[] }>()
+  for (const q of [...BANK, ...SCENARIOS] as any[]) out.set(q.id, { item: q.id, kind: q.kind, cat: q.cat, channel: q.channel ?? q.scene?.channel, aud: q.aud })
+  for (const t of MSG as any[]) out.set(t.id, { item: t.id, kind: 'inbox', cat: t.cat, channel: t.gen(rng(1)).ch, aud: t.aud }) // kênh nằm trong bản sinh, mỗi khuôn một kênh cố định
+  for (const t of CALL as any[]) out.set(t.id, { item: t.id, kind: 'call', cat: t.cat, aud: t.aud })
+  for (const [ch, b] of Object.entries(BOSSES as any)) (b as any).steps.forEach((_: any, i: number) => out.set(`boss${ch}-${i}`, { item: `boss${ch}-${i}`, kind: 'call', cat: `Trùm: ${(b as any).title}`, aud: (b as any).min }))
   return [...out.values()]
 }

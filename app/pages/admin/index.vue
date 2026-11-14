@@ -22,9 +22,9 @@ onMounted(load)
 const pct = (v: number | null | undefined) => v == null ? '–' : Math.round(v * 100) + '%'
 const dec = (v: number | null | undefined, k = 2) => v == null ? '–' : v.toFixed(k)
 const sec = (ms: number | null | undefined) => ms == null ? '–' : (ms / 1000).toFixed(1) + ' s'
-const AGE: Record<string, string> = { '<13': 'Dưới 13', '13-17': '13–17', '18-59': '18–59', '60+': 'Từ 60', 1: 'Dưới 13', 2: '13–17', 3: '18–59', 4: 'Từ 60' }
+const AGE: Record<string, string> = { '<13': 'Dưới 12', '13-17': '12–17', '18-59': '18–54', '60+': 'Từ 55', 1: 'Dưới 12', 2: '12–17', 3: '18–54', 4: 'Từ 55' }
 
-const TABS = [{ id: 'tong', t: 'Tổng quan' }, { id: 'nhom', t: 'So sánh nhóm' }, { id: 'cau', t: 'Câu hỏi' }, { id: 'nguoi', t: 'Người chơi' }, { id: 'xuat', t: 'Xuất dữ liệu' }]
+const TABS = [{ id: 'tong', t: 'Tổng quan' }, { id: 'nhom', t: 'So sánh nhóm' }, { id: 'cau', t: 'Câu hỏi' }, { id: 'nguoi', t: 'Người chơi' }, { id: 'tn', t: 'Thực nghiệm' }, { id: 'ks', t: 'Khảo sát' }, { id: 'mp', t: 'Mô phỏng' }, { id: 'xuat', t: 'Xuất dữ liệu' }]
 const tab = ref('tong')
 
 const s = computed(() => stats.value)
@@ -44,7 +44,7 @@ const tiles = computed(() => s.value && [
 ])
 
 // So sánh nhóm: chọn chiều so sánh, vẽ H và F cạnh nhau, bảng đầy đủ bên dưới.
-const DIMS = [{ id: 'byAge', t: 'Nhóm tuổi' }, { id: 'byChapter', t: 'Chương' }, { id: 'byKind', t: 'Dạng câu' }, { id: 'byMode', t: 'Chế độ' }, { id: 'byDiff', t: 'Độ khó' }, { id: 'byScam', t: 'Loại tình huống' }]
+const DIMS = [{ id: 'byAge', t: 'Nhóm tuổi' }, { id: 'byChapter', t: 'Chương' }, { id: 'byKind', t: 'Dạng câu' }, { id: 'byMode', t: 'Chế độ' }, { id: 'byDiff', t: 'Độ khó' }, { id: 'byScam', t: 'Loại tình huống' }, { id: 'byTactic', t: 'Nhóm thủ đoạn' }, { id: 'byChannel', t: 'Kênh tiếp xúc' }]
 const dim = ref('byAge')
 const groups = computed(() => (s.value?.[dim.value] ?? []).map((g: any) => ({ ...g, label: dim.value === 'byAge' ? AGE[g.key] ?? g.key : dim.value === 'byDiff' ? 'Mức ' + g.key : g.label })))
 
@@ -68,10 +68,31 @@ const isTemplate = (id: string) => !/^(Q\d|C\d|boss|nhanh-|kb)/.test(id) && !id.
 const KIND_NAME: Record<string, string> = { choice: 'Trắc nghiệm', order: 'Sắp xếp', hotspot: 'Soi màn hình', inbox: 'Lướt hộp thư', call: 'Cuộc gọi', branch: 'Tình huống rẽ nhánh', domain: 'Gác cổng tên miền' }
 const scatter = computed(() => (s.value?.items ?? []).filter((i: any) => i.disc != null && i.n >= 5).map((i: any) => ({ x: i.p, y: i.disc, label: i.item })))
 
+// Thực nghiệm (pha 2): bảng nhóm × lần đo, kiểm định t, danh sách người tham gia.
+const PH: Record<string, string> = { pre: 'Đo trước', post1: 'Ngay sau', post2: 'Sau 2 tuần' }
+const GR: Record<string, string> = { game: 'Trò chơi', doc: 'Đọc tài liệu' }
+const x = computed(() => s.value?.experiment)
+const pv = (p: number | null | undefined) => p == null ? '–' : p < 0.001 ? '< 0,001' : p.toFixed(3)
+const tt = (r: any) => r ? `t(${r.df.toFixed(1)}) = ${r.t.toFixed(2)}, p ${pv(r.p).startsWith('<') ? '' : '= '}${pv(r.p)}, d = ${dec(r.d)}` : 'chưa đủ dữ liệu'
+const dChart = computed(() => x.value && ['game', 'doc'].map(g => ({ name: GR[g]!, values: ['pre', 'post1', 'post2'].map(ph => x.value.cells.find((c: any) => c.group === g && c.phase === ph)?.d ?? null) })))
+// Khảo sát
+const sv = computed(() => s.value?.survey)
+// Mô phỏng người học ảo: chạy ngay trên trình duyệt.
+const sim = ref<any>(null), simN = ref(500), simBusy = ref(false)
+async function runSim() {
+  simBusy.value = true
+  const { sensitivity, POLICY_LABEL } = await import('~/utils/simulate.js')
+  await new Promise(r => setTimeout(r, 30))
+  sim.value = { rows: sensitivity({ n: simN.value }), label: POLICY_LABEL }
+  simBusy.value = false
+}
+
 const EXPORTS = [
   { id: 'quyet-dinh', t: 'Từng quyết định', d: 'Mỗi dòng một câu trả lời: người chơi, tuổi, chương, dạng câu, lừa/thật, đúng/sai, mã SDT (Hit/Miss/FA/CR), thời gian, lần thử, tim, chuỗi đúng, hết giờ, lời khuyên. Dùng cho hồi quy logistic, mô hình hỗn hợp.' },
   { id: 'nguoi-choi', t: 'Theo người chơi', d: 'Mỗi dòng một người: tỉ lệ đúng, H, F, d′, c, tiến bộ đầu–cuối, thời gian, số lượt, số ngày, độ chính xác theo chương và dạng câu. Dùng cho t-test, ANOVA theo tuổi, tương quan.' },
   { id: 'cau-hoi', t: 'Phân tích câu', d: 'Mỗi dòng một câu: độ khó p, độ phân biệt (tương quan câu–tổng), thời gian, cảnh báo câu quá dễ/khó.' },
+  { id: 'thuc-nghiem', t: 'Thực nghiệm', d: 'Mỗi dòng một người tham gia: nhóm (trò chơi / đọc tài liệu), tuổi, H, F, d′, c, tỉ lệ đúng ở ba lần đo, phút can thiệp. Dùng cho ANOVA hỗn hợp Nhóm × Thời điểm (Analyze › General Linear Model › Repeated Measures).' },
+  { id: 'khao-sat', t: 'Khảo sát', d: 'Mỗi dòng một phiếu: 3 câu thực trạng, 17 câu Likert (NT, AWA, DET, RES, PRE), điểm trung bình từng nhóm (đã đảo câu ngược), 3 câu hỏi mở.' },
   { id: 'ma-tran', t: 'Ma trận đáp án', d: 'Người × câu, 1 = đúng, 0 = sai, trống = chưa gặp (lần thử đầu). Dùng cho Cronbach α / KR-20 (Analyze › Scale › Reliability) và IRT.' },
 ]
 </script>
@@ -89,13 +110,14 @@ const EXPORTS = [
     <template v-else>
       <header class="top">
         <div><h1>Dữ liệu nghiên cứu</h1><small>Cập nhật {{ loadedAt }}</small></div>
+        <NuxtLink to="/admin/buoi" class="btn small">Buổi thực nghiệm</NuxtLink>
         <button class="btn ghost small" @click="load">Tải lại</button>
         <button class="btn ghost small" @click="logout">Đăng xuất</button>
       </header>
       <nav class="tabs" role="tablist">
         <button v-for="t in TABS" :key="t.id" role="tab" :aria-selected="tab === t.id" :class="{ on: tab === t.id }" @click="tab = t.id">{{ t.t }}</button>
       </nav>
-      <p v-if="!s.decisions" class="empty">Chưa có dữ liệu. Chỉ người chơi từ 18 tuổi đã đồng ý ở màn chào mới gửi dữ liệu về.</p>
+      <p v-if="!s.decisions && !['tn', 'ks', 'mp'].includes(tab)" class="empty">Chưa có dữ liệu chơi game. Chỉ người chơi từ 12 tuổi đã đồng ý ở màn chào mới gửi dữ liệu về.</p>
 
       <!-- Tổng quan -->
       <section v-show="tab === 'tong'">
@@ -127,6 +149,21 @@ const EXPORTS = [
             <tbody><tr v-for="g in groups" :key="g.key"><td>{{ g.label }}</td><td>{{ g.n }}</td><td><span class="bar"><i :style="{ width: pct(g.acc) }" /></span>{{ pct(g.acc) }}</td><td>{{ pct(g.hitRate) }}</td><td>{{ pct(g.faRate) }}</td><td>{{ dec(g.d) }}</td><td>{{ dec(g.c) }}</td><td>{{ sec(g.rt) }}</td></tr></tbody>
           </table>
         </div>
+        <div v-if="dim === 'byTactic' && s?.bkt" class="card2">
+          <h2>Mức thành thạo theo mô hình BKT</h2>
+          <p class="sub">P(L): xác suất người chơi đã nắm vững nhóm thủ đoạn, cập nhật sau mỗi câu. Đạt thành thạo khi P(L) ≥ 95%.</p>
+          <p v-if="s.bktParams" class="sub params">
+            Tham số đang dùng: P(L0) = {{ dec(s.bktParams.L0) }}, P(T) = {{ dec(s.bktParams.T) }}, P(S) = {{ dec(s.bktParams.S) }}, P(G) = {{ dec(s.bktParams.G) }}.
+            <template v-if="s.bktParams.fitted">Ước lượng từ {{ s.bktParams.answers }} câu trả lời ({{ s.bktParams.seqs }} chuỗi người × nhóm) bằng cực đại hóa likelihood; log-likelihood {{ dec(s.bktParams.ll, 1) }} so với {{ dec(s.bktParams.llDefault, 1) }} của bộ khởi đầu. Game tự dùng bộ này.</template>
+            <template v-else>Chưa đủ dữ liệu để ước lượng (cần ít nhất 300 câu và 20 chuỗi, hiện có {{ s.bktParams.answers }} câu, {{ s.bktParams.seqs }} chuỗi), đang dùng bộ khởi đầu.</template>
+          </p>
+          <div class="scroll">
+            <table>
+              <thead><tr><th>Nhóm thủ đoạn</th><th>Người đã luyện</th><th>Số câu</th><th>P(L) trung bình</th><th>Đạt thành thạo</th><th>Số câu để thành thạo (trung vị)</th></tr></thead>
+              <tbody><tr v-for="b in s.bkt" :key="b.tactic"><td>{{ b.label }}</td><td>{{ b.players }}</td><td>{{ b.answers }}</td><td><span class="bar"><i :style="{ width: pct(b.meanL) }" /></span>{{ pct(b.meanL) }}</td><td>{{ b.mastered }} / {{ b.players }}</td><td>{{ b.toMaster ?? '–' }}</td></tr></tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <!-- Câu hỏi -->
@@ -154,6 +191,71 @@ const EXPORTS = [
             <tbody><tr v-for="p in s.people" :key="p.player"><td class="mono">{{ p.player }}</td><td>{{ AGE[p.age] ?? '–' }}</td><td>{{ p.n }}</td><td>{{ pct(p.acc) }}</td><td>{{ pct(p.hitRate) }}</td><td>{{ pct(p.faRate) }}</td><td>{{ dec(p.dprime) }}</td><td>{{ dec(p.c) }}</td><td>{{ p.learnGain == null ? '–' : (p.learnGain > 0 ? '+' : '') + pct(p.learnGain) }}</td><td>{{ sec(p.rtMed) }}</td><td>{{ p.sessions }}</td><td>{{ p.days }}</td></tr></tbody>
           </table>
         </div>
+      </section>
+
+      <!-- Thực nghiệm -->
+      <section v-show="tab === 'tn'">
+        <p v-if="!x?.counts.joined" class="empty">Chưa có người tham gia. Tạo buổi và in mã ở trang Buổi thực nghiệm, học sinh mở /thuc-nghiem và nhập mã.</p>
+        <template v-else>
+          <div class="tiles">
+            <div class="tile"><small>Đã vào</small><b>{{ x.counts.joined }}</b><span>{{ x.counts.game }} trò chơi · {{ x.counts.doc }} đọc tài liệu</span></div>
+            <div v-for="ph in ['pre', 'post1', 'post2']" :key="ph" class="tile"><small>{{ PH[ph] }}</small><b>{{ x.counts[ph] }}</b><span>người đã làm</span></div>
+          </div>
+          <div class="card2"><h2>d′ trung bình theo lần đo</h2><p class="sub">Khả năng phân biệt lừa/thật của hai nhóm (cao hơn là tốt)</p>
+            <AdminChart type="line" :labels="['Đo trước', 'Ngay sau', 'Sau 2 tuần']" :series="dChart" />
+          </div>
+          <div class="scroll"><table>
+            <thead><tr><th>Nhóm</th><th>Lần đo</th><th>n</th><th>d′ (SD)</th><th>c (SD)</th><th>Đúng</th><th>H</th><th>F</th></tr></thead>
+            <tbody><tr v-for="c in x.cells" :key="c.group + c.phase"><td>{{ GR[c.group] }}</td><td>{{ PH[c.phase] }}</td><td>{{ c.n }}</td><td>{{ dec(c.d) }} ({{ dec(c.dSd) }})</td><td>{{ dec(c.c) }} ({{ dec(c.cSd) }})</td><td>{{ pct(c.acc) }}</td><td>{{ pct(c.hit) }}</td><td>{{ pct(c.fa) }}</td></tr></tbody>
+          </table></div>
+          <div class="card2"><h2>Kiểm định</h2><p class="sub">Welch t-test giữa hai nhóm, t-test cặp trong từng nhóm so với đo trước. d: hệ số ảnh hưởng Cohen. Phân tích chính (ANOVA hỗn hợp) chạy trong SPSS bằng file xuất "Thực nghiệm".</p>
+            <ul class="tests">
+              <li v-for="b in x.between" :key="'b' + b.phase"><b>{{ PH[b.phase] }}, trò chơi so với đọc tài liệu.</b> d′: {{ tt(b.d) }}. c: {{ tt(b.c) }}.</li>
+              <li v-for="g in x.gain" :key="'g' + g.phase"><b>Mức tăng d′ (từ đo trước tới {{ PH[g.phase].toLowerCase() }}), so hai nhóm.</b> {{ tt(g.d) }}.</li>
+              <li v-for="w in x.within" :key="'w' + w.group + w.phase"><b>{{ GR[w.group] }}: đo trước → {{ PH[w.phase].toLowerCase() }}.</b> d′ tăng {{ dec(w.d?.gain) }}: {{ tt(w.d) }}. c: {{ tt(w.c) }}.</li>
+            </ul>
+          </div>
+          <div class="scroll"><table>
+            <thead><tr><th>Mã</th><th>Nhóm</th><th>Tuổi</th><th>d′ trước</th><th>d′ ngay sau</th><th>d′ 2 tuần</th><th>c trước</th><th>c ngay sau</th><th>Phút can thiệp</th></tr></thead>
+            <tbody><tr v-for="p in x.people" :key="p.code"><td>{{ p.code }}</td><td>{{ GR[p.group] ?? '–' }}</td><td>{{ AGE[p.age] ?? '–' }}</td><td>{{ dec(p.d_pre) }}</td><td>{{ dec(p.d_post1) }}</td><td>{{ dec(p.d_post2) }}</td><td>{{ dec(p.c_pre) }}</td><td>{{ dec(p.c_post1) }}</td><td>{{ dec(p.group === 'doc' ? p.readMin : p.playMin, 0) }}</td></tr></tbody>
+          </table></div>
+        </template>
+      </section>
+
+      <!-- Khảo sát -->
+      <section v-show="tab === 'ks'">
+        <p v-if="!sv?.n" class="empty">Chưa có phiếu nào. Link phiếu: /khao-sat</p>
+        <template v-else>
+          <div class="tiles"><div class="tile"><small>Số phiếu</small><b>{{ sv.n }}</b><span>ẩn danh</span></div>
+            <div v-for="sc in sv.scales" :key="sc.id" class="tile"><small>{{ sc.id }}: {{ sc.t }}</small><b>{{ dec(sc.mean) }}</b><span>SD {{ dec(sc.sd) }} · α {{ dec(sc.alpha) }}</span></div></div>
+          <div v-for="f in sv.freq" :key="f.id" class="card2"><h2>{{ f.t }}</h2>
+            <table><tbody><tr v-for="o in f.rows" :key="o.label"><td>{{ o.label }}</td><td>{{ o.n }}</td><td><span class="bar"><i :style="{ width: pct(o.n / sv.n) }" /></span>{{ pct(o.n / sv.n) }}</td></tr></tbody></table>
+          </div>
+          <div class="scroll"><table>
+            <thead><tr><th>Câu</th><th>Nội dung</th><th>Trung bình</th><th>SD</th></tr></thead>
+            <tbody><tr v-for="it in sv.items" :key="it.id"><td>{{ it.id }}</td><td class="wrap">{{ it.t }}</td><td>{{ dec(it.mean) }}</td><td>{{ dec(it.sd) }}</td></tr></tbody>
+          </table></div>
+          <div class="card2"><h2>Tương quan Pearson giữa các nhóm</h2>
+            <table><thead><tr><th /><th v-for="i in sv.corr.ids" :key="i">{{ i }}</th></tr></thead>
+              <tbody><tr v-for="(row, a) in sv.corr.m" :key="a"><th>{{ sv.corr.ids[a] }}</th><td v-for="(v, b) in row" :key="b">{{ dec(v) }}</td></tr></tbody></table>
+          </div>
+          <div v-for="o in sv.open" :key="o.id" class="card2"><h2>{{ o.id }}: {{ o.t }}</h2><p class="sub">{{ o.answers.length }} câu trả lời gần nhất</p>
+            <ul class="answers"><li v-for="(a, i) in o.answers" :key="i">{{ a }}</li></ul>
+          </div>
+        </template>
+      </section>
+
+      <!-- Mô phỏng -->
+      <section v-show="tab === 'mp'">
+        <div class="card2"><h2>Mô phỏng người học ảo</h2>
+          <p class="sub">So sánh ba cách chọn tình huống (cố định, ngẫu nhiên, thích ứng theo BKT) trên cùng một nhóm người học ảo, với nhiều kịch bản để phân tích độ nhạy. Bản chính thức: <code>npm run mo-phong</code> (2.000 người, ghi docs/mo-phong/ket-qua.csv).</p>
+          <label class="simn">Số người học ảo <input v-model.number="simN" type="number" min="50" max="5000" step="50"></label>
+          <button class="btn small" :disabled="simBusy" @click="runSim">{{ simBusy ? 'Đang chạy…' : 'Chạy mô phỏng' }}</button>
+        </div>
+        <div v-if="sim" class="scroll"><table>
+          <thead><tr><th>Kịch bản</th><th>Cách chọn</th><th>Số câu tới khi nắm đủ (TB)</th><th>Trung vị</th><th>BKT báo thành thạo sau</th><th>Đã nắm sau 30 câu</th><th>d′ sau 30 câu</th><th>F sau 30 câu</th></tr></thead>
+          <tbody><template v-for="row in sim.rows" :key="row.id"><tr v-for="(v, p) in row.res" :key="row.id + p" :class="{ best: p === 'adaptive' }"><td>{{ p === 'fixed' ? row.t : '' }}</td><td>{{ sim.label[p] }}</td><td>{{ dec(v.toTrueMean, 1) }}</td><td>{{ v.toTrueMedian }}</td><td>{{ dec(v.toEstMean, 1) }}</td><td>{{ pct(v.knownAtBudget) }}</td><td>{{ dec(v.dAtBudget) }}</td><td>{{ pct(v.faAtBudget) }}</td></tr></template></tbody>
+        </table></div>
       </section>
 
       <!-- Xuất -->
@@ -225,6 +327,12 @@ const EXPORTS = [
 .tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 16px; padding-bottom: 2px; }
 .tabs button, .seg button { flex: none; border: 2px solid var(--border); background: var(--card); border-radius: 12px; padding: 8px 14px; font-weight: 800; cursor: pointer; color: var(--muted); }
 .tabs button.on, .seg button.on { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); }
+.tests { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; font-size: calc(14px * var(--k)); }
+.answers { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; max-height: 320px; overflow-y: auto; }
+td.wrap { white-space: normal; min-width: 280px; }
+.simn { display: inline-flex; align-items: center; gap: 8px; margin-right: 12px; font-weight: 700; }
+.simn input { width: 90px; padding: 6px 8px; border-radius: 10px; border: 2px solid var(--border); background: var(--surface); color: var(--text); font: inherit; }
+tr.best td { background: var(--brand-soft); }
 .seg { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
 .empty { padding: 14px; border-radius: 14px; background: var(--brand-soft); color: var(--brand); }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-bottom: 16px; }

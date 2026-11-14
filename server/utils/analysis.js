@@ -2,21 +2,35 @@
 import { sdt } from './sdt.js'
 
 export const AGE_CODE = { '<13': 1, '13-17': 2, '18-59': 3, '60+': 4 }
-export const AGE_LABEL = { 1: 'Dưới 13', 2: '13–17', 3: '18–59', 4: 'Từ 60' }
+// Mã tuổi giữ tên cũ, khoảng tuổi theo đề cương: <12, 12–17, 18–54, ≥55.
+export const AGE_LABEL = { 1: 'Dưới 12', 2: '12–17', 3: '18–54', 4: 'Từ 55' }
 export const KINDS = ['choice', 'order', 'hotspot', 'inbox', 'call', 'domain', 'notify', 'branch']
 export const KIND_LABEL = { choice: 'Trắc nghiệm', order: 'Sắp xếp', hotspot: 'Soi màn hình', inbox: 'Lướt hộp thư', call: 'Cuộc gọi', domain: 'Gác cổng tên miền', notify: 'Lướt thông báo', branch: 'Tình huống rẽ nhánh' }
-export const MODES = ['bai', 'on-tap', 'mot-mang', 'ba-mang', 'vi-tien', 'gac-cong', 'mini-thongbao']
-export const MODE_LABEL = { bai: 'Bài học', 'on-tap': 'Ôn câu sai', 'mot-mang': 'Một mạng', 'ba-mang': 'Ba mạng', 'vi-tien': 'Ví tiền', 'gac-cong': 'Gác cổng', 'mini-thongbao': 'Lướt thông báo' }
+export const MODES = ['bai', 'on-tap', 'mot-mang', 'ba-mang', 'vi-tien', 'gac-cong', 'mini-thongbao', 'thich-ung']
+export const MODE_LABEL = { bai: 'Bài học', 'on-tap': 'Ôn câu sai', 'mot-mang': 'Một mạng', 'ba-mang': 'Ba mạng', 'vi-tien': 'Ví tiền', 'gac-cong': 'Gác cổng', 'mini-thongbao': 'Lướt thông báo', 'thich-ung': 'Luyện theo năng lực' }
 export const CHAPTER_LABEL = { 1: 'Ở nhà', 2: 'Ngân hàng', 3: 'Mua sắm', 4: 'Gia đình', 5: 'Mạng xã hội', 6: 'Kiếm tiền' }
+
+import { TACTIC_LABEL, tacticOf, channelOf, BKT, bktTrace, isDecision } from '../../app/utils/bkt.js'
+import { mean, sd } from './research.js'
+export { TACTIC_LABEL, tacticOf, channelOf, BKT, bktTrace, isDecision }
+
+// Theo từng người, từng nhóm thủ đoạn 1–6: P(L) cuối cùng và số câu cần để đạt ngưỡng thành thạo.
+function bktByPlayer(dec, p = BKT) {
+  const out = new Map()
+  for (const r of [...dec].sort(byTime)) {
+    if (!(r.tactic >= 1 && r.tactic <= 6)) continue
+    const k = r.player + '|' + r.tactic
+    if (!out.has(k)) out.set(k, { player: r.player, tactic: r.tactic, answers: [] })
+    out.get(k).answers.push(r.correct)
+  }
+  return [...out.values()].map(v => ({ ...v, ...bktTrace(v.answers, p) }))
+}
 
 const num = v => (Number.isFinite(v) ? v : null)
 export const median = a => { const s = a.filter(Number.isFinite).sort((x, y) => x - y); if (!s.length) return null; const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2 }
-const mean = a => { const s = a.filter(Number.isFinite); return s.length ? s.reduce((x, y) => x + y, 0) / s.length : null }
-const sd = a => { const s = a.filter(Number.isFinite); if (s.length < 2) return null; const m = mean(s); return Math.sqrt(s.reduce((x, y) => x + (y - m) ** 2, 0) / (s.length - 1)) }
 const day = r => String(r.t ?? r.recv ?? '').slice(0, 10)
 const byTime = (a, b) => String(a.t ?? a.recv).localeCompare(String(b.t ?? b.recv))
 
-export const isDecision = r => r.item && typeof r.correct === 'boolean' && !r.type
 export const isSession = r => r.type === 'session'
 
 // Phát hiện tín hiệu: lừa đảo = tín hiệu. Hit = nhận ra lừa đảo; FA = nghi nhầm tình huống thật.
@@ -42,9 +56,10 @@ function corr(x, y) {
 }
 
 // Tổng hợp theo người chơi: một dòng mỗi người (dạng "rộng" cho SPSS: ANOVA theo tuổi, tương quan, hồi quy…).
-export function players(all) {
+export function players(all, p = BKT) {
   const dec = all.filter(isDecision), ses = all.filter(isSession), help = all.filter(r => r.type === 'help')
   const ids = [...new Set(all.map(r => r.player))].sort()
+  const bkt = bktByPlayer(dec, p)
   return ids.map(id => {
     const mine = dec.filter(r => r.player === id).sort(byTime)
     const first = mine.filter(r => (r.attempt ?? 1) === 1)
@@ -65,6 +80,10 @@ export function players(all) {
     }
     for (let ch = 1; ch <= 6; ch++) row[`accCh${ch}`] = signal(mine.filter(r => r.chapter === ch)).acc
     for (const k of KINDS) row[`acc_${k}`] = signal(mine.filter(r => r.kind === k)).acc
+    const myBkt = bkt.filter(b => b.player === id)
+    for (let t = 1; t <= 6; t++) row[`bkt${t}`] = myBkt.find(b => b.tactic === t)?.L ?? null
+    row.bktMastered = myBkt.filter(b => b.L >= p.mastered).length
+    row.bktMean = mean(myBkt.map(b => b.L))
     return row
   })
 }
@@ -111,7 +130,16 @@ export function rtHistogram(all, edges = [0, 2, 4, 6, 8, 10, 15, 20, 30, 60]) {
   return edges.map((lo, i) => { const hi = edges[i + 1] ?? Infinity; const v = rts.filter(t => t >= lo && t < hi); return { lo, hi: Number.isFinite(hi) ? hi : null, n: v.length } })
 }
 
-export function overview(all) {
+// Mỗi nhóm thủ đoạn: bao nhiêu người đã luyện, P(L) trung bình, bao nhiêu người đạt thành thạo và sau trung vị bao nhiêu câu.
+function bktSummary(dec, p) {
+  const b = bktByPlayer(dec, p)
+  return [1, 2, 3, 4, 5, 6].map(t => {
+    const v = b.filter(x => x.tactic === t)
+    return { tactic: t, label: TACTIC_LABEL[t], players: v.length, answers: v.reduce((s, x) => s + x.n, 0), meanL: mean(v.map(x => x.L)), mastered: v.filter(x => x.L >= p.mastered).length, toMaster: median(v.map(x => x.toMaster ?? NaN)) }
+  })
+}
+
+export function overview(all, p = BKT) {
   const dec = all.filter(isDecision), ses = all.filter(isSession), help = all.filter(r => r.type === 'help')
   const ids = [...new Set(all.map(r => r.player))]
   const daysBy = new Map(); for (const r of all) { if (!daysBy.has(r.player)) daysBy.set(r.player, new Set()); daysBy.get(r.player).add(day(r)) }
@@ -128,6 +156,8 @@ export function overview(all) {
     days: [...perDay.values()].sort((a, b) => a.day.localeCompare(b.day)).slice(-30).map(e => ({ day: e.day, n: e.n, players: e.players.size })),
     byAge: group(dec, 'age'), byChapter: group(dec, 'chapter', CHAPTER_LABEL), byKind: group(dec, 'kind', KIND_LABEL), byMode: group(dec, 'mode', MODE_LABEL),
     byDiff: group(dec.filter(r => r.diff != null), 'diff'), byScam: group(dec, 'scam', { true: 'Lừa đảo', false: 'Tình huống thật' }),
+    byTactic: group(dec, 'tactic', TACTIC_LABEL), byChannel: group(dec, 'channelName'),
+    bkt: bktSummary(dec, p), bktParams: p,
     learning: learning(all), rtHist: rtHistogram(all), items: items(all),
   }
 }

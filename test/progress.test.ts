@@ -12,5 +12,15 @@ test('bản gửi lên thiếu bài đã xong ở máy khác thì không mất b
 })
 
 test('chưa có tiến độ cũ và dữ liệu rác', () => {
-  assert.deepEqual(mergeProgress(undefined, { done: { a: 'x' } }), { done: { a: 0 }, best: {}, xp: 0 })
+  assert.deepEqual(mergeProgress(undefined, { done: { a: 'x' } }), { done: { a: 0 }, best: {}, xp: 0, badges: [], seen: {} })
+})
+
+test('huy hiệu: gộp hai máy, không mất, bỏ mã rác', () => {
+  const out = mergeProgress({ badges: ['first', 'eye'] }, { badges: ['first', 'master2', '<script>', 5] })
+  assert.deepEqual(out.badges, ['first', 'eye', 'master2'])
+})
+
+test('câu đã gặp theo nhóm: gộp hai máy, bỏ nhóm và mã rác', () => {
+  const out = mergeProgress({ seen: { 2: ['a', 'b'] } }, { seen: { 2: ['b', 'c'], 3: ['x'], 9: ['y'], 4: ['<bad id>'] } })
+  assert.deepEqual(out.seen, { 2: ['a', 'b', 'c'], 3: ['x'] })
 })

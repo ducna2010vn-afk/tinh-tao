@@ -9,7 +9,8 @@
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "check": "node scripts/check-data.mjs",
-    "test": "node --test 'test/*.test.ts'"
+    "test": "node --test 'test/*.test.ts'",
+    "mo-phong": "node scripts/mo-phong.mjs"
   },
   "dependencies": {
     "@rive-app/canvas-lite": "^2.50.0",

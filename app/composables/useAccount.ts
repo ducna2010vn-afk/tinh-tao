@@ -5,7 +5,7 @@ export type PublicUser = { uid: string; email: string; name: string }
 const user = ref<PublicUser | null>(null)
 const ready = ref(false)
 // Phần trạng thái được đồng bộ (không gửi nhật ký sự kiện: nhật ký đi đường /api/events riêng, có đồng ý nghiên cứu).
-const SYNC = ['xp', 'streak', 'lastDay', 'done', 'best', 'wrong', 'settings', 'profile', 'player', 'boost', 'boostDay'] as const
+const SYNC = ['xp', 'streak', 'lastDay', 'done', 'best', 'wrong', 'settings', 'profile', 'player', 'boost', 'boostDay', 'badges', 'seen'] as const
 
 // Gộp tiến độ máy này với bản trên máy chủ, không làm mất bài nào đã xong.
 function merge(local: any, remote: any) {
@@ -24,13 +24,16 @@ function merge(local: any, remote: any) {
   out.settings = { ...local.settings, ...remote.settings }
   if ((remote.boost?.until ?? 0) > (local.boost?.until ?? 0)) out.boost = remote.boost
   out.boostDay = [remote.boostDay, local.boostDay].filter(Boolean).sort().at(-1)
+  out.badges = [...new Set([...(remote.badges ?? []), ...(local.badges ?? [])])] // huy hiệu đạt ở máy nào cũng giữ
+  out.seen = { ...remote.seen }
+  for (const [t, ids] of Object.entries(local.seen ?? {})) out.seen[t] = [...new Set([...(out.seen[t] ?? []), ...(ids as string[])])]
   return out
 }
 
 const GUEST_KEY = 'tinhtao:guest'
 // Các trường tiến độ (khác cài đặt/hồ sơ): tài khoản mới bắt đầu từ đây.
-const PROGRESS = ['xp', 'streak', 'lastDay', 'done', 'best', 'wrong', 'boost', 'boostDay'] as const
-const FRESH = { xp: 0, streak: 0, lastDay: '', done: {}, best: {}, wrong: [], boost: undefined, boostDay: undefined }
+const PROGRESS = ['xp', 'streak', 'lastDay', 'done', 'best', 'wrong', 'boost', 'boostDay', 'badges', 'seen'] as const
+const FRESH = { xp: 0, streak: 0, lastDay: '', done: {}, best: {}, wrong: [], boost: undefined, boostDay: undefined, badges: [], seen: {} }
 let pushTimer: ReturnType<typeof setTimeout> | undefined
 let watching = false
 

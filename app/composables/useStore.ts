@@ -16,6 +16,10 @@ type State = {
   player: string
   boost?: { until: number } // nhân đôi điểm tới thời điểm này (ms)
   boostDay?: string
+  // Thực nghiệm (đề cương pha 2): mã tham gia, nhóm được chia, thời điểm xong từng lần đo, thời gian đọc tài liệu (nhóm đối chứng).
+  exp?: { code: string; group: 'game' | 'doc'; joined: string; pre?: string; post1?: string; post2?: string; readMs?: number; interMs?: number }
+  seen?: Record<string, string[]> // mã câu đã gặp theo nhóm thủ đoạn (chỉ thêm), cho huy hiệu thành thạo
+  badges?: string[] // huy hiệu đã đạt (đạt rồi thì giữ, kể cả khi chỉ số sau đó giảm)
   account?: string // uid tài khoản đang giữ tiến độ trên máy này (trống = khách) // ngày đã nhận lượt thưởng chắc chắn (bài tốt đầu tiên trong ngày)
 }
 
