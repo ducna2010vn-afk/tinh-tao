@@ -5,7 +5,9 @@ import { MSG, CALL } from '../app/utils/templates.js'
 import { BOSSES } from '../app/utils/bosses.js'
 import { zscore, sdt } from '../server/utils/sdt.js'
 import { writeSav } from '../server/utils/sav.js'
-import { DATASETS } from '../server/utils/datasets.js'
+import { DATASETS, toXlsx } from '../server/utils/datasets.js'
+import { scoreTest, ANSWER_KEY } from '../server/utils/pretest.ts'
+import { sectionsOf } from '../app/data/pretest.ts'
 import { signal, items } from '../server/utils/analysis.js'
 import { lessonStatus, LESSON_KINDS } from '../app/utils/course.ts'
 import { buildLesson } from '../app/utils/lessons.ts'
@@ -57,12 +59,18 @@ const ev = []
 for (const [p, age] of [['p_aaaa', '18-59'], ['p_bbbb', '60+'], ['p_cccc', '18-59']]) for (let i = 0; i < 12; i++) ev.push({ player: p, age, t: `2026-11-0${1 + (i % 3)}T08:00:00Z`, item: 'q' + (i % 4), kind: 'inbox', scam: i % 3 !== 0, chapter: 1, correct: (i + p.length) % 4 !== 0, rtMs: 3000 + i * 100, attempt: 1 })
 const sg = signal(ev)
 assert.equal(sg.hits + sg.misses, sg.nScam); assert.equal(sg.fas + sg.crs, sg.nReal); assert.equal(items(ev).length, 4)
+// Pre-test giả: một tài khoản đủ hai lần đo (TX2 chọn hai phương án), một tài khoản chưa làm.
+const ptAns = phase => Object.fromEntries(sectionsOf(phase).flatMap(sec => sec.items.map(q => [q.code, q.code.startsWith('KT') ? (q.multi ? ANSWER_KEY[phase][q.code].split('') : ANSWER_KEY[phase][q.code]) : sec.likert ? 3 : q.multi ? [1, 3] : q.options[0].v])))
+const ptRec = phase => ({ uid: 'e_1', phase, startedAt: null, submittedAt: '2026-11-01T00:00:00.000Z', ...scoreTest(phase, ptAns(phase)) })
+const tests = { users: [{ uid: 'e_1' }, { uid: 'e_2' }], pre: new Map([['e_1', ptRec('pre')]]), post: new Map([['e_1', ptRec('post')]]), prefs: new Map([['e_1', { profile: { age: '13-17', consent: true } }]]) }
 for (const ds of Object.values(DATASETS)) {
-  const { vars, rows } = ds.build(ev)
+  const { vars, rows } = ds.build(ev, { tests })
   assert.ok(rows.every(r => r.length === vars.length), `${ds.title}: số cột`)
+  assert.equal(new Set(vars.map(v => v.name)).size, vars.length, `${ds.title}: trùng tên biến`)
   const buf = writeSav(vars, rows)
   assert.equal(buf.subarray(0, 4).toString(), '$FL2'); assert.equal(buf.readInt32LE(80), rows.length, `${ds.title}: số ca trong header`)
 }
+{ const x = await toXlsx(DATASETS['pre-test'].build(ev, { tests })); assert.equal(x.subarray(0, 2).toString(), 'PK', 'xlsx là file zip') }
 // Mỗi bài trong chương chỉ dùng đúng dạng câu của nó, đủ 6 câu; khóa bài theo thứ tự khi đã đăng nhập.
 for (let ch = 1; ch <= 6; ch++) for (const n of [0, 1, 3, 4]) for (let sd = 1; sd < 20; sd++) {
   const L = buildLesson(ch, n, false, sd)

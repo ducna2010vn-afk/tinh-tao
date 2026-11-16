@@ -13,11 +13,17 @@ let watching = false
 
 export function useAccount() {
   const { state } = useStore()
+  const router = useRouter()
+  const pretest = usePretest()
   const pick = () => Object.fromEntries(SYNC.map(k => [k, (state.value as any)[k]]))
 
   async function push() {
     if (!user.value) return
     await $fetch('/api/me/progress', { method: 'PUT', body: pick() }).catch(() => { /* mất mạng: lần thay đổi sau gửi lại */ })
+    // Hồ sơ (đồng ý nghiên cứu) vừa lưu: hỏi lại máy chủ có phải làm bài khảo sát không, đang ở trang trò chơi thì chuyển đi.
+    await pretest.refresh()
+    const to = pretestRedirect(router.currentRoute.value.path, state.value.profile)
+    if (to) await router.replace(to)
   }
   // Tiến độ là của từng tài khoản: lấy bản trên máy chủ. Máy đang giữ tiến độ khách thì cất sang bên, đăng xuất thì trả lại.
   async function pull() {
@@ -59,6 +65,7 @@ export function useAccount() {
     await push()
     await $fetch('/api/auth/logout', { method: 'POST' }).catch(() => {})
     user.value = null
+    pretest.clear()
     // trả lại tiến độ khách đã cất lúc đăng nhập (tiến độ tài khoản vẫn nằm trên máy chủ)
     const s = state.value as any
     let guest: any = null
@@ -66,5 +73,5 @@ export function useAccount() {
     Object.assign(s, { ...freshProgress(), ...(guest ?? {}), account: undefined })
     localStorage.removeItem(GUEST_KEY)
   }
-  return { user, ready, init, signedIn, login, logout }
+  return { user, ready, init, signedIn, login, logout, push }
 }

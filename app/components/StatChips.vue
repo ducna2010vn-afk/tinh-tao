@@ -12,7 +12,6 @@ const { use } = useRun()
 const open = ref<'' | 'fire' | 'xp'>('')
 const err = ref('')
 const busy = ref(false)
-const lv = computed(() => !expActive(state.value.exp)) // trong thực nghiệm không có level, vật phẩm
 const info = computed(() => levelInfo(state.value.xp))
 const need = computed(() => freezeNeed(state.value, now.value))
 // chuỗi đang chờ cứu: vừa đứt hôm nay (broke) hoặc chưa chơi từ hôm lỡ ngày
@@ -27,7 +26,7 @@ function place(el: HTMLElement, w: number) {
 }
 function toggle(k: 'fire' | 'xp') {
   err.value = ''; hint.value = ''
-  open.value = open.value === k || !lv.value ? '' : k
+  open.value = open.value === k ? '' : k
   place((k === 'fire' ? fireBtn : xpBtn).value!, Math.min(300, innerWidth - 32))
 }
 
@@ -40,7 +39,7 @@ const hintText = computed(() => {
   return `Bạn có ${[x2 && `${x2} gói ×2`, x3 && `${x3} gói ×3`].filter(Boolean).join(' và ')} KN. Bấm để dùng.`
 })
 function tryHint() {
-  if (!lv.value || open.value || hint.value || Date.now() - hintAt.t < HINT_GAP) return
+  if (open.value || hint.value || Date.now() - hintAt.t < HINT_GAP) return
   const inv = state.value.inv
   const k = need.value && inv.freeze >= need.value ? 'fire' : boostLeft.value <= 0 && inv.x2 + inv.x3 > 0 ? 'xp' : ''
   const el = k === 'fire' ? fireBtn.value : xpBtn.value

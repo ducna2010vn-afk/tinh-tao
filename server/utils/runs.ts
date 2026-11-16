@@ -18,7 +18,7 @@ export type RunRec = {
   lost: number // số lần sai (mất tim / mất mạng)
   call?: { ri: number; route: number[]; at: number } // cuộc gọi đang chơi dở: các lựa chọn đã chọn
 }
-export type Prefs = { settings?: Record<string, unknown>; profile?: { age?: string; consent?: boolean; slow?: boolean } }
+export type Prefs = { settings?: Record<string, unknown>; profile?: { age?: string; consent?: boolean; slow?: boolean; asked?: boolean } }
 export const MIN_ANSWER_MS = 1500 // nhanh hơn mức này mỗi câu là không phải người đọc
 const LIVES: Record<string, number> = { 'mot-mang': 1, 'ba-mang': 3, 'vi-tien': 10 }
 export const livesOf = (mode: string) => LIVES[mode] ?? 5

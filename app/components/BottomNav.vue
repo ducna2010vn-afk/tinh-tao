@@ -1,8 +1,7 @@
 <script setup lang="ts">
-const { state } = useStore()
-const items = computed(() => NAV.filter(i => !i.lv || !expActive(state.value.exp)))
+const items = NAV
 const route = useRoute()
-const active = computed(() => Math.max(0, items.value.findIndex(i => i.to === route.path)))
+const active = computed(() => Math.max(0, items.findIndex(i => i.to === route.path)))
 </script>
 
 <template>

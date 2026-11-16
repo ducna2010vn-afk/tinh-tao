@@ -1,26 +1,29 @@
 <script setup lang="ts">
 import type { Age } from '~/composables/useStore'
 // Màn chào lần đầu: chọn nhóm tuổi (để lọc nội dung, bật chế độ Thong thả) và hỏi đồng ý nghiên cứu.
+// Đăng nhập mà chưa làm Pre-test thì quay lại đây (?dong-y=1) hỏi lại đồng ý; đã biết tuổi nên vào thẳng bước hỏi.
 const { state } = useStore()
+const { user, push } = useAccount()
+const route = useRoute()
 const AGES: { v: Age; t: string; d: string }[] = [
   { v: '<13', t: 'Dưới 12', d: 'Học sinh nhỏ' },
   { v: '13-17', t: '12 đến 17', d: 'Học sinh' },
   { v: '18-59', t: '18 đến 54', d: 'Người lớn' },
   { v: '60+', t: 'Từ 55 tuổi', d: 'Chữ to hơn, đọc to, chơi thong thả' },
 ]
-const age = ref<Age | null>(null)
+const age = ref<Age | null>(route.query['dong-y'] && state.value.profile ? state.value.profile.age : null)
 // Mã nhóm tuổi giữ tên cũ (đã dùng trong dữ liệu kịch bản) nhưng khoảng tuổi theo đề cương: <12, 12–17, 18–54, ≥55.
 // Đối tượng nghiên cứu từ 12 tuổi; nhóm 12–17 tham gia khi đã có giấy đồng ý của phụ huynh.
 const adult = computed(() => age.value === '18-59' || age.value === '60+')
 const canConsent = computed(() => !!age.value && age.value !== '<13')
 
-function start(consent: boolean) {
+async function start(consent: boolean) {
   const old = age.value === '60+'
-  state.value.profile = { age: age.value!, consent, slow: old }
+  state.value.profile = { age: age.value!, consent, slow: old, asked: !!user.value }
   if (old) Object.assign(state.value.settings, { size: 'lg', speak: true })
-  // Vào từ link thực nghiệm thì quay lại đúng trang đó.
-  const next = useRoute().query.next
-  navigateTo(typeof next === 'string' && next.startsWith('/') && !next.startsWith('//') ? next : '/')
+  // Tài khoản: lưu ngay lên máy chủ để biết có phải làm Pre-test không trước khi vào trang chủ.
+  if (user.value) await push()
+  navigateTo('/')
 }
 </script>
 
@@ -48,7 +51,8 @@ function start(consent: boolean) {
           <li style="--i: 0"><Icon name="check" :size="20" />Chỉ ghi lại câu trả lời trong game và nhóm tuổi của bạn.</li>
           <li style="--i: 1"><Icon name="check" :size="20" />Không tên, không số điện thoại, không vị trí.</li>
           <li style="--i: 2"><Icon name="check" :size="20" />Dùng để nghiên cứu cách giúp mọi người nhận ra lừa đảo. Đổi ý lúc nào cũng được trong Hồ sơ.</li>
-          <li v-if="!adult" style="--i: 3"><Icon name="check" :size="20" />Em chỉ bấm đồng ý khi bố mẹ đã ký giấy đồng ý cho em tham gia.</li>
+          <li v-if="user" style="--i: 3"><Icon name="check" :size="20" />Đồng ý thì làm một bài khảo sát ngắn trước khi chơi, hai tuần sau làm lại một lần.</li>
+          <li v-if="!adult" style="--i: 4"><Icon name="check" :size="20" />Em chỉ bấm đồng ý khi bố mẹ đã ký giấy đồng ý cho em tham gia.</li>
         </ul>
         <button class="btn shine" @click="start(true)">Đồng ý và bắt đầu</button>
         <button class="btn ghost" @click="start(false)">Không, chỉ chơi thôi</button>

@@ -10,6 +10,8 @@ const ids = (v: unknown, max: number) => Array.isArray(v) ? v.filter(x => typeof
 export default defineEventHandler(async event => {
   await rateLimit(event, 'run', 240, 60_000)
   const u = await sessionUser(event)
+  // Tài khoản tham gia nghiên cứu phải làm xong Pre-test (và Post-test khi tới hạn) mới được chơi; kiểm ở máy chủ, không chỉ ẩn trên giao diện.
+  if (u && (await testStatus(u.uid)).need) throw createError({ statusCode: 403, message: 'Làm bài khảo sát trước đã' })
   const b = await readBody(event).catch(() => null)
   const mode = String(b?.mode ?? ''), lesson = typeof b?.lesson === 'string' ? b.lesson.slice(0, 10) : undefined
   // Tài khoản: tiến độ trên máy chủ. Khách: trình duyệt gửi câu đã làm / câu sai / tuổi (chỉ để chọn câu cho chính máy đó).

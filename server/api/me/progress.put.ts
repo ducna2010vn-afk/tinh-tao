@@ -7,7 +7,7 @@ export default defineEventHandler(async event => {
   const { settings, profile } = await readBody(event).catch(() => null) ?? {}
   const old = await getPrefs(u.uid), next = { ...old }
   if (settings && typeof settings === 'object' && !Array.isArray(settings) && JSON.stringify(settings).length < 2000) next.settings = settings
-  if (profile && AGES.includes(profile.age)) next.profile = { age: profile.age, consent: !!profile.consent, slow: !!profile.slow }
+  if (profile && AGES.includes(profile.age)) next.profile = { age: profile.age, consent: !!profile.consent, slow: !!profile.slow, asked: !!profile.asked || !!old.profile?.asked } // asked: đã hỏi đồng ý nghiên cứu sau khi đăng nhập
   if (JSON.stringify(next) !== JSON.stringify(old)) await useStorage('data').setItem(`prefs:${u.uid}`, next)
   return { ok: true }
 })

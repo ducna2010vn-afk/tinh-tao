@@ -1,0 +1,677 @@
+{
+ "sections": [
+  {
+   "id": "TT",
+   "title": "A. Thông tin nhân khẩu học",
+   "likert": false,
+   "items": [
+    {
+     "code": "TT1",
+     "text": "Giới tính:",
+     "multi": false,
+     "options": [
+      {
+       "v": 1,
+       "t": "Nam"
+      },
+      {
+       "v": 2,
+       "t": "Nữ"
+      },
+      {
+       "v": 3,
+       "t": "Khác"
+      }
+     ]
+    },
+    {
+     "code": "TT2",
+     "text": "Độ tuổi:",
+     "multi": false,
+     "options": [
+      {
+       "v": 1,
+       "t": "Dưới 18 tuổi"
+      },
+      {
+       "v": 2,
+       "t": "Từ 18 - 35 tuổi"
+      },
+      {
+       "v": 3,
+       "t": "Từ 36 - 55 tuổi"
+      },
+      {
+       "v": 4,
+       "t": "Trên 55 tuổi"
+      }
+     ]
+    },
+    {
+     "code": "TT3",
+     "text": "Trình độ học vấn cao nhất:",
+     "multi": false,
+     "options": [
+      {
+       "v": 1,
+       "t": "THCS trở xuống"
+      },
+      {
+       "v": 2,
+       "t": "THPT"
+      },
+      {
+       "v": 3,
+       "t": "Trung cấp/Cao đẳng"
+      },
+      {
+       "v": 4,
+       "t": "Đại học/Sau Đại học"
+      }
+     ]
+    },
+    {
+     "code": "TT4",
+     "text": "Tự đánh giá mức độ am hiểu về Công nghệ thông tin và Internet:",
+     "multi": false,
+     "options": [
+      {
+       "v": 1,
+       "t": "Cơ bản (Lướt web, mạng xã hội)"
+      },
+      {
+       "v": 2,
+       "t": "Khá (Sử dụng thành thạo các ứng dụng, thanh toán online)"
+      },
+      {
+       "v": 3,
+       "t": "Tốt (Có kiến thức về an toàn trên không gian mạng)"
+      },
+      {
+       "v": 4,
+       "t": "Chuyên gia (Hiểu sâu về công nghệ và bảo mật)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TX",
+   "title": "B. Thực trạng tiếp xúc với lừa đảo",
+   "likert": false,
+   "items": [
+    {
+     "code": "TX1",
+     "text": "Tần suất bạn gặp phải các tin nhắn, cuộc gọi hoặc bài đăng có dấu hiệu lừa đảo trong 6 tháng qua?",
+     "multi": false,
+     "options": [
+      {
+       "v": 1,
+       "t": "Chưa từng"
+      },
+      {
+       "v": 2,
+       "t": "Thỉnh thoảng (1-2 lần/tháng)"
+      },
+      {
+       "v": 3,
+       "t": "Thường xuyên (Hàng tuần)"
+      },
+      {
+       "v": 4,
+       "t": "Rất thường xuyên (Hàng ngày)"
+      }
+     ]
+    },
+    {
+     "code": "TX2",
+     "text": "Kênh nào bạn thường xuyên bắt gặp dấu hiệu lừa đảo nhất?",
+     "multi": true,
+     "options": [
+      {
+       "v": 1,
+       "t": "Cuộc gọi điện thoại trực tiếp"
+      },
+      {
+       "v": 2,
+       "t": "Mạng xã hội (Facebook, Zalo, TikTok...)"
+      },
+      {
+       "v": 3,
+       "t": "Tin nhắn SMS truyền thống"
+      },
+      {
+       "v": 4,
+       "t": "Ứng dụng giải trí, game online"
+      },
+      {
+       "v": 5,
+       "t": "Email"
+      }
+     ]
+    },
+    {
+     "code": "TX3",
+     "text": "Bạn hoặc người thân đã từng là nạn nhân của lừa đảo trực tuyến chưa?\nCác câu hỏi dưới đây dựa trên tình huống trong trò chơi CyberSafe (cybersafe.ai4education.tech). Với câu chọn một đáp án, đánh dấu [X] vào một ô; với câu đúng/sai, đánh dấu [X] vào tất cả các ý đúng.",
+     "multi": false,
+     "options": [
+      {
+       "v": 1,
+       "t": "Chưa từng (Nhận ra ngay và bỏ qua)"
+      },
+      {
+       "v": 2,
+       "t": "Đã từng nhưng phát hiện kịp thời, không bị thiệt hại"
+      },
+      {
+       "v": 3,
+       "t": "Bị lộ lọt thông tin cá nhân (CCCD, SĐT) nhưng chưa mất tiền"
+      },
+      {
+       "v": 4,
+       "t": "Đã bị thiệt hại về tài chính"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "NT",
+   "title": "C. Nhận thức về thực trạng",
+   "likert": true,
+   "items": [
+    {
+     "code": "NT1",
+     "text": "Tôi thấy các hình thức lừa đảo trực tuyến hiện nay thay đổi rất nhanh và ngày càng tinh vi.",
+     "reverse": false
+    },
+    {
+     "code": "NT2",
+     "text": "Các hình thức tuyên truyền chống lừa đảo hiện tại (báo chí, tờ rơi) đã quá đủ để giúp tôi tự bảo vệ mình, không cần thêm giải pháp nào khác.",
+     "reverse": true
+    },
+    {
+     "code": "NT3",
+     "text": "Tôi tin rằng người già và trẻ em là những nhóm đối tượng dễ sập bẫy lừa đảo mạng nhất.",
+     "reverse": false
+    },
+    {
+     "code": "NT4",
+     "text": "Việc bị lừa đảo trên mạng hoàn toàn là do nạn nhân quá hám lợi, không liên quan đến sự thiếu kỹ năng hay hiểu biết công nghệ.",
+     "reverse": true
+    },
+    {
+     "code": "NT5",
+     "text": "Tôi rất cần một công cụ hoặc nền tảng mô phỏng thực tế (như trò chơi) để thực hành kỹ năng đối phó lừa đảo.",
+     "reverse": false
+    }
+   ]
+  },
+  {
+   "id": "AWA",
+   "title": "D. Năng lực nhận thức về lừa đảo",
+   "likert": true,
+   "items": [
+    {
+     "code": "AWA1",
+     "text": "Tôi nắm rõ các chiêu trò lừa đảo trực tuyến phổ biến hiện nay (việc nhẹ lương cao, mạo danh cơ quan chức năng...).",
+     "reverse": false
+    },
+    {
+     "code": "AWA2",
+     "text": "Tôi hiểu rõ cách thức tội phạm mạng sử dụng Deepfake để giả mạo khuôn mặt và giọng nói.",
+     "reverse": false
+    },
+    {
+     "code": "AWA3",
+     "text": "Tôi nhận thức được thông tin cá nhân của mình có thể bị tội phạm thu thập qua các bài đăng công khai trên mạng xã hội.",
+     "reverse": false
+    }
+   ]
+  },
+  {
+   "id": "DET",
+   "title": "E. Năng lực phát hiện lừa đảo",
+   "likert": true,
+   "items": [
+    {
+     "code": "DET1",
+     "text": "Tôi luôn kiểm tra kỹ địa chỉ URL của trang web trước khi đăng nhập hoặc thực hiện thanh toán.",
+     "reverse": false
+    },
+    {
+     "code": "DET2",
+     "text": "Tôi có thể nhận diện các dấu hiệu bất thường trong tin nhắn/email lạ (như sai lỗi chính tả, địa chỉ người gửi đáng ngờ).",
+     "reverse": false
+    },
+    {
+     "code": "DET3",
+     "text": "Tôi biết cách phân biệt các ứng dụng di động giả mạo (app dịch vụ công, app ngân hàng) so với ứng dụng chính thống.",
+     "reverse": false
+    }
+   ]
+  },
+  {
+   "id": "RES",
+   "title": "F. Năng lực đối mặt và xử lý",
+   "likert": true,
+   "items": [
+    {
+     "code": "RES1",
+     "text": "Khi nghi ngờ một tài khoản lừa đảo, tôi biết cách thao tác chặn (block) và báo cáo (report) trên các nền tảng.",
+     "reverse": false
+    },
+    {
+     "code": "RES2",
+     "text": "Tôi có thể giữ bình tĩnh và không vội vàng chuyển tiền ngay cả khi bị đe dọa liên quan đến pháp luật qua điện thoại.",
+     "reverse": false
+    },
+    {
+     "code": "RES3",
+     "text": "Tôi nắm rõ các kênh liên hệ chính thống (đường dây nóng công an, ngân hàng) để trình báo khi bị lừa đảo.",
+     "reverse": false
+    }
+   ]
+  },
+  {
+   "id": "PRE",
+   "title": "G. Năng lực phòng ngừa",
+   "likert": true,
+   "items": [
+    {
+     "code": "PRE1",
+     "text": "Tôi luôn thiết lập bảo mật 2 lớp (2FA) cho các tài khoản mạng xã hội và ngân hàng của mình.",
+     "reverse": false
+    },
+    {
+     "code": "PRE2",
+     "text": "Tôi tuyệt đối không cung cấp mã OTP hoặc mật khẩu cho bất kỳ ai dưới mọi hình thức.",
+     "reverse": false
+    },
+    {
+     "code": "PRE3",
+     "text": "Tôi chủ động giới hạn quyền riêng tư đối với các thông tin cá nhân trên mạng xã hội để tránh bị kẻ gian lợi dụng.",
+     "reverse": false
+    }
+   ]
+  }
+ ],
+ "kt": [
+  {
+   "code": "KT1",
+   "text": "Khái niệm “lừa đảo lần hai” trong môi trường trực tuyến được hiểu đúng nhất như thế nào?",
+   "note": null,
+   "options": [
+    {
+     "v": "A",
+     "t": "Kẻ gian tiếp tục tiếp cận người từng bị lừa, giả danh đơn vị hỗ trợ thu hồi tiền và yêu cầu nộp phí trước."
+    },
+    {
+     "v": "B",
+     "t": "Kẻ gian sử dụng lại thủ đoạn cũ để lừa cùng một nạn nhân trong nhiều lần giao dịch liên tiếp."
+    },
+    {
+     "v": "C",
+     "t": "Nạn nhân tiếp tục chuyển tiền cho đối tượng đã lừa mình với hy vọng nhận lại toàn bộ số tiền đã mất."
+    },
+    {
+     "v": "D",
+     "t": "Nhiều đối tượng thuộc các đường dây khác nhau cùng tiếp cận và khai thác thông tin của một nạn nhân."
+    }
+   ],
+   "multi": false
+  },
+  {
+   "code": "KT2",
+   "text": "Công nghệ deepfake được sử dụng trong các hành vi lừa đảo trực tuyến được hiểu đúng nhất như thế nào?",
+   "note": null,
+   "options": [
+    {
+     "v": "A",
+     "t": "Sử dụng phần mềm chỉnh sửa hình ảnh, video để tạo hồ sơ cá nhân có diện mạo giống người thật."
+    },
+    {
+     "v": "B",
+     "t": "Ứng dụng trí tuệ nhân tạo để tạo hoặc giả lập khuôn mặt, giọng nói giống người thật nhằm đánh lừa người khác."
+    },
+    {
+     "v": "C",
+     "t": "Chiếm quyền sử dụng tài khoản mạng xã hội của người khác để gửi tin nhắn vay tiền đến các mối quan hệ quen biết."
+    },
+    {
+     "v": "D",
+     "t": "Sử dụng hình ảnh và video có sẵn của người khác để xây dựng tài khoản giả, tạo sự tin tưởng khi giao tiếp."
+    }
+   ],
+   "multi": false
+  },
+  {
+   "code": "KT3",
+   "text": "Hình thức lừa đảo tuyển dụng việc nhẹ lương cao theo mô hình làm nhiệm vụ trực tuyến có dấu hiệu đặc trưng nào?",
+   "note": null,
+   "options": [
+    {
+     "v": "A",
+     "t": "Tuyển cộng tác viên thực hiện công việc trực tuyến, trả thù lao theo sản phẩm và yêu cầu hoàn thành chỉ tiêu định kỳ."
+    },
+    {
+     "v": "B",
+     "t": "Tuyển nhân sự làm việc bán thời gian tại nhà, trả lương theo giờ và yêu cầu người lao động có kỹ năng cơ bản."
+    },
+    {
+     "v": "C",
+     "t": "Giao các nhiệm vụ đơn giản như thích, chia sẻ bài viết để tạo lòng tin, sau đó yêu cầu nạp tiền để tiếp tục nhận thưởng."
+    },
+    {
+     "v": "D",
+     "t": "Tuyển người làm việc trực tuyến, yêu cầu tham gia khóa hướng dẫn nghiệp vụ trước khi được giao nhiệm vụ có trả lương."
+    }
+   ],
+   "multi": false
+  },
+  {
+   "code": "KT4",
+   "text": "Tin nhắn giả mạo tên thương hiệu (SMS Brandname giả) được hiểu là",
+   "note": null,
+   "options": [
+    {
+     "v": "A",
+     "t": "tin nhắn quảng cáo sử dụng tên thương hiệu của doanh nghiệp nhưng được gửi từ các số điện thoại cá nhân."
+    },
+    {
+     "v": "B",
+     "t": "tin nhắn tự xưng là nhân viên doanh nghiệp, sử dụng số điện thoại lạ để yêu cầu khách hàng liên hệ lại."
+    },
+    {
+     "v": "C",
+     "t": "tin nhắn sử dụng tên thương hiệu không chính xác, thường kèm nội dung quảng cáo hoặc đường dẫn không rõ nguồn gốc."
+    },
+    {
+     "v": "D",
+     "t": "tin nhắn hiển thị tên thương hiệu quen thuộc như ngân hàng, nhà mạng nhưng thực tế do đối tượng giả mạo gửi đến."
+    }
+   ],
+   "multi": false
+  },
+  {
+   "code": "KT5",
+   "text": "Bạn nhận được tin nhắn có nội dung:\n“VikiBank: Tai khoan cua quy khach se bi tam khoa sau 2 gio do chua cap nhat sinh trac hoc. Vui long cap nhat ngay tai: viki.com.vn.hotro-kh.top”.\nNhững chi tiết nào dưới đây cần được xem là dấu hiệu cảnh báo lừa đảo?",
+   "note": "Đúng/Sai – Chọn tất cả các phương án đúng (có từ 2 đáp án đúng trở lên).",
+   "options": [
+    {
+     "v": "A",
+     "t": "Đường dẫn sử dụng tên miền có phần kết thúc “.top”, không phải tên miền chính thức của ngân hàng."
+    },
+    {
+     "v": "B",
+     "t": "Tên người gửi hiển thị là “Viki”, trùng với tên thương hiệu ngân hàng quen thuộc."
+    },
+    {
+     "v": "C",
+     "t": "Nội dung đưa ra thời hạn “sau 2 giờ”, tạo áp lực buộc người nhận phải thực hiện ngay."
+    },
+    {
+     "v": "D",
+     "t": "Tin nhắn sử dụng tiếng Việt không dấu, tương tự cách trình bày của một số hệ thống gửi tin tự động."
+    },
+    {
+     "v": "E",
+     "t": "Tin nhắn yêu cầu cập nhật thông tin sinh trắc học thông qua đường dẫn được cung cấp sẵn."
+    }
+   ],
+   "multi": true
+  },
+  {
+   "code": "KT6",
+   "text": "Bạn nhận được tin nhắn có nội dung:\n“TOA-AN: TAND khu vuc 1 thong bao: Quy ong/ba co lien quan den vu an so 786/HS. Tra cuu ho so va xac nhan lich hau toa tai toaan-tracuu.online. Qua 24h se bi xet xu vang mat.”\nNhững chi tiết nào dưới đây cho thấy tin nhắn có dấu hiệu giả mạo cơ quan tư pháp?",
+   "note": "Đúng/Sai – Chọn tất cả các phương án đúng (có từ 2 đáp án đúng trở lên).",
+   "options": [
+    {
+     "v": "A",
+     "t": "Tin nhắn cung cấp số hiệu vụ án cụ thể nhằm tạo cảm giác thông tin có căn cứ và chính xác."
+    },
+    {
+     "v": "B",
+     "t": "Tin nhắn yêu cầu người nhận tra cứu, xác nhận thông tin tố tụng thông qua đường dẫn được gửi kèm."
+    },
+    {
+     "v": "C",
+     "t": "Tên miền “.online” không thuộc hệ thống tên miền chính thức “.gov.vn” của cơ quan nhà nước."
+    },
+    {
+     "v": "D",
+     "t": "Tin nhắn đề cập tên một tòa án cụ thể, khiến người nhận dễ tin rằng thông báo có nguồn gốc chính thức."
+    },
+    {
+     "v": "E",
+     "t": "Nội dung đưa ra thời hạn 24 giờ và đe dọa hậu quả pháp lý nếu người nhận không thực hiện yêu cầu."
+    }
+   ],
+   "multi": true
+  },
+  {
+   "code": "KT7",
+   "text": "Trong nhóm lớp, bạn nhận được tin nhắn:\n“Cô Nga – GVCN: Kính gửi phụ huynh, đóng 1.600.000đ tiền bảo hiểm và đồng phục trước 20h hôm nay vào STK cá nhân 5330… – NGUYEN DUC TUAN hoặc quét mã QR đính kèm.”\nNhững chi tiết nào dưới đây cần được xác minh vì có dấu hiệu lừa đảo?",
+   "note": "Đúng/Sai – Chọn tất cả các phương án đúng (có từ 2 đáp án đúng trở lên).",
+   "options": [
+    {
+     "v": "A",
+     "t": "Khoản tiền được yêu cầu chuyển vào tài khoản cá nhân thay vì tài khoản chính thức của nhà trường."
+    },
+    {
+     "v": "B",
+     "t": "Thông báo được gửi trong nhóm lớp, nơi thường xuyên trao đổi các nội dung liên quan đến học tập và hoạt động của học sinh."
+    },
+    {
+     "v": "C",
+     "t": "Tên chủ tài khoản nhận tiền không trùng khớp với tên giáo viên chủ nhiệm được đề cập trong thông báo."
+    },
+    {
+     "v": "D",
+     "t": "Thông báo yêu cầu hoàn thành việc chuyển tiền trong thời hạn ngắn, ngay trong ngày nhận được tin nhắn."
+    },
+    {
+     "v": "E",
+     "t": "Nội dung thu tiền đề cập đến hai khoản đóng góp thường gặp trong hoạt động của nhà trường là bảo hiểm và đồng phục."
+    }
+   ],
+   "multi": true
+  },
+  {
+   "code": "KT8",
+   "text": "Khi hỏi đặt phòng, bạn nhận được tin nhắn:\n“Đồi Gió Homestay – Đà Lạt: Dạ phòng view đồi còn đúng 1 phòng dịp lễ, giá 350.000đ/đêm. Chị cọc 50% trong 30 phút để em giữ phòng nha. Chị chuyển vào STK 5330… – VU…”\nNhững chi tiết nào dưới đây cần được xem là dấu hiệu cảnh báo nguy cơ lừa đảo đặt phòng?",
+   "note": "Đúng/Sai – Chọn tất cả các phương án đúng (có từ 2 đáp án đúng trở lên).",
+   "options": [
+    {
+     "v": "A",
+     "t": "Cơ sở lưu trú giới thiệu loại phòng có tầm nhìn hướng đồi, phù hợp với nhu cầu nghỉ dưỡng của khách."
+    },
+    {
+     "v": "B",
+     "t": "Mức giá được đưa ra thấp bất thường so với mặt bằng giá phòng trong dịp lễ."
+    },
+    {
+     "v": "C",
+     "t": "Người bán tạo áp lực đặt cọc trong 30 phút với lý do chỉ còn duy nhất một phòng trống."
+    },
+    {
+     "v": "D",
+     "t": "Nhân viên sử dụng cách xưng hô thân mật, gọi khách hàng là “chị” trong quá trình tư vấn."
+    },
+    {
+     "v": "E",
+     "t": "Khách hàng được yêu cầu chuyển tiền đặt cọc vào tài khoản cá nhân thay vì thanh toán qua kênh đặt phòng đáng tin cậy."
+    }
+   ],
+   "multi": true
+  },
+  {
+   "code": "KT9",
+   "text": "Một người gọi điện tự xưng là thượng úy công an quận, thông báo căn cước công dân của bạn có liên quan đến một đường dây rửa tiền. Người này yêu cầu bạn giữ bí mật và chuyển tiền vào tài khoản tạm giữ để chứng minh mình không liên quan đến vụ việc. Bạn nên xử lý như thế nào?",
+   "note": "Tình huống – Chọn một đáp án đúng nhất.",
+   "options": [
+    {
+     "v": "A",
+     "t": "Yêu cầu người gọi cung cấp họ tên, cấp bậc và đơn vị công tác, sau đó đối chiếu thông tin trước khi thực hiện yêu cầu."
+    },
+    {
+     "v": "B",
+     "t": "Đề nghị người gọi gửi giấy tờ chứng minh qua Zalo, sau khi kiểm tra nội dung sẽ cân nhắc thực hiện hướng dẫn."
+    },
+    {
+     "v": "C",
+     "t": "Kết thúc cuộc gọi, không cung cấp thông tin hoặc chuyển tiền, đồng thời chủ động liên hệ cơ quan công an qua kênh chính thức để xác minh."
+    },
+    {
+     "v": "D",
+     "t": "Đề nghị người gọi cung cấp số tài khoản và chuyển thử một khoản nhỏ để kiểm tra tính xác thực của yêu cầu."
+    }
+   ],
+   "multi": false
+  },
+  {
+   "code": "KT10",
+   "text": "Một người bạn nhắn tin cho bạn với nội dung: “Mình đổi máy, lỡ điền nhầm số bạn nên mã gửi về máy bạn. Bạn đọc giúp mình 5 số đó với, gấp lắm!”. Bạn nên xử lý như thế nào?",
+   "note": "Tình huống – Chọn một đáp án đúng nhất.",
+   "options": [
+    {
+     "v": "A",
+     "t": "Đọc mã xác thực cho bạn nếu tài khoản nhận mã không liên quan đến các hoạt động cá nhân của mình."
+    },
+    {
+     "v": "B",
+     "t": "Chụp lại tin nhắn chứa mã xác thực và gửi cho bạn để bạn chủ động sử dụng khi cần đăng nhập."
+    },
+    {
+     "v": "C",
+     "t": "Đặt một số câu hỏi riêng tư để xác minh danh tính người nhắn, sau đó cung cấp mã nếu câu trả lời chính xác."
+    },
+    {
+     "v": "D",
+     "t": "Không cung cấp mã xác thực dưới bất kỳ hình thức nào và chủ động gọi điện cho bạn qua số điện thoại đã lưu để xác minh."
+    }
+   ],
+   "multi": false
+  },
+  {
+   "code": "KT11",
+   "text": "Một người tự xưng là nhân viên Ngân hàng Vikki gọi điện thông báo tài khoản của bạn vừa phát sinh giao dịch chuyển 4.000.000 đồng ra nước ngoài. Người này yêu cầu bạn đọc mã OTP vừa nhận được để hỗ trợ hủy giao dịch. Bạn nên làm gì?",
+   "note": "Tình huống – Chọn một đáp án đúng nhất.",
+   "options": [
+    {
+     "v": "A",
+     "t": "Cung cấp mã OTP nếu người gọi giải thích rõ thông tin giao dịch và cam kết chỉ sử dụng mã để hủy lệnh chuyển tiền."
+    },
+    {
+     "v": "B",
+     "t": "Không cung cấp mã OTP, kết thúc cuộc gọi và chủ động liên hệ tổng đài ngân hàng qua số điện thoại chính thức để kiểm tra."
+    },
+    {
+     "v": "C",
+     "t": "Yêu cầu người gọi cung cấp họ tên, mã nhân viên và chi nhánh công tác trước khi quyết định có cung cấp mã OTP hay không."
+    },
+    {
+     "v": "D",
+     "t": "Gửi mã OTP qua tin nhắn thay vì đọc trực tiếp qua điện thoại để có thông tin lưu lại khi cần đối chiếu."
+    }
+   ],
+   "multi": false
+  },
+  {
+   "code": "KT12",
+   "text": "Bạn nhận được tin nhắn từ một số điện thoại lạ với nội dung: “Anh ơi em chuyển nhầm 8.000.000đ, anh bấm link này để hoàn tiền giúp em: hoantien-nhanh.cc. Nếu không em báo công an.” Khi kiểm tra, bạn xác nhận tài khoản của mình vừa nhận được 8.000.000 đồng. Bạn nên xử lý như thế nào?",
+   "note": "Tình huống – Chọn một đáp án đúng nhất.",
+   "options": [
+    {
+     "v": "A",
+     "t": "Truy cập đường dẫn được cung cấp để kiểm tra thông tin giao dịch và thực hiện hoàn tiền theo hướng dẫn."
+    },
+    {
+     "v": "B",
+     "t": "Chuyển lại số tiền vào tài khoản mà người nhắn tin cung cấp để giải quyết nhanh chóng việc chuyển khoản nhầm."
+    },
+    {
+     "v": "C",
+     "t": "Giữ nguyên số tiền trong tài khoản và chờ người chuyển nhầm liên hệ qua ngân hàng để xác minh thông tin giao dịch."
+    },
+    {
+     "v": "D",
+     "t": "Không truy cập đường dẫn lạ, không tự ý chuyển tiền và chủ động thông báo cho ngân hàng để được hướng dẫn hoàn trả theo quy trình chính thức."
+    }
+   ],
+   "multi": false
+  },
+  {
+   "code": "KT13",
+   "text": "Bạn nhận được tin nhắn quảng cáo dịch vụ cho vay nhanh 100 triệu đồng, kèm đường dẫn tải ứng dụng có định dạng tệp “.apk”. Thói quen nào dưới đây giúp bạn hạn chế nguy cơ cài đặt ứng dụng giả mạo?",
+   "note": "Tình huống – Chọn một đáp án đúng nhất.",
+   "options": [
+    {
+     "v": "A",
+     "t": "Kiểm tra thông tin ứng dụng và quyền truy cập được yêu cầu, sau đó mới quyết định cài đặt trên thiết bị."
+    },
+    {
+     "v": "B",
+     "t": "Chỉ tải ứng dụng từ CH Play hoặc App Store, đồng thời kiểm tra nhà phát triển để bảo đảm đúng đơn vị cung cấp chính thức."
+    },
+    {
+     "v": "C",
+     "t": "Cài đặt ứng dụng từ đường dẫn được gửi đến, sau đó giới hạn các quyền truy cập không cần thiết trong phần cài đặt."
+    },
+    {
+     "v": "D",
+     "t": "Sử dụng phần mềm bảo mật để quét tệp cài đặt, sau đó kiểm tra hoạt động của ứng dụng trước khi sử dụng."
+    }
+   ],
+   "multi": false
+  },
+  {
+   "code": "KT14",
+   "text": "Một người bạn nhắn tin: “Ơ có phải bạn trong clip này không???” kèm đường dẫn mangban-video.online. Thói quen nào dưới đây giúp bạn hạn chế nguy cơ bị đánh cắp thông tin đăng nhập và chiếm quyền tài khoản mạng xã hội?",
+   "note": "Tình huống – Chọn một đáp án đúng nhất.",
+   "options": [
+    {
+     "v": "A",
+     "t": "Truy cập đường dẫn để xem nội dung, đồng thời kiểm tra kỹ địa chỉ trang web trước khi cung cấp thông tin cá nhân."
+    },
+    {
+     "v": "B",
+     "t": "Sử dụng chế độ duyệt web ẩn danh khi mở đường dẫn để hạn chế việc lưu lại thông tin truy cập trên thiết bị."
+    },
+    {
+     "v": "C",
+     "t": "Kiểm tra hoạt động đăng nhập của tài khoản và thay đổi mật khẩu nếu phát hiện dấu hiệu bất thường sau khi truy cập."
+    },
+    {
+     "v": "D",
+     "t": "Không truy cập đường dẫn chưa được xác minh và chủ động bật xác thực hai lớp cho tài khoản mạng xã hội."
+    }
+   ],
+   "multi": false
+  },
+  {
+   "code": "KT15",
+   "text": "Kẻ gian có thể khai thác thông tin công khai trên mạng xã hội để giả danh người thân, bạn bè hoặc giáo viên nhằm thực hiện hành vi lừa đảo. Thói quen nào dưới đây giúp hạn chế nguy cơ bị khai thác thông tin cá nhân hiệu quả nhất?",
+   "note": "Tình huống – Chọn một đáp án đúng nhất.",
+   "options": [
+    {
+     "v": "A",
+     "t": "Chia sẻ hình ảnh giấy tờ tùy thân và vé máy bay lên mạng xã hội sau khi che một phần thông tin nhận dạng quan trọng."
+    },
+    {
+     "v": "B",
+     "t": "Giới hạn quyền xem bài đăng, hạn chế công khai số điện thoại, thông tin trường học và lịch trình cá nhân trên mạng xã hội."
+    },
+    {
+     "v": "C",
+     "t": "Chỉ chấp nhận lời mời kết bạn từ những tài khoản có nhiều bạn chung, đồng thời duy trì chế độ công khai đối với các bài đăng cá nhân."
+    },
+    {
+     "v": "D",
+     "t": "Chia sẻ thông tin cá nhân ở chế độ công khai trong thời gian ngắn, sau đó xóa bài đăng để hạn chế người khác tiếp cận."
+    }
+   ],
+   "multi": false
+  }
+ ]
+}

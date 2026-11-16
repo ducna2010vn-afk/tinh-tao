@@ -1,6 +1,8 @@
 // Các bộ dữ liệu xuất cho nghiên cứu. Mỗi bộ = danh sách biến (tên, nhãn, kiểu, thang đo, nhãn giá trị) + các dòng.
 // Cùng một định nghĩa sinh ra cả CSV và SPSS .sav, nên hai định dạng luôn khớp nhau.
-import { participants, PHASES, PHASE_LABEL, GROUP_LABEL } from './research.js'
+import writeExcelFile from 'write-excel-file/node'
+import { sectionsOf, isKt, LIKERT, CAP_GROUPS } from '../../app/data/pretest.ts'
+import { playStats, eventsByUid, inResearch } from './pretest.ts'
 import { AGE_CODE, AGE_LABEL, KINDS, KIND_LABEL, MODES, MODE_LABEL, CHAPTER_LABEL, isDecision, players, items, matrix, TACTIC_LABEL } from './analysis.js'
 
 const YESNO = { 0: 'Không', 1: 'Có' }
@@ -13,6 +15,36 @@ const pct = (name, label) => num(name, label, { decimals: 3 })
 const nominal = (name, label, values) => num(name, label, { measure: 'nominal', values })
 const AGE = { name: 'age', label: 'Nhóm tuổi', type: 'num', measure: 'ordinal', values: AGE_LABEL }
 
+// Biến của một lần đo. Pre-test giữ nguyên mã (NT1, KT5…); Post-test thêm hậu tố _post.
+// Câu nhiều lựa chọn (TX2) tách thành một cột 0/1 cho mỗi phương án; KT có cột điểm 0/1 và cột phương án đã chọn.
+const PLAY = [['luot', 'Số lượt chơi', 0], ['phut', 'Số phút chơi', 1], ['n', 'Số quyết định', 0], ['acc', 'Tỉ lệ đúng', 3], ['H', 'H: nhận ra lừa đảo', 3], ['F', 'F: nghi nhầm tin thật', 3], ['d', 'd′', 3], ['c', 'c', 3]]
+function testVars(phase) {
+  const sfx = phase === 'pre' ? '' : '_post', ph = phase === 'pre' ? 'Pre' : 'Post', vars = [], get = []
+  const add = (v, f) => { vars.push(v); get.push(f) }
+  for (const sec of sectionsOf(phase)) for (const q of sec.items) {
+    const lab = `${ph} – ${q.code}${q.reverse ? ' (đảo)' : ''}: ${q.text.split('\n')[0]}`.slice(0, 250)
+    if (isKt(q.code)) {
+      add(nominal(q.code + sfx, lab, { 0: 'Sai', 1: 'Đúng' }), r => (r.kt[q.code] ? +r.kt[q.code].ok : null))
+      add({ name: `${q.code}_chon${sfx}`, label: `${ph} – ${q.code}: phương án đã chọn`, type: 'str', width: 8 }, r => r.kt[q.code]?.chon ?? null)
+    } else if (q.multi) {
+      for (const o of q.options) add(nominal(`${q.code}_${o.v}${sfx}`, `${ph} – ${q.code}: ${o.t}`.slice(0, 250), YESNO), r => (Array.isArray(r.answers[q.code]) ? +r.answers[q.code].includes(o.v) : null))
+    } else {
+      const values = sec.likert ? Object.fromEntries(LIKERT.map((t, i) => [i + 1, t])) : Object.fromEntries(q.options.map(o => [o.v, o.t]))
+      add(num(q.code + sfx, lab, { measure: sec.likert ? 'ordinal' : 'nominal', values }), r => r.answers[q.code] ?? null)
+    }
+  }
+  add(num('KT_diem' + sfx, `${ph} – Điểm kiến thức (0–15)`), r => r.correct)
+  add(pct('KT_tile' + sfx, `${ph} – Tỉ lệ đúng KT`), r => r.pct)
+  for (const g of CAP_GROUPS) add(num(`${g}_tb${sfx}`, `${ph} – Điểm trung bình ${g}`, { decimals: 3 }), r => r.means[g])
+  add({ name: 'batdau' + sfx, label: `${ph} – Bắt đầu`, type: 'str', width: 24 }, r => r.startedAt)
+  add({ name: 'nop' + sfx, label: `${ph} – Nộp bài`, type: 'str', width: 24 }, r => r.submittedAt)
+  return { vars, get }
+}
+// Excel: trang DuLieu (dòng đầu là mã biến) và trang BienSo (nhãn biến, nhãn giá trị).
+export const toXlsx = ({ vars, rows }) => writeExcelFile([
+  { sheet: 'DuLieu', data: [vars.map(v => v.name), ...rows.map(r => r.map(v => v ?? null))], stickyRowsCount: 1 },
+  { sheet: 'BienSo', data: [['Biến', 'Nhãn', 'Giá trị'], ...vars.map(v => [v.name, v.label, v.values ? Object.entries(v.values).map(([k, t]) => `${k} = ${t}`).join('; ') : ''])], columns: [{ width: 16 }, { width: 70 }, { width: 80 }], stickyRowsCount: 1 },
+]).toBuffer()
 export const DATASETS = {
   'quyet-dinh': {
     title: 'Từng quyết định (dạng dài)',
@@ -89,22 +121,19 @@ export const DATASETS = {
       return { vars, rows }
     },
   },
-  'thuc-nghiem': {
-    title: 'Thực nghiệm: mỗi người một dòng, ba lần đo (cho t-test, ANOVA hỗn hợp)',
-    build(all, { exp } = {}) {
-      const P = participants(all, exp)
-      const vars = [
-        { name: 'code', label: 'Mã tham gia', type: 'str', width: 24 }, nominal('group', 'Nhóm', { 1: GROUP_LABEL.game, 2: GROUP_LABEL.doc }), AGE,
-        ...PHASES.flatMap(ph => [
-          num(`n_${ph}`, `Số câu đã làm – ${PHASE_LABEL[ph]}`), pct(`acc_${ph}`, `Tỉ lệ đúng – ${PHASE_LABEL[ph]}`),
-          pct(`hit_${ph}`, `H: nhận ra lừa đảo – ${PHASE_LABEL[ph]}`), pct(`fa_${ph}`, `F: nghi nhầm tin thật – ${PHASE_LABEL[ph]}`),
-          num(`d_${ph}`, `d′ khả năng phân biệt – ${PHASE_LABEL[ph]}`, { decimals: 3 }), num(`c_${ph}`, `c xu hướng nghi ngờ – ${PHASE_LABEL[ph]}`, { decimals: 3 }),
-          num(`rt_${ph}`, `Thời gian trung bình (ms) – ${PHASE_LABEL[ph]}`)]),
-        num('readMin', 'Phút đọc tài liệu', { decimals: 1 }), num('playMin', 'Phút chơi game giữa đo trước và đo ngay sau', { decimals: 1 }), num('playAfterMin', 'Phút chơi thêm giữa đo ngay sau và đo sau 2 tuần', { decimals: 1 }), num('interMin', 'Phút can thiệp máy chủ ghi nhận (mọi máy)', { decimals: 1 }),
-        { name: 'joined', label: 'Thời điểm vào', type: 'str', width: 24 }, { name: 'preAt', label: 'Xong đo trước', type: 'str', width: 24 },
-        { name: 'post1At', label: 'Xong đo ngay sau', type: 'str', width: 24 }, { name: 'post2At', label: 'Xong đo sau 2 tuần', type: 'str', width: 24 },
-      ]
-      return { vars, rows: P.map(p => vars.map(v => v.name === 'group' ? (p.group === 'game' ? 1 : p.group === 'doc' ? 2 : null) : v.name === 'age' ? AGE_CODE[p.age] ?? null : p[v.name] ?? null)) }
+  'pre-test': {
+    title: 'Pre-test và Post-test: mỗi tài khoản một dòng (mã biến giữ nguyên TT, TX, NT, AWA, DET, RES, PRE, KT)',
+    build(all, { tests }) {
+      const { users, pre, post, prefs } = tests
+      const A = testVars('pre'), B = testVars('post'), ev = eventsByUid(all)
+      const vars = [{ name: 'uid', label: 'Mã tài khoản', type: 'str', width: 24 }, nominal('nghien_cuu', 'Đang tham gia nghiên cứu', YESNO), AGE,
+        ...A.vars, ...B.vars, ...PLAY.map(([k, l, d]) => num(`choi_${k}`, `Chơi trong 14 ngày sau Pre-test – ${l}`, { decimals: d }))]
+      const rows = users.filter(u => pre.has(u.uid)).map(u => {
+        const a = pre.get(u.uid), b = post.get(u.uid), pf = prefs.get(u.uid)?.profile, on = inResearch(pf)
+        const play = on ? playStats(ev.get(u.uid) ?? [], a) : null // tắt "Góp dữ liệu nghiên cứu" thì không thu số liệu chơi
+        return [u.uid, on ? 1 : 0, AGE_CODE[pf?.age] ?? null, ...A.get.map(f => f(a)), ...B.get.map(f => (b ? f(b) : null)), ...PLAY.map(([k]) => play?.[k] ?? null)]
+      })
+      return { vars, rows }
     },
   },
 }

@@ -27,8 +27,6 @@ const queue = ref<Item[]>([])
 const lessonMode = mode === 'bai' || mode === 'on-tap' || mode === 'thich-ung' // có điểm kết thúc, 5 tim, câu sai quay lại
 // Luyện theo năng lực: mỗi câu mới lấy từ nhóm thủ đoạn có P(L) thấp nhất (BKT), tính lại sau từng câu.
 const ADAPT_SIZE = 10
-// Đang ở giữa đo trước và đo ngay sau của thực nghiệm (nhóm trò chơi): gắn mã để máy chủ cộng phút chơi.
-const expTag = () => { const e = state.value.exp; return e?.pre && !e.post1 ? { xcode: e.code, xgroup: e.group } : {} }
 // Lượt chơi do máy chủ dựng và chấm (useRun): câu nhận về chưa có đáp án; trả lời xong máy chủ mới gửi lời giải.
 let runId = ''
 let tactics: number[] = []
@@ -251,7 +249,7 @@ async function end(r: 'win' | 'lose') {
   phase.value = 'wait'
   over.value = r
   // Tóm tắt cả lượt chơi: dùng cho tỉ lệ hoàn thành, thời lượng, điểm.
-  log({ type: 'session', ...expTag(), mode, lesson, outcome: r, durMs: Date.now() - startedAt, n: answered.value, right: right.value, score: score.value, hearts: hearts.value, helps: 2 - helpLeft.value, seed })
+  log({ type: 'session', mode, lesson, outcome: r, durMs: Date.now() - startedAt, n: answered.value, right: right.value, score: score.value, hearts: hearts.value, helps: 2 - helpLeft.value, seed })
   vetLine.value = null
   if (mode === 'vi-tien' && !lostReason.value) lostReason.value = wallet.value <= 0 ? 'Ví tiền đã cạn.' : 'Uy tín về 0 vì nghi ngờ nhầm quá nhiều tình huống thật.'
   const wait = runId ? runner.end(runId).catch((e: Error) => { saveErr.value = e.message; return null }) : Promise.resolve(null)
@@ -277,7 +275,7 @@ const leave = () => router.push(mode === 'bai' ? '/' : '/thu-thach')
 // Gọi người thân: gửi tình huống (không kèm đáp án) qua link, rồi tự bấm lại lời khuyên nhận được.
 const helpLeft = ref(2)
 // Bỏ dở giữa chừng cũng là dữ liệu (tỉ lệ bỏ cuộc theo chương/độ khó).
-onBeforeUnmount(() => { if (!over.value && answered.value) log({ type: 'session', ...expTag(), mode, lesson, outcome: 'quit', durMs: Date.now() - startedAt, n: answered.value, right: right.value, score: score.value, hearts: hearts.value, helps: 2 - helpLeft.value, seed }) })
+onBeforeUnmount(() => { if (!over.value && answered.value) log({ type: 'session', mode, lesson, outcome: 'quit', durMs: Date.now() - startedAt, n: answered.value, right: right.value, score: score.value, hearts: hearts.value, helps: 2 - helpLeft.value, seed }) })
 const helping = ref<0 | 1 | 2>(0) // 0 đóng, 1 gửi link, 2 chọn lời khuyên
 const advice = ref('')
 const copied = ref(false)

@@ -3,19 +3,17 @@
 import { freshProgress, streakNow as streakOf, type Progress } from '~/utils/reward'
 type Settings = { sound: boolean; speak: boolean; size: 'md' | 'lg' | 'xl'; theme?: string; mode?: 'auto' | 'light' | 'dark'; shortName?: boolean; noteSeen?: number }
 export type Age = '<13' | '13-17' | '18-59' | '60+'
-type Profile = { age: Age; consent: boolean; slow: boolean } // slow = chế độ Thong thả (gấp đôi thời gian)
+type Profile = { age: Age; consent: boolean; slow: boolean; asked?: boolean } // slow = chế độ Thong thả (gấp đôi thời gian)
 type State = Progress & {
   settings: Settings
   profile?: Profile // chưa có = chưa qua màn chào
   events: any[]
   sent: number // số sự kiện đầu danh sách đã gửi lên máy chủ
   player: string
-  // Thực nghiệm (đề cương pha 2): mã tham gia, nhóm được chia, thời điểm xong từng lần đo, thời gian đọc tài liệu (nhóm đối chứng).
-  exp?: { code: string; group: 'game' | 'doc'; joined: string; pre?: string; post1?: string; post2?: string; readMs?: number; interMs?: number }
   account?: string // uid tài khoản đang giữ tiến độ trên máy này (trống = khách)
 }
 
-const KEY = 'tinhtao:v2' // v2: hệ thống level; tiến độ bản v1 bỏ đi, giữ cài đặt, hồ sơ, mã người chơi, thực nghiệm
+const KEY = 'tinhtao:v2' // v2: hệ thống level; tiến độ bản v1 bỏ đi, giữ cài đặt, hồ sơ, mã người chơi
 const EKEY = 'tinhtao:ev' // nhật ký quyết định, lưu riêng
 
 function load(): State {
@@ -25,7 +23,7 @@ function load(): State {
     player: 'p_' + Math.random().toString(36).slice(2, 10),
   }
   let saved: any = {}, ev: any[] | null = null
-  try { saved = JSON.parse(localStorage.getItem(KEY) || 'null') ?? (({ settings, profile, player, exp, sent }) => ({ settings, profile, player, exp, sent }))(JSON.parse(localStorage.getItem('tinhtao:v1') || '{}')) } catch { /* hỏng thì bắt đầu lại */ }
+  try { saved = JSON.parse(localStorage.getItem(KEY) || 'null') ?? (({ settings, profile, player, sent }) => ({ settings, profile, player, sent }))(JSON.parse(localStorage.getItem('tinhtao:v1') || '{}')) } catch { /* hỏng thì bắt đầu lại */ }
   for (const k of Object.keys(saved)) if (saved[k] === undefined) delete saved[k]
   try { ev = JSON.parse(localStorage.getItem(EKEY) || 'null') } catch { /* như trên */ }
   // Nhật ký (tới 5000 dòng) để ngoài phần phản ứng: watch sâu không phải duyệt, đổi điểm/cài đặt không phải ghi lại cả nhật ký.
@@ -59,13 +57,6 @@ if (import.meta.client) setTimeout(flush, 3000)
 // Đồng hồ chung (1 giây) cho bộ đếm ngược nhân đôi điểm.
 const now = ref(Date.now())
 if (import.meta.client) setInterval(() => (now.value = Date.now()), 1000)
-// Đang trong thực nghiệm mà chưa được chơi: chưa làm bài đo trước (cả hai nhóm), hoặc thuộc nhóm đọc tài liệu và chưa xong bài đo sau hai tuần.
-// Giữ đúng thiết kế đối chứng: nhóm đối chứng chỉ đọc tài liệu, không chơi game hay hỏi chatbot cho tới khi đo xong.
-export const expLocked = (e?: { group: string; pre?: string; post2?: string }) => !!e && !e.post2 && (e.group === 'doc' || !e.pre)
-
-// Đang trong thực nghiệm (chưa xong bài đo cuối): không có level, nhiệm vụ, xếp hạng, vật phẩm.
-export const expActive = (e?: { post2?: string }) => !!e && !e.post2
-
 export function useStore() {
   function log(e: Record<string, any>) {
     const s = state.value

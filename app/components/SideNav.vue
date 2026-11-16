@@ -1,7 +1,6 @@
 <script setup lang="ts">
 // Thanh điều hướng đứng cho màn hình máy tính (>= 1024px); trên mobile thì ẩn hẳn.
-const { state } = useStore()
-const items = computed(() => NAV.filter(i => !i.lv || !expActive(state.value.exp)))
+const items = NAV
 const route = useRoute()
 const { user } = useAccount()
 </script>

@@ -35,7 +35,6 @@ export function useRun() {
 
   // Kết thúc: máy chủ tính thưởng từ các câu đã chấm. Khách gửi kèm tiến độ trên máy để nhận lại bản đã cộng thưởng.
   async function end(id: string, win?: boolean): Promise<Result | null> {
-    if (expActive(state.value.exp)) return null
     const s = state.value as any
     const r = await post<{ progress: Progress; result: Result }>('/api/run/end', {
       id, win, ...(user.value ? {} : { player: s.player, progress: Object.fromEntries(PROGRESS_KEYS.map(k => [k, s[k]])) }),

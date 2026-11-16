@@ -30,7 +30,6 @@ const badges = computed(() => {
 })
 const login = () => document.getElementById('tai-khoan')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
 // Level: thẻ level và đường mốc 1 → 50 (vẹt đứng ở level hiện tại).
-const lvOn = computed(() => !expActive(state.value.exp))
 const info = computed(() => levelInfo(state.value.xp))
 const MAP = [1, ...MILESTONES]
 const at = (l: number) => (l < 10 ? ((l - 1) / 9) * 20 : 20 + ((l - 10) / 40) * 80) // vị trí trên đường (%)
@@ -63,7 +62,7 @@ onMounted(() => { setTimeout(() => (hi.value = true), 400); setTimeout(() => (hi
 
     <AccountCard />
 
-    <section v-if="lvOn" class="lvcard">
+    <section class="lvcard">
       <div class="lvtop">
         <span class="lvbadge" @pointerdown="bump"><Icon name="badge" :size="72" /><b>{{ info.level }}</b></span>
         <div>
