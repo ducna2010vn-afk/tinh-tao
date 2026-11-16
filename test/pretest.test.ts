@@ -54,3 +54,16 @@ test('chỉ người tham gia nghiên cứu phải làm; Post-test mở sau 14 n
   assert.equal(inResearch({ age: '<13', consent: true }), false)
   assert.equal(inResearch({ age: '13-17', consent: true }), true)
 })
+
+test('máy chủ chặn chơi khi tài khoản tham gia nghiên cứu chưa làm Pre-test', async () => {
+  const kv = new Map<string, unknown>([['prefs:u1', { profile: { age: '13-17', consent: true } }], ['prefs:u2', { profile: { age: '13-17', consent: false } }]])
+  Object.assign(globalThis, {
+    useStorage: () => ({ getItem: async (k: string) => kv.get(k) ?? null, setItem: async (k: string, v: unknown) => void kv.set(k, v) }),
+    createError: (e: { statusCode: number }) => Object.assign(new Error('blocked'), e),
+  })
+  const { requirePlayable } = await import('../server/utils/pretest.ts')
+  await assert.rejects(requirePlayable('u1'), (e: any) => e.statusCode === 403)
+  await requirePlayable('u2') // không tham gia nghiên cứu: chơi được
+  kv.set('pt:pre:u1', { submittedAt: new Date().toISOString() })
+  await requirePlayable('u1') // đã nộp Pre-test: chơi được
+})

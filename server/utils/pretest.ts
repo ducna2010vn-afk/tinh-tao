@@ -75,6 +75,10 @@ export function needOf(research: boolean, pre: TestRec | null, post: TestRec | n
   if (!pre) return 'pre'
   return !post && now >= dueAt(pre) ? 'post' : null
 }
+// Chặn chơi ở máy chủ khi tài khoản còn nợ bài khảo sát.
+export async function requirePlayable(uid: string) {
+  if ((await testStatus(uid)).need) throw createError({ statusCode: 403, message: 'Làm bài khảo sát trước đã' })
+}
 export async function testStatus(uid: string) {
   const [prefs, pre, post] = await Promise.all([getPrefs(uid), getTest('pre', uid), getTest('post', uid)])
   const research = inResearch(prefs.profile)
@@ -95,10 +99,10 @@ export async function loadTests() {
   for (let i = 0; i < pk.length; i += 100) for (const r of await st().getItems(pk.slice(i, i + 100))) if (r.value) prefs.set(r.key.replace(/^prefs:/, ''), r.value as Prefs)
   return { users, pre: new Map(pre.map(r => [r.uid, r])), post: new Map(post.map(r => [r.uid, r])), prefs }
 }
-// Số liệu chơi của tài khoản trong hai tuần sau Pre-test (theo giờ máy chủ nhận nhật ký). Chỉ gọi khi đang tham gia nghiên cứu.
+// Số liệu chơi của tài khoản trong hai tuần sau Pre-test, theo giờ lúc chơi (nhật ký gửi trễ vẫn tính đúng ngày); dòng thiếu giờ thì lấy giờ máy chủ nhận. Chỉ gọi khi đang tham gia nghiên cứu.
 export function playStats(rows: any[], pre: TestRec) {
   const from = pre.submittedAt, to = new Date(dueAt(pre)).toISOString()
-  const win = rows.filter(r => r.recv >= from && r.recv < to)
+  const win = rows.filter(r => { const t = r.t ?? r.recv; return t >= from && t < to })
   const s = signal(win.filter(isDecision)), ses = win.filter(isSession)
   return { luot: ses.length, phut: ses.reduce((a, r) => a + (r.durMs ?? 0), 0) / 60000, n: s.n, acc: s.acc, H: s.hitRate, F: s.faRate, d: s.d, c: s.c, xong: Date.now() >= dueAt(pre) }
 }
