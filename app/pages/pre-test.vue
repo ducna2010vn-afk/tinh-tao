@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { sectionsOf, LIKERT, type Phase } from '~/data/pretest'
-// Làm Pre-test (lần đầu) hoặc Post-test (sau 14 ngày): từng phần một, lưu tạm trên máy, nộp một lần. Không báo đúng/sai.
+// Làm Pre-test (lần đầu), Mid-test (sau 7 ngày) hoặc Post-test (sau 14 ngày): từng phần một, lưu tạm trên máy, nộp một lần. Không báo đúng/sai.
 const { user, ready } = useAccount()
 const { status, refresh } = usePretest()
 const phase = ref<Phase | null>(null)
@@ -12,7 +12,8 @@ const all = computed(() => sections.value.flatMap(s => s.items))
 const has = (code: string) => { const v = answers.value[code]; return Array.isArray(v) ? v.length > 0 : v != null }
 const answered = computed(() => all.value.filter(q => has(q.code)).length)
 const sec = computed(() => sections.value[step.value - 1])
-const draftKey = () => `tinhtao:pt:${user.value?.uid}:${phase.value}`
+// Post-test thêm hậu tố đề 2: bản nháp làm trên đề giữ chỗ cũ không được điền sang đề thật.
+const draftKey = () => `tinhtao:pt:${user.value?.uid}:${phase.value}${phase.value === 'post' ? '-2' : ''}`
 
 onMounted(async () => {
   if (!ready.value) await new Promise<void>(r => { const stop = watch(ready, v => { if (v) { stop(); r() } }) })
@@ -64,9 +65,9 @@ async function submit() {
     </section>
 
     <section v-else-if="step === 0" class="body">
-      <h1>{{ phase === 'pre' ? 'Khảo sát và kiểm tra đầu vào' : 'Khảo sát sau hai tuần' }}</h1>
+      <h1>{{ { pre: 'Khảo sát và kiểm tra đầu vào', mid: 'Kiểm tra giữa kỳ', post: 'Kiểm tra đầu ra' }[phase] }}</h1>
       <p v-if="phase === 'pre'" class="lead">Chào mừng bạn đến với CyberSafe! Trước khi bắt đầu hành trình khám phá và rèn luyện kỹ năng phòng chống lừa đảo trực tuyến, bạn cần hoàn thành bài khảo sát và kiểm tra đầu vào. Kết quả sẽ giúp hệ thống ghi nhận mức độ hiểu biết và năng lực hiện tại của bạn.</p>
-      <p v-else class="lead">Đã hai tuần kể từ bài đầu tiên. Bạn làm lại bài khảo sát và bài kiểm tra để đề tài biết bạn thay đổi thế nào nhé.</p>
+      <p v-else class="lead">Đã {{ phase === 'mid' ? 'một tuần' : 'hai tuần' }} kể từ bài đầu tiên. Bạn làm lại bài khảo sát và bài kiểm tra để đề tài biết bạn thay đổi thế nào nhé.</p>
       <p class="muted">Phiếu khảo sát đánh giá thực trạng về nhận thức và năng lực phòng ngừa, đối mặt và phát hiện lừa đảo mạng. Gồm {{ sections.length - 3 }} phần khảo sát và 15 câu kiểm tra. Bài tự lưu trên máy, tải lại trang không mất.</p>
       <ol class="toc"><li v-for="(s, i) in sections" :key="s.id"><button class="link" @click="go(i + 1)">{{ s.title }}</button> <small>{{ s.items.filter(q => has(q.code)).length }}/{{ s.items.length }}</small></li></ol>
       <button class="btn shine" @click="go(1)">{{ answered ? 'Làm tiếp' : 'Bắt đầu' }}</button>

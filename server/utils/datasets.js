@@ -15,11 +15,11 @@ const pct = (name, label) => num(name, label, { decimals: 3 })
 const nominal = (name, label, values) => num(name, label, { measure: 'nominal', values })
 const AGE = { name: 'age', label: 'Nhóm tuổi', type: 'num', measure: 'ordinal', values: AGE_LABEL }
 
-// Biến của một lần đo. Pre-test giữ nguyên mã (NT1, KT5…); Post-test thêm hậu tố _post.
+// Biến của một lần đo. Pre-test giữ nguyên mã (NT1, KT5…); Mid-test thêm hậu tố _mid, Post-test thêm _post.
 // Câu nhiều lựa chọn (TX2) tách thành một cột 0/1 cho mỗi phương án; KT có cột điểm 0/1 và cột phương án đã chọn.
 const PLAY = [['luot', 'Số lượt chơi', 0], ['phut', 'Số phút chơi', 1], ['n', 'Số quyết định', 0], ['acc', 'Tỉ lệ đúng', 3], ['H', 'H: nhận ra lừa đảo', 3], ['F', 'F: nghi nhầm tin thật', 3], ['d', 'd′', 3], ['c', 'c', 3]]
 function testVars(phase) {
-  const sfx = phase === 'pre' ? '' : '_post', ph = phase === 'pre' ? 'Pre' : 'Post', vars = [], get = []
+  const sfx = phase === 'pre' ? '' : '_' + phase, ph = { pre: 'Pre', mid: 'Mid', post: 'Post' }[phase], vars = [], get = []
   const add = (v, f) => { vars.push(v); get.push(f) }
   for (const sec of sectionsOf(phase)) for (const q of sec.items) {
     const lab = `${ph} – ${q.code}${q.reverse ? ' (đảo)' : ''}: ${q.text.split('\n')[0]}`.slice(0, 250)
@@ -122,16 +122,16 @@ export const DATASETS = {
     },
   },
   'pre-test': {
-    title: 'Pre-test và Post-test: mỗi tài khoản một dòng (mã biến giữ nguyên TT, TX, NT, AWA, DET, RES, PRE, KT)',
+    title: 'Pre-test, Mid-test và Post-test: mỗi tài khoản một dòng (mã biến giữ nguyên TT, TX, NT, AWA, DET, RES, PRE, KT)',
     build(all, { tests }) {
-      const { users, pre, post, prefs } = tests
-      const A = testVars('pre'), B = testVars('post'), ev = eventsByUid(all)
+      const { users, pre, mid, post, prefs } = tests
+      const A = testVars('pre'), M = testVars('mid'), B = testVars('post'), ev = eventsByUid(all)
       const vars = [{ name: 'uid', label: 'Mã tài khoản', type: 'str', width: 24 }, nominal('nghien_cuu', 'Đang tham gia nghiên cứu', YESNO), AGE,
-        ...A.vars, ...B.vars, ...PLAY.map(([k, l, d]) => num(`choi_${k}`, `Chơi trong 14 ngày sau Pre-test – ${l}`, { decimals: d }))]
+        ...A.vars, ...M.vars, ...B.vars, ...PLAY.map(([k, l, d]) => num(`choi_${k}`, `Chơi trong 14 ngày sau Pre-test – ${l}`, { decimals: d }))]
       const rows = users.filter(u => pre.has(u.uid)).map(u => {
-        const a = pre.get(u.uid), b = post.get(u.uid), pf = prefs.get(u.uid)?.profile, on = inResearch(pf)
+        const a = pre.get(u.uid), m = mid?.get(u.uid), b = post.get(u.uid), pf = prefs.get(u.uid)?.profile, on = inResearch(pf)
         const play = on ? playStats(ev.get(u.uid) ?? [], a) : null // tắt "Góp dữ liệu nghiên cứu" thì không thu số liệu chơi
-        return [u.uid, on ? 1 : 0, AGE_CODE[pf?.age] ?? null, ...A.get.map(f => f(a)), ...B.get.map(f => (b ? f(b) : null)), ...PLAY.map(([k]) => play?.[k] ?? null)]
+        return [u.uid, on ? 1 : 0, AGE_CODE[pf?.age] ?? null, ...A.get.map(f => f(a)), ...M.get.map(f => (m ? f(m) : null)), ...B.get.map(f => (b ? f(b) : null)), ...PLAY.map(([k]) => play?.[k] ?? null)]
       })
       return { vars, rows }
     },

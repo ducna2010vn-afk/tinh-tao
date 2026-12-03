@@ -1,6 +1,6 @@
-// Pre-test / Post-test: đáp án, chấm điểm, lưu bài nộp, trạng thái từng tài khoản.
+// Pre-test / Mid-test / Post-test: đáp án, chấm điểm, lưu bài nộp, trạng thái từng tài khoản.
 // Khóa trong kho "data": pt:<lần>:<uid> = bài đã nộp (mỗi tài khoản một bài mỗi lần), pt-start:<lần>:<uid> = lúc bắt đầu.
-import { sectionsOf, CAP_GROUPS, GAP_DAYS, type Phase } from '../../app/data/pretest.ts'
+import { sectionsOf, CAP_GROUPS, GAP_DAYS, MID_DAYS, PHASES, type Phase } from '../../app/data/pretest.ts'
 import { isDecision, isSession, signal } from './analysis.js'
 import { getPrefs, type Prefs } from './runs.ts'
 import type { User } from './users.ts'
@@ -9,11 +9,21 @@ const KEY_PRE: Record<string, string> = {
   KT1: 'A', KT2: 'B', KT3: 'C', KT4: 'D', KT5: 'ACE', KT6: 'BCE', KT7: 'ACD', KT8: 'BCE',
   KT9: 'C', KT10: 'D', KT11: 'B', KT12: 'D', KT13: 'B', KT14: 'D', KT15: 'B',
 }
-// shortcut: đáp án Post-test tạm lấy bằng Pre-test cho câu giữ chỗ; thay khi có bộ câu Post-test thật.
-export const ANSWER_KEY: Record<Phase, Record<string, string>> = { pre: KEY_PRE, post: KEY_PRE }
+const KEY_MID: Record<string, string> = {
+  KT1: 'C', KT2: 'A', KT3: 'D', KT4: 'B', KT5: 'BCE', KT6: 'ABD', KT7: 'ACD', KT8: 'BDE',
+  KT9: 'A', KT10: 'C', KT11: 'D', KT12: 'B', KT13: 'C', KT14: 'A', KT15: 'D',
+}
+const KEY_POST: Record<string, string> = {
+  KT1: 'B', KT2: 'D', KT3: 'A', KT4: 'C', KT5: 'ABE', KT6: 'CDE', KT7: 'BCE', KT8: 'ACE',
+  KT9: 'D', KT10: 'B', KT11: 'C', KT12: 'A', KT13: 'D', KT14: 'C', KT15: 'A',
+}
+export const ANSWER_KEY: Record<Phase, Record<string, string>> = { pre: KEY_PRE, mid: KEY_MID, post: KEY_POST }
+// Phiên bản đề mỗi lần đo. Post-test trước bản 2 là câu giữ chỗ: bài đó không tính, người làm được làm lại bằng đề thật (bài cũ cất ở pt-old:).
+const VER: Record<Phase, number> = { pre: 1, mid: 1, post: 2 }
+const valid = (phase: Phase, r: TestRec | null | undefined) => !!r && (r.ver ?? 1) >= VER[phase]
 export type TestAnswer = number | number[] | string | string[]
 export type TestRec = {
-  uid: string; phase: Phase; startedAt: string | null; submittedAt: string
+  uid: string; phase: Phase; ver?: number; startedAt: string | null; submittedAt: string
   answers: Record<string, TestAnswer> // nguyên giá trị chọn: Likert 1–5, TT/TX số phương án, KT chữ cái; câu nhiều lựa chọn là mảng
   kt: Record<string, { chon: string; dung: string; ok: boolean }> // chon/dung: chữ cái nối liền, vd "ACE"
   correct: number; wrong: number; total: number; pct: number
@@ -51,28 +61,34 @@ export function scoreTest(phase: Phase, raw: unknown) {
 }
 
 const st = () => useStorage('data')
-export const getTest = (phase: Phase, uid: string) => st().getItem<TestRec>(`pt:${phase}:${uid}`)
+const getRaw = (phase: Phase, uid: string) => st().getItem<TestRec>(`pt:${phase}:${uid}`)
+export const getTest = async (phase: Phase, uid: string) => { const r = await getRaw(phase, uid); return valid(phase, r) ? r : null }
 export const getStart = (phase: Phase, uid: string) => st().getItem<string>(`pt-start:${phase}:${uid}`)
 export async function startTest(phase: Phase, uid: string) {
   const at = await getStart(phase, uid)
-  if (at) return at
+  const old = await getRaw(phase, uid)
+  if (at && (!old || at > old.submittedAt)) return at // giờ bắt đầu cũ thuộc bài đề giữ chỗ thì tính lại từ lần làm mới
   const now = new Date().toISOString()
   await st().setItem(`pt-start:${phase}:${uid}`, now)
   return now
 }
-// shortcut: kiểm "đã nộp chưa" rồi mới ghi, không khóa nguyên tử; hai lần nộp trùng mili giây chỉ ghi đè một bài gần như giống hệt, vẫn một bản ghi.
+// shortcut: kiểm "đã nộp chưa" rồi mới ghi, không khóa nguyên tử (unstorage không có SET NX). Hai lần nộp chồng nhau (hai tab, cách nhau vài trăm ms) đều trả ok và bài sau ghi đè bài trước; vẫn chỉ một bản ghi mỗi lần đo. Nút nộp đã khóa khi đang gửi. Cần chặt hơn thì dùng khóa Redis theo uid.
 export async function saveTest(phase: Phase, uid: string, raw: unknown) {
-  if (await getTest(phase, uid)) return null
-  const rec: TestRec = { uid, phase, startedAt: await getStart(phase, uid), submittedAt: new Date().toISOString(), ...scoreTest(phase, raw) }
+  const old = await getRaw(phase, uid)
+  if (valid(phase, old)) return null
+  const rec: TestRec = { uid, phase, ver: VER[phase], startedAt: await getStart(phase, uid), submittedAt: new Date().toISOString(), ...scoreTest(phase, raw) }
+  if (old) await st().setItem(`pt-old:${phase}:${uid}`, old)
   await st().setItem(`pt:${phase}:${uid}`, rec)
   return rec
 }
 // Tham gia nghiên cứu = bật "Góp dữ liệu nghiên cứu" và từ 12 tuổi. Chỉ khi đó mới bắt làm Pre-test và thu dữ liệu sau hai tuần.
 export const inResearch = (profile?: { age?: string; consent?: boolean }) => !!profile?.consent && profile.age !== '<13'
-export const dueAt = (pre: TestRec) => new Date(pre.submittedAt).getTime() + GAP_DAYS * 864e5
-export function needOf(research: boolean, pre: TestRec | null, post: TestRec | null, now = Date.now()): Phase | null {
+export const dueAt = (pre: TestRec, days = GAP_DAYS) => new Date(pre.submittedAt).getTime() + days * 864e5
+// Mid-test trước Post-test: ai để quá ngày 14 mới vào thì làm Mid rồi làm tiếp Post.
+export function needOf(research: boolean, pre: TestRec | null, mid: TestRec | null, post: TestRec | null, now = Date.now()): Phase | null {
   if (!research) return null
   if (!pre) return 'pre'
+  if (!mid && now >= dueAt(pre, MID_DAYS)) return 'mid'
   return !post && now >= dueAt(pre) ? 'post' : null
 }
 // Chặn chơi ở máy chủ khi tài khoản còn nợ bài khảo sát.
@@ -80,9 +96,9 @@ export async function requirePlayable(uid: string) {
   if ((await testStatus(uid)).need) throw createError({ statusCode: 403, message: 'Làm bài khảo sát trước đã' })
 }
 export async function testStatus(uid: string) {
-  const [prefs, pre, post] = await Promise.all([getPrefs(uid), getTest('pre', uid), getTest('post', uid)])
+  const [prefs, pre, mid, post] = await Promise.all([getPrefs(uid), getTest('pre', uid), getTest('mid', uid), getTest('post', uid)])
   const research = inResearch(prefs.profile)
-  return { research, asked: !!(prefs.profile as any)?.asked, need: needOf(research, pre, post), pre: pre?.submittedAt ?? null, post: post?.submittedAt ?? null, dueAt: pre ? new Date(dueAt(pre)).toISOString() : null }
+  return { research, asked: !!(prefs.profile as any)?.asked, need: needOf(research, pre, mid, post), pre: pre?.submittedAt ?? null, mid: mid?.submittedAt ?? null, post: post?.submittedAt ?? null, midAt: pre ? new Date(dueAt(pre, MID_DAYS)).toISOString() : null, dueAt: pre ? new Date(dueAt(pre)).toISOString() : null }
 }
 
 // ---- Cho trang admin và file xuất ----
@@ -93,11 +109,11 @@ async function readAll<T>(prefix: string): Promise<T[]> {
   return out
 }
 export async function loadTests() {
-  const [users, pre, post] = await Promise.all([readAll<User>('users'), readAll<TestRec>('pt:pre'), readAll<TestRec>('pt:post')])
+  const [users, pre, mid, post] = await Promise.all([readAll<User>('users'), ...PHASES.map(ph => readAll<TestRec>(`pt:${ph}`).then(rs => rs.filter(r => valid(ph, r))))])
   const prefs = new Map<string, Prefs>()
   const pk = users.map(u => `prefs:${u.uid}`)
   for (let i = 0; i < pk.length; i += 100) for (const r of await st().getItems(pk.slice(i, i + 100))) if (r.value) prefs.set(r.key.replace(/^prefs:/, ''), r.value as Prefs)
-  return { users, pre: new Map(pre.map(r => [r.uid, r])), post: new Map(post.map(r => [r.uid, r])), prefs }
+  return { users, pre: new Map(pre.map(r => [r.uid, r])), mid: new Map(mid.map(r => [r.uid, r])), post: new Map(post.map(r => [r.uid, r])), prefs }
 }
 // Số liệu chơi của tài khoản trong hai tuần sau Pre-test, theo giờ lúc chơi (nhật ký gửi trễ vẫn tính đúng ngày); dòng thiếu giờ thì lấy giờ máy chủ nhận. Chỉ gọi khi đang tham gia nghiên cứu.
 export function playStats(rows: any[], pre: TestRec) {

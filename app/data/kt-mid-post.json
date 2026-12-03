@@ -1,0 +1,706 @@
+{
+ "mid": [
+  {
+   "code": "KT1",
+   "text": "Hình thức lừa đảo tình cảm trên không gian mạng có tính chất nào sau đây?",
+   "options": [
+    {
+     "v": "A",
+     "t": "Kẻ gian giả làm người quen cũ, nhắn tin hỏi thăm rồi đề nghị vay một khoản tiền nhỏ trong thời gian ngắn."
+    },
+    {
+     "v": "B",
+     "t": "Kẻ gian lập nhiều tài khoản mạng xã hội để kết bạn, thu thập hình ảnh và thông tin cá nhân của người dùng."
+    },
+    {
+     "v": "C",
+     "t": "Kẻ gian xây dựng mối quan hệ yêu đương qua mạng, tạo lòng tin lâu dài rồi viện lý do để yêu cầu chuyển tiền."
+    },
+    {
+     "v": "D",
+     "t": "Kẻ gian đăng tin tìm bạn đời trên các trang hẹn hò, yêu cầu người dùng trả phí để được giới thiệu đối tượng phù hợp."
+    }
+   ]
+  },
+  {
+   "code": "KT2",
+   "text": "Ứng dụng giả mạo chứa mã độc gây thiệt hại nghiêm trọng nhất cho người dùng bằng cách",
+   "options": [
+    {
+     "v": "A",
+     "t": "chiếm quyền điều khiển thiết bị, đọc tin nhắn chứa mã OTP để đăng nhập ứng dụng ngân hàng và chiếm đoạt tiền."
+    },
+    {
+     "v": "B",
+     "t": "hiển thị quảng cáo liên tục trên màn hình, làm thiết bị chạy chậm và tiêu tốn nhiều dung lượng pin, dữ liệu."
+    },
+    {
+     "v": "C",
+     "t": "tự động gửi tin nhắn quảng cáo đến danh bạ của người dùng nhằm giới thiệu ứng dụng đến nhiều người hơn."
+    },
+    {
+     "v": "D",
+     "t": "thu thập thói quen sử dụng của người dùng để gợi ý nội dung, sản phẩm phù hợp trên các nền tảng mạng xã hội."
+    }
+   ]
+  },
+  {
+   "code": "KT3",
+   "text": "Hình thức lừa đảo đầu tư qua ứng dụng hoặc sàn giao dịch giả mạo có dấu hiệu đặc trưng nào sau đây?",
+   "options": [
+    {
+     "v": "A",
+     "t": "Giới thiệu nhiều kênh đầu tư như vàng, chứng khoán, tiền số và cung cấp tài liệu phân tích thị trường hằng ngày."
+    },
+    {
+     "v": "B",
+     "t": "Yêu cầu người tham gia mở tài khoản, xác minh danh tính và nạp số vốn tối thiểu trước khi bắt đầu giao dịch."
+    },
+    {
+     "v": "C",
+     "t": "Tổ chức các buổi hội thảo trực tuyến, mời chuyên gia chia sẻ kinh nghiệm và kiến thức đầu tư cho người mới."
+    },
+    {
+     "v": "D",
+     "t": "Cam kết lợi nhuận cao bất thường, cho rút khoản lãi nhỏ ban đầu, rồi đòi nộp phí, thuế khi rút số tiền lớn."
+    }
+   ]
+  },
+  {
+   "code": "KT4",
+   "text": "Các hình thức lừa đảo núp bóng chương trình trúng thưởng, nhận quà tri ân thường có dấu hiệu như",
+   "options": [
+    {
+     "v": "A",
+     "t": "chương trình khuyến mãi của doanh nghiệp yêu cầu khách hàng mua sản phẩm để được tham gia bốc thăm trúng thưởng."
+    },
+    {
+     "v": "B",
+     "t": "thông báo trúng thưởng gửi đến người chưa từng tham gia, yêu cầu nộp phí hoặc cung cấp thông tin để nhận giải."
+    },
+    {
+     "v": "C",
+     "t": "tin nhắn mời khách hàng tham gia khảo sát ý kiến, sau khi hoàn thành sẽ được tặng mã giảm giá cho lần mua sau."
+    },
+    {
+     "v": "D",
+     "t": "hoạt động tri ân khách hàng thân thiết, tặng quà qua đường bưu điện cho những người có lịch sử mua hàng lâu dài."
+    }
+   ]
+  },
+  {
+   "code": "KT5",
+   "text": "Bạn nhận được tin nhắn có nội dung:\nDIENLUC: Quy khach dang no tien dien thang 10. He thong se ngung cap dien luc 17h hom nay. Thanh toan ngay tai: evn-thanhtoan.vip.\nNhững chi tiết nào dưới đây cần được xem là dấu hiệu cảnh báo lừa đảo?",
+   "options": [
+    {
+     "v": "A",
+     "t": "Tên người gửi hiển thị là DIENLUC, gần giống với tên đơn vị cung cấp điện quen thuộc."
+    },
+    {
+     "v": "B",
+     "t": "Đường dẫn sử dụng tên miền có phần kết thúc .vip, không phải tên miền chính thức của ngành điện."
+    },
+    {
+     "v": "C",
+     "t": "Nội dung thông báo ngừng cấp điện ngay trong ngày, tạo áp lực buộc người nhận phải thanh toán gấp."
+    },
+    {
+     "v": "D",
+     "t": "Tin nhắn sử dụng tiếng Việt không dấu, tương tự cách trình bày của một số hệ thống gửi tin tự động."
+    },
+    {
+     "v": "E",
+     "t": "Tin nhắn yêu cầu thanh toán tiền điện thông qua đường dẫn được gửi kèm trong nội dung."
+    }
+   ],
+   "multi": true
+  },
+  {
+   "code": "KT6",
+   "text": "Bạn nhận được tin nhắn có nội dung:\nCUC-THUE: Ma so thue ca nhan cua ong/ba chua duoc dong bo len he thong moi. Tai ung dung eTax ban cap nhat tai etax-tracuu.cc de tranh bi xu phat 5.000.000d.\nNhững chi tiết nào dưới đây cho thấy tin nhắn có dấu hiệu giả mạo cơ quan thuế?",
+   "options": [
+    {
+     "v": "A",
+     "t": "Tin nhắn yêu cầu tải ứng dụng thông qua đường dẫn được gửi kèm thay vì từ kho ứng dụng chính thức."
+    },
+    {
+     "v": "B",
+     "t": "Tên miền .cc không thuộc hệ thống tên miền chính thức .gov.vn của cơ quan nhà nước."
+    },
+    {
+     "v": "C",
+     "t": "Tin nhắn đề cập đến mã số thuế cá nhân, khiến người nhận dễ tin rằng thông báo có căn cứ."
+    },
+    {
+     "v": "D",
+     "t": "Nội dung đe dọa xử phạt tiền nếu người nhận không cập nhật thông tin theo yêu cầu."
+    },
+    {
+     "v": "E",
+     "t": "Tin nhắn nhắc đến tên ứng dụng eTax, một ứng dụng quen thuộc với nhiều người nộp thuế."
+    }
+   ],
+   "multi": true
+  },
+  {
+   "code": "KT7",
+   "text": "Bạn nhận được tin nhắn Zalo từ một số điện thoại lạ, dù không nhớ mình đã đặt đơn hàng nào:\nShipper: Chị ơi đơn COD 350.000đ của chị em gửi ở chỗ bảo vệ rồi ạ. Chị chuyển khoản giúp em vào STK 1903… – TRAN VAN HUNG nhé, em đang vội đi giao đơn khác.\nNhững chi tiết nào dưới đây cần được xác minh vì có dấu hiệu lừa đảo?",
+   "options": [
+    {
+     "v": "A",
+     "t": "Người nhận được báo có đơn hàng dù không nhớ đã đặt mua sản phẩm nào trước đó."
+    },
+    {
+     "v": "B",
+     "t": "Người gửi sử dụng cách xưng hô lễ phép “chị”, “em”, “ạ” giống nhân viên giao hàng thường gặp."
+    },
+    {
+     "v": "C",
+     "t": "Hàng đã được để ở chỗ bảo vệ, người nhận không được kiểm tra hàng trước khi thanh toán."
+    },
+    {
+     "v": "D",
+     "t": "Tiền được yêu cầu chuyển vào tài khoản cá nhân thay vì thanh toán qua ứng dụng mua sắm."
+    },
+    {
+     "v": "E",
+     "t": "Giá trị đơn hàng ở mức vài trăm nghìn đồng, tương tự nhiều đơn hàng mua sắm trực tuyến thông thường."
+    }
+   ],
+   "multi": true
+  },
+  {
+   "code": "KT8",
+   "text": "Khi tìm việc làm thêm, bạn thấy bài đăng:\n“Tuyển CTV làm tại nhà, chỉ cần like và share video TikTok, 50.000đ/nhiệm vụ, ngày kiếm 500.000 – 1.000.000đ. Không cần kinh nghiệm. Nhắn Telegram @hr_tuyendung24 để nhận việc ngay.”\nNhững chi tiết nào dưới đây cần được xem là dấu hiệu cảnh báo nguy cơ lừa đảo tuyển dụng?",
+   "options": [
+    {
+     "v": "A",
+     "t": "Công việc được thực hiện trên TikTok, một nền tảng mạng xã hội phổ biến với nhiều người dùng."
+    },
+    {
+     "v": "B",
+     "t": "Mức thu nhập cao bất thường so với tính chất đơn giản của công việc được giao."
+    },
+    {
+     "v": "C",
+     "t": "Bài đăng ghi không yêu cầu kinh nghiệm, phù hợp với nhu cầu làm thêm của học sinh, sinh viên."
+    },
+    {
+     "v": "D",
+     "t": "Việc trao đổi chỉ diễn ra qua tài khoản Telegram cá nhân, không có địa chỉ hay thông tin doanh nghiệp."
+    },
+    {
+     "v": "E",
+     "t": "Thù lao được trả theo từng lượt thích, chia sẻ video thay vì theo sản phẩm hay giờ làm cụ thể."
+    }
+   ],
+   "multi": true
+  },
+  {
+   "code": "KT9",
+   "text": "Bạn nhận được cuộc gọi video từ một người mặc đồng phục công an, thông báo tài khoản ngân hàng của bạn bị dùng để rửa tiền. Người này yêu cầu bạn thuê phòng nghỉ ở một mình, tắt liên lạc với gia đình để phục vụ điều tra. Bạn nên xử lý như thế nào?",
+   "options": [
+    {
+     "v": "A",
+     "t": "Kết thúc cuộc gọi, không làm theo yêu cầu, báo ngay cho bố mẹ và liên hệ cơ quan công an qua kênh chính thức."
+    },
+    {
+     "v": "B",
+     "t": "Đề nghị người gọi gửi lệnh triệu tập có đóng dấu qua Zalo, sau khi kiểm tra sẽ cân nhắc làm theo hướng dẫn."
+    },
+    {
+     "v": "C",
+     "t": "Thuê phòng nghỉ theo yêu cầu nhưng vẫn giữ điện thoại, bí mật nhắn tin cho bạn thân biết vị trí của mình."
+    },
+    {
+     "v": "D",
+     "t": "Yêu cầu người gọi xuất trình thẻ ngành qua video, đối chiếu khuôn mặt và cấp bậc trước khi thực hiện yêu cầu."
+    }
+   ]
+  },
+  {
+   "code": "KT10",
+   "text": "Bạn nhận được tin nhắn Zalo từ tài khoản có tên và ảnh đại diện giống anh họ của mình: “Em ơi anh đang cần gấp 5 triệu, em chuyển vào tài khoản này giúp anh, đừng nói với ai nhé.” Bạn nên xử lý như thế nào?",
+   "options": [
+    {
+     "v": "A",
+     "t": "Chuyển trước một nửa số tiền để giúp anh họ, phần còn lại chuyển sau khi gọi điện xác nhận được."
+    },
+    {
+     "v": "B",
+     "t": "Nhắn tin hỏi lại một vài kỷ niệm riêng giữa hai người, nếu trả lời đúng thì thực hiện chuyển tiền."
+    },
+    {
+     "v": "C",
+     "t": "Không chuyển tiền, gọi điện trực tiếp cho anh họ qua số đã lưu và hỏi thêm người thân để xác minh."
+    },
+    {
+     "v": "D",
+     "t": "Đề nghị anh họ gọi video qua Zalo, nếu thấy đúng khuôn mặt thì chuyển tiền vào tài khoản được gửi."
+    }
+   ]
+  },
+  {
+   "code": "KT11",
+   "text": "Theo hướng dẫn của một người gọi điện, bạn đã lỡ cài một ứng dụng lạ. Ngay sau đó, điện thoại tự bật màn hình và xuất hiện thông báo đăng nhập ứng dụng ngân hàng. Bạn nên làm gì đầu tiên?",
+   "options": [
+    {
+     "v": "A",
+     "t": "Gỡ cài đặt ứng dụng lạ, khởi động lại điện thoại rồi tiếp tục theo dõi xem còn hiện tượng bất thường hay không."
+    },
+    {
+     "v": "B",
+     "t": "Gọi lại cho người đã hướng dẫn cài đặt để hỏi nguyên nhân và đề nghị họ hỗ trợ khắc phục sự cố."
+    },
+    {
+     "v": "C",
+     "t": "Mở ứng dụng ngân hàng để kiểm tra số dư, sau đó đổi mật khẩu đăng nhập ngay trên điện thoại đó."
+    },
+    {
+     "v": "D",
+     "t": "Ngắt kết nối mạng trên điện thoại, dùng thiết bị khác gọi tổng đài ngân hàng để tạm khóa tài khoản."
+    }
+   ]
+  },
+  {
+   "code": "KT12",
+   "text": "Chú của bạn vừa bị lừa mất tiền. Chú tìm thấy fanpage “Hỗ trợ thu hồi tiền lừa đảo – được Bộ Công an ủy quyền”, cam kết lấy lại 90% số tiền với phí hồ sơ 5.000.000 đồng. Bạn nên khuyên chú làm gì?",
+   "options": [
+    {
+     "v": "A",
+     "t": "Nộp trước một phần phí hồ sơ để kiểm tra năng lực, nếu lấy lại được tiền thì mới thanh toán phần còn lại."
+    },
+    {
+     "v": "B",
+     "t": "Không liên hệ, không nộp phí cho fanpage và đến trực tiếp cơ quan công an để trình báo vụ việc."
+    },
+    {
+     "v": "C",
+     "t": "Yêu cầu fanpage gửi giấy ủy quyền của Bộ Công an, kiểm tra con dấu rồi mới quyết định nộp phí hồ sơ."
+    },
+    {
+     "v": "D",
+     "t": "Đọc kỹ đánh giá của những người từng sử dụng dịch vụ trên fanpage trước khi quyết định có liên hệ hay không."
+    }
+   ]
+  },
+  {
+   "code": "KT13",
+   "text": "Trong nhóm Zalo Học đầu tư cùng chuyên gia, một trợ lý giới thiệu mã cổ phiếu nội bộ và gửi đường dẫn tải ứng dụng giao dịch riêng. Thói quen nào dưới đây giúp bạn hạn chế nguy cơ bị lừa đảo đầu tư?",
+   "options": [
+    {
+     "v": "A",
+     "t": "Đầu tư thử một khoản nhỏ qua ứng dụng được giới thiệu, nếu rút tiền thành công thì mới tăng dần số vốn."
+    },
+    {
+     "v": "B",
+     "t": "Theo dõi kết quả lãi lỗ mà các thành viên khác chia sẻ trong nhóm một thời gian trước khi quyết định tham gia."
+    },
+    {
+     "v": "C",
+     "t": "Chỉ giao dịch qua công ty chứng khoán được cấp phép, tra cứu thông tin trên trang của Ủy ban Chứng khoán Nhà nước."
+    },
+    {
+     "v": "D",
+     "t": "Kiểm tra số lượng thành viên và lượt đánh giá của ứng dụng, sau đó mới quyết định có cài đặt hay không."
+    }
+   ]
+  },
+  {
+   "code": "KT14",
+   "text": "Tài khoản Facebook của bạn bị mất quyền truy cập. Ngay sau đó, một tài khoản tên “Hỗ trợ khôi phục Meta” chủ động nhắn tin, hứa lấy lại tài khoản trong 30 phút nếu bạn cung cấp mật khẩu cũ, mã OTP và 500.000 đồng tiền cọc. Thói quen nào dưới đây giúp bạn khôi phục tài khoản an toàn?",
+   "options": [
+    {
+     "v": "A",
+     "t": "Chỉ sử dụng chức năng khôi phục chính thức của nền tảng, không cung cấp mật khẩu, mã OTP cho bất kỳ ai."
+    },
+    {
+     "v": "B",
+     "t": "Cung cấp mật khẩu cũ nhưng chưa chuyển tiền cọc, sau khi lấy lại được tài khoản mới thanh toán đầy đủ."
+    },
+    {
+     "v": "C",
+     "t": "Kiểm tra dấu tích xanh của tài khoản hỗ trợ, nếu có thì làm theo hướng dẫn để khôi phục nhanh chóng."
+    },
+    {
+     "v": "D",
+     "t": "Nhờ một người bạn am hiểu công nghệ liên hệ với tài khoản hỗ trợ để thương lượng mức phí phù hợp hơn."
+    }
+   ]
+  },
+  {
+   "code": "KT15",
+   "text": "Một trang web nhận quà tri ân khách hàng yêu cầu bạn gửi ảnh chụp hai mặt căn cước công dân và ảnh chân dung cầm căn cước để xác minh. Thói quen nào dưới đây giúp bảo vệ thông tin cá nhân hiệu quả nhất?",
+   "options": [
+    {
+     "v": "A",
+     "t": "Gửi ảnh căn cước sau khi làm mờ số định danh, giữ lại phần họ tên và ảnh chân dung để xác minh."
+    },
+    {
+     "v": "B",
+     "t": "Gửi ảnh căn cước kèm dòng chữ “chỉ dùng để nhận quà” viết đè lên ảnh để hạn chế bị dùng sai mục đích."
+    },
+    {
+     "v": "C",
+     "t": "Kiểm tra trang web có biểu tượng ổ khóa trên thanh địa chỉ rồi mới gửi ảnh giấy tờ theo yêu cầu."
+    },
+    {
+     "v": "D",
+     "t": "Không gửi ảnh giấy tờ tùy thân cho trang web, tài khoản lạ; chỉ cung cấp qua kênh chính thức khi thật cần."
+    }
+   ]
+  }
+ ],
+ "post": [
+  {
+   "code": "KT1",
+   "text": "Hình thức bắt cóc trực tuyến được hiểu đúng nhất là",
+   "options": [
+    {
+     "v": "A",
+     "t": "kẻ gian dụ dỗ trẻ em gặp mặt ngoài đời sau thời gian làm quen qua mạng xã hội hoặc trò chơi trực tuyến."
+    },
+    {
+     "v": "B",
+     "t": "kẻ gian giả danh cơ quan chức năng, dọa nạn nhân tự cô lập ở nơi kín, cắt liên lạc rồi đòi gia đình chuyển tiền."
+    },
+    {
+     "v": "C",
+     "t": "kẻ gian chiếm quyền tài khoản mạng xã hội của nạn nhân, sau đó đòi tiền chuộc để trả lại tài khoản."
+    },
+    {
+     "v": "D",
+     "t": "kẻ gian theo dõi vị trí của nạn nhân thông qua các ứng dụng chia sẻ vị trí được cài đặt trên điện thoại sau đó lần theo."
+    }
+   ]
+  },
+  {
+   "code": "KT2",
+   "text": "Trang web đăng nhập giả mạo (phishing) được kẻ gian sử dụng nhằm mục đích gì?",
+   "options": [
+    {
+     "v": "A",
+     "t": "Thu hút lượt truy cập vào trang web để kiếm tiền từ việc hiển thị quảng cáo trên các nền tảng trực tuyến."
+    },
+    {
+     "v": "B",
+     "t": "Phát tán tin giả, nội dung sai sự thật nhằm gây hoang mang dư luận trên không gian mạng."
+    },
+    {
+     "v": "C",
+     "t": "Thu thập thói quen duyệt web của người dùng để phục vụ hoạt động tiếp thị và bán hàng trực tuyến."
+    },
+    {
+     "v": "D",
+     "t": "Giả lập giao diện giống trang thật để lừa người dùng nhập tài khoản, mật khẩu, mã OTP rồi chiếm quyền."
+    }
+   ]
+  },
+  {
+   "code": "KT3",
+   "text": "Hình thức lừa đảo cho vay tiền trực tuyến qua mạng xã hội có dấu hiệu đặc trưng nào?",
+   "options": [
+    {
+     "v": "A",
+     "t": "Quảng cáo vay dễ, không cần thẩm định, sau đó yêu cầu nộp các khoản phí như sửa lỗi hồ sơ trước khi giải ngân."
+    },
+    {
+     "v": "B",
+     "t": "Yêu cầu người vay cung cấp giấy tờ tùy thân, chứng minh thu nhập và ký hợp đồng trước khi được giải ngân."
+    },
+    {
+     "v": "C",
+     "t": "Áp dụng lãi suất khác nhau tùy theo kỳ hạn vay, lịch sử tín dụng và khả năng trả nợ của từng khách hàng."
+    },
+    {
+     "v": "D",
+     "t": "Cho phép khách hàng đăng ký vay trực tuyến qua ứng dụng, sau đó nhân viên gọi điện xác minh thông tin khách hàng."
+    }
+   ]
+  },
+  {
+   "code": "KT4",
+   "text": "Thủ đoạn lừa đảo bằng mã QR giả mạo được hiểu là",
+   "options": [
+    {
+     "v": "A",
+     "t": "mã QR in trên bao bì sản phẩm dẫn đến trang giới thiệu thông tin, chương trình khuyến mãi của nhà sản xuất."
+    },
+    {
+     "v": "B",
+     "t": "mã QR thanh toán bị lỗi hiển thị khiến giao dịch không thành công và người dùng phải quét lại nhiều lần."
+    },
+    {
+     "v": "C",
+     "t": "mã QR bị dán đè hoặc gửi kèm tin nhắn, dẫn đến trang web lừa đảo hoặc tài khoản nhận tiền của đối tượng."
+    },
+    {
+     "v": "D",
+     "t": "mã QR được tạo từ các ứng dụng miễn phí, không có logo hay thông tin của ngân hàng phát hành."
+    }
+   ]
+  },
+  {
+   "code": "KT5",
+   "text": "Bạn nhận được tin nhắn có nội dung:\nVinaTel: Diem tich luy 5.200 diem cua quy khach se het han vao 23h59 hom nay. Doi qua ngay tai: vinatel-doidiem.shop.\nNhững chi tiết nào dưới đây cần được xem là dấu hiệu cảnh báo lừa đảo?",
+   "options": [
+    {
+     "v": "A",
+     "t": "Tin nhắn yêu cầu đổi điểm thông qua đường dẫn được gửi kèm thay vì ứng dụng chính thức của nhà mạng."
+    },
+    {
+     "v": "B",
+     "t": "Đường dẫn sử dụng tên miền có phần kết thúc.shop, không phải tên miền chính thức của nhà mạng."
+    },
+    {
+     "v": "C",
+     "t": "Tên người gửi hiển thị là VinaTel, trùng với tên thương hiệu nhà mạng quen thuộc."
+    },
+    {
+     "v": "D",
+     "t": "Tin nhắn sử dụng tiếng Việt không dấu, tương tự cách trình bày của một số hệ thống gửi tin tự động."
+    },
+    {
+     "v": "E",
+     "t": "Nội dung đưa ra thời hạn điểm hết hạn ngay trong ngày, tạo áp lực buộc người nhận phải thực hiện ngay."
+    }
+   ],
+   "multi": true
+  },
+  {
+   "code": "KT6",
+   "text": "Bạn nhận được tin nhắn có nội dung:\nBO CONG AN: Tai khoan dinh danh dien tu muc 2 cua ban sap bi khoa do chua xac thuc lai. Tai ung dung VNeID ban moi tai vneid-capnhat.com de tiep tuc su dung.\nNhững chi tiết nào dưới đây cho thấy tin nhắn có dấu hiệu giả mạo cơ quan công an?",
+   "options": [
+    {
+     "v": "A",
+     "t": "Tin nhắn nhắc đến ứng dụng VNeID, một ứng dụng quen thuộc với nhiều người dân hiện nay."
+    },
+    {
+     "v": "B",
+     "t": "Tin nhắn đề cập đến tài khoản định danh điện tử mức 2, khiến người nhận dễ tin rằng thông báo có căn cứ."
+    },
+    {
+     "v": "C",
+     "t": "Tin nhắn yêu cầu tải ứng dụng qua đường dẫn được gửi kèm thay vì từ CH Play hoặc App Store."
+    },
+    {
+     "v": "D",
+     "t": "Tên miền .com không thuộc hệ thống tên miền chính thức .gov.vn của cơ quan nhà nước."
+    },
+    {
+     "v": "E",
+     "t": "Nội dung đe dọa khóa tài khoản nếu người nhận không thực hiện theo yêu cầu."
+    }
+   ],
+   "multi": true
+  },
+  {
+   "code": "KT7",
+   "text": "Trong một nhóm Zalo về đầu tư, bạn nhận được tin nhắn:\nTrợ lý chuyên gia: Mã cổ phiếu nội bộ tuần này cam kết lãi 30%/tuần, chỉ còn 5 suất cuối. Anh chị tải app VNX-Trade qua link bên dưới để vào lệnh sớm.\nNhững chi tiết nào dưới đây cần được xác minh vì có dấu hiệu lừa đảo?",
+   "options": [
+    {
+     "v": "A",
+     "t": "Tin nhắn đề cập đến cổ phiếu, một kênh đầu tư hợp pháp và phổ biến trên thị trường tài chính."
+    },
+    {
+     "v": "B",
+     "t": "Người gửi cam kết mức lợi nhuận cố định, cao bất thường so với các kênh đầu tư thông thường."
+    },
+    {
+     "v": "C",
+     "t": "Tin nhắn thông báo chỉ còn 5 suất cuối, tạo áp lực buộc người nhận phải quyết định nhanh."
+    },
+    {
+     "v": "D",
+     "t": "Người gửi xưng hô anh chị lịch sự, giống cách giao tiếp của nhân viên tư vấn tài chính."
+    },
+    {
+     "v": "E",
+     "t": "Người nhận được yêu cầu tải ứng dụng giao dịch qua đường dẫn riêng thay vì kênh chính thức."
+    }
+   ],
+   "multi": true
+  },
+  {
+   "code": "KT8",
+   "text": "Bạn thấy một bài đăng bán vé trên Facebook:\n“Pass gấp 2 vé concert hạng VIP giá 1.500.000đ/vé (giá gốc 4.000.000đ). Chỉ nhận chuyển khoản trước, không giao dịch trực tiếp. Inbox nhanh kẻo hết!”\nNhững chi tiết nào dưới đây cần được xem là dấu hiệu cảnh báo nguy cơ lừa đảo mua bán vé?",
+   "options": [
+    {
+     "v": "A",
+     "t": "Giá bán thấp bất thường so với giá gốc của loại vé được rao bán."
+    },
+    {
+     "v": "B",
+     "t": "Bài đăng được đăng trên Facebook, nơi nhiều người thường trao đổi, mua bán vé sự kiện."
+    },
+    {
+     "v": "C",
+     "t": "Người bán chỉ nhận chuyển khoản trước và từ chối giao dịch trực tiếp với người mua."
+    },
+    {
+     "v": "D",
+     "t": "Bài đăng nêu rõ hạng vé và giá gốc, giúp người mua dễ so sánh trước khi quyết định."
+    },
+    {
+     "v": "E",
+     "t": "Người bán thúc giục “inbox nhanh kẻo hết” nhằm tạo áp lực buộc người mua quyết định ngay."
+    }
+   ],
+   "multi": true
+  },
+  {
+   "code": "KT9",
+   "text": "Một người tự xưng là giáo viên chủ nhiệm gọi điện báo em trai bạn bị ngã cầu thang, đang phải mổ cấp cứu và yêu cầu gia đình chuyển ngay 50 triệu đồng cho bác sĩ theo số tài khoản được cung cấp. Vài phút sau, một người tự xưng là bác sĩ gọi tiếp để giục. Bạn nên xử lý như thế nào?",
+   "options": [
+    {
+     "v": "A",
+     "t": "Chuyển trước một phần số tiền để bệnh viện kịp cấp cứu, phần còn lại chuyển sau khi đến nơi kiểm tra."
+    },
+    {
+     "v": "B",
+     "t": "Yêu cầu người gọi gửi ảnh em trai đang nằm viện qua Zalo, nếu đúng là em mình thì thực hiện chuyển tiền."
+    },
+    {
+     "v": "C",
+     "t": "Hỏi người gọi tên bệnh viện, khoa điều trị và tên bác sĩ phụ trách rồi chuyển tiền theo thông tin đó."
+    },
+    {
+     "v": "D",
+     "t": "Giữ bình tĩnh, không chuyển tiền, gọi trực tiếp cho nhà trường hoặc bệnh viện qua số chính thức để xác minh."
+    }
+   ]
+  },
+  {
+   "code": "KT10",
+   "text": "Một tài khoản Telegram tự xưng là bộ phận an ninh nhắn tin: Có 2 tài khoản đang giả mạo bạn. Hãy chụp màn hình tin nhắn mới nhất và gửi cho tôi để xác minh. Bạn nên xử lý như thế nào?",
+   "options": [
+    {
+     "v": "A",
+     "t": "Chụp màn hình nhưng che bớt các thông tin cá nhân khác, chỉ gửi phần tin nhắn mới nhất để hỗ trợ xác minh."
+    },
+    {
+     "v": "B",
+     "t": "Không gửi ảnh chụp màn hình, chặn và báo cáo tài khoản, kiểm tra danh sách thiết bị đang đăng nhập."
+    },
+    {
+     "v": "C",
+     "t": "Đề nghị tài khoản cung cấp đường dẫn đến hai tài khoản giả mạo trước khi gửi ảnh chụp màn hình."
+    },
+    {
+     "v": "D",
+     "t": "Kiểm tra tên và ảnh đại diện của tài khoản, nếu có biểu tượng chính thức thì làm theo hướng dẫn."
+    }
+   ]
+  },
+  {
+   "code": "KT11",
+   "text": "Hà (16 tuổi) làm nhiệm vụ thích video trên mạng và đã được trả tiền hai lần. Sau đó, Hà được yêu cầu nạp 2.000.000 đồng để nhận đơn combo với hoa hồng 30%. Hà nên làm gì?",
+   "options": [
+    {
+     "v": "A",
+     "t": "Nạp một khoản nhỏ hơn để thử, nếu nhận được hoa hồng thì tiếp tục làm các đơn combo tiếp theo."
+    },
+    {
+     "v": "B",
+     "t": "Đề nghị người giao nhiệm vụ trừ số tiền cần nạp vào phần hoa hồng sẽ nhận được sau khi hoàn thành."
+    },
+    {
+     "v": "C",
+     "t": "Dừng tham gia, không nạp thêm tiền, lưu lại bằng chứng và báo cho bố mẹ hoặc cơ quan công an."
+    },
+    {
+     "v": "D",
+     "t": "Hỏi ý kiến các thành viên khác trong nhóm làm nhiệm vụ xem họ đã rút được tiền hoa hồng hay chưa."
+    }
+   ]
+  },
+  {
+   "code": "KT12",
+   "text": "Bạn đang trông quầy hàng cho gia đình. Một khách mua hàng trị giá 2.000.000 đồng đưa cho bạn xem ảnh chuyển khoản thành công trên điện thoại và muốn mang hàng đi ngay. Bạn nên xử lý như thế nào?",
+   "options": [
+    {
+     "v": "A",
+     "t": "Kiểm tra biến động số dư trong ứng dụng ngân hàng, chỉ giao hàng khi tiền đã thực sự vào tài khoản."
+    },
+    {
+     "v": "B",
+     "t": "Xem kỹ ảnh chụp giao dịch, đối chiếu số tiền, tên người nhận và thời gian chuyển trước khi giao hàng."
+    },
+    {
+     "v": "C",
+     "t": "Giao hàng cho khách và ghi lại số điện thoại để liên hệ nếu sau đó tiền chưa về tài khoản."
+    },
+    {
+     "v": "D",
+     "t": "Đề nghị khách gửi ảnh chụp giao dịch qua Zalo để làm bằng chứng, sau đó giao hàng cho khách."
+    }
+   ]
+  },
+  {
+   "code": "KT13",
+   "text": "Trong một trò chơi trực tuyến, tài khoản tên Admin_Official nhắn tin: “Chúc mừng! Bạn được tặng skin hiếm miễn phí. Đăng nhập tại link này và nhập mã OTP gửi về điện thoại của bố mẹ để xác nhận nhé, nhanh lên kẻo hết!” Thói quen nào dưới đây giúp bạn hạn chế nguy cơ bị chiếm đoạt tài khoản?",
+   "options": [
+    {
+     "v": "A",
+     "t": "Đăng nhập qua đường dẫn bằng một tài khoản phụ để kiểm tra phần quà trước khi dùng tài khoản chính."
+    },
+    {
+     "v": "B",
+     "t": "Kiểm tra tên tài khoản gửi tin, nếu có chữ Official hoặc Admin thì mới làm theo hướng dẫn."
+    },
+    {
+     "v": "C",
+     "t": "Nhờ bố mẹ đọc mã OTP rồi tự nhập vào trang web để bảo đảm mã không bị gửi cho người khác."
+    },
+    {
+     "v": "D",
+     "t": "Chỉ nhận quà qua sự kiện chính thức trong trò chơi, không đăng nhập qua đường dẫn lạ hay cung cấp mã OTP."
+    }
+   ]
+  },
+  {
+   "code": "KT14",
+   "text": "Kẻ gian thường dùng mật khẩu bị lộ từ một trang web để thử đăng nhập vào các tài khoản khác của cùng một người. Thói quen nào dưới đây giúp hạn chế nguy cơ này hiệu quả nhất?",
+   "options": [
+    {
+     "v": "A",
+     "t": "Sử dụng một mật khẩu thật dài và phức tạp cho tất cả các tài khoản để dễ ghi nhớ và quản lý."
+    },
+    {
+     "v": "B",
+     "t": "Lưu toàn bộ mật khẩu trong ghi chú trên điện thoại để tiện tra cứu mỗi khi cần đăng nhập."
+    },
+    {
+     "v": "C",
+     "t": "Đặt mật khẩu mạnh, khác nhau cho từng tài khoản và bật xác thực hai lớp cho các tài khoản quan trọng."
+    },
+    {
+     "v": "D",
+     "t": "Định kỳ thay đổi mật khẩu bằng cách thêm số thứ tự vào cuối mật khẩu cũ sau mỗi vài tháng."
+    }
+   ]
+  },
+  {
+   "code": "KT15",
+   "text": "Kẻ gian có thể dùng công nghệ deepfake để giả giọng nói, khuôn mặt của người thân khi gọi điện vay tiền. Thói quen nào dưới đây giúp gia đình bạn hạn chế nguy cơ bị lừa hiệu quả nhất?",
+   "options": [
+    {
+     "v": "A",
+     "t": "Thống nhất trước một câu hỏi bí mật trong gia đình và luôn gọi lại số đã lưu để xác minh trước khi chuyển tiền."
+    },
+    {
+     "v": "B",
+     "t": "Chỉ chuyển tiền khi người thân gọi video, nhìn rõ khuôn mặt và nghe đúng giọng nói trong cuộc gọi."
+    },
+    {
+     "v": "C",
+     "t": "Hạn chế nghe máy các cuộc gọi từ số lạ, chỉ trả lời các cuộc gọi đến từ tài khoản Zalo của người thân."
+    },
+    {
+     "v": "D",
+     "t": "Yêu cầu người thân gửi tin nhắn thoại xác nhận trước khi thực hiện các giao dịch chuyển tiền lớn."
+    }
+   ]
+  }
+ ]
+}

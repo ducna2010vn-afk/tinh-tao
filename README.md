@@ -40,6 +40,7 @@ npm run check      # kiểm tra dữ liệu câu hỏi và khuôn sinh ngẫu nh
 - `/giai-lao`: mini game ở rương (luân phiên theo chương): Gác cổng tên miền, Lướt thông báo.
 - `/hoi#...`: trang người thân mở từ link "Gọi người thân" trong bài.
 - `/admin`: tổng quan, đường cong học, so sánh nhóm (H, F, d′, c), phân tích câu (độ khó p, độ phân biệt), người chơi; xuất 4 bộ dữ liệu dạng CSV hoặc SPSS `.sav` (mở thẳng bằng SPSS 27, đã có nhãn tiếng Việt, nhãn giá trị, thang đo).
+- Pre-test / Mid-test / Post-test: tài khoản tham gia nghiên cứu làm Pre-test trước khi chơi, Mid-test sau 7 ngày, Post-test sau 14 ngày (tính từ lúc nộp Pre). Đề KT Mid/Post ở `app/data/kt-mid-post.json`, đáp án chỉ ở `server/utils/pretest.ts`. Tab Pre / Mid / Post ở `/admin` có thống kê mô tả, ANOVA đo lặp, t cặp, Wilcoxon, độ tin cậy, phân tích câu; tab Giải thích nói ý nghĩa từng số.
 
 ## Tài khoản, thưởng, chatbot
 

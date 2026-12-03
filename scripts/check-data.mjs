@@ -62,7 +62,7 @@ assert.equal(sg.hits + sg.misses, sg.nScam); assert.equal(sg.fas + sg.crs, sg.nR
 // Pre-test giả: một tài khoản đủ hai lần đo (TX2 chọn hai phương án), một tài khoản chưa làm.
 const ptAns = phase => Object.fromEntries(sectionsOf(phase).flatMap(sec => sec.items.map(q => [q.code, q.code.startsWith('KT') ? (q.multi ? ANSWER_KEY[phase][q.code].split('') : ANSWER_KEY[phase][q.code]) : sec.likert ? 3 : q.multi ? [1, 3] : q.options[0].v])))
 const ptRec = phase => ({ uid: 'e_1', phase, startedAt: null, submittedAt: '2026-11-01T00:00:00.000Z', ...scoreTest(phase, ptAns(phase)) })
-const tests = { users: [{ uid: 'e_1' }, { uid: 'e_2' }], pre: new Map([['e_1', ptRec('pre')]]), post: new Map([['e_1', ptRec('post')]]), prefs: new Map([['e_1', { profile: { age: '13-17', consent: true } }]]) }
+const tests = { users: [{ uid: 'e_1' }, { uid: 'e_2' }], pre: new Map([['e_1', ptRec('pre')]]), mid: new Map([['e_1', ptRec('mid')]]), post: new Map([['e_1', ptRec('post')]]), prefs: new Map([['e_1', { profile: { age: '13-17', consent: true } }]]) }
 for (const ds of Object.values(DATASETS)) {
   const { vars, rows } = ds.build(ev, { tests })
   assert.ok(rows.every(r => r.length === vars.length), `${ds.title}: số cột`)

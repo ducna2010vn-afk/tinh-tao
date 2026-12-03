@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Item } from '~/utils/course'
-import { sectionsOf, LIKERT, isKt, type Q } from '~/data/pretest'
+import { sectionsOf, LIKERT, isKt, PHASES, PHASE_NAME, type Q } from '~/data/pretest'
 // Trang admin cho nghiên cứu: đăng nhập, tổng quan, so sánh nhóm, phân tích câu, người chơi, xuất SPSS (.sav) / Excel / CSV. Pre-test ở /admin/pre-test.
 const stats = ref<any>(null)
 const password = ref('')
@@ -24,7 +24,7 @@ const dec = (v: number | null | undefined, k = 2) => v == null ? '–' : v.toFix
 const sec = (ms: number | null | undefined) => ms == null ? '–' : (ms / 1000).toFixed(1) + ' s'
 const AGE: Record<string, string> = { '<13': 'Dưới 12', '13-17': '12–17', '18-59': '18–54', '60+': 'Từ 55', 1: 'Dưới 12', 2: '12–17', 3: '18–54', 4: 'Từ 55' }
 
-const TABS = [{ id: 'tong', t: 'Tổng quan' }, { id: 'nhom', t: 'So sánh nhóm' }, { id: 'cau', t: 'Câu hỏi' }, { id: 'nguoi', t: 'Người chơi' }, { id: 'pt', t: 'Pre-test' }, { id: 'mp', t: 'Mô phỏng' }, { id: 'xuat', t: 'Xuất dữ liệu' }]
+const TABS = [{ id: 'tong', t: 'Tổng quan' }, { id: 'nhom', t: 'So sánh nhóm' }, { id: 'cau', t: 'Câu hỏi' }, { id: 'nguoi', t: 'Người chơi' }, { id: 'pt', t: 'Pre / Mid / Post' }, { id: 'mp', t: 'Mô phỏng' }, { id: 'xuat', t: 'Xuất dữ liệu' }, { id: 'gt', t: 'Giải thích' }]
 const tab = ref('tong')
 
 const s = computed(() => stats.value)
@@ -86,31 +86,38 @@ async function runSim() {
 }
 
 // Pre-test – quản lý kết quả khảo sát đầu vào: tải khi mở tab, lọc / sắp xếp / phân trang ngay trên trình duyệt.
-const pt = ref<{ rows: any[]; compare: any[] } | null>(null)
+const pt = ref<{ rows: any[]; stats: any } | null>(null)
 async function loadPt() { pt.value = await $fetch<any>('/api/admin/pretest').catch(() => null) }
 watch(tab, t => { if (t === 'pt' && !pt.value) loadPt() })
-const ptQ = ref(''), ptStatus = ref<'all' | 'done' | 'todo' | 'post'>('all'), ptDir = ref(-1), ptPage = ref(0)
+const ptQ = ref(''), ptStatus = ref<'all' | 'done' | 'todo' | 'mid' | 'post'>('all'), ptDir = ref(-1), ptPage = ref(0)
 const PT_PER = 50
 const ptDone = computed(() => (pt.value?.rows ?? []).filter(r => r.pre))
 const ptTiles = computed(() => {
-  const rows = pt.value?.rows ?? [], d = ptDone.value, post = d.filter(r => r.post)
-  const avg = (xs: number[]) => xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null
+  const st = pt.value?.stats, n = st?.n
+  if (!n) return []
+  const kt = (ph: string) => st.desc[0][ph]
   return [
-    { t: 'Tài khoản', v: rows.length, d: `${rows.filter(r => r.research).length} đang tham gia nghiên cứu` },
-    { t: 'Đã làm Pre-test', v: d.length, d: `chưa làm ${rows.length - d.length}` },
-    { t: 'Tỉ lệ hoàn thành', v: pct(rows.length ? d.length / rows.length : null), d: 'trên tổng tài khoản' },
-    { t: 'Điểm kiến thức TB', v: dec(avg(d.map(r => r.pre.correct)), 1) + ' / 15', d: `tỉ lệ đúng ${pct(avg(d.map(r => r.pre.pct)))}` },
-    { t: 'Số câu đúng TB', v: dec(avg(d.map(r => r.pre.correct)), 1), d: `sai ${dec(avg(d.map(r => r.pre.total - r.pre.correct)), 1)}` },
-    ...['AWA', 'DET', 'RES', 'PRE'].map(g => ({ t: `${g} trung bình`, v: dec(avg(d.map(r => r.pre.means[g]))), d: 'thang 1–5' })),
-    { t: 'Đã làm Post-test', v: post.length, d: `điểm TB ${dec(avg(post.map(r => r.post.correct)), 1)} / 15` },
+    { t: 'Tài khoản', v: n.accounts, d: `${n.research} đang tham gia nghiên cứu` },
+    { t: 'Đã làm Pre-test', v: n.pre, d: `điểm TB ${dec(kt('pre').mean, 1)} / 15` },
+    { t: 'Đã làm Mid-test', v: n.mid, d: `tới hạn ${n.midDue} · đang trễ ${n.midLate}` },
+    { t: 'Đã làm Post-test', v: n.post, d: `tới hạn ${n.postDue} · đang trễ ${n.postLate}` },
+    { t: 'Đủ cả ba lần', v: n.all3, d: 'dùng cho ANOVA đo lặp' },
+    { t: 'Pre → Mid', v: st.gaps.mid.n ? dec(st.gaps.mid.median, 1) + ' ngày' : '–', d: 'trung vị, hẹn 7 ngày' },
+    { t: 'Pre → Post', v: st.gaps.post.n ? dec(st.gaps.post.median, 1) + ' ngày' : '–', d: 'trung vị, hẹn 14 ngày' },
   ]
 })
-const ptDist = computed(() => ['pre', 'post'].map(p => ({ name: p === 'pre' ? 'Pre-test' : 'Post-test', values: Array.from({ length: 16 }, (_, k) => ptDone.value.filter(r => r[p]?.correct === k).length) })))
+const fp = (p: number | null | undefined) => p == null ? '–' : p < 0.001 ? '< 0.001' : p.toFixed(3)
+const star = (p: number | null | undefined) => p == null ? '' : p < 0.001 ? '***' : p < 0.01 ? '**' : p < 0.05 ? '*' : ''
+const ptMeans = computed(() => {
+  const d = pt.value?.stats?.desc ?? []
+  return { kt: d.slice(0, 1).map((x: any) => ({ name: 'Kiến thức', values: PHASES.map(ph => x[ph].mean) })), cap: d.slice(1).map((x: any) => ({ name: x.k, values: PHASES.map(ph => x[ph].mean) })) }
+})
+const ptDist = computed(() => PHASES.map(p => ({ name: PHASE_NAME[p], values: Array.from({ length: 16 }, (_, k) => ptDone.value.filter(r => r[p]?.correct === k).length) })))
 const ptRows = computed(() => {
   const q = ptQ.value.trim().toLowerCase()
   return (pt.value?.rows ?? [])
     .filter(r => !q || [r.name, r.email, r.uid].some(x => String(x ?? '').toLowerCase().includes(q)))
-    .filter(r => ptStatus.value === 'all' || (ptStatus.value === 'done' ? r.pre : ptStatus.value === 'todo' ? !r.pre : r.post))
+    .filter(r => ptStatus.value === 'all' || (ptStatus.value === 'done' ? r.pre : ptStatus.value === 'todo' ? !r.pre : r[ptStatus.value]))
     .sort((a, b) => String(a.pre?.submittedAt ?? '').localeCompare(String(b.pre?.submittedAt ?? '')) * ptDir.value)
 })
 watch([ptQ, ptStatus], () => (ptPage.value = 0))
@@ -129,7 +136,7 @@ const EXPORTS = [
   { id: 'quyet-dinh', t: 'Từng quyết định', d: 'Mỗi dòng một câu trả lời: người chơi, tuổi, chương, dạng câu, lừa/thật, đúng/sai, mã SDT (Hit/Miss/FA/CR), thời gian, lần thử, tim, chuỗi đúng, hết giờ, lời khuyên. Dùng cho hồi quy logistic, mô hình hỗn hợp.' },
   { id: 'nguoi-choi', t: 'Theo người chơi', d: 'Mỗi dòng một người: tỉ lệ đúng, H, F, d′, c, tiến bộ đầu–cuối, thời gian, số lượt, số ngày, độ chính xác theo chương và dạng câu. Dùng cho t-test, ANOVA theo tuổi, tương quan.' },
   { id: 'cau-hoi', t: 'Phân tích câu', d: 'Mỗi dòng một câu: độ khó p, độ phân biệt (tương quan câu–tổng), thời gian, cảnh báo câu quá dễ/khó.' },
-  { id: 'pre-test', t: 'Pre-test và Post-test', d: 'Mỗi tài khoản một dòng: TT, TX, NT, AWA, DET, RES, PRE, KT1–KT15 (điểm 0/1 và phương án chọn), điểm kiến thức, điểm trung bình bốn nhóm năng lực; cột _post cho Post-test; cột choi_ là số liệu chơi 14 ngày sau Pre-test. Dùng cho t-test cặp trước–sau. Lọc theo nhóm biến ở trang Pre-test.' },
+  { id: 'pre-test', t: 'Pre-test và Post-test', d: 'Mỗi tài khoản một dòng: TT, TX, NT, AWA, DET, RES, PRE, KT1–KT15 (điểm 0/1 và phương án chọn), điểm kiến thức, điểm trung bình bốn nhóm năng lực; cột _mid cho Mid-test, _post cho Post-test; cột choi_ là số liệu chơi 14 ngày sau Pre-test. Dùng cho t-test cặp trước–sau. Lọc theo nhóm biến ở trang Pre-test.' },
   { id: 'ma-tran', t: 'Ma trận đáp án', d: 'Người × câu, 1 = đúng, 0 = sai, trống = chưa gặp (lần thử đầu). Dùng cho Cronbach α / KR-20 (Analyze › Scale › Reliability) và IRT.' },
 ]
 </script>
@@ -153,7 +160,7 @@ const EXPORTS = [
       <nav class="tabs" role="tablist">
         <button v-for="t in TABS" :key="t.id" role="tab" :aria-selected="tab === t.id" :class="{ on: tab === t.id }" @click="tab = t.id">{{ t.t }}</button>
       </nav>
-      <p v-if="!s.decisions && !['ks', 'mp', 'pt'].includes(tab)" class="empty">Chưa có dữ liệu chơi game. Chỉ người chơi từ 12 tuổi đã đồng ý ở màn chào mới gửi dữ liệu về.</p>
+      <p v-if="!s.decisions && !['ks', 'mp', 'pt', 'gt'].includes(tab)" class="empty">Chưa có dữ liệu chơi game. Chỉ người chơi từ 12 tuổi đã đồng ý ở màn chào mới gửi dữ liệu về.</p>
 
       <!-- Tổng quan -->
       <section v-show="tab === 'tong'">
@@ -231,19 +238,52 @@ const EXPORTS = [
 
       <!-- Pre-test – quản lý kết quả khảo sát đầu vào -->
       <section v-show="tab === 'pt'">
-        <div class="top"><div><h1>Pre-test – Quản lý kết quả khảo sát đầu vào</h1><small>Mọi tài khoản đăng nhập là người dùng nền tảng. Post-test mở sau 14 ngày nếu đang tham gia nghiên cứu.</small></div><button class="btn ghost small" @click="loadPt">Tải lại</button></div>
+        <div class="top"><div><h1>Pre-test, Mid-test, Post-test</h1><small>Mid-test mở sau 7 ngày, Post-test sau 14 ngày kể từ lúc nộp Pre-test, chỉ với tài khoản đang tham gia nghiên cứu. Thống kê chỉ tính những tài khoản này. Ba đề KT khác nhau nên chênh điểm kiến thức gồm cả chênh độ khó giữa các đề. Ý nghĩa từng số: tab Giải thích.</small></div><button class="btn ghost small" @click="loadPt">Tải lại</button></div>
         <p v-if="!pt" class="empty">Đang tải…</p>
         <template v-else>
           <div class="tiles"><div v-for="k in ptTiles" :key="k.t" class="tile"><small>{{ k.t }}</small><b>{{ k.v }}</b><span>{{ k.d }}</span></div></div>
           <div class="cards">
             <div class="card2"><h2>Phân bố điểm kiến thức (0–15)</h2>
               <AdminChart type="bar" :labels="Array.from({ length: 16 }, (_, k) => String(k))" :series="ptDist" x-title="Số câu đúng" /></div>
-            <div class="card2"><h2>Trước và sau hai tuần</h2><p class="sub">t-test cặp trên người làm đủ hai lần. Điểm kiến thức và từng nhóm năng lực tính riêng.</p>
-              <ul class="tests"><li v-for="c in pt.compare" :key="c.k"><b>{{ c.t }}:</b> {{ c.r ? `tăng ${dec(c.r.gain)}, t(${c.r.df}) = ${c.r.t.toFixed(2)}, p = ${c.r.p < 0.001 ? '< 0,001' : c.r.p.toFixed(3)}, d = ${dec(c.r.d)} (n = ${c.r.n})` : 'chưa đủ dữ liệu' }}</li></ul></div>
+            <div class="card2"><h2>Điểm kiến thức trung bình qua ba lần đo</h2>
+              <AdminChart type="line" :labels="PHASES.map(p => PHASE_NAME[p])" :series="ptMeans.kt" :y-min="0" :y-max="15" :fmt="(v: number) => v.toFixed(1)" /></div>
+            <div class="card2"><h2>Bốn nhóm năng lực qua ba lần đo</h2>
+              <AdminChart type="line" :labels="PHASES.map(p => PHASE_NAME[p])" :series="ptMeans.cap" :y-min="1" :y-max="5" :fmt="(v: number) => v.toFixed(2)" /></div>
           </div>
+          <template v-if="pt.stats">
+            <div class="card2"><h2>Thống kê mô tả</h2><p class="sub">n: số người làm bài đó · M: trung bình · SD: độ lệch chuẩn · Mdn: trung vị.</p>
+              <div class="scroll"><table>
+                <thead><tr><th>Chỉ số</th><th>Lần đo</th><th>n</th><th>M</th><th>SD</th><th>Mdn</th><th>Min–Max</th></tr></thead>
+                <tbody v-for="x in pt.stats.desc" :key="x.k"><tr v-for="(ph, i) in PHASES" :key="ph"><td>{{ i ? '' : x.t }}</td><td>{{ PHASE_NAME[ph] }}</td><td>{{ x[ph].n }}</td><td>{{ dec(x[ph].mean) }}</td><td>{{ dec(x[ph].sd) }}</td><td>{{ dec(x[ph].median) }}</td><td>{{ x[ph].n ? `${dec(x[ph].min)}–${dec(x[ph].max)}` : '–' }}</td></tr></tbody>
+              </table></div></div>
+            <div class="card2"><h2>ANOVA đo lặp ba thời điểm</h2><p class="sub">Trên người làm đủ cả ba bài. Báo cáo p Greenhouse–Geisser khi ε &lt; 0,75 (vi phạm giả định cầu).</p>
+              <div class="scroll"><table>
+                <thead><tr><th>Chỉ số</th><th>n</th><th>M Pre / Mid / Post</th><th>F</th><th>p</th><th>ε (GG)</th><th>p (GG)</th><th>η²p</th></tr></thead>
+                <tbody><tr v-for="a in pt.stats.anova" :key="a.k"><td>{{ a.t }}</td><template v-if="a.r"><td>{{ a.r.n }}</td><td>{{ a.r.means.map((v: number) => dec(v)).join(' / ') }}</td><td>F({{ a.r.df1 }}, {{ a.r.df2 }}) = {{ dec(a.r.F) }}</td><td>{{ fp(a.r.p) }}{{ star(a.r.p) }}</td><td>{{ dec(a.r.eps, 3) }}</td><td>{{ fp(a.r.pGG) }}{{ star(a.r.pGG) }}</td><td>{{ dec(a.r.eta, 3) }}</td></template><td v-else colspan="7" class="sub">chưa đủ dữ liệu (cần ≥ 3 người làm đủ ba bài và điểm có dao động)</td></tr></tbody>
+              </table></div></div>
+            <div class="card2"><h2>So sánh từng cặp lần đo</h2><p class="sub">t-test cặp và Wilcoxon có dấu trên người làm đủ hai bài. Hiệu = sau − trước. p hiệu chỉnh Bonferroni (× 3). * p &lt; 0,05 · ** p &lt; 0,01 · *** p &lt; 0,001 (theo p hiệu chỉnh).</p>
+              <div class="scroll"><table>
+                <thead><tr><th>Chỉ số</th><th>Cặp</th><th>n</th><th>M trước</th><th>M sau</th><th>Hiệu</th><th>KTC 95%</th><th>t (df)</th><th>p</th><th>p Bonf.</th><th>d</th><th>Wilcoxon z</th><th>p Bonf.</th><th>r</th></tr></thead>
+                <tbody><tr v-for="c in pt.stats.pairs" :key="c.k + c.a + c.b"><td>{{ c.a === 'pre' && c.b === 'mid' ? c.t : '' }}</td><td>{{ PHASE_NAME[c.a as 'pre'] }} → {{ PHASE_NAME[c.b as 'pre'] }}</td><td>{{ c.n }}</td><td>{{ dec(c.meanA) }}</td><td>{{ dec(c.meanB) }}</td>
+                  <template v-if="c.tt"><td>{{ dec(c.tt.gain) }}</td><td>[{{ dec(c.tt.ci[0]) }}; {{ dec(c.tt.ci[1]) }}]</td><td>{{ dec(c.tt.t) }} ({{ c.tt.df }})</td><td>{{ fp(c.tt.p) }}</td><td>{{ fp(c.pAdj) }}{{ star(c.pAdj) }}</td><td>{{ dec(c.tt.d) }}</td></template><td v-else colspan="6" class="sub">chưa đủ dữ liệu</td>
+                  <template v-if="c.w"><td>{{ dec(c.w.z) }}</td><td>{{ fp(c.wAdj) }}{{ star(c.wAdj) }}</td><td>{{ dec(c.w.r) }}</td></template><td v-else colspan="3" class="sub">–</td></tr></tbody>
+              </table></div></div>
+            <div class="cards">
+              <div class="card2"><h2>Độ tin cậy thang đo</h2><p class="sub">≥ 0,7 chấp nhận được · ≥ 0,8 tốt. Cần ≥ 3 người.</p>
+                <div class="scroll"><table>
+                  <thead><tr><th>Thang đo</th><th v-for="ph in PHASES" :key="ph">{{ PHASE_NAME[ph] }}</th></tr></thead>
+                  <tbody><tr v-for="r in pt.stats.rel" :key="r.k"><td>{{ r.t }}</td><td v-for="ph in PHASES" :key="ph">{{ dec(r[ph], 3) }}</td></tr></tbody>
+                </table></div></div>
+              <div class="card2"><h2>Phân tích câu kiến thức</h2><p class="sub">p: tỉ lệ làm đúng · D: tương quan câu với tổng các câu còn lại. Đề mỗi lần đo khác nhau nên chỉ so trong cùng một cột.</p>
+                <div class="scroll"><table>
+                  <thead><tr><th>Câu</th><template v-for="ph in PHASES" :key="ph"><th>p {{ ph }}</th><th>D {{ ph }}</th></template></tr></thead>
+                  <tbody><tr v-for="it in pt.stats.items" :key="it.code"><td class="mono">{{ it.code }}</td><template v-for="ph in PHASES" :key="ph"><td :class="{ no: it[ph] && (it[ph].p > 0.95 || it[ph].p < 0.2) }">{{ it[ph] ? pct(it[ph].p) : '–' }}</td><td :class="{ no: it[ph]?.disc != null && it[ph].disc < 0.2 }">{{ dec(it[ph]?.disc) }}</td></template></tr></tbody>
+                </table></div></div>
+            </div>
+          </template>
           <div class="pt-tools">
             <input v-model="ptQ" type="search" placeholder="Tìm tên, email, mã tài khoản" aria-label="Tìm người dùng">
-            <div class="seg"><button v-for="o in [['all', 'Tất cả'], ['done', 'Đã làm'], ['todo', 'Chưa làm'], ['post', 'Có Post-test']]" :key="o[0]" :class="{ on: ptStatus === o[0] }" @click="ptStatus = o[0] as any">{{ o[1] }}</button></div>
+            <div class="seg"><button v-for="o in [['all', 'Tất cả'], ['done', 'Đã làm'], ['todo', 'Chưa làm'], ['mid', 'Có Mid-test'], ['post', 'Có Post-test']]" :key="o[0]" :class="{ on: ptStatus === o[0] }" @click="ptStatus = o[0] as any">{{ o[1] }}</button></div>
           </div>
           <div class="scroll">
             <table>
@@ -251,19 +291,21 @@ const EXPORTS = [
               <tbody><tr v-for="(r, i) in ptShown" :key="r.uid">
                 <td>{{ ptPage * PT_PER + i + 1 }}</td><td>{{ r.name }}</td><td>{{ r.email }}</td><td>{{ when(r.pre?.submittedAt) }}</td>
                 <td>{{ r.pre ? pct(r.pre.pct) : '–' }}</td><td>{{ r.pre ? `${r.pre.correct}/${r.pre.total}` : '–' }}</td>
-                <td>{{ r.post ? 'Đã làm Post-test' : r.pre ? 'Đã làm Pre-test' : 'Chưa làm' }}<template v-if="!r.research"> · không nghiên cứu</template></td>
+                <td>{{ r.post ? 'Đã làm Post-test' : r.mid ? 'Đã làm Mid-test' : r.pre ? 'Đã làm Pre-test' : 'Chưa làm' }}<template v-if="!r.research"> · không nghiên cứu</template></td>
                 <td><button class="ilink" @click="openPt(r.uid)">Xem</button><template v-if="r.pre"> · <a class="ilink" :href="ptUrl('xlsx', `&uid=${encodeURIComponent(r.uid)}`)">Excel</a></template></td>
               </tr></tbody>
             </table>
           </div>
           <div v-if="ptPages > 1" class="row"><button class="btn ghost small" :disabled="ptPage === 0" @click="ptPage--">Trước</button><span class="sub">Trang {{ ptPage + 1 }} / {{ ptPages }}</span><button class="btn ghost small" :disabled="ptPage + 1 >= ptPages" @click="ptPage++">Sau</button></div>
-          <div class="card2"><h2>Xuất dữ liệu</h2><p class="sub">Mỗi tài khoản một dòng, mỗi biến một cột, tên cột giữ mã biến (Post-test thêm _post). NT2, NT4 là câu đảo, dữ liệu gốc không đổi. File Excel có trang BienSo ghi nhãn.</p>
+          <div class="card2"><h2>Xuất dữ liệu</h2><p class="sub">Mỗi tài khoản một dòng, mỗi biến một cột, tên cột giữ mã biến (Mid-test thêm _mid, Post-test thêm _post). NT2, NT4 là câu đảo, dữ liệu gốc không đổi. File Excel có trang BienSo ghi nhãn.</p>
             <div class="row"><a class="btn small" :href="ptUrl('xlsx')">Tất cả (.xlsx)</a><a class="btn ghost small" :href="ptUrl('sav')">SPSS (.sav)</a><a class="btn ghost small" :href="ptUrl('csv')">CSV</a></div>
             <p class="sub">Theo nhóm biến:</p>
             <div class="seg"><a v-for="g in PT_GROUPS" :key="g" class="btn ghost small" :href="ptUrl('xlsx', `&nhom=${g}`)">{{ g === 'choi' ? 'Chơi game' : g }}</a></div>
           </div>
         </template>
       </section>
+
+      <section v-show="tab === 'gt'"><AdminGlossary /></section>
 
       <!-- Mô phỏng -->
       <section v-show="tab === 'mp'">
@@ -302,9 +344,9 @@ const EXPORTS = [
             <button class="btn ghost small" @click="ptOne = null">Đóng</button>
           </header>
           <p v-if="!ptOne.pre" class="empty">Chưa làm Pre-test.</p>
-          <template v-for="ph in (['pre', 'post'] as const)" :key="ph">
+          <template v-for="ph in PHASES" :key="ph">
             <template v-if="ptOne[ph]">
-              <h2>{{ ph === 'pre' ? 'Pre-test' : 'Post-test' }}</h2>
+              <h2>{{ PHASE_NAME[ph] }}</h2>
               <p class="sub">Bắt đầu {{ when(ptOne[ph].startedAt) }} · Nộp {{ when(ptOne[ph].submittedAt) }} · Kiến thức {{ ptOne[ph].correct }}/{{ ptOne[ph].total }} ({{ pct(ptOne[ph].pct) }}) · AWA {{ dec(ptOne[ph].means.AWA) }} · DET {{ dec(ptOne[ph].means.DET) }} · RES {{ dec(ptOne[ph].means.RES) }} · PRE {{ dec(ptOne[ph].means.PRE) }}</p>
               <div class="scroll"><table>
                 <thead><tr><th>Mã</th><th>Câu hỏi</th><th>Trả lời</th><th>Đáp án</th><th>Kết quả</th><th>Điểm</th></tr></thead>
@@ -370,7 +412,7 @@ const EXPORTS = [
 </template>
 
 <style scoped>
-.admin { --series-1: #2a78d6; --series-2: #eb6834; max-width: 1080px; margin: 0 auto; padding: 24px 16px 60px; }
+.admin { --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1a9e77; --series-4: #8e5bd6; max-width: 1080px; margin: 0 auto; padding: 24px 16px 60px; }
 .login { max-width: 340px; margin: 12vh auto 0; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
 .login label { align-self: stretch; text-align: left; display: flex; flex-direction: column; gap: 6px; font-weight: 800; }
 .login input { padding: 12px 14px; border-radius: 14px; border: 2px solid var(--border); font: inherit; background: var(--card); }

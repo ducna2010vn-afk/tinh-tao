@@ -27,7 +27,7 @@ const xlo = computed(() => props.xMin ?? Math.min(...(props.points ?? []).map(p 
 const sx = (v: number) => M.l + ((v - xlo.value) / (xhi.value - xlo.value || 1)) * iw
 // chỉ hiện bớt nhãn x khi quá dày
 const showLabel = (i: number) => n.value <= 12 || i % Math.ceil(n.value / 12) === 0
-const COLORS = ['var(--series-1)', 'var(--series-2)']
+const COLORS = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)', 'var(--series-4)']
 const ns = computed(() => props.series?.length ?? 0)
 const bw = computed(() => Math.min(36, (band.value - 8) / Math.max(1, ns.value) - 2))
 const tip = ref<{ x: number; y: number; html: string } | null>(null)
