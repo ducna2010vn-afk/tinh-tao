@@ -60,4 +60,4 @@ export async function sendCode(email: string, code: string, reset = false) {
   }).catch(() => null)
   return !!r?.ok
 }
-// shortcut: chưa có gửi mã qua số điện thoại; thêm sendSms khi chọn xong Firebase Phone Auth hoặc Zalo ZNS (docs/plan.md mục 3).
+// shortcut: chưa có gửi mã qua số điện thoại; thêm sendSms khi chọn xong Firebase Phone Auth hoặc Zalo ZNS (docs/_archive/dot-3/plan.md mục 3).
