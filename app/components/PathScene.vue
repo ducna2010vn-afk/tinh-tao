@@ -108,6 +108,8 @@ function poke() {
 </template>
 
 <style scoped>
+/* Đứng yên, chỉ chạy khi rê chuột hoặc chạm: trên lộ trình chỉ nút bài đang học được phép chuyển động liên tục. */
+.scene:not(:hover):not(.boom) * { animation-play-state: paused; }
 .scene { overflow: visible; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
 .boom > g:not(.burst) { animation: jelly 700ms var(--spring); transform-origin: 50% 90%; }
 .boom * { animation-duration: 0.45s !important; }

@@ -16,13 +16,14 @@ export default defineEventHandler(async event => {
   const k = Number(b?.k)
   if (run.call?.ri === ri && k < run.call.route.length && run.call.route[k] === i) return { choice: it.steps![callStep(it, run.call.route.slice(0, k))]!.choices[i] }
   const old = Number.isInteger(b?.n) ? run.answers[b.n] : undefined
-  if (old && old.id === it.id && run.call?.ri !== ri) return { choice: null, final: { correct: old.ok, item: full }, next: [] }
+  // kèm các câu thử thách đã dựng sau lần trước (have: số câu trình duyệt đang có), như answer.post.ts
+  if (old && old.id === it.id && run.call?.ri !== ri) return { choice: null, final: { correct: old.ok, item: full }, next: run.items.slice(b?.have ?? run.items.length).map((x, k) => redact(x, (b?.have ?? 0) + k)) }
   if (run.call?.ri !== ri) {
     const err = canAnswer(run, ri, now)
-    if (err) throw createError({ statusCode: 409, message: err })
+    if (err) throw createError({ statusCode: err === TOO_FAST ? 429 : 409, message: err })
     run.call = { ri, route: [], at: 0 }
   }
-  if (now - run.call.at < 800) throw createError({ statusCode: 422, message: 'Chọn nhanh bất thường' })
+  if (now - run.call.at < 800) throw createError({ statusCode: 429, message: 'Chọn nhanh bất thường' })
   const s = callStep(it, run.call.route)
   const c = s === Number(b?.step) ? it.steps![s]?.choices?.[i] : undefined
   if (!c) throw createError({ statusCode: 409, message: 'Bước không khớp lượt chơi' })

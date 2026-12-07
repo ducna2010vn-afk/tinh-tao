@@ -131,7 +131,8 @@ function itemOf(R: Rng, id: string, kind?: Item['kind']): Item | null {
 }
 export function buildPractice(ids: string[], seed: number): Item[] {
   const R = rng(seed)
-  return ids.slice(0, 10).flatMap((id, i) => { const it = itemOf(R, id); return it ? [{ ...it, key: `p${i}` }] : [] })
+  // lọc mã không còn trong kho trước rồi mới lấy 10: không thì 10 mã cũ đầu danh sách làm ôn tập rỗng mãi
+  return ids.flatMap(id => { const it = itemOf(R, id); return it ? [it] : [] }).slice(0, 10).map((it, i) => ({ ...it, key: `p${i}` }))
 }
 // Lượt chơi của tài khoản: máy chủ chọn câu ("mã|dạng"), trình duyệt dựng lại nội dung theo seed.
 export const specOf = (items: Item[]) => items.map(i => `${i.id}|${i.kind}`)

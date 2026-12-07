@@ -17,7 +17,9 @@ export function useRun() {
     for (let i = 0; ; i++) {
       try { return await $fetch<T>(url, { method: 'POST', body }) } catch (e: any) {
         const code = e?.statusCode ?? e?.response?.status
-        if (code || i >= 2) throw Object.assign(new Error(code ? e?.data?.message ?? 'Máy chủ từ chối' : 'Mất kết nối với máy chủ'), { code })
+        // 429: máy chủ bảo chờ (trả lời nhanh bất thường, giới hạn tần suất). Chưa ghi gì nên chờ rồi gửi lại, không làm phiền người chơi.
+        if (code === 429 && i < 4) { await new Promise(ok => setTimeout(ok, 1600)); continue }
+        if ((code && code !== 429) || i >= 2) throw Object.assign(new Error(code ? e?.data?.message ?? 'Máy chủ từ chối' : 'Mất kết nối với máy chủ'), { code })
         await new Promise(ok => setTimeout(ok, 1200 * (i + 1)))
       }
     }
@@ -29,8 +31,8 @@ export function useRun() {
   }
   // n: số câu đã chấm trước câu này; have: số câu đang có (để máy chủ trả lại đúng kết quả nếu phải gửi lại).
   const answer = (id: string, ri: number, detail: any, h: boolean, n: number, have: number) => post<Graded>('/api/run/answer', { id, ri, detail, h, n, have })
-  const step = (id: string, ri: number, st: number, choice: number, k: number, h: boolean, n: number) =>
-    post<{ choice: any; final?: { correct: boolean; item: Item }; next?: Item[] }>('/api/run/step', { id, ri, step: st, choice, k, h, n })
+  const step = (id: string, ri: number, st: number, choice: number, k: number, h: boolean, n: number, have: number) =>
+    post<{ choice: any; final?: { correct: boolean; item: Item }; next?: Item[] }>('/api/run/step', { id, ri, step: st, choice, k, h, n, have })
   const next = (id: string, tactic: number, have: number) => post<{ item: Item }>('/api/run/next', { id, tactic, have })
 
   // Kết thúc: máy chủ tính thưởng từ các câu đã chấm. Khách gửi kèm tiến độ trên máy để nhận lại bản đã cộng thưởng.

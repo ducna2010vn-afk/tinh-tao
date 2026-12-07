@@ -39,7 +39,7 @@ const loaded = ref(false)
 const busy = ref(false) // đang chờ máy chủ chấm
 const netErr = ref('')
 let retryFn: (() => void) | null = null
-function fail(e: any, again?: () => void) { netErr.value = e?.message ?? 'Mất kết nối với máy chủ'; retryFn = e?.code ? null : again ?? null }
+function fail(e: any, again?: () => void) { netErr.value = e?.message ?? 'Mất kết nối với máy chủ'; retryFn = e?.code && e.code !== 429 ? null : again ?? null }
 const R = rng(seed + 1)
 let adaptStep = 0
 async function moreAdaptive() {
@@ -173,17 +173,18 @@ async function onEmit(r: { correct: boolean; detail?: any; fb?: string; fatal?: 
 // Cuộc gọi: mỗi lựa chọn hỏi máy chủ; lựa chọn kết thúc cuộc gọi thì máy chủ ghi kết quả và gửi bản đầy đủ.
 async function judge(st: number, i: number) {
   try {
-    const r = await runner.step(runId, item.value.ri!, st, i, callK, helped, answered.value)
+    const r = await runner.step(runId, item.value.ri!, st, i, callK, helped, answered.value, received)
     callK++
     if (r.next?.length) { pending.push(...r.next); received += r.next.length }
     if (r.final) { lastFinal = r.final; swap(r.final.item); await nextTick() }
     return r.choice ?? r.final!.item.steps![st]!.choices[i]
-  } catch (e) { fail(e); throw e }
+  } catch (e) { fail(e, () => {}); throw e } // QCall cho chọn lại; "Thử lại" chỉ cần đóng thông báo
 }
 
 // Đếm lượt để câu sai quay lại (kể cả khi chỉ còn đúng câu đó) luôn được dựng lại từ đầu.
 const turn = ref(0)
-watch([item, turn], ([it]) => { if (!it) return; ready.value = false; callK = 0; lastFinal = null; shownAt = Date.now(); if (it.prompt) speak(it.prompt) }, { immediate: true }) // hàng đợi rỗng khi vừa xong câu cuối
+// Theo key, không theo cả object: swap() thay bằng bản đầy đủ cùng key, không được xoá kết quả vừa chấm (lastFinal).
+watch([() => item.value?.key ?? item.value?.id, turn], () => { const it = item.value; if (!it) return; ready.value = false; callK = 0; lastFinal = null; shownAt = Date.now(); if (it.prompt) speak(it.prompt) }, { immediate: true }) // hàng đợi rỗng khi vừa xong câu cuối
 async function proceed() {
   if (!fb.value || over.value || busy.value) return // chạm đúp nút Tiếp tục
   // Thua: giữ nguyên màn hình lúc mất mạng cuối (câu đang chấm, thanh đỏ) để vỡ đúng màn đó.
@@ -233,7 +234,14 @@ function countUp(key: 'a' | 'b', to: number, delay: number, ms = 700) {
 const playerEl = ref<HTMLElement | null>(null)
 const phase = ref<'wait' | 'shatter' | 'streak' | 'boost' | 'level' | 'result'>('result')
 const reward = ref<Result | null>(null) // phần thưởng máy chủ (hoặc máy, với khách) tính cho lượt này
-const saveErr = ref('') // không lưu được kết quả (mất mạng…): báo trên màn kết quả
+const saveErr = ref('') // không lưu được kết quả (mất mạng…): báo trên màn kết quả, cho lưu lại (lượt còn giữ 6 giờ)
+const saving = ref(false)
+async function saveAgain() {
+  saving.value = true; saveErr.value = ''
+  const r = await runner.end(runId).catch((e: Error) => { saveErr.value = e.message; return null })
+  if (r) reward.value = r
+  saving.value = false
+}
 const afterBoost = () => { phase.value = reward.value && reward.value.to > reward.value.from ? 'level' : 'result'; if (phase.value === 'result') play(over.value === 'win' || newBest.value ? 'done' : 'lose') }
 const afterStreak = () => { if (reward.value?.boost) phase.value = 'boost'; else afterBoost() }
 // phase mặc định đã là 'result' nên phải theo dõi cả over (thắng không qua màn chuỗi ngày thì phase không đổi)
@@ -303,7 +311,16 @@ function gotAdvice(a: string) {
   <div ref="playerEl" class="player" :class="{ play: !over || phase === 'shatter' }">
     <!-- Màn lửa streak -->
     <div v-if="over && phase === 'streak'" class="streak">
-      <div class="flame"><Icon name="flame" :size="150" /><span class="spark s1" /><span class="spark s2" /><span class="spark s3" /></div>
+      <div class="flame">
+        <!-- Lửa ba lớp (ngoài cam, giữa vàng, lõi kem), mỗi lớp lay theo nhịp riêng quanh chân lửa -->
+        <svg viewBox="0 0 120 150" width="132" height="165" aria-hidden="true">
+          <defs><linearGradient id="fl-out" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e8400c" /><stop offset="1" stop-color="#ff9a1f" /></linearGradient></defs>
+          <path class="fl f1" d="M60 146C27 146 8 123 8 96c0-25 16-41 26-58 3 12 9 19 16 22C48 36 56 15 74 4c-3 20 9 33 21 49 10 13 17 26 17 43 0 28-20 50-52 50z" fill="url(#fl-out)" />
+          <path class="fl f2" d="M60 146c-21 0-34-14-34-33 0-17 11-28 19-40 2 9 6 14 11 16 0-15 6-28 18-37-2 14 6 24 14 35 6 9 9 17 9 27 0 18-15 32-37 32z" fill="#ffc23d" />
+          <path class="fl f3" d="M60 146c-11 0-18-8-18-18 0-9 6-16 11-23 2 5 4 8 8 9 0-8 3-14 9-19-1 8 3 13 7 19 3 4 4 8 4 13 0 11-9 19-21 19z" fill="#fff4cf" />
+        </svg>
+        <span class="spark s1" /><span class="spark s2" /><span class="spark s3" />
+      </div>
       <b class="count">{{ streakNow }}</b>
       <h1>ngày liên tiếp!</h1>
       <div class="week"><span v-for="(w, i) in weekDays" :key="i" :class="{ on: w.on, today: w.today }" :style="{ '--i': i }"><i><Icon v-if="w.on" name="check" :size="16" /></i>{{ w.d }}</span></div>
@@ -327,7 +344,7 @@ function gotAdvice(a: string) {
         <div class="stat brand" style="--i: 2"><small>Thời gian</small><b><Icon name="clock" :size="20" />{{ minutes }}</b></div>
       </div>
       <p v-if="!lessonMode" class="bestline e-late">Kỷ lục: {{ Math.max(best, score) }} điểm<template v-if="reward"> · +{{ reward.xp }} KN</template></p>
-      <p v-if="saveErr" class="save-err e-late"><Icon name="warn" :size="18" />{{ saveErr }}</p>
+      <p v-if="saveErr" class="save-err e-late"><Icon name="warn" :size="18" /><span>{{ saveErr }}</span><button type="button" :disabled="saving" @click="saveAgain">Lưu lại</button></p>
       <ul v-if="reward && (reward.parts.length > 1 || reward.items.length)" class="gains e-late">
         <li v-for="g in reward.parts" :key="g.label"><span>{{ g.label }}</span><b>+{{ g.xp }} KN</b></li>
         <li v-for="(it, i) in reward.items" :key="i"><span class="gift"><BoostIcon :kind="it" :size="26" />Quà</span><b>{{ ITEM_NAME[it] }}</b></li>
@@ -485,7 +502,8 @@ function gotAdvice(a: string) {
 .foot { position: fixed; left: 0; right: 0; bottom: 0; /* fixed: tràn hết bề ngang cửa sổ, không bị khung .player (tối đa 1180px) cắt hai bên */ z-index: 5; padding: 14px 16px max(16px, env(safe-area-inset-bottom)); border-top: 2px solid var(--border); background: var(--bg); transition: background-color 240ms var(--ease), border-color 240ms; }
 @media (min-width: 900px) { .foot { padding-inline: max(24px, calc(50% - 380px)); } }
 /* Thanh đúng/sai cao hơn nút Kiểm tra: chừa chỗ để cuộn cột câu hỏi lên khỏi thanh. */
-@media (min-width: 900px) { .player:has(.foot .fb) .body :deep(.qa-side) { padding-bottom: 96px; } }
+/* máy tính: luôn chừa chỗ cho thanh đáy (cả khi chưa có nút Kiểm tra) để lúc hiện phản hồi câu hỏi không bị đẩy nhảy lên */
+@media (min-width: 900px) { .body, .body.chk { padding-bottom: calc(150px + env(safe-area-inset-bottom)); } }
 .foot.ok { background: var(--green-soft); border-color: transparent; }
 .foot.bad { background: var(--red-soft); border-color: transparent; }
 .fb { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 14px; }
@@ -535,6 +553,8 @@ function gotAdvice(a: string) {
 .net div { display: flex; gap: 8px; }
 .net .btn { flex: 1; }
 .save-err { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; border-radius: 14px; background: color-mix(in srgb, var(--red) 12%, var(--card)); color: var(--red-ink); font-weight: 800; }
+.save-err span { flex: 1; }
+.save-err button { flex: none; min-height: 36px; padding: 0 14px; border: 2px solid currentColor; border-radius: 12px; background: none; color: inherit; font-weight: 900; cursor: pointer; }
 .review { width: 100%; text-align: left; border: 2px solid var(--border); border-radius: 16px; padding: 10px 14px; font-size: calc(15px * var(--k)); background: var(--card); }
 .review summary { cursor: pointer; color: var(--brand); font-weight: 900; }
 .review li { margin: 8px 0; font-weight: 600; }
@@ -557,20 +577,29 @@ function gotAdvice(a: string) {
 
 /* Màn lửa streak */
 .streak { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 30px 18px max(24px, env(safe-area-inset-bottom)); text-align: center; }
-.flame { position: relative; color: #ff8a00; filter: drop-shadow(0 8px 24px rgba(255, 138, 0, 0.45)); animation: ignite 700ms var(--spring) both; }
-.flame .icon { animation: burn 1.2s ease-in-out infinite; transform-origin: 50% 100%; }
-@keyframes ignite { from { transform: scale(0.2) translateY(40px); opacity: 0; } }
-@keyframes burn { 50% { transform: scale(1.05, 0.95) skewX(-2deg); color: #ffb020; } }
+/* chữ cam đậm: #ff8a00 trên nền sáng chỉ ~2,3:1, không đọc được */
+.streak { --flame-ink: #c2410c; }
+@media (prefers-color-scheme: dark) { :root:not([data-mode='light']) .streak { --flame-ink: #ffa14a; } }
+:root[data-mode='dark'] .streak { --flame-ink: #ffa14a; }
+.flame { position: relative; filter: drop-shadow(0 10px 26px rgba(255, 110, 0, 0.45)); animation: ignite 700ms var(--spring) both; }
+.flame svg { display: block; overflow: visible; }
+.fl { transform-box: fill-box; transform-origin: 50% 100%; }
+.f1 { animation: sway 1.6s ease-in-out 700ms infinite; }
+.f2 { animation: sway 1.15s ease-in-out 700ms infinite reverse; }
+.f3 { animation: lick 0.9s ease-in-out 700ms infinite; }
+@keyframes ignite { from { transform: translateY(36px) scale(0.6); opacity: 0; } }
+@keyframes sway { 50% { transform: scale(0.97, 1.05) skewX(-3deg); } }
+@keyframes lick { 50% { transform: scale(1.06, 0.92); } }
 .spark { position: absolute; bottom: 40%; left: 50%; width: 8px; height: 8px; border-radius: 50%; background: #ffd35b; animation: spark 1.4s ease-out infinite; }
 .s2 { animation-delay: 0.45s; margin-left: -24px; } .s3 { animation-delay: 0.9s; margin-left: 20px; }
 @keyframes spark { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-110px); opacity: 0; } }
-.count { font-size: calc(64px * var(--k)); line-height: 1; color: #ff8a00; font-weight: 900; animation: pop 500ms var(--spring) 300ms both; }
-.streak h1 { color: #ff8a00; font-size: calc(26px * var(--k)); }
+.count { font-size: calc(64px * var(--k)); line-height: 1; color: var(--flame-ink); font-variant-numeric: tabular-nums; font-weight: 900; animation: pop 500ms var(--spring) 300ms both; }
+.streak h1 { color: var(--flame-ink); font-size: calc(26px * var(--k)); }
 .week { display: flex; gap: 6px; margin: 8px 0 4px; }
 .week span { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: calc(12px * var(--k)); color: var(--muted); animation: rise 360ms var(--ease) both; animation-delay: calc(500ms + var(--i) * 60ms); }
 .week i { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--locked); color: #fff; }
-.week .on i { background: #ff8a00; }
-.week .today { color: #ff8a00; font-weight: 900; }
+.week .on i { background: #ea580c; }
+.week .today { color: var(--flame-ink); font-weight: 900; }
 .streak .btn { margin-top: auto; }
 .body > .advice { flex: none; }
 .advice { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 12px 0 0; padding: 10px 12px; border-radius: 14px; background: var(--brand-soft); color: var(--brand); font-size: calc(15px * var(--k)); }

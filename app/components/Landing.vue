@@ -71,7 +71,7 @@ onMounted(() => (small.value = matchMedia('(max-width: 760px)').matches))
   <div class="land">
     <header class="top" :class="{ cta: ctaGone }">
       <div class="wrap">
-        <span class="logo"><img src="/vet.svg" alt="" width="34" height="34">CyberSafe</span>
+        <NuxtLink to="/" class="logo"><img src="/vet.svg" alt="" width="34" height="34">CyberSafe</NuxtLink>
         <nav class="menu">
           <button class="btn gold small" :tabindex="ctaGone ? 0 : -1" @click="emit('start')">Bắt đầu ngay</button>
           <NuxtLink to="/gioi-thieu" class="about">Giới thiệu</NuxtLink>
@@ -96,7 +96,7 @@ onMounted(() => (small.value = matchMedia('(max-width: 760px)').matches))
         <div class="hero-vet"><Vet :mood="heroMood" :size="small ? 170 : 270" no-tap /></div>
       </div>
       <div class="pitch">
-        <h1>Cách vui nhất để không bị lừa trên mạng!</h1>
+        <h1>Tập nhận ra lừa đảo trước khi gặp thật</h1>
         <div ref="heroCta" class="ctas">
           <button class="btn shine" @click="emit('start')">Bắt đầu ngay</button>
           <button class="btn ghost" @click="login?.showModal()">Tôi đã có tài khoản</button>
@@ -106,8 +106,8 @@ onMounted(() => (small.value = matchMedia('(max-width: 760px)').matches))
 
     <section class="feat wrap">
       <div class="copy">
-        <h2>miễn phí. vui. hiệu quả.</h2>
-        <p>Mỗi bài chỉ vài phút. Tin nhắn, cuộc gọi, email giống hệt ngoài đời. Chọn sai cũng không sao, Ớt giải thích ngay.</p>
+        <h2>Tin nhắn y như ngoài đời</h2>
+        <p>Mỗi bài vài phút, với tin nhắn, cuộc gọi, email như bạn vẫn nhận hằng ngày. Chọn sai thì Ớt giải thích ngay.</p>
       </div>
       <div :ref="(el) => (quiz.el.value = el as HTMLElement)" class="art quiz" :class="`b${quiz.beat.value}`">
         <div class="pop-vet"><Vet :mood="quiz.beat.value === 5 ? 'happy' : 'idle'" :size="120" no-tap /></div>
@@ -121,14 +121,14 @@ onMounted(() => (small.value = matchMedia('(max-width: 760px)').matches))
             <span class="opt o1">Bấm link mở khóa</span>
             <span class="opt o2">Gọi số in trên thẻ</span>
           </div>
-          <div class="win"><Icon name="check" :size="18" />Chính xác! +10 XP</div>
+          <div class="win"><Icon name="check" :size="18" />Chính xác! +10 KN</div>
         </div>
       </div>
     </section>
 
     <section class="feat wrap flip">
       <div class="copy">
-        <h2>lấy từ vụ thật</h2>
+        <h2>Lấy từ vụ lừa có thật</h2>
         <p>Mỗi tình huống dựa trên một chiêu lừa đã được công an hoặc báo chí cảnh báo. Bạn tập soi từng chi tiết nhỏ.</p>
       </div>
       <div :ref="(el) => (link.el.value = el as HTMLElement)" class="art lens" :class="`b${link.beat.value}`">
@@ -144,8 +144,8 @@ onMounted(() => (small.value = matchMedia('(max-width: 760px)').matches))
 
     <section class="feat wrap">
       <div class="copy">
-        <h2>chơi đều mỗi ngày</h2>
-        <p>Chuỗi ngày, điểm XP và ải trùm cuối chương giữ bạn quay lại, mỗi ngày một bài.</p>
+        <h2>Mỗi ngày một bài</h2>
+        <p>Giữ chuỗi ngày, tích KN, cuối chương đấu ải trùm.</p>
       </div>
       <div :ref="(el) => (path.el.value = el as HTMLElement)" class="art trail" :class="`b${path.beat.value}`">
         <div class="streak"><Icon name="flame" :size="22" /><b>{{ path.beat.value === 4 ? 1 : path.beat.value + 1 }}</b></div>
@@ -161,8 +161,8 @@ onMounted(() => (small.value = matchMedia('(max-width: 760px)').matches))
 
     <section class="feat wrap flip">
       <div class="copy">
-        <h2>hỏi Ớt bất cứ lúc nào</h2>
-        <p>Gặp tin nhắn lạ ngoài đời? Hỏi Ớt, hoặc gửi link cho người thân nhờ xem giúp.</p>
+        <h2>Gặp tin lạ thì hỏi Ớt</h2>
+        <p>Dán tin nhắn vào hỏi Ớt, hoặc gửi link cho người thân xem giúp.</p>
       </div>
       <div :ref="(el) => (chat.el.value = el as HTMLElement)" class="art ask" :class="`b${chat.beat.value}`">
         <div class="ask-vet"><Vet :mood="chatMood" :size="small ? 110 : 150" no-tap /></div>
@@ -176,7 +176,7 @@ onMounted(() => (small.value = matchMedia('(max-width: 760px)').matches))
 
     <section id="ve-chung-toi" class="feat wrap us">
       <div class="copy">
-        <h2>về chúng tôi</h2>
+        <h2>Về chúng tôi</h2>
         <p>CyberSafe là đề tài nghiên cứu khoa học của học sinh. Đề tài xây dựng một trò chơi để mọi người tập nhận ra các chiêu lừa đảo trực tuyến và biết cách phòng tránh trước khi gặp chúng ngoài đời.</p>
         <p class="meta">Cuộc thi Học sinh nghiên cứu khoa học, kỹ thuật cấp trường, năm học 2026-2027</p>
       </div>
@@ -192,7 +192,7 @@ onMounted(() => (small.value = matchMedia('(max-width: 760px)').matches))
 
     <section class="end">
       <Vet mood="wave" :size="140" no-tap />
-      <h2>vững vàng trước mọi chiêu lừa</h2>
+      <h2>Sẵn sàng trước chiêu lừa tiếp theo</h2>
       <button class="btn gold" @click="emit('start')">Bắt đầu ngay</button>
     </section>
 
@@ -234,7 +234,7 @@ onMounted(() => (small.value = matchMedia('(max-width: 760px)').matches))
 /* Thanh trên: dải màu đậm riêng, tách hẳn khỏi phần dưới ở cả chế độ sáng và tối */
 .top { --bar: color-mix(in srgb, var(--brand) 62%, #04121a); position: sticky; top: 0; z-index: 20; background: var(--bar); color: #fff; box-shadow: 0 4px 0 color-mix(in srgb, var(--bar) 70%, #000); padding-top: env(safe-area-inset-top); }
 .top .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; }
-.logo { display: flex; align-items: center; gap: 8px; font-size: 28px; font-weight: 900; color: #fff; letter-spacing: -0.5px; }
+.logo { text-decoration: none; display: flex; align-items: center; gap: 8px; font-size: 28px; font-weight: 900; color: #fff; letter-spacing: -0.5px; }
 .menu { display: flex; align-items: center; gap: 20px; }
 .about { font-weight: 800; color: rgba(255, 255, 255, 0.78); text-decoration: none; padding: 10px 2px; transition: color 120ms; }
 .about:hover { color: #fff; }

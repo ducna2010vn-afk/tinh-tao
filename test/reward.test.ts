@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert'
 import { endRun, freshProgress, freezeNeed, levelOf, LEVEL_XP, MAX_LEVEL, questsOf, useItem, streakNow, type Ctx } from '../app/utils/reward.ts'
 import { buildLesson, challengeStream, rewardCtx, trainPool } from '../app/utils/lessons.ts'
-import { board, canAnswer, record, shownName, type RunRec } from '../server/utils/runs.ts'
+import { board, canAnswer, record, shownName, TOO_FAST, type RunRec } from '../server/utils/runs.ts'
 import { buildLesson as lessonOf } from '../app/utils/lessons.ts'
 import { callStep, gradeItem, prep, redact, regionsOf } from '../app/utils/grade.ts'
 import { rng } from '../app/utils/course.ts'
@@ -125,7 +125,7 @@ test('máy chủ từ chối câu trả lời không khớp lượt hoặc nhanh
   const it = (id: string) => ({ id, kind: 'inbox', chapter: 1, diff: 1 }) as any
   const run: RunRec = { id: 'x', mode: 'ba-mang', seed: 1, t0: T0, lastAt: T0, items: [it('a'), it('b'), it('c'), it('d')], answers: [], last: {}, lost: 0 }
   assert.ok(canAnswer(run, 1, T0 + 60_000)) // thử thách: phải đúng thứ tự
-  assert.ok(canAnswer(run, 0, T0 + 500)) // nhanh quá
+  assert.equal(canAnswer(run, 0, T0 + 500), TOO_FAST) // nhanh quá: máy chủ trả 429, trình duyệt chờ rồi gửi lại
   assert.equal(canAnswer(run, 0, T0 + 5000), null)
   for (const [k, t] of [[0, 5000], [1, 10000], [2, 15000]] as const) record(run, k, false, false, T0 + t)
   assert.ok(canAnswer(run, 3, T0 + 60_000)) // ba mạng: sai 3 lần là hết lượt
@@ -169,4 +169,24 @@ test('bảng xếp hạng: đúng kỳ (tuần từ thứ Hai, giờ Việt Nam)
   assert.deepEqual(board(users, 'week', '2026-11-08').map(r => r.uid), ['a'])
   assert.deepEqual(board(users, 'day', '2026-11-14').map(r => r.uid), ['b'])
   assert.deepEqual(board(users, 'month', '2026-11-30').map(r => r.xp), [550, 80, 50])
+})
+
+test('ôn câu sai bỏ qua mã không còn trong kho; ví tiền không giới hạn số lần sai', async () => {
+  const { buildPractice } = await import('../app/utils/lessons.ts')
+  const real = buildLesson(1, 0, false, 3, '18-59').map(i => i.id)
+  const got = buildPractice([...Array.from({ length: 12 }, (_, i) => `da-xoa-${i}`), ...real], 5)
+  assert.equal(got.length, Math.min(10, real.length))
+  const it = (id: string) => ({ id, kind: 'inbox', chapter: 1, diff: 1 }) as any
+  const run: RunRec = { id: 'x', mode: 'vi-tien', seed: 1, t0: T0, lastAt: T0, items: Array.from({ length: 40 }, (_, i) => it(`c${i}`)), answers: [], last: {}, lost: 0 }
+  for (let k = 0; k < 30; k++) record(run, k, false, false, T0 + (k + 1) * 5000)
+  assert.equal(canAnswer(run, 30, T0 + 400_000), null)
+})
+
+test('đóng băng nối lại chuỗi chạm mốc 7 ngày thì vẫn được thưởng mốc', () => {
+  const p = freshProgress(), d = '2026-11-02'
+  Object.assign(p, { streak: 1, lastDay: d, broke: { prev: 6, miss: 1, day: d }, inv: { freeze: 1, x2: 0, x3: 0 } })
+  const xp0 = p.xp
+  assert.equal(useItem(p, 'freeze', T0), null)
+  assert.equal(p.streak, 7)
+  assert.equal(p.xp - xp0, 30)
 })

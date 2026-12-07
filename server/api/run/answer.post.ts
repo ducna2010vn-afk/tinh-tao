@@ -13,7 +13,7 @@ export default defineEventHandler(async event => {
   const old = Number.isInteger(b?.n) ? run.answers[b.n] : undefined
   if (old && it && old.id === it.id) return { correct: old.ok, item: { ...it, ri }, next: run.items.slice(b.have ?? run.items.length).map((x, k) => redact(x, (b.have ?? 0) + k)) }
   const err = canAnswer(run, ri, now)
-  if (err) throw createError({ statusCode: 409, message: err })
+  if (err) throw createError({ statusCode: err === TOO_FAST ? 429 : 409, message: err })
   if ((it!.kind === 'call' || it!.kind === 'branch') && !b?.detail?.timeout) throw createError({ statusCode: 400, message: 'Cuộc gọi chấm theo từng lựa chọn' })
   const g = gradeItem(it!, b?.detail)
   record(run, ri, g.correct, !!b?.h, now)

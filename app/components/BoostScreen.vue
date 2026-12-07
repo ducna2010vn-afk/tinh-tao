@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Màn thưởng "×2 KN trong 10 phút": tia sáng xoay, huy hiệu ×2 rơi xuống và loé sáng, tia lửa bung ra, vẹt reo, rồi chữ và nút.
+// Màn thưởng "×2 KN trong 10 phút": sóng quét (CelebrateSky), huy hiệu ×2 rơi xuống và loé sáng, tia lửa bung ra, vẹt reo, rồi chữ và nút.
 const emit = defineEmits<{ done: [] }>()
 const { play } = useSound()
 const SPARKS = Array.from({ length: 14 }, (_, i) => ({ a: (360 / 14) * i + (i % 2) * 9, d: 90 + (i % 3) * 34, s: 6 + (i % 4) * 2 }))
@@ -12,10 +12,9 @@ onMounted(() => {
 
 <template>
   <div class="boost" role="dialog" aria-label="Nhân đôi KN trong 10 phút">
-    <div class="rays" aria-hidden="true" />
-    <div class="glow" aria-hidden="true" />
     <div class="center">
       <div class="badge-wrap">
+        <CelebrateSky />
         <span v-for="(p, i) in SPARKS" :key="i" class="spark" :style="{ '--a': `${p.a}deg`, '--d': `${p.d}px`, '--s': `${p.s}px`, '--i': i }" aria-hidden="true" />
         <div class="badge">
           <Icon name="bolt" :size="44" class="bolt" />
@@ -25,8 +24,7 @@ onMounted(() => {
       </div>
       <div class="vet-row"><Vet :size="110" :mood="mood" /></div>
       <h1>Nhân đôi KN!</h1>
-      <p>Bài làm xuất sắc, lại thêm chút may mắn. KN từ bài học và thử thách trong <b>10 phút</b> tới được nhân đôi.</p>
-      <div class="timer"><Icon name="clock" :size="18" /> 10:00</div>
+      <p class="timer"><Icon name="clock" :size="18" /> Trong <b>10 phút</b> tới</p>
     </div>
     <button class="btn gold shine-btn" @click="emit('done')">Tuyệt vời!</button>
   </div>
@@ -34,16 +32,10 @@ onMounted(() => {
 
 <style scoped>
 .boost { --e: cubic-bezier(0.22, 1, 0.36, 1); position: fixed; inset: 0; z-index: 35; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: max(40px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom)); overflow: hidden; color: #fff; text-align: center;
-  background: radial-gradient(120% 80% at 50% 30%, color-mix(in srgb, var(--brand) 88%, #fff), color-mix(in srgb, var(--brand) 55%, #000) 70%); animation: bg 420ms var(--e) both; }
+  background: radial-gradient(110% 70% at 50% 30%, color-mix(in srgb, var(--brand) 62%, #0d2b3d), color-mix(in srgb, var(--brand) 30%, #04111a) 72%); animation: bg 420ms var(--e) both; }
 @keyframes bg { from { opacity: 0; } }
-/* tia sáng xoay chậm sau huy hiệu */
-.rays { position: absolute; left: 50%; top: 30%; width: 160vmax; height: 160vmax; translate: -50% -50%; background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, 0.09) 0deg 9deg, transparent 9deg 22.5deg); mask: radial-gradient(closest-side, #000 20%, transparent 70%); animation: rays-in 900ms var(--e) 120ms both, spin 26s linear infinite; }
-@keyframes rays-in { from { opacity: 0; scale: 0.6; } }
-@keyframes spin { to { rotate: 360deg; } }
-.glow { position: absolute; left: 50%; top: 30%; width: 320px; height: 320px; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 214, 92, 0.55), transparent); animation: pulse 2.4s ease-in-out 900ms infinite, rays-in 700ms var(--e) 300ms both; }
-@keyframes pulse { 50% { scale: 1.12; opacity: 0.75; } }
 .center { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; max-width: 380px; }
-.badge-wrap { position: relative; width: 150px; height: 150px; display: grid; place-items: center; }
+.badge-wrap { position: relative; isolation: isolate; width: 150px; height: 150px; display: grid; place-items: center; }
 /* huy hiệu rơi xuống, xoay về thẳng, nảy nhẹ khi chạm đất */
 .badge { position: relative; width: 136px; height: 136px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden;
   background: radial-gradient(circle at 32% 28%, #fff3b0, #ffc83d 45%, #f59e0b 80%); box-shadow: 0 8px 0 #c47a06, 0 18px 40px -10px rgba(0, 0, 0, 0.45), inset 0 -6px 0 rgba(0, 0, 0, 0.08);
@@ -63,8 +55,8 @@ onMounted(() => {
 h1 { color: #fff; font-size: calc(32px * var(--k)); text-shadow: 0 3px 0 rgba(0, 0, 0, 0.18); animation: up 480ms var(--e) 980ms both; }
 p { margin: 0; color: rgba(255, 255, 255, 0.9); font-size: calc(16px * var(--k)); line-height: 1.45; animation: up 480ms var(--e) 1100ms both; }
 p b { color: #ffd65c; }
-.timer { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; padding: 6px 14px; border-radius: 999px; background: rgba(0, 0, 0, 0.22); font-weight: 900; font-variant-numeric: tabular-nums; animation: up 480ms var(--e) 1220ms both; }
+.timer { display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; padding: 6px 14px; border-radius: 999px; background: rgba(0, 0, 0, 0.25); font-weight: 800; animation: up 480ms var(--e) 1220ms both; }
 @keyframes up { from { opacity: 0; transform: translateY(16px); } }
 .shine-btn { position: relative; width: 100%; max-width: 420px; animation: up 420ms var(--e) 1450ms both; }
-@media (prefers-reduced-motion: reduce) { .rays, .glow, .bolt { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .bolt { animation: none; } }
 </style>

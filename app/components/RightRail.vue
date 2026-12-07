@@ -3,6 +3,7 @@
 import { CHAPTERS } from '~/utils/course'
 const { state } = useStore()
 const { user } = useAccount()
+const route = useRoute() // không lặp thẻ khi chính trang đã có nội dung đó
 // Mẹo đổi theo ngày: cùng một mẹo cho cả ngày, sang ngày thì thay.
 const TIPS = CHAPTERS.flatMap(c => [...c.tips])
 const tip = computed(() => TIPS[Math.floor(Date.now() / 86400000) % TIPS.length])
@@ -15,19 +16,13 @@ const tip = computed(() => TIPS[Math.floor(Date.now() / 86400000) % TIPS.length]
       <StatChips />
     </div>
     <!-- Thẻ tài khoản: kêu gọi đăng nhập hoặc chào người dùng -->
-    <div class="card" style="--i: 1">
-      <template v-if="!user">
-        <h3>Lưu tiến độ của bạn</h3>
-        <p>Tạo tài khoản để lưu tiến độ trên mọi thiết bị và học theo lộ trình mở dần.</p>
-        <NuxtLink class="btn" to="/ho-so">Tạo tài khoản</NuxtLink>
-      </template>
-      <template v-else>
-        <h3>Xin chào, {{ user.name }}</h3>
-        <p>Tiến độ đã được lưu trên máy chủ.</p>
-      </template>
+    <div v-if="!user && route.path !== '/ho-so'" class="card" style="--i: 1">
+      <h3>Lưu tiến độ của bạn</h3>
+      <p>Tạo tài khoản để lưu tiến độ trên mọi thiết bị và học theo lộ trình mở dần.</p>
+      <NuxtLink class="btn" to="/ho-so">Tạo tài khoản</NuxtLink>
     </div>
     <!-- Ôn lại các câu từng sai (chỉ hiện khi có) -->
-    <div v-if="state.wrong.length > 0" class="card" style="--i: 2">
+    <div v-if="state.wrong.length > 0 && route.path !== '/thu-thach'" class="card" style="--i: 2">
       <h3>Ôn câu sai</h3>
       <p>Bạn có {{ state.wrong.length }} câu từng sai. Làm lại để nhớ lâu.</p>
       <NuxtLink class="btn ghost" :to="{ path: '/choi', query: { 'che-do': 'on-tap' } }">Ôn ngay</NuxtLink>

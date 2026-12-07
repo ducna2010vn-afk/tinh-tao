@@ -7,10 +7,10 @@ const { user } = useAccount()
 
 <template>
   <nav class="side">
-    <div class="brand">
+    <NuxtLink to="/ve-cybersafe" class="brand" aria-label="Giới thiệu CyberSafe">
       <Vet :size="44" no-tap />
       <span class="word">CyberSafe</span>
-    </div>
+    </NuxtLink>
     <ul class="menu">
       <li v-for="it in items" :key="it.to">
         <NuxtLink :to="it.to" class="item" :class="{ on: route.path === it.to }">
@@ -36,7 +36,7 @@ const { user } = useAccount()
     width: 248px; padding: 20px 16px;
     background: var(--card); border-right: 2px solid var(--border);
   }
-  .brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px; }
+  .brand { text-decoration: none; display: flex; align-items: center; gap: 10px; padding: 4px 8px; }
   .word { font-weight: 900; color: var(--brand); font-size: calc(26px * var(--k)); letter-spacing: -0.01em; }
   .menu { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
   .item {

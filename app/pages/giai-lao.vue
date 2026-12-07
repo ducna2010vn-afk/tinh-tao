@@ -17,11 +17,22 @@ const result = ref<null | { right: number; total: number; hearts: number }>(null
 const stars = computed(() => { const r = result.value; if (!r || r.hearts <= 0) return 0; const p = r.right / r.total; return p >= 1 ? 3 : p >= 0.8 ? 2 : p >= 0.6 ? 1 : 0 })
 // Rương trên lộ trình: thắng (từ 2 sao) thì mở bài kế; KN chỉ ở lần mở đầu tiên (máy chủ tính với tài khoản).
 const runner = useRun()
-const run = nut ? runner.start('ruong', nut).catch(() => null) : Promise.resolve(null)
+// Lỗi lưu (mất mạng…) phải hiện ra: không thì người chơi thấy "đã mở" mà bài kế vẫn khoá.
+const saveErr = ref('')
+const saving = ref(false)
+const started = ref(false) // không bắt đầu được lượt thì nút Lưu lại vô nghĩa, chỉ còn Chơi lại
+const run = nut ? runner.start('ruong', nut).then(x => { started.value = true; return x }, (e: Error) => { saveErr.value = e.message; return null }) : Promise.resolve(null)
+async function save() {
+  const x = await run
+  if (!x) return // không bắt đầu được lượt: chỉ chơi lại được
+  saving.value = true; saveErr.value = ''
+  await runner.end(x.id, stars.value >= 2).catch((e: Error) => { saveErr.value = e.message })
+  saving.value = false
+}
 function finish(r: { right: number; total: number; hearts: number }) {
   result.value = r
   log({ type: 'session', mode: game.id, lesson: nut, outcome: stars.value >= 2 ? 'win' : 'lose', n: r.total, right: r.right, score: stars.value, hearts: r.hearts })
-  run.then(x => x && runner.end(x.id, stars.value >= 2)).catch(() => { /* rương: lần sau mở lại vẫn nhận được */ })
+  save()
   play(stars.value >= 2 ? 'done' : 'lose')
 }
 </script>
@@ -38,7 +49,8 @@ function finish(r: { right: number; total: number; hearts: number }) {
         <div class="stage"><Vet :mood="stars >= 2 ? 'happy' : 'sad'" :size="130" /></div>
         <div class="stars"><Icon v-for="s in 3" :key="s" name="star" :size="46" :class="{ on: s <= stars }" /></div>
         <h1>{{ stars >= 2 ? game.title : 'Chưa đạt, thử lại nhé' }}</h1>
-        <p>Đúng {{ result.right }}/{{ result.total }}. {{ stars >= 2 ? '+10 KN' : 'Cần từ 2 sao để mở rương.' }}</p>
+        <p>Đúng {{ result.right }}/{{ result.total }}.{{ stars >= 2 ? '' : ' Cần từ 2 sao để mở rương.' }}</p>
+        <p v-if="saveErr" class="save-err" role="alert"><Icon name="warn" :size="18" /><span>{{ saveErr }}</span><button v-if="started" type="button" :disabled="saving" @click="save">Lưu lại</button></p>
         <p class="tip">Mẹo: {{ game.tip }}</p>
         <div class="acts">
           <button v-if="stars < 2" class="btn shine" @click="$router.go(0)">Chơi lại</button>
@@ -70,4 +82,7 @@ function finish(r: { right: number; total: number; hearts: number }) {
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 .end-enter-active, .end-leave-active { transition: opacity 260ms var(--e); }
 .end-enter-from, .end-leave-to { opacity: 0; }
+.save-err { display: flex; align-items: center; gap: 8px; margin: 4px 0 0; padding: 10px 14px; border-radius: 14px; background: color-mix(in srgb, var(--red) 12%, var(--card)); color: var(--red-ink); text-align: left; }
+.save-err span { flex: 1; }
+.save-err button { flex: none; min-height: 36px; padding: 0 14px; border: 2px solid currentColor; border-radius: 12px; background: none; color: inherit; font-weight: 900; cursor: pointer; }
 </style>

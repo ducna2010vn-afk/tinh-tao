@@ -66,7 +66,7 @@ const nodeLabel = (n: (typeof flat)[number]) => n.type === 'trum' ? 'Ải trùm 
   <Landing v-if="!state.profile" @start="router.push('/chao')" />
   <div v-else class="home" @click="open = null">
     <header class="top">
-      <span class="brand"><Vet :size="34" /><b>CyberSafe</b></span>
+      <NuxtLink to="/ve-cybersafe" class="brand" aria-label="Giới thiệu CyberSafe"><Vet :size="34" no-tap /><b>CyberSafe</b></NuxtLink>
       <StatChips />
     </header>
 
@@ -103,7 +103,7 @@ const nodeLabel = (n: (typeof flat)[number]) => n.type === 'trum' ? 'Ải trùm 
               </template>
               <template v-else>
                 <p>{{ t === 'ruong' ? 'Giải lao: Gác cổng tên miền. Đạt 2 sao để mở rương.' : LESSON_KINDS[i] ? `${LESSON_KINDS[i].name} · ${c.sub}` : c.sub }}</p>
-                <button class="btn shine" @click="start(node(c.n, i))">{{ t === 'ruong' ? 'Chơi giải lao +10 KN' : status(node(c.n, i).id) === 'done' ? 'Ôn lại +10 KN' : `Bắt đầu +${t === 'trum' ? 25 : 10} KN` }}</button>
+                <button class="btn shine" @click="start(node(c.n, i))">{{ t === 'ruong' ? 'Chơi giải lao' : status(node(c.n, i).id) === 'done' ? 'Ôn lại' : 'Bắt đầu' }}</button>
               </template>
             </div>
           </Transition>
@@ -132,7 +132,7 @@ const nodeLabel = (n: (typeof flat)[number]) => n.type === 'trum' ? 'Ải trùm 
 <style scoped>
 .home { min-height: 100dvh; max-width: 640px; margin: 0 auto; padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
 .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; padding: max(8px, env(safe-area-inset-top)) 16px 8px; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 2px solid var(--border); }
-.brand { display: flex; align-items: center; gap: 6px; margin-right: auto; color: var(--brand); font-size: calc(20px * var(--k)); font-weight: 900; }
+.brand { text-decoration: none; display: flex; align-items: center; gap: 6px; margin-right: auto; color: var(--brand); font-size: calc(20px * var(--k)); font-weight: 900; }
 
 .unit { position: sticky; top: 58px; z-index: 4; margin: 12px 12px 0; padding: 12px 12px 12px 16px; border-radius: 18px; background: var(--c); color: #fff; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 5px 0 var(--lip); overflow: hidden; }
 .unit::before { content: ''; position: absolute; inset: -40% -10% auto auto; width: 160px; height: 160px; border-radius: 50%; background: rgba(255, 255, 255, 0.1); }
@@ -187,9 +187,15 @@ const nodeLabel = (n: (typeof flat)[number]) => n.type === 'trum' ? 'Ải trùm 
 .mascot.r { left: calc(100% + 30px); } .mascot.l { right: calc(100% + 30px); }
 .deco { position: absolute; top: -14px; animation: rise 500ms var(--ease) both; animation-delay: calc(var(--i) * 80ms + 200ms); }
 .deco.r { left: calc(100% + 36px); } .deco.l { right: calc(100% + 36px); }
-.say { position: absolute; bottom: calc(100% - 6px); right: 0; width: max-content; max-width: 170px; padding: 8px 12px; pointer-events: none; z-index: 2; border: 2px solid var(--border); border-radius: 16px; background: var(--card); color: var(--text); font-size: calc(14px * var(--k)); text-align: left; box-shadow: 0 3px 0 var(--border); }
-.mascot.l .say { right: auto; left: 0; }
-.bubble-enter-active { transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1) 180ms, opacity 240ms cubic-bezier(0.22, 1, 0.36, 1) 180ms; transform-origin: bottom right; }
+.say { position: absolute; bottom: calc(100% - 6px); right: 0; width: max-content; max-width: 170px; padding: 8px 12px; pointer-events: none; z-index: 2; border: 2px solid var(--border); border-radius: 16px; background: var(--card); color: var(--text); font-size: calc(14px * var(--k)); text-align: left; box-shadow: 0 3px 0 var(--border); transform-origin: bottom right; }
+/* bong bóng mở ra phía ngoài lộ trình, không trùm lên nút bài */
+.mascot.r .say { right: auto; left: 0; transform-origin: bottom left; }
+/* màn rộng: đặt ngang cạnh vẹt, phía ngoài lộ trình (lộ trình zíc zắc nên đặt phía trên vẫn đè nút hàng trên) */
+@media (min-width: 700px) {
+  .say { bottom: 55%; right: calc(100% - 8px); }
+  .mascot.r .say { left: calc(100% - 8px); right: auto; }
+}
+.bubble-enter-active { transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1) 180ms, opacity 240ms cubic-bezier(0.22, 1, 0.36, 1) 180ms; }
 .bubble-leave-active { transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms; }
 .bubble-enter-from { transform: scale(0.95) translateY(6px); opacity: 0; }
 .bubble-leave-to { transform: translateY(-4px); }

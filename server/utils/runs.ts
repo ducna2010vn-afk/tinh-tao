@@ -20,7 +20,9 @@ export type RunRec = {
 }
 export type Prefs = { settings?: Record<string, unknown>; profile?: { age?: string; consent?: boolean; slow?: boolean; asked?: boolean } }
 export const MIN_ANSWER_MS = 1500 // nhanh hơn mức này mỗi câu là không phải người đọc
-const LIVES: Record<string, number> = { 'mot-mang': 1, 'ba-mang': 3, 'vi-tien': 10 }
+export const TOO_FAST = 'Trả lời nhanh bất thường' // trả 429: trình duyệt tự chờ rồi gửi lại, người chơi không bị đẩy ra
+// Ví tiền không tính mạng: trình duyệt kết thúc khi hết tiền/uy tín (mỗi lần mất từ 175 nghìn, nên có thể sai rất nhiều câu).
+const LIVES: Record<string, number> = { 'mot-mang': 1, 'ba-mang': 3, 'vi-tien': Infinity }
 export const livesOf = (mode: string) => LIVES[mode] ?? 5
 export const isBoss = (run: RunRec) => !!run.items[0]?.id.startsWith('boss')
 
@@ -48,7 +50,7 @@ export function canAnswer(run: RunRec, ri: number, now: number): string | null {
   const it = run.items[ri]
   if (!Number.isInteger(ri) || !it) return 'Câu không thuộc lượt chơi'
   if (run.lost >= livesOf(run.mode)) return 'Lượt chơi đã kết thúc'
-  if (now - run.lastAt < MIN_ANSWER_MS) return 'Trả lời nhanh bất thường'
+  if (now - run.lastAt < MIN_ANSWER_MS) return TOO_FAST
   if (CHALLENGES.includes(run.mode)) return ri === run.answers.length ? null : 'Câu không khớp lượt chơi' // thử thách: đúng thứ tự, mỗi câu một lần
   if (run.last[ri] === true || (isBoss(run) && ri in run.last)) return 'Câu này đã trả lời' // câu sai được làm lại (trừ ải trùm)
   if (run.answers.length >= run.items.length + 5) return 'Lượt chơi đã kết thúc'

@@ -6,17 +6,25 @@ import { ADAPT_SIZE, endRun } from '../../../app/utils/reward'
 export default defineEventHandler(async event => {
   await rateLimit(event, 'run-end', 240, 60_000)
   const b = await readBody(event).catch(() => null)
+  // Kiểm trước khi lấy-và-xoá: bị từ chối thì lượt vẫn còn, gửi lại được.
+  const peek = await getRun(b?.id), now = Date.now()
+  if (peek?.uid && (await sessionUser(event))?.uid !== peek.uid) throw createError({ statusCode: 403, message: 'Không phải lượt của bạn' })
+  if (peek?.mode === 'ruong' && now - peek.t0 < 10_000) throw createError({ statusCode: 429, message: 'Mở rương nhanh bất thường' })
   const run = await takeRun(b?.id)
-  if (!run) throw createError({ statusCode: 409, message: 'Lượt chơi không còn hiệu lực' })
-  const now = Date.now()
-  if (run.uid && (await sessionUser(event))?.uid !== run.uid) throw createError({ statusCode: 403, message: 'Không phải lượt của bạn' })
-  if (run.mode === 'ruong' && now - run.t0 < 10_000) throw createError({ statusCode: 422, message: 'Mở rương nhanh bất thường' })
+  if (!run) {
+    // Khách: lần gửi trước đã tính xong nhưng mất phản hồi. Khách không có bản tiến độ nào khác nên trả lại kết quả đã tính.
+    // (Tài khoản thì trình duyệt tự lấy tiến độ mới ở /api/me/progress.)
+    const k = runKey(b?.id), done = !peek && k ? await useStorage('data').getItem(`done:${k}`) : null
+    if (done) return done
+    throw createError({ statusCode: 409, message: 'Lượt chơi không còn hiệu lực' })
+  }
   // Luyện theo năng lực phải đủ 10 câu mới tính là xong.
   const spec = run.mode === 'ruong' ? null : run.mode === 'thich-ung' && run.items.length < ADAPT_SIZE ? [] : run.items.map(i => i.id)
   const input = { mode: run.mode, lesson: run.lesson, spec, answers: run.answers, win: run.mode === 'ruong' && !!b?.win }
   if (!run.uid) {
     const p = guestProgress(b?.progress), who = typeof b?.player === 'string' ? b.player.slice(0, 20) : 'khach'
     const result = endRun(p, input, { ...rewardCtx(run.age, who, now), badges: () => [] })
+    await useStorage('data').setItem(`done:runs:${run.id}`, { progress: p, result }, { ttl: 600 })
     return { progress: p, result }
   }
   const u = await getUser(run.uid)

@@ -1,5 +1,19 @@
 # HANDOVER – CyberSafe (tinh-tao)
 
+## Đã làm (2026-12-07): sửa lỗi theo báo cáo học sinh (docs "[Feedback] Phản hồi của học sinh về CyberSafe" + CSV form)
+- Cuộc gọi/rẽ nhánh luôn báo "Chưa đúng": watcher trong `app/pages/choi.vue` chạy lại khi `swap()` thay câu bằng bản đầy đủ và xoá `lastFinal`. Giờ watch theo key + turn. Đây cũng là gốc lỗi "Câu này đã trả lời" + bắt thoát: máy chủ đã ghi đúng, trình duyệt tưởng sai nên đưa câu lại cuối bài.
+- `QChoice.vue`: phương án xáo trong computed nên bị xáo lại lúc hiện kết quả; giờ xáo một lần.
+- "Trả lời nhanh bất thường": máy chủ trả 429 (`TOO_FAST` trong `server/utils/runs.ts`), `useRun.ts` tự chờ 1,6 s rồi gửi lại; không còn hộp thoại bắt thoát. Câu đầu tiên ngay sau khi vào bài cũng hay dính lỗi này.
+- Rương (`end.post.ts`): kiểm "mở nhanh" trước khi lấy-và-xoá lượt, bị từ chối thì lượt vẫn còn.
+- Hoạt ảnh giật/nhanh trên máy tính: `main.css` khi `prefers-reduced-motion` ép 1ms nhưng vòng lặp vô hạn vẫn chạy → nháy. Thêm `animation-iteration-count: 1`.
+- Logo (SideNav, đầu trang lộ trình) dẫn tới `/ve-cybersafe` (trang landing có Liên hệ, Báo cáo lỗi), mở được cả khi đang bị chặn bởi Pre-test.
+- Thiết kế lại màn ăn mừng (cùng ngày): `LevelUp.vue` vẽ khiên SVG nhiều lớp (vành vàng tự vẽ, men theo màu chủ đề, số level lật cũ→mới, ruy băng danh hiệu, vệt loé); `CelebrateSky.vue` (mới) thay tia xoay bằng vòng sóng quét, dùng chung cho `BoostScreen.vue`; màn chuỗi ngày trong `choi.vue` vẽ lửa ba lớp, chữ cam đậm `--flame-ink` (4,9:1 thay vì 2,3:1). Lỗi tương phản cũ: `h1` toàn cục ép `--heading` lên nền tối.
+- Audit cơ chế + giao diện (cùng ngày, so mốc duolingo.com bằng designlang):
+  - Cơ chế: Ví tiền bỏ giới hạn 10 lần sai ở máy chủ (`LIVES`); Ôn câu sai lọc mã cũ trước khi lấy 10; gửi lại bước cuộc gọi trả kèm câu thử thách (`have`); khách mất phản hồi lúc kết thúc lấy lại kết quả (`done:runs:<id>`, 10 phút); màn kết quả và rương có nút "Lưu lại" khi lưu lỗi; đóng băng nối chuỗi chạm mốc vẫn thưởng (`STREAK_BONUS`); nhãn nút bài bỏ số KN sai.
+  - Giao diện: landing bỏ các tiêu đề dịch từ Duolingo ("miễn phí. vui. hiệu quả."…); thân chữ 600; tiêu đề `text-wrap: balance`; màn chơi luôn chừa chỗ thanh đáy (không nhảy) và cảnh luôn bên trái; bong bóng vẹt trên lộ trình không đè nút; cảnh trang trí lộ trình chỉ động khi rê/chạm; bỏ thẻ trùng ở cột phải; nút Xếp hạng; mũi tên Thử thách.
+  - Chưa sửa (ghi nhận): rương tin `win` từ trình duyệt (mini game chạy ở máy); hai tab cùng kết thúc lượt có thể ghi đè tiến độ nhau (cần khoá theo uid).
+- Đã cho bot chơi thật trong Safari (bài 1-3, ải trùm 1-5, ba mạng, thích ứng, ôn tập, rương): câu sai quay lại làm được, không còn hộp lỗi.
+
 ## Đã làm (2026-12-03)
 - Mid-test và Post-test thật, theo file "Midtest/Post-test (Phuc Duc Anh commented).docx" thầy Phạm Phúc Đức Anh gửi qua mail.
   - Phần khảo sát giống hệt Pre-test, chỉ KT1–KT15 khác. Câu hỏi: `app/data/kt-mid-post.json`. Đáp án chỉ ở server: `server/utils/pretest.ts` (KEY_MID, KEY_POST).

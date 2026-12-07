@@ -20,9 +20,9 @@ const meOutside = computed(() => data.value?.me && data.value.me.rank > data.val
     <div class="seg" role="tablist">
       <button v-for="o in PERIODS" :key="o.v" role="tab" :aria-selected="per === o.v" :class="{ on: per === o.v }" @click="per = o.v">{{ o.t }}</button>
     </div>
-    <NuxtLink v-if="!user" to="/ho-so" class="login">Đăng nhập để có tên trên bảng xếp hạng</NuxtLink>
+    <NuxtLink v-if="!user" to="/ho-so" class="btn login">Đăng nhập để lên bảng</NuxtLink>
     <p v-if="error" class="empty">Chưa tải được bảng xếp hạng.</p>
-    <p v-else-if="!pending && !data?.top.length" class="empty">Chưa ai có KN trong kỳ này. Chơi một bài để đứng đầu bảng!</p>
+    <div v-else-if="!pending && !data?.top.length" class="empty"><Vet :size="96" mood="think" /><p>Chưa ai có KN trong kỳ này. Chơi một bài để đứng đầu bảng!</p></div>
     <ol v-else class="board stagger">
       <li v-for="(r, i) in data?.top ?? []" :key="i" class="row" :class="{ me: r.me, [`r${i + 1}`]: i < 3 }" :style="{ '--i': Math.min(i, 12) }">
         <span class="rank"><Icon v-if="i < 3" name="trophy" :size="20" /><template v-else>{{ i + 1 }}</template></span>
@@ -49,8 +49,9 @@ const meOutside = computed(() => data.value?.me && data.value.me.rank > data.val
 .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 5px; border-radius: 16px; background: var(--surface); border: 2px solid var(--border); margin-bottom: 14px; }
 .seg button { font: inherit; font-weight: 900; padding: 10px; border: 0; border-radius: 12px; background: none; color: var(--muted); cursor: pointer; }
 .seg button.on { background: var(--card); color: var(--brand); box-shadow: 0 2px 0 var(--border); }
-.login { display: block; margin-bottom: 14px; padding: 12px 14px; border-radius: 14px; border: 2px dashed var(--brand); color: var(--brand); font-weight: 900; text-decoration: none; text-align: center; }
-.empty { color: var(--muted); font-weight: 700; text-align: center; padding: 24px 0; }
+.login { width: 100%; margin-bottom: 14px; }
+.empty { display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--muted); text-align: center; padding: 24px 0; }
+.empty p { margin: 0; max-width: 32ch; }
 .board { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .row { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 16px; background: var(--card); border: 2px solid var(--border); }
 .row.me { border-color: var(--brand); background: var(--brand-soft); }

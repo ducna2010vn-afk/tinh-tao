@@ -24,7 +24,7 @@ onMounted(() => { setTimeout(() => (hi.value = true), 400); setTimeout(() => (hi
     <NuxtLink class="mode review" :to="{ path: '/choi', query: { 'che-do': 'thich-ung' } }" style="--c: var(--brand); --lip: var(--brand-lip)">
       <span class="ico" @pointerdown="bump"><Icon name="bolt" :size="30" /></span>
       <span class="txt"><b>Luyện theo năng lực</b><small>10 câu, tập trung vào nhóm thủ đoạn bạn còn yếu nhất.</small></span>
-      <span class="best"><Icon name="chev" :size="18" /></span>
+      <span class="best"><Icon name="chev" :size="18" style="rotate: 180deg" /></span>
     </NuxtLink>
     <NuxtLink v-if="state.wrong.length" class="mode review" :to="{ path: '/choi', query: { 'che-do': 'on-tap' } }" style="--c: var(--green); --lip: var(--green-lip)">
       <span class="ico" @pointerdown="bump"><Icon name="target" :size="30" /></span>

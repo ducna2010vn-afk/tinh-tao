@@ -70,6 +70,7 @@ export function freezeNeed(p: Progress, now: number) {
   if (p.streak > 0 && p.lastDay && p.lastDay < addDay(d, -1)) return gap(p.lastDay, d) - 1
   return 0
 }
+export const STREAK_BONUS: Record<number, number> = { 7: 30, 30: 100, 100: 300 } // KN thưởng khi chuỗi chạm mốc
 // Dùng vật phẩm; trả về lỗi (chuỗi) nếu không dùng được.
 export function useItem(p: Progress, what: ItemKind, now: number): string | null {
   if (what === 'freeze') {
@@ -77,8 +78,12 @@ export function useItem(p: Progress, what: ItemKind, now: number): string | null
     if (!n) return 'Chuỗi đang còn, chưa cần đóng băng'
     if (p.inv.freeze < n) return `Cần ${n} đóng băng`
     p.inv.freeze -= n
-    if (p.broke?.day === today(now)) p.streak += p.broke.prev
-    else p.lastDay = addDay(today(now), -1)
+    if (p.broke?.day === today(now)) {
+      p.streak += p.broke.prev
+      // lượt hôm nay đã tính chuỗi = 1 nên mốc vừa chạm lại (7, 30, 100 ngày) chưa được thưởng: cộng ở đây
+      const bonus = STREAK_BONUS[p.streak], d = today(now)
+      if (bonus) { p.xp += bonus; p.xpDay[d] = (p.xpDay[d] ?? 0) + bonus }
+    } else p.lastDay = addDay(today(now), -1)
     delete p.broke
     return null
   }
@@ -215,7 +220,7 @@ export function endRun(p: Progress, run: Run, ctx: Ctx): Result {
     }
     p.lastDay = d
     if (p.streak >= 2) add('Giữ chuỗi', 5)
-    const bonus = ({ 7: 30, 30: 100, 100: 300 } as Record<number, number>)[p.streak]
+    const bonus = STREAK_BONUS[p.streak]
     if (bonus) add(`Chuỗi ${p.streak} ngày`, bonus)
     if (levelOf(p.xp) >= MAX_LEVEL && p.streak >= 2 && ctx.rand() < 0.15) give(1) // đặc quyền level tối đa
   }
