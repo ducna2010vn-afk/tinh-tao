@@ -36,24 +36,40 @@ const X = x => OX + x * S, Y = y => OY + y * S
 const tp = d => { let i = 0; return d.replace(/-?\d*\.?\d+/g, n => fmt(i++ % 2 ? Y(+n) : X(+n))) }
 const pirate = node('pirate', shipHit, [X(100), Y(262)])
 const wingL = node('wingL', pirate, [X(46), Y(170)]), wingR = node('wingR', pirate, [X(154), Y(170)])
+const tailN = node('tail', pirate, [X(100), Y(240)])
+const bellyN = node('bellyN', pirate, [X(100), Y(210)])
 const head = node('head', pirate, [X(100), Y(140)])
 const hat = node('hat', head, [X(100), Y(96)])
-const eyeL = node('eyeL', head, [X(78), Y(138)])
+// face: mắt, bịt mắt, mỏ, lông mày; dịch ngang + co mắt phía xa để quay 3/4 (giống turn() của Ớt)
+const face = node('face', head, [X(100), Y(140)])
+const patchN = node('patchN', face, [X(122), Y(140)])
+const eyeL = node('eyeL', face, [X(78), Y(138)])
 const openL = node('openL', eyeL, [X(78), Y(138)])
 const pupL = node('pupL', openL, [X(80), Y(140)])
-const browL = node('browL', head, [X(78), Y(112)]), browR = node('browR', head, [X(122), Y(108)])
-const beakN = node('beak', head, [X(100), Y(166)])
+const browL = node('browL', face, [X(78), Y(112)]), browR = node('browR', face, [X(122), Y(108)])
+const beakN = node('beak', face, [X(100), Y(166)])
 const mouth = node('mouth', beakN, [X(100), Y(185)], { opacity: 0 })
 
 // ---------- sóng sau ----------
-const PER = 70 // chu kỳ sóng (px): hoạt ảnh trôi đúng một chu kỳ nên lặp không thấy nối
-function wavePath(y, amp, x0, x1) {
-  let d = `M${x0} ${H + 10} L${x0} ${y}`
-  for (let x = x0; x < x1; x += PER) d += ` C${x + PER * 0.25} ${y - amp} ${x + PER * 0.5} ${y - amp} ${x + PER * 0.5} ${y} C${x + PER * 0.75} ${y + amp * 0.6} ${x + PER} ${y + amp * 0.6} ${x + PER} ${y}`
-  return d + ` L${x1} ${H + 10} Z`
+// Sóng hình sin mượt: đỉnh và đáy nối bằng đoạn cong có tiếp tuyến nằm ngang (không gấp khúc như zíc zắc).
+const PER_B = 120, PER_F = 150 // chu kỳ (px); hoạt ảnh trôi đúng một chu kỳ nên lặp không thấy chỗ nối
+function wavePath(y, amp, per, x0, x1, close = true) {
+  let d = `M${x0} ${y - amp}`, up = true
+  for (let x = x0; x < x1; x += per / 2) {
+    const ny = up ? y + amp : y - amp
+    d += ` C${fmt(x + per / 6)} ${up ? y - amp : y + amp} ${fmt(x + per / 3)} ${ny} ${fmt(x + per / 2)} ${ny}`
+    up = !up
+  }
+  return close ? d + ` L${x1 + per} ${H + 10} L${x0} ${H + 10} Z` : d
 }
-path('seaBack', waveB, [0, 250], wavePath(246, 9, -PER, W + PER), { fill: C.seaBack })
-path('seaBackD', waveB, [0, 270], wavePath(266, 6, -PER - 35, W + PER), { fill: C.seaBackD })
+// bọt trên đỉnh sóng: cung ngắn quanh mỗi đỉnh
+function foamPath(y, amp, per, x0, x1) {
+  let d = ''
+  for (let x = x0; x < x1; x += per) d += ` M${fmt(x - per * 0.16)} ${fmt(y - amp * 0.55)} C${fmt(x - per * 0.07)} ${fmt(y - amp * 1.05)} ${fmt(x + per * 0.07)} ${fmt(y - amp * 1.05)} ${fmt(x + per * 0.16)} ${fmt(y - amp * 0.55)}`
+  return d.trim()
+}
+path('seaBack', waveB, [0, 250], wavePath(246, 7, PER_B, -PER_B, W + PER_B), { fill: C.seaBack })
+path('seaBackD', waveB, [0, 272], wavePath(268, 5, PER_B, -PER_B - PER_B / 2, W + PER_B), { fill: C.seaBackD })
 
 // ---------- tàu ----------
 rect('mast', shipHit, 198, 26, 12, 168, 4, C.mast)
@@ -90,12 +106,12 @@ path('bowsprit', shipHit, [400, 150], 'M384 160 L414 136', { stroke: C.mastD, wi
 
 // ---------- vẹt hải tặc (khung parrot.mjs qua tp/X/Y) ----------
 ell('shadow', pirate, X(100), Y(262), 48 * S, 6 * S, '#00000033')
-path('tailG', pirate, [X(92), Y(248)], tp('M88 232 C82 246 85 258 92 263 C96 254 98 244 98 232 Z'), { fill: C.wingAcc })
-path('tailR', pirate, [X(104), Y(248)], tp('M102 232 C106 246 104 258 98 263 C110 258 114 246 110 232 Z'), { fill: C.greenD })
+path('tailG', tailN, [X(92), Y(248)], tp('M88 232 C82 246 85 258 92 263 C96 254 98 244 98 232 Z'), { fill: C.wingAcc })
+path('tailR', tailN, [X(104), Y(248)], tp('M102 232 C106 246 104 258 98 263 C110 258 114 246 110 232 Z'), { fill: C.greenD })
 path('torso', pirate, [X(100), Y(174)], tp('M100 90 C140 90 164 120 164 162 L164 196 C164 236 138 258 100 258 C62 258 36 236 36 196 L36 162 C36 120 60 90 100 90 Z'), { fill: C.green })
 path('torsoShade', pirate, [X(100), Y(224)], tp('M36 190 L36 196 C36 236 62 258 100 258 C138 258 164 236 164 196 L164 190 C156 224 132 240 100 240 C68 240 44 224 36 190 Z'), { fill: C.greenD })
 path('torsoLight', pirate, [X(70), Y(120)], tp('M60 118 C70 104 84 97 98 96 C84 104 74 114 68 128 Z'), { fill: '#6cc97f' })
-ell('belly', pirate, X(100), Y(210), 40 * S, 34 * S, C.belly)
+ell('belly', bellyN, X(100), Y(210), 40 * S, 34 * S, C.belly)
 rect('footL', pirate, X(70), Y(252), 24 * S, 10 * S, 5 * S, C.beak); rect('footR', pirate, X(106), Y(252), 24 * S, 10 * S, 5 * S, C.beak)
 path('wingLa', wingL, [X(44), Y(196)], tp('M44 156 C26 172 25 208 40 230 C56 224 64 202 62 176 Z'), { fill: C.wing })
 path('wingLb', wingL, [X(44), Y(216)], tp('M31 204 C32 218 35 225 40 230 C50 226 56 218 58 208 C48 210 38 209 31 204 Z'), { fill: C.wingAcc })
@@ -104,16 +120,16 @@ path('wingRb', wingR, [X(156), Y(216)], tp('M169 204 C168 218 165 225 160 230 C1
 // móc câu bạc ở đầu cánh phải
 path('hook', wingR, [X(166), Y(244)], tp('M160 228 L166 236 C178 242 178 258 166 260 C156 261 152 252 158 248'), { stroke: C.hook, width: 6 * S + 1 })
 path('hookD', wingR, [X(166), Y(250)], tp('M170 246 C172 252 170 256 166 258'), { stroke: C.hookD, width: 2 })
-ell('cheekL', head, X(62), Y(160), 11 * S, 7 * S, C.cheek)
+ell('cheekL', face, X(62), Y(160), 11 * S, 7 * S, C.cheek)
 // mắt trái: tròng trắng, con ngươi, ánh sáng; mắt cười (^) ẩn sẵn
 ell('white', openL, X(78), Y(138), 17 * S, 17 * S, '#ffffff')
 ell('pupil', pupL, X(80), Y(140), 9 * S, 9 * S, C.pupil)
 ell('glint', pupL, X(83), Y(136), 3.5 * S, 3.5 * S, '#ffffff')
 const happyL = path('happyL', eyeL, [X(78), Y(136)], tp('M66 142 Q78 128 90 142'), { stroke: C.pupil, width: 3 }, { opacity: 0 })
 // bịt mắt phải + dây
-path('strap', head, [X(110), Y(122)], tp('M70 108 Q104 118 160 150'), { stroke: C.patchC, width: 2.5 })
-ell('patch', head, X(122), Y(140), 19 * S, 17 * S, C.patchC)
-ell('patchShine', head, X(116), Y(134), 5 * S, 3 * S, '#4a4c55')
+path('strap', face, [X(110), Y(122)], tp('M70 108 Q104 118 160 150'), { stroke: C.patchC, width: 2.5 })
+ell('patch', patchN, X(122), Y(140), 19 * S, 17 * S, C.patchC)
+ell('patchShine', patchN, X(116), Y(134), 5 * S, 3 * S, '#4a4c55')
 path('browLp', browL, [X(78), Y(110)], tp('M64 114 Q78 104 92 112'), { stroke: C.brow, width: 3 })
 path('browRp', browR, [X(122), Y(106)], tp('M108 110 Q122 100 136 108'), { stroke: C.brow, width: 3 })
 // khuyên tai vàng
@@ -136,9 +152,9 @@ ell('hatSkullEye1', hat, X(96.5), Y(73), 2.2 * S, 2.4 * S, C.hat); ell('hatSkull
 path('hatBones', hat, [X(100), Y(84)], tp('M90 80 L110 88 M110 80 L90 88'), { stroke: C.skull, width: 1.6 })
 
 // ---------- sóng trước (che chân tàu) ----------
-path('seaFront', waveF, [0, 280], wavePath(276, 10, -PER, W + PER), { fill: C.seaFront })
-path('foam', waveF, [0, 276], wavePath(276, 10, -PER, W + PER).replace(/ L[-\d.]+ \d+ Z$/, '').replace(/^M[-\d.]+ \d+ L/, 'M'), { stroke: C.foam, width: 4 })
-path('seaFrontD', waveF, [0, 302], wavePath(300, 6, -PER - 35, W + PER), { fill: C.seaFrontD })
+path('seaFront', waveF, [0, 280], wavePath(278, 9, PER_F, -PER_F, W + PER_F), { fill: C.seaFront })
+path('seaFrontD', waveF, [0, 304], wavePath(300, 6, PER_F, -PER_F - PER_F / 2, W + PER_F), { fill: C.seaFrontD })
+path('foam', waveF, [0, 270], foamPath(278, 9, PER_F, -PER_F, W + PER_F), { stroke: C.foam, width: 3.5 })
 
 // ---------- hoạt ảnh ----------
 // Biển (lặp 3 giây): tàu nhấp nhô và chòng chành, buồm phồng, cờ bay, sóng trôi đúng một chu kỳ.
@@ -148,8 +164,10 @@ R.anim('sea', 180, 1, [
   [sailN, P.sx, [[0, 1], [60, 1.05], [120, 0.98], [180, 1]]],
   [flagN, P.rot, [[0, 0], [30, deg(5)], [60, deg(-3)], [90, deg(4)], [120, deg(-4)], [150, deg(3)], [180, 0]]],
   [flagN, P.sx, [[0, 1], [45, 0.92], [90, 1.04], [135, 0.94], [180, 1]]],
-  [waveB, P.x, [[0, 0], [180, PER]], 'linear'],
-  [waveF, P.x, [[0, 0], [180, -PER]], 'linear'],
+  [waveB, P.x, [[0, 0], [180, PER_B]], 'linear'],
+  [waveF, P.x, [[0, 0], [180, -PER_F]], 'linear'],
+  [waveB, P.y, [[0, 0], [90, 2], [180, 0]]],
+  [waveF, P.y, [[0, 0], [90, -2.5], [180, 0]]],
 ])
 R.anim('blink', 280, 1, [[eyeL, P.sy, [[0, 1], [262, 1], [268, 0.1], [274, 1], [280, 1]]]])
 R.anim('hit', 36, 0, [
@@ -160,7 +178,8 @@ R.anim('hit', 36, 0, [
 const REST = [
   [pirate, P.y, 0], [pirate, P.sx, 1], [pirate, P.sy, 1], [pirate, P.rot, 0], [wingL, P.rot, 0], [wingR, P.rot, 0],
   [head, P.rot, 0], [hat, P.rot, 0], [hat, P.y, 0], [browL, P.rot, 0], [browR, P.rot, 0], [browL, P.y, 0], [browR, P.y, 0],
-  [pupL, P.x, 0], [pupL, P.y, 0], [openL, P.opacity, 1], [happyL, P.opacity, 0], [mouth, P.opacity, 0], [lower, P.opacity, 1],
+  [pupL, P.x, 0], [pupL, P.y, 0], [openL, P.opacity, 1],
+  [face, P.x, 0], [eyeL, P.sx, 1], [patchN, P.sx, 1], [beakN, P.x, 0], [bellyN, P.x, 0], [tailN, P.x, 0], [hat, P.x, 0], [happyL, P.opacity, 0], [mouth, P.opacity, 0], [lower, P.opacity, 1],
 ]
 const key = (h, k) => `${h.name}.${k}`
 function mood(name, dur, loop, over = {}, motion = {}) {
@@ -169,38 +188,45 @@ function mood(name, dur, loop, over = {}, motion = {}) {
     return [h, k, m ? m(rest) : [[0, rest], [dur, rest]], m ? 'ease' : 'hold']
   }))
 }
+// quay 3/4: t > 0 quay sang phải người xem (phía bịt mắt gần hơn), t < 0 sang trái. Mắt phía xa co lại, mỏ lệch nhiều hơn mặt.
+const turn = t => ({ [key(face, P.x)]: t * 8, [key(beakN, P.x)]: t * 3, [key(eyeL, P.sx)]: 1 - Math.max(0, t) * 0.3, [key(patchN, P.sx)]: 1 - Math.max(0, -t) * 0.35,
+  [key(bellyN, P.x)]: t * 4, [key(tailN, P.x)]: -t * 5, [key(hat, P.x)]: t * 3, [key(hat, P.rot)]: deg(t * 5), [key(pupL, P.x)]: t * 3 })
+// chuyển động quay qua lại theo các mốc [khung, t]
+const turning = (marks) => Object.fromEntries(Object.keys(turn(1)).map(k => [k, () => marks.map(([f, t]) => [f, turn(t)[k]])]))
 const smugFace = { [key(browL, P.rot)]: deg(12), [key(browL, P.y)]: 1, [key(browR, P.rot)]: deg(-14), [key(pupL, P.x)]: -2, [key(pupL, P.y)]: 1 }
-// 0 lướt vào: đứng vững ở mũi tàu, một tay chống, nhìn về phía người chơi
-mood('sail', 120, 1, { [key(wingR, P.rot)]: deg(-30), [key(pupL, P.x)]: -3 }, {
-  [key(pirate, P.sy)]: () => [[0, 1], [60, 0.985], [120, 1]], [key(hat, P.rot)]: () => [[0, 0], [60, deg(-3)], [120, 0]],
+// 0 lướt vào: tàu chạy từ phải sang trái nên vẹt quay 3/4 nhìn về phía trước mũi tàu, tay chống, mũ phấp phới
+mood('sail', 120, 1, { ...turn(-0.85), [key(wingR, P.rot)]: deg(-30) }, {
+  [key(pirate, P.sy)]: () => [[0, 1], [60, 0.985], [120, 1]],
+  [key(hat, P.rot)]: v => [[0, v], [60, v - deg(3)], [120, v]],
 })
-// 1 chờ: thở, nhịp móc câu, liếc mắt
-mood('wait', 240, 1, { ...smugFace, [key(wingR, P.rot)]: deg(-20) }, {
-  [key(pirate, P.sy)]: () => [[0, 1], [60, 0.98], [120, 1], [180, 0.98], [240, 1]],
-  [key(pirate, P.sx)]: () => [[0, 1], [60, 1.015], [120, 1], [180, 1.015], [240, 1]],
-  [key(wingR, P.rot)]: v => [[0, v], [60, v - deg(18)], [120, v], [180, v - deg(18)], [240, v]],
-  [key(pupL, P.x)]: () => [[0, -2], [100, -2], [110, 2], [170, 2], [180, -2], [240, -2]],
+// 1 chờ (6 giây): thở, gõ móc câu, quay đầu liếc sang phải rồi sang trái như đang dò xét
+mood('wait', 360, 1, { ...smugFace, [key(wingR, P.rot)]: deg(-20) }, {
+  ...turning([[0, 0], [50, 0], [72, 0.7], [150, 0.7], [172, 0], [210, 0], [232, -0.8], [310, -0.8], [332, 0], [360, 0]]),
+  [key(pirate, P.sy)]: () => [[0, 1], [90, 0.98], [180, 1], [270, 0.98], [360, 1]],
+  [key(pirate, P.sx)]: () => [[0, 1], [90, 1.015], [180, 1], [270, 1.015], [360, 1]],
+  [key(wingR, P.rot)]: v => [[0, v], [30, v - deg(18)], [60, v], [90, v - deg(18)], [120, v], [360, v]],
 })
-// 2 đắc ý: cười khà khà, mỏ mở, rung người, mũ nghiêng
-mood('smug', 90, 1, { ...smugFace, [key(openL, P.opacity)]: 0, [key(happyL, P.opacity)]: 1, [key(mouth, P.opacity)]: 1, [key(lower, P.opacity)]: 0, [key(hat, P.rot)]: deg(-8) }, {
+// 2 đắc ý: quay 3/4 nghiêng đầu cười khà khà, mỏ mở, mũ lệch
+mood('smug', 90, 1, { ...smugFace, ...turn(0.55), [key(openL, P.opacity)]: 0, [key(happyL, P.opacity)]: 1, [key(mouth, P.opacity)]: 1, [key(lower, P.opacity)]: 0, [key(hat, P.rot)]: deg(-6) }, {
   [key(pirate, P.y)]: () => [[0, 0], [8, -3], [16, 0], [24, -3], [32, 0], [90, 0]],
-  [key(head, P.rot)]: () => [[0, 0], [8, deg(-5)], [16, deg(4)], [24, deg(-5)], [32, 0], [90, 0]],
+  [key(head, P.rot)]: () => [[0, deg(4)], [8, deg(-3)], [16, deg(6)], [24, deg(-3)], [32, deg(4)], [90, deg(4)]],
   [key(wingL, P.rot)]: () => [[0, deg(10)], [16, deg(30)], [32, deg(10)], [90, deg(10)]],
 })
-// 3 tức tối (người chơi thắng): lông mày cau, giậm chân, mũ bật lên
+// 3 tức tối (người chơi thắng): lắc đầu quầy quậy, lông mày cau, giậm chân, mũ bật lên
 mood('angry', 60, 1, { [key(browL, P.rot)]: deg(22), [key(browL, P.y)]: 2, [key(browR, P.rot)]: deg(-24), [key(browR, P.y)]: 2, [key(mouth, P.opacity)]: 1, [key(lower, P.opacity)]: 0, [key(pupL, P.y)]: 2 }, {
+  ...turning([[0, 0], [6, -0.45], [12, 0.45], [18, -0.45], [24, 0.45], [32, 0], [60, 0]]),
   [key(pirate, P.rot)]: () => [[0, 0], [5, deg(-4)], [10, deg(4)], [15, deg(-4)], [20, deg(3)], [30, 0], [60, 0]],
   [key(hat, P.y)]: () => [[0, 0], [6, -8], [14, 0], [60, 0]],
   [key(wingL, P.rot)]: () => [[0, deg(40)], [10, deg(70)], [20, deg(40)], [30, deg(70)], [40, deg(40)], [60, deg(40)]],
   [key(wingR, P.rot)]: () => [[0, deg(-40)], [10, deg(-70)], [20, deg(-40)], [30, deg(-70)], [40, deg(-40)], [60, deg(-40)]],
 })
-// 4 khoái chí (người chơi thua): nhảy cẫng, vỗ cánh, cười lớn
+// 4 khoái chí (người chơi thua): nhảy cẫng, vỗ cánh, quay sang hai bên khoe chiến lợi phẩm
 mood('cheer', 96, 1, { ...smugFace, [key(openL, P.opacity)]: 0, [key(happyL, P.opacity)]: 1, [key(mouth, P.opacity)]: 1, [key(lower, P.opacity)]: 0 }, {
+  ...turning([[0, 0], [18, 0.5], [30, 0], [48, -0.5], [60, 0], [96, 0]]),
   [key(pirate, P.y)]: () => [[0, 0], [6, 2], [18, -14], [30, 0], [36, 2], [48, -14], [60, 0], [96, 0]],
   [key(pirate, P.sy)]: () => [[0, 1], [6, 0.94], [18, 1.05], [30, 0.95], [36, 0.94], [48, 1.05], [60, 0.96], [72, 1], [96, 1]],
   [key(wingL, P.rot)]: () => [[0, deg(20)], [10, deg(100)], [22, deg(75)], [34, deg(100)], [46, deg(75)], [58, deg(100)], [76, deg(40)], [96, deg(20)]],
   [key(wingR, P.rot)]: () => [[0, deg(-20)], [10, deg(-100)], [22, deg(-75)], [34, deg(-100)], [46, deg(-75)], [58, deg(-100)], [76, deg(-40)], [96, deg(-20)]],
-  [key(hat, P.rot)]: () => [[0, 0], [18, deg(-10)], [48, deg(8)], [72, 0], [96, 0]],
 })
 
 const MOODS = ['sail', 'wait', 'smug', 'angry', 'cheer']

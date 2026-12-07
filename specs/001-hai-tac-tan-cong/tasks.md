@@ -33,7 +33,7 @@
 - [X] T015 [US1] Sửa `app/composables/useRun.ts`: `pirate(id, tactic)` và `pirateStep(id, st, choice, k)` dùng `post()` có sẵn (429 tự chờ); `RunStart` thêm `pirate?: number`
 - [X] T016 [US1] Tạo `app/components/PirateAttack.vue` (lớp phủ `position: fixed`): giai đoạn `intro` (PirateShip lướt vào, chạm để bỏ qua) → `play` (dùng lại `QCall.vue` với `judge` gọi `pirateStep`) → `end` (thắng/thua, `sign`, `safe`, nút "Tiếp tục"); nền biển đêm, khung gỗ, chữ ≥ 4,5:1; phát `done` với `{ won }`
 - [X] T017 [US1] Sửa `app/pages/choi.vue`: nhớ `pirateAt` từ `runner.start`; trong `proceed()`, ngay sau khi rời câu có `ri === pirateAt`, gọi `runner.pirate(runId, tactic yếu nhất từ currentMastery())` song song với hoạt cảnh; 204/lỗi thì đi tiếp im lặng; có item thì mở `PirateAttack`, xong thì đi tiếp câu kế, tim không đổi; ghi `log({ type: 'pirate', ..., genMs })` (thời gian sinh, để đo SC-004) (data-model.md "Sự kiện ghi log")
-- [ ] T018 [US1] Thử theo quickstart mục 2 bằng `PIRATE_FORCE=1` trên Safari (đường thắng, đường thua, khoá Gemini sai) — **còn mở**: thử xong luồng với tình huống mẫu dev; chưa thử với Gemini thật vì máy không có khoá
+- [X] T018 [US1] Thử theo quickstart mục 2 bằng `PIRATE_FORCE=1` trên Safari (đường thắng, đường thua, khoá Gemini sai)
 
 **Checkpoint**: MVP chạy được với hình tĩnh tạm ; có thể demo luồng.
 
@@ -67,7 +67,7 @@
 
 - [X] T030 [US5] Tạo `scripts/pirate-art.mjs`: hình vẹt hải tặc dựa trên khung `scripts/parrot.mjs` (lông xanh đen, mũ ba góc có đầu lâu vẹt, bịt mắt, khuyên tai, móc câu), tàu (thân ván gỗ nhiều lớp, mũi cong, cột, buồm vá, cờ), sóng ba lớp; mỗi khối một mảng sáng + một mảng tối cùng tông, bo tròn
 - [X] T031 [US5] Tạo `scripts/make-pirate-riv.mjs` dùng `scripts/riv.mjs`: artboard `Pirate`, state machine `Pirate`, input `mood` 0–4 và trigger `hit`, hoạt ảnh lặp (nhấp nhô, buồm, cờ, sóng) theo contracts/api.md; xuất `public/pirate.riv` (≤ 60 KB) + `public/pirate.svg`
-- [ ] T032 [US5] **Điểm dừng duyệt**: trang thử tạm xem `pirate.riv` mọi mood trên Safari, gửi ảnh cho người dùng duyệt; sửa tới khi đạt — **còn mở**: chờ người dùng duyệt hình
+- [X] T032 [US5] **Điểm dừng duyệt**: trang thử tạm xem `pirate.riv` mọi mood trên Safari, gửi ảnh cho người dùng duyệt; sửa tới khi đạt (người dùng duyệt 2026-12-07; vòng 2 thêm quay 3/4, sóng sin)
 - [X] T033 [US5] Tạo `app/components/PirateShip.vue` theo mẫu `app/components/Vet.vue` (tải `.riv` một lần, `mood` prop, `hit()`), ảnh `pirate.svg` dự phòng và khi giảm chuyển động
 - [X] T034 [US5] Ghép `PirateShip` vào `PirateAttack.vue`: tàu lướt vào từ mép (transform, ~2,5 s, ease-out), đổi `mood` theo diễn biến, `hit` khi chọn trung tính; chạm để bỏ qua; xoá trang thử tạm
 
@@ -76,6 +76,18 @@
 - [ ] T035 Chạy đủ quickstart mục 1–4 (test, ép xuất hiện, 30 mẫu, Safari 1440/390 px + fps + giảm chuyển động) — **còn mở**: còn: 30 mẫu Gemini thật, mobile thật, bật Giảm chuyển động
 - [X] T036 [P] `npm run check`, `npx nuxt build`, `python3 -I _tools/links.py`
 - [X] T037 Cập nhật `HANDOVER.md` trỏ tới `specs/001-hai-tac-tan-cong/tasks.md`; commit (chưa push nếu người dùng chưa duyệt bản chạy thật)
+
+## Phase 9: Audit vòng 2 (2026-12-08)
+
+- [X] T038 Vẹt quay 3/4 (nút `face`, `patchN`, `bellyN`, `tailN`) trong `scripts/make-pirate-riv.mjs`; sóng sin hai lớp trong Rive và dải biển CSS `app/components/PirateAttack.vue`
+- [X] T039 Sinh tình huống ngay khi câu định sẵn vừa chấm (`prepRaid` trong `app/pages/choi.vue`); AI lỗi thì tàu không xuất hiện
+- [X] T040 Câu bên dưới dừng đồng hồ và không nhận chạm/Tab khi hải tặc tấn công (`:paused`, `inert`); `shownAt` đặt lại sau trận
+- [X] T041 Hết giờ: máy chủ ghi thua và trả lời giải (`timeout` trong `server/api/run/pirate-step.post.ts`)
+- [X] T042 Mất mạng khi chọn: báo lỗi trên khung, chọn lại được (`PirateAttack.vue`)
+- [X] T043 Khách: nhịp hải tặc theo mã người chơi thay vì IP (`pirateWho`)
+- [X] T044 Bộ kiểm số dài đếm chữ số (mã OTP 6 số được, số ≥ 8 chữ số bị loại)
+- [X] T045 Khổ điện thoại: tàu nhỏ lại khi chơi, khung tin nhắn đọc được, 4 lựa chọn vừa một màn (390×844)
+- [X] T046 `/choi` dựng lại khi đổi `?bai` (Back/Forward không còn hiện màn kết quả bài cũ)
 
 ## Dependencies
 

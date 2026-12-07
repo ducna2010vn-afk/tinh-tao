@@ -21,7 +21,7 @@ export type RunRec = {
 }
 export type PirateChoice = { t: string; good: boolean | null; to?: number; fb: string }
 export type PirateScenario = { tactic: number; channel: 'msg' | 'call'; sender: string; intro: string; steps: { via: 'msg' | 'call'; say: string; choices: PirateChoice[] }[]; sign: string; safe: string }
-export type PirateState = { at: number; sc?: PirateScenario; route: number[]; at2: number; won?: boolean; failed?: true }
+export type PirateState = { at: number; sc?: PirateScenario; route: number[]; at2: number; won?: boolean; failed?: true; who?: string }
 export type Prefs = { settings?: Record<string, unknown>; profile?: { age?: string; consent?: boolean; slow?: boolean; asked?: boolean } }
 export const MIN_ANSWER_MS = 1500 // nhanh hơn mức này mỗi câu là không phải người đọc
 export const TOO_FAST = 'Trả lời nhanh bất thường' // trả 429: trình duyệt tự chờ rồi gửi lại, người chơi không bị đẩy ra

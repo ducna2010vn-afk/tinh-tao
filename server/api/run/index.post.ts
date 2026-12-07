@@ -25,7 +25,7 @@ export default defineEventHandler(async event => {
     if (!lesson || !CHAPTERS[c - 1] || !NODES[n] || (NODES[n] === 'ruong') !== (mode === 'ruong')) throw createError({ statusCode: 400, message: 'Bài không hợp lệ' })
     if (p && lessonStatus(lesson, p.done, true) === 'locked') throw createError({ statusCode: 403, message: 'Bài này chưa mở' })
     if (mode === 'bai') run.items = buildLesson(c, n, NODES[n] === 'trum', seed, age, did).map(it => prep(R, it))
-    if (mode === 'bai' && NODES[n] !== 'trum') await schedulePirate(event, run) // hải tặc: chỉ bài thường
+    if (mode === 'bai' && NODES[n] !== 'trum') await schedulePirate(event, run, g.player) // hải tặc: chỉ bài thường
   } else if (CHALLENGES.includes(mode)) { run.did0 = did; fillChallenge(run) }
   else if (mode === 'on-tap') {
     run.items = buildPractice(wrong, seed).map(it => prep(R, it))

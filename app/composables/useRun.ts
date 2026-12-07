@@ -28,7 +28,7 @@ export function useRun() {
 
   const start = (mode: string, lesson?: string) => {
     const s = state.value
-    return post<RunStart>('/api/run', { mode, lesson, guest: user.value ? undefined : { did: s.did, wrong: s.wrong, age: s.profile?.age } })
+    return post<RunStart>('/api/run', { mode, lesson, guest: user.value ? undefined : { did: s.did, wrong: s.wrong, age: s.profile?.age, player: s.player } })
   }
   // n: số câu đã chấm trước câu này; have: số câu đang có (để máy chủ trả lại đúng kết quả nếu phải gửi lại).
   const answer = (id: string, ri: number, detail: any, h: boolean, n: number, have: number) => post<Graded>('/api/run/answer', { id, ri, detail, h, n, have })
@@ -37,7 +37,7 @@ export function useRun() {
   const next = (id: string, tactic: number, have: number) => post<{ item: Item }>('/api/run/next', { id, tactic, have })
   // Hải tặc: lỗi gì cũng trả null (bỏ lượt, không báo người chơi). 204 = không sinh được.
   const pirate = (id: string, tactic?: number) => $fetch<{ item: Item; genMs?: number } | null>('/api/run/pirate', { method: 'POST', body: { id, tactic } }).catch(() => null)
-  const pirateStep = (id: string, st: number, choice: number, k: number) => post<{ choice: any; final?: PirateEnd }>('/api/run/pirate-step', { id, step: st, choice, k })
+  const pirateStep = (id: string, st: number, choice: number, k: number, timeout = false) => post<{ choice: any; final?: PirateEnd }>('/api/run/pirate-step', { id, step: st, choice, k, timeout })
 
   // Kết thúc: máy chủ tính thưởng từ các câu đã chấm. Khách gửi kèm tiến độ trên máy để nhận lại bản đã cộng thưởng.
   async function end(id: string, win?: boolean): Promise<Result | null> {

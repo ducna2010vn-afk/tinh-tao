@@ -1,4 +1,6 @@
 <script setup lang="ts">
+// Đổi bài trên cùng trang (?bai=…, nút Back/Forward) thì dựng lại trang: toàn bộ trạng thái lượt chơi đọc query một lần lúc dựng.
+definePageMeta({ key: route => route.fullPath })
 import type { Mood } from '~/components/Vet.vue'
 import { CHAPTERS, NODES, formatMoney, rng, type Item } from '~/utils/course'
 import { POLICIES } from '~/utils/bkt.js'
@@ -45,17 +47,30 @@ let adaptStep = 0
 // Hải tặc tấn công: máy chủ báo sau câu nào (ri); rời câu đó thì mở lớp phủ, xong thì đi tiếp bài. Tim không đổi.
 let pirateAt = -1
 const raid = ref<null | { load: Promise<Item | null> }>(null)
-function startRaid() {
-  pirateAt = -1
+// Sinh tình huống ngay khi câu định sẵn vừa chấm xong (người chơi còn đang đọc phản hồi), để tới lúc bấm Tiếp tục
+// thì thường đã có sẵn; AI lỗi thì tàu không xuất hiện luôn (không bay vào rồi biến mất).
+let raidPrep: null | { load: Promise<Item | null>; done: boolean; item: Item | null } = null
+function prepRaid() {
   const { L, n } = currentMastery() as { L: Record<number, number>; n: Record<number, number> }
   const weak = Object.keys(L).map(Number).filter(t => n[t]! > 0).sort((a, b) => L[a]! - L[b]!)[0]
-  const t0 = Date.now()
-  const load = runner.pirate(runId, weak).then(r => { log({ type: 'pirate', lesson, phase: r ? 'shown' : 'skip', genMs: Date.now() - t0, seed }); return r?.item ?? null })
-  raid.value = { load }
+  const t0 = Date.now(), prep: NonNullable<typeof raidPrep> = { load: null as any, done: false, item: null }
+  prep.load = runner.pirate(runId, weak).then(r => {
+    prep.done = true; prep.item = r?.item ?? null
+    log({ type: 'pirate', lesson, phase: r ? 'ready' : 'skip', genMs: Date.now() - t0, seed })
+    return prep.item
+  })
+  raidPrep = prep
+}
+function startRaid() {
+  const prep = raidPrep
+  pirateAt = -1; raidPrep = null
+  if (!prep || (prep.done && !prep.item)) return // không sinh được: bỏ lượt, người chơi không thấy gì
+  raid.value = { load: prep.load }
 }
 function endRaid(r: { won: boolean | null }) {
   if (r.won !== null) log({ type: 'pirate', lesson, outcome: r.won ? 'win' : 'lose', seed })
   raid.value = null
+  shownAt = Date.now() // thời gian trả lời câu kế không tính lúc đánh hải tặc
 }
 async function moreAdaptive() {
   const r = await runner.next(runId, POLICIES.adaptive(adaptStep++, currentMastery().L, R.next, tactics, bktParams()), made)
@@ -120,6 +135,8 @@ vetTimer = setTimeout(() => (vetLine.value = null), 2200)
 const pick = (a: string[]) => a[Math.floor(Math.random() * a.length)]!
 function onAnswer(r: { correct: boolean; detail?: any; fb?: string; fatal?: boolean; loss?: number; note?: string }) {
   const it = item.value
+  // hải tặc: chỉ chuẩn bị khi câu này không làm hết tim (hết tim thì bài kết thúc, không có lượt tấn công)
+  if (it.ri === pirateAt && mode === 'bai' && !raidPrep && (r.correct || hearts.value > 1)) prepRaid()
   answered.value++
   const attempt = (seen.get(it.id) ?? 0) + 1; seen.set(it.id, attempt)
   // Mỗi quyết định: đúng/sai, thời gian, lần thử thứ mấy, số câu đã làm trong lượt, tim/chuỗi đúng lúc đó, có hỏi người thân không.
@@ -379,6 +396,8 @@ function gotAdvice(a: string) {
     </div>
 
     <template v-else>
+      <!-- hải tặc đang tấn công: phần bài phía dưới không nhận chạm, không nhận Tab -->
+      <div class="under" :inert="!!raid">
       <header class="bar">
         <button class="x" aria-label="Thoát" @click="quitting = true"><Icon name="close" :size="26" /></button>
         <div v-if="mode === 'vi-tien'" class="meters">
@@ -401,7 +420,7 @@ function gotAdvice(a: string) {
 
       <main class="body" :class="{ chk: needsCheck }">
         <Transition name="slide" mode="out-in">
-          <component :is="comps[item.kind]" v-if="item" :key="`${(item as any).key ?? item.id}-${turn}`" ref="qref" :item="item" :locked="!!fb || busy" :paused="helping > 0" v-bind="item.kind === 'call' || item.kind === 'branch' ? { judge } : {}" @ready="ready = $event" @answer="onEmit" />
+          <component :is="comps[item.kind]" v-if="item" :key="`${(item as any).key ?? item.id}-${turn}`" ref="qref" :item="item" :locked="!!fb || busy" :paused="helping > 0 || !!raid" v-bind="item.kind === 'call' || item.kind === 'branch' ? { judge } : {}" @ready="ready = $event" @answer="onEmit" />
         </Transition>
         <p v-if="advice" class="advice pop"><Icon name="user" :size="18" /> Người thân bảo: <b>{{ advice }}</b>. Quyết định vẫn là của bạn.</p>
       </main>
@@ -419,6 +438,7 @@ function gotAdvice(a: string) {
         <button v-if="fb" class="btn" :class="fb.correct ? 'green' : 'red'" @click="proceed">Tiếp tục</button>
         <button v-else-if="needsCheck" class="btn" :class="{ shine: ready }" :disabled="!ready || busy" @click="check">Kiểm tra</button>
       </footer>
+      </div>
     </template>
 
     <!-- Mất kết nối / máy chủ từ chối: báo, cho thử lại hoặc thoát -->
@@ -624,4 +644,5 @@ function gotAdvice(a: string) {
 .helpbtn:active { transform: scale(0.95); }
 .helpbtn b { min-width: 20px; height: 20px; border-radius: 10px; display: grid; place-items: center; background: var(--brand); color: #fff; font-size: 12px; }
 @media (max-width: 599px) { .helpbtn span { display: none; } .helpbtn { padding: 0 8px; } }
+.under { display: contents; }
 </style>

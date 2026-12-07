@@ -11,10 +11,13 @@ import { guard, inExperiment, rollPirate, type Rhythm } from './pirate-guard.ts'
 import type { PirateScenario, RunRec } from './runs.ts'
 
 const st = () => useStorage('data')
-const rhythmKey = (event: any, uid?: string) => uid ? `pirate:${uid}` : `pirate:g:${createHash('sha256').update(clientIp(event)).digest('hex').slice(0, 16)}`
+// Khách: theo mã người chơi trên máy (cả lớp thường chung một IP); thiếu mã thì theo IP.
+const PLAYER = /^[a-z0-9_]{4,24}$/i
+export const pirateWho = (event: any, uid?: string, player?: unknown) => uid ?? (typeof player === 'string' && PLAYER.test(player) ? `g:${player}` : `ip:${createHash('sha256').update(clientIp(event)).digest('hex').slice(0, 16)}`)
 
 // Chỉ dev: ép hải tặc xuất hiện ở mọi bài để thử (vẫn giữ loại trừ thực nghiệm).
-const forced = () => import.meta.dev && process.env.PIRATE_FORCE === '1'
+export const pirateForced = () => import.meta.dev && process.env.PIRATE_FORCE === '1'
+const forced = pirateForced
 
 export async function pirateEligible(uid?: string) {
   if (!uid) return true
@@ -22,12 +25,12 @@ export async function pirateEligible(uid?: string) {
 }
 
 // Gọi lúc tạo lượt bài thường (không phải ải trùm). Ghi run.pirate nếu tấn công; luôn cập nhật nhịp.
-export async function schedulePirate(event: any, run: RunRec) {
+export async function schedulePirate(event: any, run: RunRec, player?: unknown) {
   if (!(await pirateEligible(run.uid))) return
-  const key = rhythmKey(event, run.uid)
+  const who = pirateWho(event, run.uid, player), key = `pirate:${who}`
   const { at, next } = rollPirate(await st().getItem<Rhythm>(key), today(Date.now()), run.items.length, Math.random, forced())
   await st().setItem(key, next, { ttl: 30 * 86400 })
-  if (at >= 0) run.pirate = { at, route: [], at2: 0 }
+  if (at >= 0) run.pirate = { at, route: [], at2: 0, who }
 }
 
 // Câu trong kho, để loại tình huống AI chép lại (R3). Dựng một lần mỗi instance.
@@ -91,10 +94,27 @@ const DEV_SAMPLE: PirateScenario = {
   ],
 }
 
+let devN = 0
+const DEV_CALL: PirateScenario = {
+  tactic: 2, channel: 'call', sender: 'Tổng đài Sao Việt', intro: 'Một cuộc gọi tự xưng tổng đài ngân hàng bạn đang dùng.',
+  sign: 'Gọi tới hỏi mã gửi qua tin nhắn, giục làm ngay.', safe: 'Cúp máy, tự gọi số in sau thẻ ngân hàng.',
+  steps: [
+    { via: 'call', say: 'Chào anh chị, thẻ của mình vừa có giao dịch lạ ở nước ngoài. Em hỗ trợ khoá tạm giúp mình nhé?', choices: [
+      ch('Vâng, em khoá giúp chị nhé', null, 'Chưa sai, nhưng chưa biết đầu dây là ai.'), ch('Để chị tự gọi số sau thẻ', true, 'Tự gọi số chính thức là cách chắc chắn nhất.'),
+      ch('Giao dịch bao nhiêu tiền em?', null, 'Hỏi thêm chưa nguy hiểm, nhưng kẻ gian sẽ bịa tiếp.'), ch('Em cần số thẻ của chị à?', false, 'Đọc số thẻ cho người gọi tới là mất tiền.')] },
+    { via: 'call', say: 'Hệ thống vừa gửi mã sáu số tới máy anh chị, mình đọc giúp em để em xác nhận khoá ngay ạ.', choices: [
+      ch('Mã là 4 8 2 9 1 7 nhé', false, 'Mã gửi qua tin nhắn là chìa khoá tài khoản, không đọc cho ai.'), ch('Để chị hỏi tổng đài trước', true, 'Tự hỏi qua số chính thức là đúng.'),
+      ch('Em đọc tên đầy đủ của chị', null, 'Kẻ gian có thể đã biết tên bạn từ trước.'), ch('Chị chụp tin nhắn gửi em', false, 'Gửi ảnh tin nhắn cũng là đưa mã cho người lạ.')] },
+    { via: 'call', say: 'Dạ chị Hạnh đúng không ạ? Lệnh khoá sắp hết hạn, mình đọc mã ngay giúp em, chậm là bị trừ tiền.', choices: [
+      ch('Thôi chị đọc mã cho em', false, 'Giục gấp là để bạn không kịp suy nghĩ.'), ch('Chị ra quầy giao dịch luôn', true, 'Ra quầy hoặc gọi số in sau thẻ là an toàn.'),
+      ch('Chị đọc ba số đầu thôi', false, 'Đọc một phần mã vẫn giúp kẻ gian.'), ch('Chị gửi mã qua tin nhắn', false, 'Gửi bằng cách nào cũng là lộ mã.')] },
+  ],
+}
+
 // Sinh và kiểm một tình huống. Trả null khi lỗi, quá giờ, bị chặn hay không qua guard (người chơi không thấy gì).
 export async function generatePirate(tactic: number, age?: string, timeoutMs = 6000): Promise<{ sc: PirateScenario | null; why?: string }> {
   const { geminiApiKey, geminiModel } = useRuntimeConfig()
-  if (!geminiApiKey) return forced() ? { sc: { ...DEV_SAMPLE, tactic } } : { sc: null, why: 'chưa có khoá' }
+  if (!geminiApiKey) return forced() ? { sc: { ...(devN++ % 2 ? DEV_CALL : DEV_SAMPLE), tactic } } : { sc: null, why: 'chưa có khoá' }
   const user = `Nhóm thủ đoạn: ${(TACTIC_LABEL as any)[tactic]}.\nNgười chơi: ${AGE_TEXT[age ?? ''] ?? AGE_TEXT['18-59']}.\nKênh: tự chọn tin nhắn hoặc cuộc gọi cho hợp tình huống.\nViết một tình huống chưa từng thấy, khác các kịch bản quen thuộc.`
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), timeoutMs)
   try {

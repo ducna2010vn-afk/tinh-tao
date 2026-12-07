@@ -12,6 +12,7 @@ Một chỗ duy nhất cho các lệnh; chạy từ gốc repo.
 - `NUXT_SESSION_PASSWORD=$(openssl rand -hex 24) npx nuxt dev --port 3000` (preview tên `tinh-tao`). Thiếu khoá phiên thì API chơi báo "Empty password".
 - Bản build đặt cookie Secure nên Safari trên http://localhost không đăng nhập được; dùng `nuxt dev`.
 - Thử hải tặc: thêm `PIRATE_FORCE=1` vào lệnh dev (lượt bài thường nào cũng có hải tặc, bỏ giới hạn ngày; không có khoá Gemini thì dùng tình huống mẫu). `node scripts/pirate-sample.mjs 30` gom 30 mẫu Gemini thật vào `docs/mo-phong/hai-tac-mau.md` (cần `NUXT_GEMINI_API_KEY`). Dựng lại đồ hoạ: `node scripts/make-pirate-riv.mjs`.
+- Xem khổ điện thoại: thêm `TEST_FRAME=1` vào lệnh dev rồi mở một trang chứa `<iframe src="/..." width=390 height=844>` cùng nguồn (cửa sổ Safari không thu nhỏ dưới ~1088 px).
 - Dữ liệu chạy máy ở `.data/kv` (đã gitignore). Muốn xem đáp án một lượt khi test: thêm tạm route chỉ chạy ở dev, xoá trước khi commit.
 
 ## Commit và triển khai

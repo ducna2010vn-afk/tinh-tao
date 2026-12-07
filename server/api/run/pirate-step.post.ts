@@ -15,6 +15,8 @@ export default defineEventHandler(async event => {
     const c = it.steps![callStep(it, pr.route.slice(0, k))]!.choices[i]
     return { choice: c, final: k === pr.route.length - 1 && pr.won !== undefined ? fin() : undefined }
   }
+  // hết giờ: tính là thua, trả lời giải để hiện cho người chơi
+  if (b?.timeout) { if (pr.won === undefined) { pr.won = false; await saveRun(run) } return { choice: null, final: fin() } }
   if (pr.won !== undefined) throw createError({ statusCode: 409, message: 'Đã xong' })
   if (now - pr.at2 < 800) throw createError({ statusCode: 429, message: 'Chọn nhanh bất thường' })
   const s = callStep(it, pr.route)

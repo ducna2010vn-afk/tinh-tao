@@ -34,17 +34,24 @@ onMounted(() => {
 })
 
 // Mỗi lựa chọn hỏi máy chủ (như cuộc gọi trong bài); lựa chọn kết thúc thì máy chủ ghi thắng/thua.
+const netErr = ref('')
+let errTimer: ReturnType<typeof setTimeout> | undefined
 async function judge(st: number, i: number) {
-  const r = await runner.pirateStep(props.runId, st, i, k)
+  const r = await runner.pirateStep(props.runId, st, i, k).catch((e: Error) => {
+    netErr.value = e.message; clearTimeout(errTimer); errTimer = setTimeout(() => (netErr.value = ''), 3500)
+    throw e // QCall thả lựa chọn ra để chọn lại
+  })
+  netErr.value = ''
   k++
   if (r.final) result.value = r.final
   else { mood.value = 2; setTimeout(() => { if (phase.value === 'play') mood.value = 1 }, 1600) }
   return r.choice
 }
-function onAnswer(r: { correct: boolean; detail?: any }) {
-  const won = !r.detail?.timeout && !!result.value?.won
+async function onAnswer(r: { correct: boolean; detail?: any }) {
+  // hết giờ: báo máy chủ (tính thua) để lấy lời giải; mất mạng thì vẫn kết thúc, chỉ không có lời giải
+  if (r.detail?.timeout && !result.value) result.value = (await runner.pirateStep(props.runId, 0, 0, k, true).catch(() => null))?.final ?? { won: false, sign: '', safe: '' }
+  const won = !!result.value?.won
   if (won) { ship.value?.hit(); mood.value = 3; play('done') } else { mood.value = 4; play('lose') }
-  if (!result.value) result.value = { won: false, sign: item.value?.feedback ?? '', safe: '' } // hết giờ: máy chủ không ghi gì
   setTimeout(() => (phase.value = 'end'), 700)
 }
 const finish = () => emit('done', { won: !!result.value?.won })
@@ -61,6 +68,7 @@ const finish = () => emit('done', { won: !!result.value?.won })
     <Transition name="panel">
       <section v-if="phase === 'play' && item" class="panel">
         <QCall :item="item" :locked="false" :judge="judge" @answer="onAnswer" />
+        <Transition name="panel"><p v-if="netErr" class="net-err" role="alert"><Icon name="warn" :size="18" />{{ netErr }}. Chọn lại nhé.</p></Transition>
       </section>
     </Transition>
 
@@ -87,12 +95,16 @@ const finish = () => emit('done', { won: !!result.value?.won })
 
 .stage { position: relative; width: min(760px, 100%); flex: none; display: grid; place-items: center; padding-top: max(24px, env(safe-area-inset-top)); transition: width 600ms var(--ease); }
 /* biển trải hết bề ngang phía sau tàu; mép canvas mờ dần để sóng Rive hoà vào dải biển này */
-.stage::before { content: ''; position: absolute; left: -50vw; right: -50vw; bottom: 0; height: 15%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 12'%3E%3Cpath d='M0 12V6C10 0 18 0 28 6S46 12 56 6V12Z' fill='%232b8fd0'/%3E%3C/svg%3E") repeat-x 0 0 / 56px 12px, linear-gradient(transparent 11px, #2b8fd0 11px, #2377b0); animation: tide 2.4s linear infinite; }
-@keyframes tide { to { background-position: -56px 0, 0 0; } }
-.ship-wrap { position: relative; mask-image: linear-gradient(90deg, transparent, #000 5%, #000 96%, transparent); width: 100%; animation: sail-in 2.3s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.stage::before, .stage::after { content: ''; position: absolute; left: -50vw; right: -50vw; bottom: 0; pointer-events: none; }
+/* biển trải hết bề ngang sau tàu: hai lớp sóng sin rộng trôi lệch tốc độ, mép canvas mờ dần để hoà vào */
+.stage::before { height: 30%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 40'%3E%3Cpath d='M0 5 C40 5 80 15 120 15 C160 15 200 5 240 5 V40 H0 Z' fill='%231d6fa5'/%3E%3C/svg%3E") repeat-x 0 0 / 240px 40px, linear-gradient(transparent 20px, #1d6fa5 20px, rgba(29, 111, 165, 0)); animation: tide-b 6s linear infinite; }
+.stage::after { height: 19%; z-index: 2; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 40'%3E%3Cpath d='M0 14 C40 14 80 26 120 26 C160 26 200 14 240 14 V40 H0 Z' fill='%232b8fd0'/%3E%3C/svg%3E") repeat-x 0 0 / 240px 40px, linear-gradient(transparent 30px, #2377b0 30px, rgba(35, 119, 176, 0)); animation: tide-f 4s linear infinite; }
+@keyframes tide-b { to { background-position: 240px 0, 0 0; } }
+@keyframes tide-f { to { background-position: -240px 0, 0 0; } }
+.ship-wrap { position: relative; z-index: 1; /* chỉ dùng một biển chung (dải CSS trải hết bề ngang): làm mờ sóng riêng của Rive dưới mạn tàu */ mask-image: linear-gradient(#000 70%, transparent 77%); width: 100%; animation: sail-in 2.3s cubic-bezier(0.16, 1, 0.3, 1) both; }
 @keyframes sail-in { from { transform: translateX(110vw) rotate(-4deg); } 70% { transform: translateX(-2%) rotate(1.5deg); } to { transform: none; } }
 .is-play .stage, .is-end .stage { width: min(380px, 70vw); }
-.title { position: absolute; left: 0; right: 0; top: 46%; margin: 0; text-align: center; color: #ffd866; font-size: clamp(34px, 7vw, 64px); letter-spacing: -0.02em;
+.title { position: absolute; z-index: 3; left: 0; right: 0; top: calc(100% + 14px); margin: 0; text-align: center; color: #ffd866; font-size: clamp(34px, 7vw, 64px); letter-spacing: -0.02em;
   text-shadow: 0 4px 0 #6e3819, 0 10px 30px rgba(0, 0, 0, 0.45); }
 .title-enter-active { transition: transform 520ms var(--spring) 1.5s, opacity 300ms 1.5s; }
 .title-enter-from { transform: scale(0.95) translateY(16px); opacity: 0; }
@@ -105,11 +117,20 @@ const finish = () => emit('done', { won: !!result.value?.won })
 .panel-enter-active { transition: transform 460ms var(--ease), opacity 300ms; }
 .panel-enter-from { transform: translateY(40px); opacity: 0; }
 .result { max-width: 520px; text-align: center; }
+.net-err { position: absolute; left: 50%; top: -58px; translate: -50% 0; z-index: 3; display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 16px; border-radius: 14px; background: var(--red-soft); color: var(--red-ink); font-weight: 800; box-shadow: 0 4px 0 color-mix(in srgb, var(--red) 30%, transparent); white-space: nowrap; }
 .result h2 { font-size: calc(28px * var(--k)); }
 .win h2 { color: var(--green-ink); }
 .lose h2 { color: var(--red-ink); }
 .bonus { display: inline-flex; align-items: center; gap: 6px; margin: 10px 0 0; padding: 6px 14px; border-radius: 999px; background: color-mix(in srgb, var(--gold) 22%, var(--card)); color: var(--gold-ink); font-weight: 900; }
 .line { margin: 12px 0 0; text-align: left; color: var(--text); }
 .result .btn { margin-top: 18px; }
-@media (prefers-reduced-motion: reduce) { .ship-wrap, .stage::before { animation: none; } .sky i { animation: none; } }
+/* điện thoại: trong bài, khung tin nhắn/cuộc gọi giãn theo chiều cao màn; ở đây khung gỗ cao theo nội dung nên phải đặt chiều cao */
+@media (max-width: 899px) {
+  .panel { padding: 12px; border-width: 5px; }
+  .panel :deep(.qa) { display: flex; flex-direction: column; gap: 10px; }
+  /* khung điện thoại cao theo màn (đủ thấy tin nhắn), phần còn lại cho tàu nhỏ + 4 lựa chọn: vừa một màn, không phải cuộn khi đồng hồ chạy */
+  .panel :deep(.qa-scene) { height: max(380px, calc(100dvh - 400px)); flex: none; }
+  .is-play .stage { width: min(120px, 32vw); padding-top: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .ship-wrap, .stage::before, .stage::after { animation: none; } .sky i { animation: none; } }
 </style>

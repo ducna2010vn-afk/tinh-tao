@@ -12,7 +12,8 @@ export default defineNuxtConfig({
     '/**': {
       headers: {
         'X-Content-Type-Options': 'nosniff',
-        'X-Frame-Options': 'DENY',
+        // TEST_FRAME=1 (chỉ dev): cho nhúng cùng nguồn để xem khổ điện thoại trong iframe 390px khi thử
+        'X-Frame-Options': process.env.NODE_ENV !== 'production' && process.env.TEST_FRAME === '1' ? 'SAMEORIGIN' : 'DENY',
         'Referrer-Policy': 'strict-origin-when-cross-origin',
         'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
         'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',

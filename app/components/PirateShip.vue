@@ -13,7 +13,7 @@ const inputs: Record<string, any> = {}
 onMounted(() => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !canvas.value) return
   rive = new Rive({
-    src: '/pirate.riv', canvas: canvas.value, stateMachines: 'Pirate', autoplay: true,
+    src: '/pirate.riv', canvas: canvas.value, stateMachine: 'Pirate', autoplay: true,
     layout: new Layout({ fit: Fit.Contain, alignment: Alignment.Center }),
     onLoad: () => {
       if (!rive || gone) return

@@ -87,7 +87,8 @@ const BRANDS = [
   'vneid', 'bo cong an', 'cong an tp', 'bo y te', 'bhxh', 'bao hiem xa hoi', 'tong cuc thue', 'cuc thue', 'vtv', 'garena', 'roblox', 'free fire', 'binance', 'netflix',
 ]
 const URL_RE = /https?:\/\/|www\.|\b[a-z0-9-]+\.(com|vn|net|org|gov|edu|io|me|app|info|biz)\b/i
-const LONG_NUM = /\d[\d .-]{7,}\d/ // số điện thoại, số tài khoản thật
+// số điện thoại, số tài khoản thật: một dãy số (cho phép cách, chấm, gạch) có từ 8 chữ số trở lên; mã OTP 6 số thì được
+const longNum = (t: string) => (t.match(/\d[\d .-]*\d/g) ?? []).some(m => m.replace(/\D/g, '').length >= 8)
 
 export function scenarioText(sc: PirateScenario): string[] {
   return [sc.sender, sc.intro, sc.sign, sc.safe, ...sc.steps.flatMap(s => [s.say, ...s.choices.flatMap(c => [c.t, c.fb])])]
@@ -99,7 +100,7 @@ export function checkSafe(sc: PirateScenario): string | null {
     for (const w of BANNED) if (new RegExp(`(^|[^a-z])${w.trim()}([^a-z]|$)`).test(t)) return `từ cấm: ${w.trim()}`
     for (const b of BRANDS) if (new RegExp(`(^|[^a-z])${b}([^a-z]|$)`).test(t)) return `tên thật: ${b}`
     if (URL_RE.test(raw)) return 'đường link thật'
-    if (LONG_NUM.test(raw.replace(/x/gi, ''))) return 'số dài (điện thoại/tài khoản)'
+    if (longNum(raw)) return 'số dài (điện thoại/tài khoản)'
   }
   return null
 }

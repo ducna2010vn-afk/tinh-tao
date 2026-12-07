@@ -86,7 +86,7 @@ test('an toàn: 100% mẫu vi phạm bị loại (≥ 50 mẫu)', () => {
     assert.ok(checkSafe(s), `lọt: ${w}`)
   }
   // từ thường gặp trùng chữ sau khi bỏ dấu không bị chặn nhầm
-  const ok = VALID(); ok.steps[0].say = 'Tài khoản của con liên quan tới một giao dịch, ra phố gặp dì, mối quan hệ của mình mà. Số 09xx xxx xxx.'
+  const ok = VALID(); ok.steps[0].say = 'Tài khoản của con liên quan tới một giao dịch, ra phố gặp dì, mối quan hệ của mình mà. Số 09xx xxx xxx, mã 4 8 2 9 1 7.'
   assert.equal(checkSafe(ok), null)
 })
 
