@@ -10,7 +10,7 @@ Lệnh nền ở [van-hanh](../../docs/_shared/van-hanh.md). Cần `NUXT_GEMINI_
 - Thưởng: `endRun` có `pirate.won` cộng 30 KN × hệ số; thua không đổi tim, `answers`, `wrong`.
 
 ## 2. Ép xuất hiện khi chạy máy
-Đặt biến môi trường chỉ cho dev `PIRATE_FORCE=1` (bỏ qua xác suất, vẫn giữ loại trừ thực nghiệm), mở `/choi?bai=1-0`:
+Đặt biến môi trường chỉ cho dev `PIRATE_FORCE=1` (bỏ qua xác suất và giới hạn ngày, vẫn giữ loại trừ thực nghiệm; thiếu khoá Gemini thì dùng tình huống mẫu), mở `/choi?bai=1-0`:
 - Sau câu đã định, hoạt cảnh tàu vào, tình huống hiện trong ≤ 4 giây.
 - Chọn hết đường đúng → màn thắng, kết thúc bài thấy dòng "Hạ hải tặc +30 KN".
 - Chơi lại, chọn bẫy → giải thích dấu hiệu, tim giữ nguyên, quay lại đúng câu kế.

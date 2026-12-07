@@ -129,7 +129,7 @@ export type Ctx = {
   meta: (id: string) => { scam?: boolean; tactic: number } | undefined
   badges: (p: Progress) => { id: string; name: string; tier: Tier }[] // huy hiệu đang đạt
 }
-export type Run = { mode: string; lesson?: string; spec: string[] | null; answers: Answer[]; win?: boolean }
+export type Run = { mode: string; lesson?: string; spec: string[] | null; answers: Answer[]; win?: boolean; pirate?: boolean } // pirate: đã hạ hải tặc trong lượt
 export type Result = {
   xp: number; parts: { label: string; xp: number }[]; mult: number; from: number; to: number
   items: ItemKind[]; quests: string[]; badges: string[]; boost: boolean; first: boolean; win: boolean; score: number
@@ -209,6 +209,7 @@ export function endRun(p: Progress, run: Run, ctx: Ctx): Result {
   }
   res.mult = boostOn(p, ctx.now) ? p.boost!.x : 1
   add('Lượt chơi', base * res.mult)
+  if (run.pirate) add('Hạ hải tặc', 30 * res.mult) // = PIRATE_XP (server/utils/pirate-guard.ts)
 
   // Chuỗi ngày: tính khi xong một lượt (thắng hay thua). Bỏ ngày thì về 1, còn khôi phục được bằng đóng băng trong hôm nay.
   if (p.lastDay !== d) {

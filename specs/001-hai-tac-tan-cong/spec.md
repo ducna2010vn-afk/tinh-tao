@@ -87,7 +87,7 @@ Vẹt hải tặc (cùng dòng họ với vẹt Ớt nhưng mũ hải tặc, b�
 
 ### Edge Cases
 
-- Người chơi thoát bài giữa lúc bị tấn công: lượt tấn công huỷ, không cộng không trừ, không tính vào tần suất như một lần "đã gặp" thắng.
+- Người chơi thoát bài giữa lúc bị tấn công: lượt tấn công huỷ, không cộng không trừ; vẫn tính là một lần đã gặp (để không thoát ra né hải tặc).
 - Mất mạng giữa tình huống: cho chọn lại như câu cuộc gọi hiện có; không cộng thưởng hai lần khi gửi lại.
 - Người chơi chưa có đủ dữ liệu thành thạo (người mới): chọn nhóm thủ đoạn theo chương đang học.
 - Bài ải trùm, rương giải lao, ôn câu sai, thử thách: hải tặc không xuất hiện (chỉ trong bài thường của lộ trình).
@@ -99,7 +99,7 @@ Vẹt hải tặc (cùng dòng họ với vẹt Ớt nhưng mũ hải tặc, b�
 
 ### Functional Requirements
 
-- **FR-001**: Hệ thống MUST quyết định ngẫu nhiên việc tấn công, trung bình không quá một lần mỗi 5 bài thường đã hoàn thành, có khoảng cách tối thiểu (không hai bài liên tiếp) và tối đa 3 lần mỗi ngày mỗi người chơi.
+- **FR-001**: Hệ thống MUST quyết định ngẫu nhiên việc tấn công, trung bình một lần mỗi 4–6 bài thường, có khoảng cách tối thiểu (không hai bài liên tiếp) và tối đa 3 lần mỗi ngày mỗi người chơi.
 - **FR-002**: Quyết định có tấn công MUST do máy chủ đưa ra; người chơi không ép được hải tặc xuất hiện để lấy thưởng.
 - **FR-003**: Tình huống MUST chỉ được sinh vào lúc tấn công thật sự xảy ra (không sinh trước, không sinh hàng loạt).
 - **FR-004**: Tình huống MUST thuộc một trong hai nhóm thủ đoạn người chơi nắm kém nhất; người mới thì theo chương đang học.

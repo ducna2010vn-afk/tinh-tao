@@ -20,7 +20,7 @@ export default defineEventHandler(async event => {
   }
   // Luyện theo năng lực phải đủ 10 câu mới tính là xong.
   const spec = run.mode === 'ruong' ? null : run.mode === 'thich-ung' && run.items.length < ADAPT_SIZE ? [] : run.items.map(i => i.id)
-  const input = { mode: run.mode, lesson: run.lesson, spec, answers: run.answers, win: run.mode === 'ruong' && !!b?.win }
+  const input = { mode: run.mode, lesson: run.lesson, spec, answers: run.answers, win: run.mode === 'ruong' && !!b?.win, pirate: !!run.pirate?.won }
   if (!run.uid) {
     const p = guestProgress(b?.progress), who = typeof b?.player === 'string' ? b.player.slice(0, 20) : 'khach'
     const result = endRun(p, input, { ...rewardCtx(run.age, who, now), badges: () => [] })

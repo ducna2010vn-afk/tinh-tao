@@ -1,6 +1,6 @@
 # HANDOVER – CyberSafe (tinh-tao)
 
-Lối vào cho agent: [AGENTS.md](AGENTS.md). Lệnh: [docs/_shared/van-hanh.md](docs/_shared/van-hanh.md). Đang làm: tính năng hải tặc, [specs/001-hai-tac-tan-cong/](specs/001-hai-tac-tan-cong/spec.md) (đã có spec, tiếp theo `/speckit-plan`).
+Lối vào cho agent: [AGENTS.md](AGENTS.md). Lệnh: [docs/_shared/van-hanh.md](docs/_shared/van-hanh.md). Đang làm: tính năng hải tặc, đã implement, **chưa push** (commit trên máy). Việc còn mở: [specs/001-hai-tac-tan-cong/tasks.md](specs/001-hai-tac-tan-cong/tasks.md) (T018, T032, T035): thử với Gemini thật + duyệt 30 mẫu, người dùng duyệt hình, thử mobile thật, rồi mới push.
 
 ## Đã làm (2026-12-07): sửa lỗi theo báo cáo học sinh (docs "[Feedback] Phản hồi của học sinh về CyberSafe" + CSV form)
 - Cuộc gọi/rẽ nhánh luôn báo "Chưa đúng": watcher trong `app/pages/choi.vue` chạy lại khi `swap()` thay câu bằng bản đầy đủ và xoá `lastFinal`. Giờ watch theo key + turn. Đây cũng là gốc lỗi "Câu này đã trả lời" + bắt thoát: máy chủ đã ghi đúng, trình duyệt tưởng sai nên đưa câu lại cuối bài.

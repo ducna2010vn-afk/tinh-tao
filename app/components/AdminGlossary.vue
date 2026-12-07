@@ -91,6 +91,7 @@ const SECTIONS: { id: string; h: string; intro?: string; terms: Term[] }[] = [
   {
     id: 'mp', h: 'Tab Mô phỏng',
     terms: [
+      { t: 'Hải tặc tấn công', d: 'Tình huống do AI sinh, thỉnh thoảng xuất hiện giữa bài. Không tính vào câu trả lời, BKT hay mọi bảng số liệu ở đây (sự kiện ghi riêng loại "pirate"). Tài khoản đang thực nghiệm không bao giờ gặp.' },
       { t: 'Người học ảo', d: 'Mô phỏng nhiều người học với tham số BKT ngẫu nhiên, cho chơi theo ba cách chọn câu (cố định, ngẫu nhiên, thích ứng BKT) để so cách nào giúp nắm vững nhanh hơn.' },
       { t: 'Số câu tới khi nắm đủ', d: 'Số câu trung bình (và trung vị) người học ảo cần để thật sự nắm mọi nhóm thủ đoạn. Càng ít càng tốt.' },
       { t: 'BKT báo thành thạo sau', d: 'Số câu tới khi mô hình BKT tin là đã nắm. So với cột trước để biết mô hình báo sớm hay muộn so với thực tế.' },

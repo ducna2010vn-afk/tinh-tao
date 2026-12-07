@@ -42,6 +42,21 @@ let retryFn: (() => void) | null = null
 function fail(e: any, again?: () => void) { netErr.value = e?.message ?? 'Mất kết nối với máy chủ'; retryFn = e?.code && e.code !== 429 ? null : again ?? null }
 const R = rng(seed + 1)
 let adaptStep = 0
+// Hải tặc tấn công: máy chủ báo sau câu nào (ri); rời câu đó thì mở lớp phủ, xong thì đi tiếp bài. Tim không đổi.
+let pirateAt = -1
+const raid = ref<null | { load: Promise<Item | null> }>(null)
+function startRaid() {
+  pirateAt = -1
+  const { L, n } = currentMastery() as { L: Record<number, number>; n: Record<number, number> }
+  const weak = Object.keys(L).map(Number).filter(t => n[t]! > 0).sort((a, b) => L[a]! - L[b]!)[0]
+  const t0 = Date.now()
+  const load = runner.pirate(runId, weak).then(r => { log({ type: 'pirate', lesson, phase: r ? 'shown' : 'skip', genMs: Date.now() - t0, seed }); return r?.item ?? null })
+  raid.value = { load }
+}
+function endRaid(r: { won: boolean | null }) {
+  if (r.won !== null) log({ type: 'pirate', lesson, outcome: r.won ? 'win' : 'lose', seed })
+  raid.value = null
+}
 async function moreAdaptive() {
   const r = await runner.next(runId, POLICIES.adaptive(adaptStep++, currentMastery().L, R.next, tactics, bktParams()), made)
   made++; received++
@@ -51,7 +66,7 @@ async function begin() {
   netErr.value = ''
   try {
     const r = await runner.start(mode, lesson)
-    runId = r.id; tactics = r.tactics ?? []; received = r.items.length
+    runId = r.id; tactics = r.tactics ?? []; received = r.items.length; pirateAt = r.pirate ?? -1
     queue.value = mode === 'thich-ung' ? [await moreAdaptive()] : [...r.items]
     isBoss.value = !!r.boss
     total.value = mode === 'thich-ung' ? ADAPT_SIZE : queue.value.length
@@ -198,6 +213,7 @@ async function proceed() {
   }
   turn.value++
   const it = queue.value.shift()!
+  if (it.ri === pirateAt && mode === 'bai') startRaid()
   const wasWrong = !fb.value.correct
   fb.value = null
   advice.value = ''
@@ -410,6 +426,7 @@ function gotAdvice(a: string) {
       <p><Icon name="warn" :size="20" />{{ netErr }}</p>
       <div><button v-if="retryFn" class="btn small" @click="netErr = ''; retryFn!()">Thử lại</button><button class="btn small ghost" @click="leave">Thoát</button></div>
     </div>
+    <PirateAttack v-if="raid" :run-id="runId" :load="raid.load" @done="endRaid" />
     <!-- Màn thưởng nhân đôi điểm (sau chuỗi ngày, trước kết quả) -->
     <Transition name="shatter-out"><BoostScreen v-if="over && phase === 'boost'" @done="afterBoost" /></Transition>
     <!-- Màn lên level (sau thưởng, trước kết quả) -->

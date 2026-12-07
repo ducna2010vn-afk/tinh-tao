@@ -25,6 +25,7 @@ export default defineEventHandler(async event => {
     if (!lesson || !CHAPTERS[c - 1] || !NODES[n] || (NODES[n] === 'ruong') !== (mode === 'ruong')) throw createError({ statusCode: 400, message: 'Bài không hợp lệ' })
     if (p && lessonStatus(lesson, p.done, true) === 'locked') throw createError({ statusCode: 403, message: 'Bài này chưa mở' })
     if (mode === 'bai') run.items = buildLesson(c, n, NODES[n] === 'trum', seed, age, did).map(it => prep(R, it))
+    if (mode === 'bai' && NODES[n] !== 'trum') await schedulePirate(event, run) // hải tặc: chỉ bài thường
   } else if (CHALLENGES.includes(mode)) { run.did0 = did; fillChallenge(run) }
   else if (mode === 'on-tap') {
     run.items = buildPractice(wrong, seed).map(it => prep(R, it))
@@ -32,5 +33,5 @@ export default defineEventHandler(async event => {
   } else if (mode === 'thich-ung') { run.did0 = did; run.tactics = tacticPicker(seed, age).tactics }
   else throw createError({ statusCode: 400, message: 'Chế độ không hợp lệ' })
   await saveRun(run)
-  return { id: run.id, items: run.items.map(redact), tactics: run.tactics, boss: isBoss(run) }
+  return { id: run.id, items: run.items.map(redact), tactics: run.tactics, boss: isBoss(run), pirate: run.pirate?.at }
 })

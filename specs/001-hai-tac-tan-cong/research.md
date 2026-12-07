@@ -22,7 +22,7 @@
 - **Rationale**: dùng lại đúng đường đi của chế độ thích ứng; giá trị trình duyệt gửi chỉ ảnh hưởng chủ đề, không ảnh hưởng thưởng nên không cần tin cậy.
 
 ## R5. Nhịp xuất hiện
-- **Decision**: máy chủ quyết định lúc tạo lượt bài thường (`POST /api/run`, mode `bai`, không phải ải trùm). Bộ đếm `pirate:<uid | ip-hash>` = `{ since, day, n }`. Xác suất theo `since` (số bài thường từ lần trước): 0 nếu `since` < 2; 0,15 / 0,25 / 0,35 / 0,5 cho `since` = 2 / 3 / 4 / ≥5; `n` ≥ 3 trong ngày thì 0. Trung bình khoảng một lần mỗi 4,5–5 bài (mô phỏng trong test, SC-001). Vị trí: ngẫu nhiên sau câu thứ 2 tới trước câu cuối.
+- **Decision**: máy chủ quyết định lúc tạo lượt bài thường (`POST /api/run`, mode `bai`, không phải ải trùm). Bộ đếm `pirate:<uid | ip-hash>` = `{ since, day, n }`. Xác suất theo `since` (số bài thường từ lần trước): 0 nếu `since` < 2; 0,15 / 0,25 / 0,35 / 0,5 cho `since` = 2 / 3 / 4 / ≥5; `n` ≥ 3 trong ngày thì 0. Trung bình một lần mỗi 4–6 bài (mô phỏng trong test, SC-001). Vị trí: ngẫu nhiên sau câu thứ 2 tới trước câu cuối.
 - **Rationale**: không bao giờ hai bài liền nhau, không quá dày, vẫn bất ngờ.
 
 ## R6. Đồ hoạ vẹt hải tặc và con tàu

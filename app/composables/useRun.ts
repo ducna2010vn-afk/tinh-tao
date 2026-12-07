@@ -4,7 +4,8 @@
 import { useItem as applyItem, PROGRESS_KEYS, type ItemKind, type Progress, type Result } from '~/utils/reward'
 import type { Item } from '~/utils/course'
 
-export type RunStart = { id: string; items: Item[]; tactics?: number[]; boss?: boolean }
+export type RunStart = { id: string; items: Item[]; tactics?: number[]; boss?: boolean; pirate?: number }
+export type PirateEnd = { won: boolean; sign: string; safe: string }
 export type Graded = { correct: boolean; note?: string; item: Item; next: Item[] }
 
 export function useRun() {
@@ -34,6 +35,9 @@ export function useRun() {
   const step = (id: string, ri: number, st: number, choice: number, k: number, h: boolean, n: number, have: number) =>
     post<{ choice: any; final?: { correct: boolean; item: Item }; next?: Item[] }>('/api/run/step', { id, ri, step: st, choice, k, h, n, have })
   const next = (id: string, tactic: number, have: number) => post<{ item: Item }>('/api/run/next', { id, tactic, have })
+  // Hải tặc: lỗi gì cũng trả null (bỏ lượt, không báo người chơi). 204 = không sinh được.
+  const pirate = (id: string, tactic?: number) => $fetch<{ item: Item; genMs?: number } | null>('/api/run/pirate', { method: 'POST', body: { id, tactic } }).catch(() => null)
+  const pirateStep = (id: string, st: number, choice: number, k: number) => post<{ choice: any; final?: PirateEnd }>('/api/run/pirate-step', { id, step: st, choice, k })
 
   // Kết thúc: máy chủ tính thưởng từ các câu đã chấm. Khách gửi kèm tiến độ trên máy để nhận lại bản đã cộng thưởng.
   async function end(id: string, win?: boolean): Promise<Result | null> {
@@ -55,5 +59,5 @@ export function useRun() {
     const r = await $fetch<{ progress: Progress }>('/api/me/use', { method: 'POST', body: { what } }).catch((e: any) => { throw new Error(e?.data?.message ?? 'Chưa dùng được, thử lại nhé') })
     take(r.progress)
   }
-  return { start, answer, step, next, end, use }
+  return { start, answer, step, next, end, use, pirate, pirateStep }
 }
