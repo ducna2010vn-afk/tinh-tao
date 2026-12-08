@@ -130,10 +130,13 @@ export type Ctx = {
   meta: (id: string) => { scam?: boolean; tactic: number } | undefined
   badges: (p: Progress) => { id: string; name: string; tier: Tier }[] // huy hiệu đang đạt
 }
-export type Run = { mode: string; lesson?: string; spec: string[] | null; answers: Answer[]; win?: boolean; pirate?: boolean } // pirate: đã hạ hải tặc trong lượt
+// pirate: đã hạ hải tặc trong lượt. from: lượt sửa sai (mode 'sua-sai') mang chế độ và kết quả của lượt gốc.
+export type Run = { mode: string; lesson?: string; spec: string[] | null; answers: Answer[]; win?: boolean; pirate?: boolean; from?: { mode: string; won: boolean } }
 export type Result = {
   xp: number; parts: { label: string; xp: number }[]; mult: number; from: number; to: number
   items: ItemKind[]; quests: string[]; badges: string[]; boost: boolean; first: boolean; win: boolean; score: number
+  redeem?: number // số câu được sửa sai (máy chủ cất, dùng một lần); revived: bài thua được tính xong nhờ sửa sai
+  revived?: boolean
 }
 export const ADAPT_SIZE = 10
 const LIVES = 5 // bài học, ôn, luyện: 5 tim
@@ -187,7 +190,7 @@ export function endRun(p: Progress, run: Run, ctx: Ctx): Result {
     if (typeof m?.scam === 'boolean') { p.eye.push((m.scam ? 2 : 0) + (a.ok ? 1 : 0)); if (p.eye.length > 100) p.eye.splice(0, p.eye.length - 100) }
     if (a.ok) {
       right++
-      if (run.mode === 'on-tap' && p.wrong.includes(a.id)) { p.wrong = p.wrong.filter(x => x !== a.id); review++ }
+      if ((run.mode === 'on-tap' || run.mode === 'sua-sai') && p.wrong.includes(a.id)) { p.wrong = p.wrong.filter(x => x !== a.id); review++ }
     } else if (!p.wrong.includes(a.id)) p.wrong = [...p.wrong, a.id].slice(-200)
   }
   const wrongs = run.answers.length - right
@@ -202,8 +205,12 @@ export function endRun(p: Progress, run: Run, ctx: Ctx): Result {
     if (res.win && run.lesson && !p.done[run.lesson]) base = 10 // rương chỉ thưởng lần đầu
     if (res.win && run.lesson) p.done[run.lesson] = 1
   } else {
-    res.win = lessonWon(run.mode, run.spec, run.answers)
-    if (res.win) {
+    // Sửa sai: phải đúng mọi câu (kể cả câu ải trùm, vốn chỉ cần trả lời là qua).
+    res.win = run.mode === 'sua-sai' ? !!run.spec?.length && run.spec.every(id => run.answers.some(a => a.id === id && a.ok)) : lessonWon(run.mode, run.spec, run.answers)
+    if (res.win && run.mode === 'sua-sai') {
+      // hồi sinh bài thua: +3 (ít hơn thắng thẳng 5). Sửa sai sau bài thắng / thử thách chỉ được KN từng câu, để không cố sai rồi sửa mà cày KN.
+      if (run.from?.mode === 'bai' && !run.from.won && run.lesson) { base += 3; p.done[run.lesson] = (p.done[run.lesson] ?? 0) + 1; res.revived = true }
+    } else if (res.win) {
       base += (run.spec?.[0]?.startsWith('boss') ? 15 : 5) + (wrongs ? 0 : 5)
       if (run.mode === 'bai' && run.lesson) p.done[run.lesson] = (p.done[run.lesson] ?? 0) + 1
     }

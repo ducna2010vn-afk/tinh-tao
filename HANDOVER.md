@@ -2,6 +2,13 @@
 
 Lối vào cho agent: [AGENTS.md](AGENTS.md). Lệnh: [docs/_shared/van-hanh.md](docs/_shared/van-hanh.md). Hải tặc: đã chạy trên production với Gemini thật (8/10 sinh được, ~4 giây). Đọc log: `vercel logs -n 100 --non-interactive | grep 'hải tặc'` (gói hobby chỉ giữ 30 phút). Khoá Gemini là biến Sensitive, không kéo về máy được. Còn mở: T035 trong [tasks](specs/001-hai-tac-tan-cong/tasks.md) (duyệt 30 mẫu nội dung).
 
+## Màn thua, sửa sai, khung cuộc gọi (2026-12-08, sau đợt 1)
+- Sửa sai (kiểu "cơ hội thứ hai" của Duolingo), một lần mỗi lượt: `end.post.ts` cất câu ở `redeem:<id lượt>` (1 giờ); `index.post.ts` chế độ `sua-sai` kiểm chủ lượt rồi lấy-và-xoá; 1 tim (`LIVES`). Bài học thua: cất mọi câu chưa đúng, sửa đúng hết thì bài tính xong (+3 KN, `revived`). Bài thắng / thử thách: chỉ ôn câu từng sai, không đổi tiến độ hay kỷ lục. Logic ở `redeemItems` (`server/utils/runs.ts`) và `endRun` (`app/utils/reward.ts`); test `test/redeem.test.ts`.
+- Màn kết (`choi.vue`): ô số liệu có khối; thẻ "Sửa N câu"; danh sách câu sai dạng thẻ mở/gập. Lượt sửa sai thua thì có nút "Học lại bài".
+- Hiệu ứng thua: `ScreenBreak.vue` (mảnh to nhỏ, cạnh kính, vệt loá, vụn kính, nứt có nhánh), `LoseHeart.vue` (tim nứt rồi vỡ đôi, vẹt buồn).
+- `CallScreen.vue`: cỡ bên trong theo bề rộng khung (`--px`, đơn vị cq) nên không còn tràn hàng phím, mất nút tắt máy; chữ phụ đề tối thiểu 15px.
+- Chưa làm: lượt hồi sinh chưa tính vào nhiệm vụ "Xong 1 bài học".
+
 ## Đợt 1 spec 002 (2026-12-08): lộ trình 12 nút + cảnh Rive. Việc: [tasks](specs/002-lo-trinh-12-nut/tasks.md), còn T009 (người dùng duyệt hình)
 - Lộ trình có phiên bản (`app/utils/course.ts`, `cv`): 12 nút/chương (rương ở nút 4, 9; trùm 12). Tài khoản đang thực nghiệm giữ 6 nút cũ (`courseFor`/`ensureCourse` trong `server/utils/runs.ts`); tài khoản và khách cũ tự chuyển một chiều, giữ thành quả (`migrateCourse`, trùm xong thì cả chương xong).
 - 24 cảnh trang trí vẽ bằng mã thành Rive: `node scripts/make-scenes-riv.mjs` → `public/scenes/*.riv|svg` (~55 KB). Bộ dựng chung `scripts/rive-kit.mjs`; `scripts/riv.mjs` có màu chuyển tuyến tính. Màu kiểu CSS `#RRGGBBAA`, kit tự đảo sang `#AARRGGBB` cho Rive. Phong cách: phần lớn nhìn chính diện, chiều sâu bằng màu chuyển, viền sáng, dải tối, bóng hai lớp; chỉ xe, xe đẩy, laptop, vàng thỏi nhìn nghiêng.

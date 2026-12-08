@@ -19,6 +19,17 @@ export type RunRec = {
   lost: number // số lần sai (mất tim / mất mạng)
   call?: { ri: number; route: number[]; at: number } // cuộc gọi đang chơi dở: các lựa chọn đã chọn
   pirate?: PirateState // hải tặc tấn công (specs/001-hai-tac-tan-cong/data-model.md)
+  redeem?: { mode: string; won: boolean } // lượt sửa sai: chế độ và kết quả lượt gốc
+}
+// Sửa sai: khi một lượt kết thúc còn câu sai, máy chủ cất bản đầy đủ của các câu đó ở redeem:<id lượt gốc> (1 giờ).
+// Lượt sửa sai lấy-và-xoá bản này nên mỗi lượt gốc chỉ sửa được một lần.
+export type RedeemRec = { uid?: string; mode: string; lesson?: string; won: boolean; items: Item[] }
+export const REDEEM_MAX = 10
+// Câu cần sửa: bài học thua thì mọi câu chưa đúng (sai hoặc chưa kịp làm, để tính xong bài là thật); còn lại là các câu từng sai.
+export function redeemItems(run: RunRec, won: boolean): Item[] {
+  const lessonLost = run.mode === 'bai' && !won
+  const bad = new Set(run.answers.filter(a => !a.ok).map(a => a.id))
+  return run.items.filter((it, ri) => lessonLost ? run.last[ri] !== true : bad.has(it.id)).slice(0, REDEEM_MAX)
 }
 export type PirateChoice = { t: string; good: boolean | null; to?: number; fb: string }
 export type PirateScenario = { tactic: number; channel: 'msg' | 'call'; sender: string; intro: string; steps: { via: 'msg' | 'call'; say: string; choices: PirateChoice[] }[]; sign: string; safe: string }
@@ -27,7 +38,7 @@ export type Prefs = { settings?: Record<string, unknown>; profile?: { age?: stri
 export const MIN_ANSWER_MS = 1500 // nhanh hơn mức này mỗi câu là không phải người đọc
 export const TOO_FAST = 'Trả lời nhanh bất thường' // trả 429: trình duyệt tự chờ rồi gửi lại, người chơi không bị đẩy ra
 // Ví tiền không tính mạng: trình duyệt kết thúc khi hết tiền/uy tín (mỗi lần mất từ 175 nghìn, nên có thể sai rất nhiều câu).
-const LIVES: Record<string, number> = { 'mot-mang': 1, 'ba-mang': 3, 'vi-tien': Infinity }
+const LIVES: Record<string, number> = { 'mot-mang': 1, 'ba-mang': 3, 'vi-tien': Infinity, 'sua-sai': 1 }
 export const livesOf = (mode: string) => LIVES[mode] ?? 5
 export const isBoss = (run: RunRec) => !!run.items[0]?.id.startsWith('boss')
 
@@ -110,14 +121,15 @@ export const runKey = (id: unknown) => typeof id === 'string' && ID.test(id) ? `
 export async function getRun(id: unknown) { const k = runKey(id); return k ? useStorage('data').getItem<RunRec>(k) : null }
 export async function saveRun(run: RunRec) { await useStorage('data').setItem(`runs:${run.id}`, run, { ttl: RUN_TTL }) }
 let redis: Redis | null | undefined
-export async function takeRun(id: unknown): Promise<RunRec | null> {
-  const k = runKey(id)
+export const takeRun = (id: unknown) => takeKey<RunRec>(runKey(id))
+export const takeRedeem = (id: unknown) => takeKey<RedeemRec>(runKey(id) && `redeem:${id}`)
+async function takeKey<T>(k: string | null): Promise<T | null> {
   if (!k) return null
   const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL, token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN
   redis ??= url && token ? new Redis({ url, token }) : null
-  if (redis) { const v = await redis.getdel<RunRec | string>(k); return typeof v === 'string' ? JSON.parse(v) : v }
+  if (redis) { const v = await redis.getdel<T | string>(k); return typeof v === 'string' ? JSON.parse(v) : v }
   // chạy trên máy (kho file): một người dùng, không cần nguyên tử
-  const st = useStorage('data'), v = await st.getItem<RunRec>(k)
+  const st = useStorage('data'), v = await st.getItem<T>(k)
   await st.removeItem(k)
   return v
 }

@@ -26,9 +26,9 @@ export function useRun() {
     }
   }
 
-  const start = (mode: string, lesson?: string) => {
+  const start = (mode: string, lesson?: string, from?: string) => {
     const s = state.value
-    return post<RunStart>('/api/run', { mode, lesson, guest: user.value ? undefined : { did: s.did, wrong: s.wrong, age: s.profile?.age, player: s.player } })
+    return post<RunStart>('/api/run', { mode, lesson, from, guest: user.value ? undefined : { did: s.did, wrong: s.wrong, age: s.profile?.age, player: s.player } })
   }
   // n: số câu đã chấm trước câu này; have: số câu đang có (để máy chủ trả lại đúng kết quả nếu phải gửi lại).
   const answer = (id: string, ri: number, detail: any, h: boolean, n: number, have: number) => post<Graded>('/api/run/answer', { id, ri, detail, h, n, have })

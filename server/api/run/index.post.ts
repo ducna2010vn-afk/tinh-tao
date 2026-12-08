@@ -4,6 +4,7 @@ import { CHAPTERS, courseOf, lessonStatus, rng } from '../../../app/utils/course
 import { buildLesson, buildPractice, tacticPicker } from '../../../app/utils/lessons'
 import { CHALLENGES } from '../../../app/utils/reward'
 import { prep, redact } from '../../../app/utils/grade'
+import type { RedeemRec } from '../../utils/runs'
 
 const AGES = ['<13', '13-17', '18-59', '60+']
 const ids = (v: unknown, max: number) => Array.isArray(v) ? v.filter(x => typeof x === 'string' && x.length <= 80).slice(-max) : []
@@ -31,7 +32,16 @@ export default defineEventHandler(async event => {
     if (mode === 'bai') run.items = buildLesson(c, n, NODES[n] === 'trum', seed, age, did, cv).map(it => prep(R, it))
     if (mode === 'bai' && NODES[n] !== 'trum') await schedulePirate(event, run, g.player) // hải tặc: chỉ bài thường
   } else if (CHALLENGES.includes(mode)) { run.did0 = did; fillChallenge(run) }
-  else if (mode === 'on-tap') {
+  else if (mode === 'sua-sai') {
+    // Sửa sai: lấy-và-xoá bản câu của lượt gốc (chỉ một lần), phải đúng người chơi lượt đó.
+    // Kiểm chủ lượt trước khi lấy-và-xoá: người khác cầm mã lượt không đốt được lượt sửa của chủ.
+    const peek = runKey(b?.from) ? await useStorage('data').getItem<RedeemRec>(`redeem:${b.from}`) : null
+    if (peek && peek.uid !== u?.uid) throw createError({ statusCode: 403, message: 'Không phải lượt của bạn' })
+    const rec = peek && await takeRedeem(b?.from)
+    if (!rec) throw createError({ statusCode: 410, message: 'Lượt sửa sai đã dùng hoặc đã hết hạn' })
+    run.lesson = rec.lesson; run.redeem = { mode: rec.mode, won: rec.won }
+    run.items = rec.items.map(it => prep(R, it))
+  } else if (mode === 'on-tap') {
     run.items = buildPractice(wrong, seed).map(it => prep(R, it))
     if (!run.items.length) throw createError({ statusCode: 400, message: 'Chưa có câu sai để ôn' })
   } else if (mode === 'thich-ung') { run.did0 = did; run.tactics = tacticPicker(seed, age).tactics }
