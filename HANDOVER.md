@@ -2,6 +2,13 @@
 
 Lối vào cho agent: [AGENTS.md](AGENTS.md). Lệnh: [docs/_shared/van-hanh.md](docs/_shared/van-hanh.md). Hải tặc: đã chạy trên production với Gemini thật (8/10 sinh được, ~4 giây). Đọc log: `vercel logs -n 100 --non-interactive | grep 'hải tặc'` (gói hobby chỉ giữ 30 phút). Khoá Gemini là biến Sensitive, không kéo về máy được. Còn mở: T035 trong [tasks](specs/001-hai-tac-tan-cong/tasks.md) (duyệt 30 mẫu nội dung).
 
+## Hồ sơ, thanh số, màn thua (2026-12-09)
+- Làm lại: thẻ level (`ho-so.vue`, nền màu chủ đề, huy hiệu level vẽ bằng `BadgeArt`, đường mốc có huy chương), 3 ô thống kê, năng lực nhận diện (mỗi nhóm một thẻ, vạch ngưỡng thành thạo, nhãn trạng thái; nhóm chưa có dữ liệu ghi "Chưa gặp"), `StatChips.vue` (viên số có đĩa biểu tượng). Bong bóng chào ở Hồ sơ/Thử thách chỉ hiện từ 700px.
+- Vỡ kính mượt hơn: rung chỉ lớp phủ (rung body làm tính lại mọi phần tử fixed, khựng 35–40ms mỗi cú đập); bỏ lớp đồ hoạ to bằng màn hình trong mỗi mảnh (`contain` thay `transform`); chuẩn bị mảnh dần 1 mảnh/khung trong lúc nứt; mảnh và vụn rơi hẳn khỏi mép dưới trước 2,6 giây; rơi xong thì bỏ bản sao. Đo trên Mac (Safari): 59 khung/giây, còn 2 khung ~45ms đúng lúc vỡ.
+- `LoseHeart.vue`: tim rơi vào nén giãn trên quầng sáng, vết nứt có lằn sáng, vòng sóng và vụn tim lúc vỡ, hai nửa tách rồi rơi; vẹt buồn dựng sau 1,9 giây (Rive không giành luồng lúc nứt).
+- Bản mẫu lửa chuỗi đúng (CHƯA push, chờ duyệt): `app/components/StreakFire.vue`, xem ở `/zz-fire` (dev). Chưa gắn vào `choi.vue`.
+- graphify: `graphify-out/` (chỉ mã, dựng bằng `graphify extract . --code-only`, đã gitignore); sửa mã xong chạy `graphify update .`.
+
 ## Lỗi trên điện thoại, PWA, huy hiệu (2026-12-08 tối)
 - Trắng trang khi thua (Safari iOS hết bộ nhớ, tự tải lại): `ScreenBreak.vue` từng nhân bản cả màn chơi vào ~55 lớp to bằng màn hình. Giờ mỗi mảnh chỉ to bằng khung bao của nó (tổng ≈1,8 màn), màn hẹp ít mảnh hơn, bỏ canvas khỏi bản sao.
 - Xếp thứ tự đè nhau: phần câu hỏi trong khung flex 100% bị co (`.qa-side > * { flex-shrink: 0 }`, `.qa` cuộn); bước đã chọn rút khỏi danh sách (`QOrder.vue`). Khung cảnh tối thiểu ~52dvh.

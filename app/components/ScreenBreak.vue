@@ -12,10 +12,10 @@ const small = W < 700
 // Máy yếu (điện thoại, ≤4 GB RAM hoặc ≤4 nhân): ít mảnh hơn, ít vụn, không xoay 3D (xoay 3D tạo thêm lớp đồ hoạ)
 const nav = navigator as Navigator & { deviceMemory?: number }
 const lite = small || (nav.deviceMemory ?? 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4
-const N = lite ? 6 : 11
+const N = lite ? 6 : 8
 const D = Math.hypot(W, H)
 // vòng 0 là tâm; vòng cuối ra ngoài mép màn hình
-const RINGS = (lite ? [0, 0.16, 0.45, 1.2] : [0, 0.06, 0.15, 0.3, 0.55, 1.2]).map(k => k * D)
+const RINGS = (lite ? [0, 0.16, 0.45, 1.2] : [0, 0.08, 0.22, 0.48, 1.2]).map(k => k * D)
 const rnd = (a: number, b: number) => a + Math.random() * (b - a)
 const ang = Array.from({ length: N }, (_, i) => (i + rnd(-0.32, 0.32)) / N * Math.PI * 2 - Math.PI / 2)
 const rj = ang.map(() => RINGS.map((r, j) => j ? r * rnd(0.78, 1.22) : 0))
@@ -63,9 +63,11 @@ const HIT_AT = [0, 430, 820], BREAK_AT = 1180
 const timers: ReturnType<typeof setTimeout>[] = []
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
 
+const root = ref<HTMLElement | null>(null)
 function shake(power: number) {
-  // Rung cả body: rung riêng khung chơi thì thanh dưới (position: fixed) bị co theo khung trong lúc rung.
-  document.body.animate([0, 1, 2, 3, 4].map(k => ({ transform: k === 4 ? 'none' : `translate(${rnd(-1, 1) * power}px, ${rnd(-1, 1) * power}px) scale(${1 - power / 900})` })), { duration: 320, easing: 'ease-out' })
+  // Chỉ rung lớp phủ (vết nứt + mảnh đã dựng sẵn trùng khít giao diện). Rung cả body buộc tính lại mọi phần tử fixed
+  // mỗi khung hình (từng gây khựng 35–40ms mỗi cú đập).
+  root.value?.animate([0, 1, 2, 3, 4].map(k => ({ transform: k === 4 ? 'none' : `translate(${rnd(-1, 1) * power}px, ${rnd(-1, 1) * power}px) scale(${1 - power / 900})` })), { duration: 320, easing: 'ease-out' })
 }
 const SVGNS = 'http://www.w3.org/2000/svg'
 // cạnh kính: viền sáng mảnh bên trong mép mảnh (nửa nét bị clip-path cắt nên chỉ còn phần trong) + vệt loá chéo
@@ -83,64 +85,84 @@ function glassify(el: HTMLElement, pts: readonly (readonly number[])[], b: { x: 
   glare.style.background = `linear-gradient(${rnd(100, 160)}deg, rgba(255,255,255,0) ${rnd(20, 35)}%, rgba(255,255,255,0.6) ${rnd(40, 48)}%, rgba(255,255,255,0) ${rnd(55, 70)}%), linear-gradient(160deg, rgba(150,205,225,0.1), rgba(60,130,160,0.22))`
   el.append(glare, svg)
 }
-async function shatter() {
+// Chuẩn bị một mảnh: bản sao giao diện đặt lệch cho khớp đúng chỗ của mảnh, bỏ canvas (Rive), thêm cạnh kính.
+// Làm dần vài mảnh mỗi khung hình trong lúc kính còn đang nứt (mảnh còn ẩn), để lúc vỡ không phải nhân bản cả loạt cùng lúc (giật).
+const ready = new Set<HTMLElement>()
+function prepare(el: HTMLElement) {
+  const t = props.target
+  if (!t || ready.has(el)) return
+  ready.add(el)
+  const s = shards[+el.dataset.k!]! // mảng ref trong v-for không giữ đúng thứ tự
+  const copy = t.cloneNode(true) as HTMLElement
+  copy.querySelectorAll('canvas, video, iframe').forEach(n => n.remove())
+  const wrap = document.createElement('div')
+  wrap.className = 'copy'
+  wrap.style.cssText = `left:${-s.box.x}px;top:${-s.box.y}px;width:${W}px;height:${H}px`
+  wrap.appendChild(copy)
+  el.appendChild(wrap)
+  glassify(el, s.pts, s.box)
+  el.style.transformOrigin = `${s.gx - s.box.x}px ${s.gy - s.box.y}px`
+}
+let raf = 0
+function prepareSome() {
+  const left = cells.value.filter(el => !ready.has(el))
+  if (left[0]) prepare(left[0]) // một mảnh mỗi khung hình: 16–28 khung ≈ 0,3–0,5 giây, xong trước cú đập cuối
+  if (left.length > 1) raf = requestAnimationFrame(prepareSome)
+}
+function shatter() {
+  cancelAnimationFrame(raf)
+  cells.value.forEach(prepare) // phần chưa kịp chuẩn bị (máy rất chậm)
   broken.value = true
   emit('break')
-  await nextTick()
-  for (const [k, el] of chipEls.value.entries()) {
-    const c = chips[k]!
+  for (const el of chipEls.value) {
+    const c = chips[+el.dataset.k!]! // mảng ref trong v-for không giữ đúng thứ tự
     el.animate([
-      { transform: 'translate(0, 0) rotate(0)', opacity: 1 },
-      { transform: `translate(${c.dx}px, ${c.dy + H * 0.55}px) rotate(${c.r}deg)`, opacity: 0 },
-    ], { duration: c.d, delay: c.t, easing: 'cubic-bezier(0.2, 0.6, 0.5, 1)', fill: 'forwards' })
+      { transform: 'translate(0, 0) rotate(0)', opacity: 1, easing: 'cubic-bezier(0.2, 0.7, 0.4, 1)' },
+      { transform: `translate(${c.dx * 0.6}px, ${c.dy * 0.6}px) rotate(${c.r * 0.3}deg)`, opacity: 1, offset: 0.25, easing: 'cubic-bezier(0.55, 0, 0.85, 0.4)' },
+      { transform: `translate(${c.dx}px, ${H - cy + 60}px) rotate(${c.r}deg)`, opacity: 0.6 },
+    ], { duration: c.d + 100, delay: c.t, fill: 'forwards' })
   }
   const t = props.target
   if (!t) return
   for (const el of cells.value) {
-    const s = shards[+el.dataset.k!]! // mảng ref trong v-for không giữ đúng thứ tự
-    // bản sao giao diện đặt lệch để khớp đúng chỗ của mảnh; bỏ canvas (Rive) và ảnh động cho nhẹ
-    const copy = t.cloneNode(true) as HTMLElement
-    copy.querySelectorAll('canvas, video, iframe').forEach(n => n.remove())
-    const wrap = document.createElement('div')
-    wrap.className = 'copy'
-    wrap.style.cssText = `left:${-s.box.x}px;top:${-s.box.y}px;width:${W}px;height:${H}px`
-    wrap.appendChild(copy)
-    el.appendChild(wrap)
-    glassify(el, s.pts, s.box)
-    el.style.transformOrigin = `${s.gx - s.box.x}px ${s.gy - s.box.y}px`
+    const s = shards[+el.dataset.k!]!
     const dx = s.gx - cx, dy = s.gy - cy, d = Math.hypot(dx, dy) || 1
     const near = 1 - Math.min(d / RINGS[LAST]!, 0.75) // gần điểm đập văng mạnh hơn
-    const push = (s.j ? 300 : 110) * near
+    const push = (s.j ? 240 : 110) * near
     const vx = dx / d * push, vy = dy / d * push
-    const spin = rnd(-1, 1) * (s.j >= 3 ? 40 : 150)
-    const tilt = lite ? `scale(${rnd(0.85, 0.95).toFixed(2)})` : `rotate3d(${rnd(-1, 1)}, ${rnd(-1, 1)}, 0, ${rnd(35, 80)}deg)`
+    const spin = rnd(-1, 1) * (s.j >= 3 ? 50 : 160)
+    const tilt = lite ? `scale(${rnd(0.85, 0.95).toFixed(2)})` : `rotate3d(${rnd(-1, 1)}, ${rnd(-1, 1)}, 0, ${rnd(30, 70)}deg)`
     // mảnh ngoài cùng nán lại một nhịp (như còn dính khung) rồi mới rơi
-    const hold = s.j >= LAST - 1 ? rnd(120, 320) : 0
+    const hold = s.j >= LAST - 1 ? rnd(40, 160) : 0
+    // rơi hẳn khỏi mép dưới: đích tính theo vị trí mảnh, không theo lực đập (mảnh bị hất lên vẫn phải rơi hết xuống)
+    const fall = H - s.box.y + Math.hypot(s.box.w, s.box.h) / 2 + 60 + rnd(0, 120) // + nửa đường chéo: mảnh xoay thì góc vọt lên cao hơn mép trên
     el.animate(s.j === 0
       ? [{ transform: 'none', opacity: 1 }, { transform: `translate(${vx}px, ${vy}px) scale(1.6) ${tilt}`, opacity: 0 }] // mảnh tâm bắn thẳng về phía người xem
       : [
-          { transform: 'none' },
-          { transform: `translate(${vx * 0.35}px, ${vy * 0.35}px) rotate(${spin * 0.1}deg)`, offset: 0.16, easing: 'cubic-bezier(0.5, 0, 0.9, 0.5)' },
-          { transform: `translate(${vx * 1.4}px, ${vy * 1.4 + H * 1.35}px) rotate(${spin}deg) ${tilt}` },
-        ], { duration: s.j === 0 ? 460 : rnd(1150, 1600), delay: hold + s.j * 35 + d / RINGS[LAST]! * 110, easing: 'cubic-bezier(0.15, 0.7, 0.4, 1)', fill: 'forwards' })
+          // bung ra (chậm dần) rồi rơi theo trọng lực (nhanh dần), không lơ lửng ở cuối
+          { transform: 'none', easing: 'cubic-bezier(0.2, 0.8, 0.4, 1)' },
+          { transform: `translate(${vx * 0.45}px, ${vy * 0.45 - 18}px) rotate(${spin * 0.12}deg)`, offset: 0.2, easing: 'cubic-bezier(0.5, 0, 0.9, 0.45)' },
+          { transform: `translate(${vx * 1.1}px, ${fall}px) rotate(${spin}deg) ${tilt}` },
+        ], { duration: s.j === 0 ? 460 : rnd(820, 1000), delay: hold + s.j * 20 + (d / RINGS[LAST]!) * 60, fill: 'forwards' }).onfinish = () => el.replaceChildren() // rơi khỏi màn rồi: bỏ bản sao giao diện cho nhẹ bộ nhớ // rơi hết trước ~2,6 giây (màn kết quả hiện ở 3 giây)
   }
   t.style.visibility = 'hidden'
 }
 onMounted(() => {
   if (reduce) return
   HIT_AT.forEach((ms, k) => timers.push(setTimeout(() => { hits.value = k + 1; emit('hit'); shake(6 + k * 7) }, ms)))
+  if (props.target) timers.push(setTimeout(() => { raf = requestAnimationFrame(prepareSome) }, 120)) // sau cú đập đầu, chuẩn bị mảnh trong lúc nứt
   timers.push(setTimeout(shatter, BREAK_AT))
 })
-onBeforeUnmount(() => { timers.forEach(clearTimeout); if (props.target) props.target.style.visibility = '' })
+onBeforeUnmount(() => { cancelAnimationFrame(raf); timers.forEach(clearTimeout); if (props.target) props.target.style.visibility = '' })
 </script>
 
 <template>
-  <div class="break" :class="{ broken }" aria-hidden="true">
-    <div v-if="broken" class="shards" :class="{ flat: lite }">
+  <div ref="root" class="break" :class="{ broken }" aria-hidden="true">
+    <div v-if="!reduce && target" class="shards" :class="{ flat: lite, go: broken }">
       <div v-for="(s, k) in shards" :key="k" ref="cells" :data-k="k" class="cell" :style="{ left: `${s.box.x}px`, top: `${s.box.y}px`, width: `${s.box.w}px`, height: `${s.box.h}px`, clipPath: s.clip }" />
-      <i v-for="(c, k) in chips" :key="'c' + k" ref="chipEls" class="chip" :style="{ left: `${cx}px`, top: `${cy}px`, width: `${c.s}px`, height: `${c.s * 1.4}px`, clipPath: c.shape }" />
+      <i v-for="(c, k) in chips" :key="'c' + k" ref="chipEls" :data-k="k" class="chip" :style="{ left: `${cx}px`, top: `${cy}px`, width: `${c.s}px`, height: `${c.s * 1.4}px`, clipPath: c.shape }" />
     </div>
-    <svg v-else :viewBox="`0 0 ${W} ${H}`">
+    <svg v-if="!broken" :viewBox="`0 0 ${W} ${H}`">
       <defs>
         <radialGradient id="sb-frost"><stop offset="0" stop-color="#fff" stop-opacity="0.9" /><stop offset="0.35" stop-color="#e8f6fb" stop-opacity="0.55" /><stop offset="1" stop-color="#e8f6fb" stop-opacity="0" /></radialGradient>
       </defs>
@@ -173,8 +195,9 @@ svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 @keyframes flash { from { opacity: 0.6; } to { opacity: 0; } }
 .shards { position: absolute; inset: 0; perspective: 900px; }
 .shards.flat { perspective: none; }
-.cell { position: absolute; overflow: hidden; background: var(--bg); }
-.cell :deep(.copy) { position: absolute; transform: translate(0); } /* khối chứa cho phần tử fixed trong bản sao (thanh đáy) */
+.shards:not(.go) { visibility: hidden; } /* mảnh dựng sẵn trong lúc nứt, chỉ hiện lúc vỡ (thử mờ 1% để vẽ sẵn lớp: khựng rải ra nhiều khung hơn) */
+.cell { position: absolute; overflow: hidden; background: var(--bg); contain: strict; will-change: transform; } /* cỡ cố định: bố cục bên trong không lan ra ngoài */
+.cell :deep(.copy) { position: absolute; contain: layout paint; } /* khối chứa cho phần tử fixed trong bản sao (thanh đáy); không dùng transform: nó tạo thêm một lớp đồ hoạ to bằng màn hình mỗi mảnh */
 .cell :deep(.glare) { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .cell :deep(.edge) { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; }
 .cell :deep(.edge polygon) { fill: none; stroke-linejoin: round; }

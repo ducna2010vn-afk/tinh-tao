@@ -65,7 +65,7 @@ onBeforeUnmount(() => { document.removeEventListener('pointerdown', away); remov
 <template>
   <span ref="root" class="chips" @click.stop>
     <span class="wrap">
-      <button type="button" ref="fireBtn" class="stat fire" :class="{ off: !streakNow, on: open === 'fire', nudge: hint === 'fire' }" :aria-expanded="open === 'fire'" :aria-label="`${streakNow} ngày liên tiếp`" @pointerdown="bump" @click="toggle('fire')"><Icon name="flame" :size="22" />{{ streakNow }}</button>
+      <button type="button" ref="fireBtn" class="stat fire" :class="{ off: !streakNow, on: open === 'fire', nudge: hint === 'fire' }" :aria-expanded="open === 'fire'" :aria-label="`${streakNow} ngày liên tiếp`" @pointerdown="bump" @click="toggle('fire')"><span class="ico"><Icon name="flame" :size="17" /></span><b>{{ streakNow }}</b></button>
       <Teleport to="body"><Transition name="bub">
         <div v-if="open === 'fire'" class="bubble" :style="{ top: pos.top + 'px', left: pos.left + 'px', '--ax': pos.ax + 'px' }" role="dialog" aria-label="Chuỗi ngày">
           <p class="head"><Icon name="flame" :size="20" class="f" /><b>{{ streakNow }} ngày liên tiếp</b></p>
@@ -80,7 +80,7 @@ onBeforeUnmount(() => { document.removeEventListener('pointerdown', away); remov
       </Transition></Teleport>
     </span>
     <span class="wrap">
-      <button type="button" ref="xpBtn" class="stat xp" :class="{ on: open === 'xp', nudge: hint === 'xp' }" :aria-expanded="open === 'xp'" :aria-label="`${state.xp} kinh nghiệm`" @pointerdown="bump" @click="toggle('xp')"><Icon name="bolt" :size="22" />{{ state.xp }}</button>
+      <button type="button" ref="xpBtn" class="stat xp" :class="{ on: open === 'xp', nudge: hint === 'xp' }" :aria-expanded="open === 'xp'" :aria-label="`${state.xp} kinh nghiệm`" @pointerdown="bump" @click="toggle('xp')"><span class="ico"><Icon name="bolt" :size="17" /></span><b>{{ state.xp }}</b></button>
       <Teleport to="body"><Transition name="bub">
         <div v-if="open === 'xp'" class="bubble" :style="{ top: pos.top + 'px', left: pos.left + 'px', '--ax': pos.ax + 'px' }" role="dialog" aria-label="Kinh nghiệm và tăng KN">
           <p class="head"><b>Level {{ info.level }}</b><span>{{ info.title }}</span></p>
@@ -106,13 +106,28 @@ onBeforeUnmount(() => { document.removeEventListener('pointerdown', away); remov
 </template>
 
 <style scoped>
-.chips { display: inline-flex; align-items: center; gap: 12px; }
-.stat { display: inline-flex; align-items: center; gap: 4px; font: inherit; font-weight: 900; font-size: calc(18px * var(--k)); background: none; border: 2px solid transparent; border-radius: 12px; padding: 3px 6px; cursor: pointer; transition: background 160ms, border-color 160ms; }
-.stat:hover, .stat.on { background: var(--card); border-color: var(--border); }
-.fire { color: #f97316; } .fire.off { color: var(--faint); }
-.fire:not(.off) .icon { animation: flicker 1.6s ease-in-out infinite; transform-origin: bottom; }
-@keyframes flicker { 50% { transform: scaleY(1.08) rotate(-2deg); } }
-.xp { color: var(--gold-ink); }
+.chips { display: inline-flex; align-items: center; gap: 10px; }
+/* Viên số: đĩa biểu tượng màu chuyển (sáng trên trái) + số đậm, viền và gờ dưới như nút; bấm thì lún xuống */
+.stat { --c1: #ffb057; --c2: #f0590e; --ink: #c2410c; --tint: #fff1e6;
+  display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 12px 0 4px; font: inherit; cursor: pointer;
+  border: 2px solid color-mix(in srgb, var(--c2) 22%, var(--border)); border-radius: 999px;
+  background: linear-gradient(180deg, var(--card), color-mix(in srgb, var(--tint) 70%, var(--card)));
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--c2) 22%, var(--border));
+  transition: transform 120ms var(--ease), box-shadow 120ms var(--ease), border-color 160ms; }
+.stat:hover, .stat.on { border-color: color-mix(in srgb, var(--c2) 45%, var(--border)); }
+.stat:active { transform: translateY(2px); box-shadow: 0 1px 0 color-mix(in srgb, var(--c2) 22%, var(--border)); }
+.stat b { font-weight: 900; font-size: calc(17px * var(--k)); color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.ico { width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: 50%; color: #fff;
+  background: radial-gradient(circle at 32% 28%, var(--c1), var(--c2) 72%);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.14), inset 0 2px 0 rgba(255, 255, 255, 0.35); }
+.ico .icon { filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.2)); }
+.xp { --c1: #ffe27a; --c2: #e99a00; --ink: var(--gold-ink); --tint: #fff6d6; }
+.fire.off { --c1: #d7e0e6; --c2: #a9b7c1; --ink: var(--faint); --tint: var(--surface); }
+.fire:not(.off) .ico .icon { animation: flicker 1.6s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes flicker { 50% { transform: scaleY(1.1) rotate(-3deg); } }
+@media (prefers-color-scheme: dark) { :root:not([data-mode='light']) .stat { --tint: var(--surface); } :root:not([data-mode='light']) .fire:not(.off) { --ink: #ffa14a; } }
+:root[data-mode='dark'] .stat { --tint: var(--surface); }
+:root[data-mode='dark'] .fire:not(.off) { --ink: #ffa14a; }
 /* bong bóng như tin nhắn: mũi nhọn chỉ lên đúng biểu tượng vừa bấm */
 .bubble { position: fixed; z-index: 30; width: min(300px, calc(100vw - 32px)); padding: 14px; border-radius: 18px; background: var(--card); border: 2px solid var(--border); box-shadow: 0 4px 0 var(--border), 0 16px 32px -14px rgba(0, 0, 0, 0.35); color: var(--ink); font-size: calc(15px * var(--k)); text-align: left; }
 .bubble::before { content: ''; position: absolute; top: -9px; left: var(--ax); width: 14px; height: 14px; background: var(--card); border-left: 2px solid var(--border); border-top: 2px solid var(--border); rotate: 45deg; }

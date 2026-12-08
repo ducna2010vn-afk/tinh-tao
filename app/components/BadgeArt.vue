@@ -19,6 +19,7 @@ const scallop = (cx: number, cy: number, r: number, n: number, d: number) =>
 const hex = (cx: number, cy: number, r: number) => Array.from({ length: 6 }, (_, i) => { const a = (i / 6) * Math.PI * 2 - Math.PI / 2; return `${(cx + Math.cos(a) * r).toFixed(1)},${(cy + Math.sin(a) * r).toFixed(1)}` }).join(' ')
 const star = (cx: number, cy: number, r: number) => `M${cx} ${cy - r} Q${cx + r * 0.18} ${cy - r * 0.18} ${cx + r} ${cy} Q${cx + r * 0.18} ${cy + r * 0.18} ${cx} ${cy + r} Q${cx - r * 0.18} ${cy + r * 0.18} ${cx - r} ${cy} Q${cx - r * 0.18} ${cy - r * 0.18} ${cx} ${cy - r}Z`
 const lvl = computed(() => (props.id.startsWith('lv') ? Number(props.id.slice(2)) : 0))
+const stars = computed(() => Math.floor(lvl.value / 10)) // mỗi mốc 10 level một sao (level lẻ như 7 dùng ở thẻ level hồ sơ)
 const FLAME = 'M50 24 C57 33 63 38 63 48 C63 56 57 61 50 61 C43 61 37 56 37 48 C37 42 41 38 43 33 C45 38 47 40 50 40 C49 35 48 29 50 24 Z'
 const FLAME_IN = 'M50 40 C54 45 57 48 57 52 C57 56 54 58 50 58 C46 58 43 56 43 52 C43 49 46 47 47 44 C48 46 49 47 50 47 Z'
 </script>
@@ -134,7 +135,7 @@ const FLAME_IN = 'M50 40 C54 45 57 48 57 52 C57 56 54 58 50 58 C46 58 43 56 43 5
       <!-- mốc level: số level, sao theo mốc (1–5 sao), level 50 đội vương miện -->
       <path v-if="lvl === 50" d="M37 24 L39 13 L45 19 L50 10 L55 19 L61 13 L63 24 Z" fill="#ffd76a" stroke="#a66b00" stroke-width="1.2" stroke-linejoin="round" />
       <text x="50" y="55" text-anchor="middle" font-size="22" font-weight="900" fill="#fff" stroke="rgba(0,0,0,.18)" stroke-width="1">{{ lvl }}</text>
-      <path v-for="k in lvl / 10" :key="k" class="fx-twinkle" :style="{ animationDelay: `${k * 0.3}s` }" :d="star(50 + (k - (lvl / 10 + 1) / 2) * 8, lvl === 50 ? 31 : 29, 3.4)" fill="#fff4b8" />
+      <path v-for="k in stars" :key="k" class="fx-twinkle" :style="{ animationDelay: `${k * 0.3}s` }" :d="star(50 + (k - (stars + 1) / 2) * 8, lvl === 50 ? 31 : 29, 3.4)" fill="#fff4b8" />
     </g>
 
     <!-- chưa đạt: ổ khoá nhỏ góc dưới -->

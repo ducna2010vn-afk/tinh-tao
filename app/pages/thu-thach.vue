@@ -9,6 +9,7 @@ const modes = [
 // Vẹt Ớt ló ra chào khi mở trang, tự ẩn sau 2,5 giây.
 const HI = 'Phá kỷ lục nào!'
 const hi = ref(false)
+const roomy = useMedia('(min-width: 700px)') // điện thoại: bong bóng chào đè lên nội dung nên không hiện
 onMounted(() => { setTimeout(() => (hi.value = true), 400); setTimeout(() => (hi.value = false), 2900) })
 </script>
 
@@ -41,7 +42,7 @@ onMounted(() => { setTimeout(() => (hi.value = true), 400); setTimeout(() => (hi
         <span class="best"><Icon name="trophy" :size="18" />{{ state.best[m.id] ?? 0 }}</span>
       </NuxtLink>
     </div>
-    <Transition name="vetpop"><VetSay v-if="hi" class="vet-pop" :text="HI" mood="wave" /></Transition>
+    <Transition name="vetpop"><VetSay v-if="hi && roomy" class="vet-pop" :text="HI" mood="wave" /></Transition>
   </div>
 </template>
 
