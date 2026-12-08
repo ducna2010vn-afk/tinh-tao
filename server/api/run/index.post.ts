@@ -34,6 +34,10 @@ export default defineEventHandler(async event => {
   } else if (CHALLENGES.includes(mode)) { run.did0 = did; fillChallenge(run) }
   else if (mode === 'sua-sai') {
     // Sửa sai: lấy-và-xoá bản câu của lượt gốc (chỉ một lần), phải đúng người chơi lượt đó.
+    // Gửi lại (mạng chậm, trình duyệt tự thử lại) sau khi lần trước đã lấy bản câu: trả lại đúng lượt sửa sai vừa tạo, nếu chưa làm câu nào.
+    const madeId = runKey(b?.from) ? await useStorage('data').getItem<string>(`redeem-run:${b.from}`) : null
+    const made = madeId ? await getRun(madeId) : null
+    if (made && made.uid === u?.uid && !made.answers.length) return { id: made.id, items: made.items.map(redact), boss: isBoss(made) }
     // Kiểm chủ lượt trước khi lấy-và-xoá: người khác cầm mã lượt không đốt được lượt sửa của chủ.
     const peek = runKey(b?.from) ? await useStorage('data').getItem<RedeemRec>(`redeem:${b.from}`) : null
     if (peek && peek.uid !== u?.uid) throw createError({ statusCode: 403, message: 'Không phải lượt của bạn' })
@@ -41,6 +45,7 @@ export default defineEventHandler(async event => {
     if (!rec) throw createError({ statusCode: 410, message: 'Lượt sửa sai đã dùng hoặc đã hết hạn' })
     run.lesson = rec.lesson; run.redeem = { mode: rec.mode, won: rec.won }
     run.items = rec.items.map(it => prep(R, it))
+    await useStorage('data').setItem(`redeem-run:${b.from}`, run.id, { ttl: 3600 })
   } else if (mode === 'on-tap') {
     run.items = buildPractice(wrong, seed).map(it => prep(R, it))
     if (!run.items.length) throw createError({ statusCode: 400, message: 'Chưa có câu sai để ôn' })

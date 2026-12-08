@@ -12,6 +12,7 @@ Lối vào cho agent: [AGENTS.md](AGENTS.md). Lệnh: [docs/_shared/van-hanh.md]
 - Huy hiệu "Hạ trùm" đếm theo nút cuối lộ trình (12 nút: -11), trước đây cứng `-5`.
 - PWA: `public/manifest.webmanifest`, `public/sw.js` (tài nguyên băm: đệm trước; trang: mạng trước), `app/plugins/pwa.client.ts`, thẻ head trong `nuxt.config.ts`. Logo: `node scripts/make-icons.mjs` (mặt chia đôi vẹt Ớt / vẹt hải tặc; PNG qua qlmanage của macOS).
 - Huy hiệu vẽ riêng: `app/components/BadgeArt.vue` (khung theo bậc + hình + hiệu ứng riêng từng cái, chỉ transform/opacity), dùng ở `ho-so.vue`.
+- Sau /code-review (đọc mã, không chạy trên máy): đồng hồ cuộc gọi dừng khi hộp "muốn dừng?" mở; nút Lừa đảo chỉ rung khi đã có đáp án; Lưu lại thành công thì đếm lại KN; bắt đầu sửa sai gửi lại vẫn trả đúng lượt (`redeem-run:<id>`); hải tặc đọc lại lượt trước khi ghi (không đè câu vừa chấm); service worker chỉ đệm trước `/_nuxt/`, hình tĩnh tải mới ở nền (`cybersafe-v2`), không lưu trang `/h/`; vỡ kính chế độ nhẹ cho điện thoại/máy yếu (18 mảnh, không 3D); "Kỷ lục mới" chỉ khi vượt hẳn; kỷ lục trong lúc chơi theo điểm hiện tại; đếm tình huống khác nhau; Pre-test bấm Quay lại không bị kéo đi tiếp.
 - Chưa làm: nhật ký sự kiện (tới 5000 dòng) vẫn ghi lại cả chuỗi vào localStorage mỗi lần; Pre-test chưa thử trên iPhone thật.
 
 ## Màn thua, sửa sai, khung cuộc gọi (2026-12-08, sau đợt 1)

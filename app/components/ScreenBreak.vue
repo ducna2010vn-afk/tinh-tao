@@ -9,10 +9,13 @@ const W = innerWidth, H = innerHeight
 const cx = W * 0.5, cy = H * 0.46
 // Màn hẹp (điện thoại) ít mảnh hơn: mỗi mảnh là một lớp đồ hoạ, nhiều quá thì Safari iOS hết bộ nhớ và tải lại trang.
 const small = W < 700
-const N = small ? 8 : 11
+// Máy yếu (điện thoại, ≤4 GB RAM hoặc ≤4 nhân): ít mảnh hơn, ít vụn, không xoay 3D (xoay 3D tạo thêm lớp đồ hoạ)
+const nav = navigator as Navigator & { deviceMemory?: number }
+const lite = small || (nav.deviceMemory ?? 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4
+const N = lite ? 6 : 11
 const D = Math.hypot(W, H)
 // vòng 0 là tâm; vòng cuối ra ngoài mép màn hình
-const RINGS = (small ? [0, 0.1, 0.28, 0.55, 1.2] : [0, 0.06, 0.15, 0.3, 0.55, 1.2]).map(k => k * D)
+const RINGS = (lite ? [0, 0.16, 0.45, 1.2] : [0, 0.06, 0.15, 0.3, 0.55, 1.2]).map(k => k * D)
 const rnd = (a: number, b: number) => a + Math.random() * (b - a)
 const ang = Array.from({ length: N }, (_, i) => (i + rnd(-0.32, 0.32)) / N * Math.PI * 2 - Math.PI / 2)
 const rj = ang.map(() => RINGS.map((r, j) => j ? r * rnd(0.78, 1.22) : 0))
@@ -47,7 +50,7 @@ const shards = ang.flatMap((_, i) => Array.from({ length: LAST }, (_, j) => {
   return { j, gx, gy, pts, box, clip: `polygon(${pts.map(p => `${p[0] - x0}px ${p[1] - y0}px`).join(',')})` }
 })).filter(s => s.box.w > 2 && s.box.h > 2)
 // Vụn kính: tam giác nhỏ bắn ra từ điểm đập theo mọi hướng, rơi theo trọng lực.
-const chips = Array.from({ length: 28 }, () => {
+const chips = Array.from({ length: lite ? 14 : 28 }, () => {
   const a = rnd(0, Math.PI * 2), v = rnd(160, 460), s = rnd(5, 14)
   return { s, dx: Math.cos(a) * v, dy: Math.sin(a) * v - rnd(60, 180), r: rnd(-540, 540), d: rnd(700, 1200), t: rnd(0, 80), shape: `polygon(${rnd(0, 40)}% 0, 100% ${rnd(30, 70)}%, ${rnd(0, 50)}% 100%)` }
 })
@@ -110,7 +113,7 @@ async function shatter() {
     const push = (s.j ? 300 : 110) * near
     const vx = dx / d * push, vy = dy / d * push
     const spin = rnd(-1, 1) * (s.j >= 3 ? 40 : 150)
-    const tilt = `rotate3d(${rnd(-1, 1)}, ${rnd(-1, 1)}, 0, ${rnd(35, 80)}deg)`
+    const tilt = lite ? `scale(${rnd(0.85, 0.95).toFixed(2)})` : `rotate3d(${rnd(-1, 1)}, ${rnd(-1, 1)}, 0, ${rnd(35, 80)}deg)`
     // mảnh ngoài cùng nán lại một nhịp (như còn dính khung) rồi mới rơi
     const hold = s.j >= LAST - 1 ? rnd(120, 320) : 0
     el.animate(s.j === 0
@@ -133,7 +136,7 @@ onBeforeUnmount(() => { timers.forEach(clearTimeout); if (props.target) props.ta
 
 <template>
   <div class="break" :class="{ broken }" aria-hidden="true">
-    <div v-if="broken" class="shards">
+    <div v-if="broken" class="shards" :class="{ flat: lite }">
       <div v-for="(s, k) in shards" :key="k" ref="cells" :data-k="k" class="cell" :style="{ left: `${s.box.x}px`, top: `${s.box.y}px`, width: `${s.box.w}px`, height: `${s.box.h}px`, clipPath: s.clip }" />
       <i v-for="(c, k) in chips" :key="'c' + k" ref="chipEls" class="chip" :style="{ left: `${cx}px`, top: `${cy}px`, width: `${c.s}px`, height: `${c.s * 1.4}px`, clipPath: c.shape }" />
     </div>
@@ -169,6 +172,7 @@ svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .flash { position: absolute; inset: 0; background: radial-gradient(circle at 50% 46%, #fff, rgba(255, 255, 255, 0.4) 60%); animation: flash 240ms ease-out forwards; }
 @keyframes flash { from { opacity: 0.6; } to { opacity: 0; } }
 .shards { position: absolute; inset: 0; perspective: 900px; }
+.shards.flat { perspective: none; }
 .cell { position: absolute; overflow: hidden; background: var(--bg); }
 .cell :deep(.copy) { position: absolute; transform: translate(0); } /* khối chứa cho phần tử fixed trong bản sao (thanh đáy) */
 .cell :deep(.glare) { position: absolute; inset: 0; z-index: 1; pointer-events: none; }

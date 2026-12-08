@@ -45,6 +45,7 @@ onBeforeUnmount(() => removeEventListener('keydown', onKey))
 watch(answers, v => { if (phase.value) localStorage.setItem(draftKey(), JSON.stringify(v)) }, { deep: true })
 
 function go(i: number) {
+  clearTimeout(timer) // bấm Quay lại ngay sau khi chọn: không để bước tự sang câu kế kéo đi tiếp
   i = Math.max(0, Math.min(screens.value.length - 1, i))
   dir.value = i >= idx.value ? 1 : -1; idx.value = i; err.value = ''
   vetMood.value = cur.value.t === 'sec' ? 'wave' : cur.value.t === 'review' ? 'happy' : 'think'

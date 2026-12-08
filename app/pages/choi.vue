@@ -261,7 +261,7 @@ const endSub = computed(() => {
     ? (reward.value?.revived ? 'Bài học được tính là đã xong.' : 'Những câu này đã nằm chắc trong đầu bạn.')
     : 'Lượt sửa sai chỉ có một. Học lại cả bài để qua nhé.'
   if (lessonMode) return over.value === 'win'
-    ? (boss ? 'Kẻ gian không lừa được bạn.' : `Bạn nhận ra đúng ${right.value}/${answered.value} tình huống.`)
+    ? (boss ? 'Kẻ gian không lừa được bạn.' : `Bạn nhận ra đúng ${right.value}/${seen.size} tình huống.`)
     : reward.value?.redeem ? 'Không sao cả. Bạn còn một cơ hội sửa sai ngay bên dưới.' : 'Không sao cả. Ôn lại tình huống sai rồi thử lần nữa nhé.'
   return newBest.value ? (startBest ? `Vượt kỷ lục cũ ${startBest} điểm.` : 'Kỷ lục đầu tiên của bạn!') : `Còn ${Math.max(1, startBest - score.value + 1)} điểm nữa là phá kỷ lục.`
 })
@@ -282,7 +282,7 @@ const saving = ref(false)
 async function saveAgain() {
   saving.value = true; saveErr.value = ''
   const r = await runner.end(runId).catch((e: Error) => { saveErr.value = e.message; return null })
-  if (r) reward.value = r
+  if (r) { reward.value = r; countUp('a', lessonMode ? r.xp : score.value, 0) } // lần đầu lưu hỏng đã đếm từ 0
   saving.value = false
 }
 const afterBoost = () => { phase.value = reward.value && reward.value.to > reward.value.from ? 'level' : 'result'; if (phase.value === 'result') play(over.value === 'win' || newBest.value ? 'done' : 'lose') }
@@ -316,7 +316,7 @@ const weekDays = computed(() => {
 const xpEarned = computed(() => reward.value?.xp ?? 0)
 const accuracy = computed(() => Math.round((right.value / Math.max(answered.value, 1)) * 100))
 const minutes = computed(() => { const s = Math.round((Date.now() - startedAt) / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` })
-const newBest = computed(() => !lessonMode && score.value > 0 && score.value >= best.value)
+const newBest = computed(() => !lessonMode && score.value > 0 && score.value > startBest)
 const celebrate = computed(() => over.value === 'win' || newBest.value)
 const CONFETTI = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)', 'var(--gold)']
 
@@ -474,7 +474,7 @@ function gotAdvice(a: string) {
       <div v-if="!lessonMode" class="sub">
         <span>Điểm <b>{{ score }}</b></span>
         <Transition name="combo"><span v-if="combo > 1" :key="combo" class="combo"><Icon name="flame" :size="16" /> Chuỗi đúng ×{{ combo }}</span></Transition>
-        <span>Kỷ lục <b>{{ best }}</b></span>
+        <span>Kỷ lục <b>{{ Math.max(best, score) }}</b></span>
       </div>
       <div v-else-if="boss || mode === 'on-tap' || mode === 'sua-sai'" class="sub"><span class="boss"><Icon :name="boss ? 'crown' : mode === 'sua-sai' ? 'heart' : 'target'" :size="18" /> {{ mode === 'sua-sai' ? 'Sửa sai · một tim, một lượt' : mode === 'on-tap' ? 'Ôn lại câu đã sai' : isBoss ? queue[0]?.cat : `Thử thách cuối chương ${chapter.n}` }}</span></div>
       <div v-if="mode === 'vi-tien'" class="sub money"><span>{{ formatMoney(wallet) }}</span><span>Uy tín {{ trust }}</span></div>
@@ -483,7 +483,7 @@ function gotAdvice(a: string) {
         <!-- câu chỉ có chữ: trên màn rộng có vẹt Ớt đứng cạnh, đổi nét mặt theo kết quả -->
         <div v-if="textOnly && wide" class="buddy" aria-hidden="true"><Vet :mood="fb ? (fb.correct ? 'happy' : 'sad') : 'think'" :size="170" no-tap /></div>
         <Transition name="slide" mode="out-in">
-          <component :is="comps[item.kind]" v-if="item" :key="`${(item as any).key ?? item.id}-${turn}`" ref="qref" :item="item" :locked="!!fb || busy" :paused="helping > 0 || !!raid" v-bind="item.kind === 'call' || item.kind === 'branch' ? { judge } : {}" @ready="ready = $event" @answer="onEmit" />
+          <component :is="comps[item.kind]" v-if="item" :key="`${(item as any).key ?? item.id}-${turn}`" ref="qref" :item="item" :locked="!!fb || busy" :paused="helping > 0 || !!raid || quitting" v-bind="item.kind === 'call' || item.kind === 'branch' ? { judge } : {}" @ready="ready = $event" @answer="onEmit" />
         </Transition>
         <p v-if="advice" class="advice pop"><Icon name="user" :size="18" /> Người thân bảo: <b>{{ advice }}</b>. Quyết định vẫn là của bạn.</p>
       </main>

@@ -18,11 +18,14 @@ export default defineEventHandler(async event => {
   }
   const tactic = pickTactic(b?.tactic, u ? progressOf(u).tac : undefined, run.lesson)
   const t0 = Date.now(), { sc, why } = await generatePirate(tactic, run.age)
+  // Chờ Gemini tới ~10 giây, người chơi có thể đã trả lời thêm câu: đọc lại lượt mới nhất rồi chỉ ghi phần hải tặc.
+  const fresh = await getRun(run.id)
+  if (!fresh?.pirate) { setResponseStatus(event, 204); return null } // lượt đã kết thúc trong lúc chờ
   if (!sc) {
-    pr.failed = true; await saveRun(run)
+    fresh.pirate.failed = true; await saveRun(fresh)
     console.warn('[hải tặc] bỏ lượt:', why, Date.now() - t0, 'ms')
     setResponseStatus(event, 204); return null
   }
-  pr.sc = sc; pr.at2 = Date.now(); await saveRun(run)
+  fresh.pirate.sc = sc; fresh.pirate.at2 = Date.now(); await saveRun(fresh)
   return { item: redact(toItem(sc), -1), genMs: Date.now() - t0 }
 })

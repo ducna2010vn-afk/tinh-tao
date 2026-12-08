@@ -22,8 +22,8 @@ defineExpose({ reset: () => { choice.value = null } })
     <div class="ask">
       <h2>Tin này thật hay lừa?</h2>
       <div class="row stagger">
-        <button class="btn red" style="--i: 0" :class="{ shake: locked && choice === true && !item.scam }" :disabled="locked && choice !== true" @click="say(true)"><Icon name="warn" :size="22" /> Lừa đảo</button>
-        <button class="btn green" style="--i: 1" :class="{ shake: locked && choice === false && item.scam }" :disabled="locked && choice !== false" @click="say(false)"><Icon name="shield" :size="22" /> An toàn</button>
+        <button class="btn red" style="--i: 0" :class="{ shake: locked && choice === true && item.scam === false }" :disabled="locked && choice !== true" @click="say(true)"><Icon name="warn" :size="22" /> Lừa đảo</button>
+        <button class="btn green" style="--i: 1" :class="{ shake: locked && choice === false && item.scam === true }" :disabled="locked && choice !== false" @click="say(false)"><Icon name="shield" :size="22" /> An toàn</button>
       </div>
     </div>
   </div>
