@@ -57,7 +57,8 @@ Bắt buộc:
 - 2 đến 4 bước. Mỗi bước: "say" là lời kẻ gian (tin nhắn hoặc lời gọi), 15–50 chữ; đúng 4 lựa chọn ngắn (6–12 chữ), độ dài gần bằng nhau.
 - Mỗi lựa chọn có "good": true = cách xử lý an toàn (thắng, kết thúc), false = mắc bẫy (thua, kết thúc), null = trả lời chưa sai nhưng chưa an toàn, kẻ gian nói tiếp ở bước kế tiếp. Bước cuối không có null. Mỗi bước có ít nhất một lựa chọn false.
 - Độ khó cao nhất: lựa chọn bẫy phải nghe hợp lý, lịch sự, có lý do; lựa chọn an toàn không được lộ liễu: các chữ "lừa đảo", "công an", "chặn", "báo cáo", "113", "xác minh", "kiểm tra lại", "gọi lại số", "người thân", "không chuyển", "cúp máy" hoặc không có ở lựa chọn nào, hoặc có ở ít nhất hai lựa chọn. Kẻ gian tinh vi: chi tiết đáng tin, giọng thân thiện, ép thời gian khéo.
-- Chỉ lời kẻ gian ("say") được viết không dấu như tin nhắn SMS thật; mọi chữ khác (intro, lựa chọn, fb, sign, safe) phải có đầy đủ dấu tiếng Việt.
+- Viết TẤT CẢ bằng tiếng Việt có dấu đầy đủ, kể cả tin nhắn của kẻ gian (không viết kiểu không dấu).
+- Bước cuối cùng: cả 4 lựa chọn đều phải là true hoặc false (không có null).
 - "fb" giải thích một câu vì sao lựa chọn đó an toàn hay nguy hiểm.
 - "sign": dấu hiệu lừa chính; "safe": việc nên làm. Mỗi câu tối đa 25 chữ.
 - "intro": lời dẫn một câu, chỉ ghi vai (ví dụ "một người tự xưng là dì của bạn"), không tên riêng.
