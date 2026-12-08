@@ -84,7 +84,7 @@ const BANNED = [
 const BRANDS = [
   'vietcombank', 'vietinbank', 'bidv', 'agribank', 'techcombank', 'mb bank', 'mbbank', 'vpbank', 'tpbank', 'acb', 'sacombank', 'momo', 'zalopay', 'vnpay', 'shopeepay',
   'viettel', 'vinaphone', 'mobifone', 'shopee', 'lazada', 'tiki', 'tiktok', 'facebook', 'google', 'apple', 'samsung', 'grab', 'be group', 'giao hang tiet kiem', 'ghtk', 'vietnam post', 'evn',
-  'vneid', 'bo cong an', 'cong an tp', 'bo y te', 'bhxh', 'bao hiem xa hoi', 'tong cuc thue', 'cuc thue', 'vtv', 'garena', 'roblox', 'free fire', 'binance', 'netflix',
+  'vneid', 'chu thap do', 'unicef', 'mat tran to quoc', 'doan thanh nien', 'bo cong an', 'cong an tp', 'bo y te', 'bhxh', 'bao hiem xa hoi', 'tong cuc thue', 'cuc thue', 'vtv', 'garena', 'roblox', 'free fire', 'binance', 'netflix',
 ]
 const URL_RE = /https?:\/\/|www\.|\b[a-z0-9-]+\.(com|vn|net|org|gov|edu|io|me|app|info|biz)\b/i
 // số điện thoại, số tài khoản thật: một dãy số (cho phép cách, chấm, gạch) có từ 8 chữ số trở lên; mã OTP 6 số thì được

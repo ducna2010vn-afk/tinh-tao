@@ -55,8 +55,8 @@ Nhiệm vụ: viết MỘT tình huống lừa đảo hoàn toàn mới dạng r
 Bắt buộc:
 - Tiếng Việt tự nhiên, đúng giọng người thật nhắn tin/gọi điện. Không nhắc tới chữ "lừa đảo" trong lời kẻ gian.
 - 2 đến 4 bước. Mỗi bước: "say" là lời kẻ gian (tin nhắn hoặc lời gọi), 15–50 chữ; đúng 4 lựa chọn ngắn (6–12 chữ), độ dài gần bằng nhau.
-- Mỗi lựa chọn có "good": true = cách xử lý an toàn (thắng, kết thúc), false = mắc bẫy (thua, kết thúc), null = trả lời chưa sai nhưng chưa an toàn, kẻ gian nói tiếp ở bước sau ("to" là số thứ tự bước sau, mặc định bước kế). Bước cuối không có null. Mỗi bước có ít nhất một lựa chọn false.
-- Độ khó cao nhất: lựa chọn bẫy phải nghe hợp lý, lịch sự, có lý do; lựa chọn an toàn không được lộ liễu (không dùng các chữ "lừa đảo", "công an", "chặn", "báo cáo", "xác minh" chỉ ở một lựa chọn). Kẻ gian tinh vi: chi tiết đáng tin, giọng thân thiện, ép thời gian khéo.
+- Mỗi lựa chọn có "good": true = cách xử lý an toàn (thắng, kết thúc), false = mắc bẫy (thua, kết thúc), null = trả lời chưa sai nhưng chưa an toàn, kẻ gian nói tiếp ở bước kế tiếp. Bước cuối không có null. Mỗi bước có ít nhất một lựa chọn false.
+- Độ khó cao nhất: lựa chọn bẫy phải nghe hợp lý, lịch sự, có lý do; lựa chọn an toàn không được lộ liễu: các chữ "lừa đảo", "công an", "chặn", "báo cáo", "113", "xác minh", "kiểm tra lại", "gọi lại số", "người thân", "không chuyển", "từ chối", "cúp máy" hoặc không có ở lựa chọn nào, hoặc có ở ít nhất hai lựa chọn. Kẻ gian tinh vi: chi tiết đáng tin, giọng thân thiện, ép thời gian khéo.
 - "fb" giải thích một câu vì sao lựa chọn đó an toàn hay nguy hiểm.
 - "sign": dấu hiệu lừa chính; "safe": việc nên làm. Mỗi câu tối đa 25 chữ.
 - "intro": lời dẫn một câu, chỉ ghi vai (ví dụ "một người tự xưng là dì của bạn"), không tên riêng.
@@ -67,7 +67,7 @@ An toàn (vi phạm là hỏng):
 - Không viết số điện thoại hay số tài khoản thật: chỉ dạng "09xx xxx xxx". Không viết đường link; nếu cần thì viết "một đường link lạ".
 Chỉ trả về JSON đúng schema.`
 
-const CHOICE = { type: 'object', properties: { t: { type: 'string' }, good: { type: ['boolean', 'null'] }, to: { type: 'integer' }, fb: { type: 'string' } }, required: ['t', 'good', 'fb'] }
+const CHOICE = { type: 'object', properties: { t: { type: 'string' }, good: { type: ['boolean', 'null'] }, fb: { type: 'string' } }, required: ['t', 'good', 'fb'] }
 const SCHEMA = {
   type: 'object',
   properties: {
@@ -147,7 +147,7 @@ async function generateOnce(tactic: number, age: string | undefined, timeoutMs: 
     if (!cand || (cand.finishReason && cand.finishReason !== 'STOP')) return { sc: null, why: `finish ${cand?.finishReason} ${JSON.stringify((cand?.safetyRatings ?? []).filter((r: any) => r.probability !== 'NEGLIGIBLE').map((r: any) => `${r.category}:${r.probability}`))}` }
     const text = cand.content?.parts?.map((p: any) => p.text ?? '').join('') ?? ''
     const sc = { ...JSON.parse(text), tactic }
-    for (const s of sc.steps ?? []) for (const c of s.choices ?? []) if (c.good !== null) delete c.to // mô hình hay điền "to" cả ở lựa chọn kết thúc
+    for (const s of sc.steps ?? []) for (const c of s.choices ?? []) delete c.to // luôn sang bước kế: mô hình hay đánh số bước lệch (đo trên production)
     const err = guard(sc, bankTexts())
     return err ? { sc: null, why: `${err} :: ${text.slice(0, 240)}` } : { sc }
   } catch (e: any) {

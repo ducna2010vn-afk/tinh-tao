@@ -57,7 +57,7 @@ test('cấu trúc: tình huống hợp lệ qua; các lỗi cấu trúc bị lo�
     ['vòng lặp', s => { s.steps[0].choices[0].to = 0 }],
     ['không đường thắng', s => { for (const st of s.steps) for (const c of st.choices) if (c.good) c.good = false }],
     ['bước không có bẫy', s => { s.steps[1].choices[1].good = true; s.steps[1].choices[2].good = true }],
-    ['chữ quá dài', s => { s.steps[0].choices[0].t = 'x'.repeat(61) }],
+    ['chữ quá dài', s => { s.steps[0].choices[0].t = 'x'.repeat(71) }],
     ['tactic sai', s => { s.tactic = 9 }],
     ['kênh sai', s => { s.channel = 'email' }],
     ['thiếu lời giải', s => { s.sign = '' }],
