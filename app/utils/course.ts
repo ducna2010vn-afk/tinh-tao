@@ -82,27 +82,57 @@ export const CHAPTERS = [
     tips: ['Việc thật không bắt nộp tiền trước.', 'Được trả thưởng nhỏ lúc đầu không chứng minh gì.', 'Hứa lãi rất cao, rất nhanh là lừa đảo.'] },
 ] as const
 
-// Mỗi chương: 4 bài + rương + bài trùm (khó hơn).
-export const NODES = ['bai', 'bai', 'ruong', 'bai', 'bai', 'trum'] as const
+// Lộ trình có phiên bản (specs/002-lo-trinh-12-nut). v1: 6 nút cũ, giữ cho tài khoản đang thực nghiệm.
+// v2: 12 nút như Duolingo: bài×3, rương, bài×4, rương, bài×2, trùm. kinds: dạng câu của từng nút bài.
+type Node = 'bai' | 'ruong' | 'trum'
+type Kind = { kinds: Item['kind'][]; name: string }
+const K = {
+  inbox: { kinds: ['inbox'], name: 'Lướt hộp thư: thật hay lừa' },
+  hotspot: { kinds: ['hotspot'], name: 'Soi màn hình: chạm vào dấu hiệu' },
+  mixed: { kinds: ['branch', 'choice', 'order'], name: 'Xử lý tình huống' },
+  call: { kinds: ['call'], name: 'Cuộc gọi nóng' },
+} satisfies Record<string, Kind>
+export type CourseV = 1 | 2
+export const COURSES: Record<CourseV, { nodes: readonly Node[]; kinds: Record<number, Kind> }> = {
+  1: { nodes: ['bai', 'bai', 'ruong', 'bai', 'bai', 'trum'], kinds: { 0: K.inbox, 1: K.hotspot, 3: K.mixed, 4: K.call } },
+  2: {
+    nodes: ['bai', 'bai', 'bai', 'ruong', 'bai', 'bai', 'bai', 'bai', 'ruong', 'bai', 'bai', 'trum'],
+    kinds: { 0: K.inbox, 1: K.hotspot, 2: K.mixed, 4: K.call, 5: K.inbox, 6: K.hotspot, 7: K.mixed, 9: K.call, 10: K.mixed },
+  },
+}
+export const courseOf = (cv?: number) => COURSES[cv === 1 ? 1 : 2]
+export const totalLessons = (cv?: number) => CHAPTERS.length * courseOf(cv).nodes.length
+// Mặc định (người chơi mới, khách): v2.
+export const NODES = COURSES[2].nodes
+export const LESSON_KINDS = COURSES[2].kinds
 export const LESSON_SIZE = 6
 
-// Mỗi bài trong chương luyện một dạng riêng (nút 2 là rương, nút 5 là ải trùm).
-export const LESSON_KINDS: Record<number, { kinds: Item['kind'][]; name: string }> = {
-  0: { kinds: ['inbox'], name: 'Lướt hộp thư: thật hay lừa' },
-  1: { kinds: ['hotspot'], name: 'Soi màn hình: chạm vào dấu hiệu' },
-  3: { kinds: ['branch', 'choice', 'order'], name: 'Xử lý tình huống' },
-  4: { kinds: ['call'], name: 'Cuộc gọi nóng' },
-}
 // Khóa bài: đã đăng nhập thì chỉ mở bài đầu tiên chưa xong (mở dần như Duolingo);
 // khách thì mọi bài mở sẵn, riêng rương phải xong các bài trước nó trong chương.
-export function lessonStatus(id: string, done: Record<string, number>, loggedIn: boolean): 'done' | 'current' | 'open' | 'locked' {
+export function lessonStatus(id: string, done: Record<string, number>, loggedIn: boolean, cv?: number): 'done' | 'current' | 'open' | 'locked' {
   if (done[id]) return 'done'
-  const flat = CHAPTERS.flatMap(c => NODES.map((type, i) => ({ id: lessonId(c.n, i), chapter: c.n, i, type })))
+  const flat = CHAPTERS.flatMap(c => courseOf(cv).nodes.map((type, i) => ({ id: lessonId(c.n, i), chapter: c.n, i, type })))
   if (id === flat.find(n => !done[n.id])?.id) return 'current'
   if (loggedIn) return 'locked'
   const n = flat.find(f => f.id === id)
   if (!n || n.type !== 'ruong') return 'open'
   return flat.filter(f => f.chapter === n.chapter && f.i < n.i).every(f => done[f.id]) ? 'open' : 'locked'
+}
+
+// Chuyển tiến độ v1 → v2, giữ thành quả: bài đã xong ở v1 tính xong ở nút tương ứng; qua trùm thì cả chương xong.
+// Khoá khác dạng "chương-nút" (nếu có) giữ nguyên.
+const V1_TO_V2: Record<number, number> = { 0: 0, 1: 1, 2: 3, 3: 4, 4: 5, 5: 11 }
+export function migrateCourse(done: Record<string, number>): Record<string, number> {
+  const out: Record<string, number> = {}
+  for (const [k, v] of Object.entries(done)) {
+    const m = k.match(/^(\d+)-(\d+)$/)
+    if (!m) { out[k] = v; continue }
+    const c = +m[1]!, n = V1_TO_V2[+m[2]!]
+    if (n === undefined || !v) continue
+    if (n === 11) for (let i = 0; i < 12; i++) out[lessonId(c, i)] = Math.max(out[lessonId(c, i)] ?? 0, v)
+    else out[lessonId(c, n)] = Math.max(out[lessonId(c, n)] ?? 0, v)
+  }
+  return out
 }
 
 export const lessonId = (chapter: number, node: number) => `${chapter}-${node}`

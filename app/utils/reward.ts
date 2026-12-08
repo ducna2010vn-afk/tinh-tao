@@ -12,6 +12,7 @@ export type Progress = {
   lastDay: string
   broke?: { prev: number; miss: number; day: string } // chuỗi vừa đứt hôm nay, còn khôi phục được bằng đóng băng
   done: Record<string, number> // mã bài -> số lần hoàn thành
+  cv?: number // phiên bản lộ trình (course.ts COURSES): 1 = 6 nút cũ, 2 = 12 nút; thiếu = tiến độ cũ, chưa chuyển
   best: Record<string, number> // chế độ thử thách -> điểm cao nhất
   wrong: string[] // câu từng sai, để ôn
   did: string[] // câu đã trả lời (đúng hoặc sai)
@@ -26,7 +27,7 @@ export type Progress = {
   paid: string[] // kỳ xếp hạng đã nhận thưởng
   notes: { t: number; text: string }[] // thông báo quà (thưởng hạng)
 }
-export const freshProgress = (): Progress => ({ pv: 2, xp: 0, streak: 0, lastDay: '', done: {}, best: {}, wrong: [], did: [], tac: {}, eye: [], badges: [], inv: { freeze: 0, x2: 0, x3: 0 }, xpDay: {}, paid: [], notes: [] })
+export const freshProgress = (): Progress => ({ pv: 2, cv: 2, xp: 0, streak: 0, lastDay: '', done: {}, best: {}, wrong: [], did: [], tac: {}, eye: [], badges: [], inv: { freeze: 0, x2: 0, x3: 0 }, xpDay: {}, paid: [], notes: [] })
 export const PROGRESS_KEYS = Object.keys(freshProgress()).concat('broke', 'boost', 'boostDay', 'quests') as (keyof Progress)[]
 
 // ---------- Ngày ----------

@@ -5,7 +5,8 @@ import { Redis } from '@upstash/redis'
 import { ADAPT_SIZE, CHALLENGES, freshProgress, inPeriod, PROGRESS_KEYS, type Answer, type Period, type Progress } from '../../app/utils/reward.ts'
 import { challengeStream, tacticPicker } from '../../app/utils/lessons.ts'
 import { prep } from '../../app/utils/grade.ts'
-import { rng, type Item } from '../../app/utils/course.ts'
+import { migrateCourse, rng, type CourseV, type Item } from '../../app/utils/course.ts'
+import { inExperiment } from './pirate-guard.ts'
 
 export type RunRec = {
   id: string; uid?: string; mode: string; lesson?: string; age?: string; seed: number; t0: number; lastAt: number
@@ -35,6 +36,17 @@ export function progressOf(u: { progress?: any }): Progress {
   const p = u.progress
   return p?.pv === 2 ? p : freshProgress()
 }
+// Phiên bản lộ trình của tài khoản: đang thực nghiệm thì giữ v1 (6 nút), còn lại v2 (12 nút). Máy chủ quyết định.
+export async function courseFor(uid?: string): Promise<CourseV> {
+  return uid && inExperiment(await testStatus(uid)) ? 1 : 2
+}
+// Đưa tiến độ về đúng phiên bản; trả true nếu có đổi (cần lưu). Chỉ chuyển một chiều v1 → v2 (giữ thành quả);
+// tài khoản mới (chưa xong bài nào) mà đang thực nghiệm thì đặt v1.
+export function ensureCourse(p: Progress, want: CourseV): boolean {
+  if (want === 2 && p.cv !== 2) { p.done = migrateCourse(p.done); p.cv = 2; return true }
+  if (want === 1 && p.cv !== 1 && (p.cv === undefined || !Object.keys(p.done).some(k => /^\d+-\d+$/.test(k)))) { p.cv = 1; return true }
+  return false
+}
 // Tiến độ khách do trình duyệt gửi (chỉ để tính thưởng cho chính máy đó): giữ đúng kiểu từng trường.
 export function guestProgress(x: any): Progress {
   const p: any = freshProgress()
@@ -46,6 +58,7 @@ export function guestProgress(x: any): Progress {
     if (ok) p[k] = v
   }
   p.pv = 2
+  if (x.cv !== 2) { p.done = migrateCourse(p.done); p.cv = 2 } // khách luôn lộ trình mới; tiến độ cũ chuyển một lần
   return p
 }
 

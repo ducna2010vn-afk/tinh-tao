@@ -2,7 +2,7 @@
 // Đổi bài trên cùng trang (?bai=…, nút Back/Forward) thì dựng lại trang: toàn bộ trạng thái lượt chơi đọc query một lần lúc dựng.
 definePageMeta({ key: route => route.fullPath })
 import type { Mood } from '~/components/Vet.vue'
-import { CHAPTERS, NODES, formatMoney, rng, type Item } from '~/utils/course'
+import { CHAPTERS, courseOf, formatMoney, rng, type Item } from '~/utils/course'
 import { POLICIES } from '~/utils/bkt.js'
 import { ITEM_NAME, type Result } from '~/utils/reward'
 import QChoice from '~/components/QChoice.vue'
@@ -22,7 +22,7 @@ const lesson = route.query.bai as string | undefined
 const mode = (route.query['che-do'] as string) || 'bai'
 const [chap, node] = (lesson ?? '1-0').split('-').map(Number) as [number, number]
 const chapter = CHAPTERS[chap - 1] ?? CHAPTERS[0]
-const boss = NODES[node] === 'trum'
+const boss = courseOf(state.value.cv).nodes[node] === 'trum'
 const seed = Date.now() % 1e9 // chỉ để ghi nhật ký; câu do máy chủ dựng
 
 const queue = ref<Item[]>([])

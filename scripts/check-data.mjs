@@ -9,7 +9,7 @@ import { DATASETS, toXlsx } from '../server/utils/datasets.js'
 import { scoreTest, ANSWER_KEY } from '../server/utils/pretest.ts'
 import { sectionsOf } from '../app/data/pretest.ts'
 import { signal, items } from '../server/utils/analysis.js'
-import { lessonStatus, LESSON_KINDS } from '../app/utils/course.ts'
+import { lessonStatus, COURSES } from '../app/utils/course.ts'
 import { buildLesson } from '../app/utils/lessons.ts'
 
 const wc = t => t.trim().split(/\s+/).length
@@ -72,10 +72,10 @@ for (const ds of Object.values(DATASETS)) {
 }
 { const x = await toXlsx(DATASETS['pre-test'].build(ev, { tests })); assert.equal(x.subarray(0, 2).toString(), 'PK', 'xlsx là file zip') }
 // Mỗi bài trong chương chỉ dùng đúng dạng câu của nó, đủ 6 câu; khóa bài theo thứ tự khi đã đăng nhập.
-for (let ch = 1; ch <= 6; ch++) for (const n of [0, 1, 3, 4]) for (let sd = 1; sd < 20; sd++) {
-  const L = buildLesson(ch, n, false, sd)
-  assert.equal(L.length, 6, `bài ${ch}-${n}: số câu`)
-  assert.ok(L.every(it => LESSON_KINDS[n].kinds.includes(it.kind)), `bài ${ch}-${n}: sai dạng câu`)
+for (const cv of [1, 2]) for (let ch = 1; ch <= 6; ch++) for (const n of Object.keys(COURSES[cv].kinds).map(Number)) for (let sd = 1; sd < 20; sd++) {
+  const L = buildLesson(ch, n, false, sd, undefined, [], cv)
+  assert.equal(L.length, 6, `v${cv} bài ${ch}-${n}: số câu`)
+  assert.ok(L.every(it => COURSES[cv].kinds[n].kinds.includes(it.kind)), `v${cv} bài ${ch}-${n}: sai dạng câu`)
 }
 // Tình huống rẽ nhánh: mỗi bước 4 lựa chọn, nhãn tối đa 8 chữ, nhánh trung tính (good null) trỏ tới bước có thật,
 // không vòng lặp, kết thúc sau 1-4 lựa chọn, có cả kết thúc tốt và xấu; bài 3 của chương có kịch bản thì kịch bản đứng đầu.
@@ -112,10 +112,10 @@ for (const sc of SC) {
   const reach = new Set([0]), queue = [0]
   while (queue.length) for (const c of sc.steps[queue.shift()].choices) if (c.good === null && !reach.has(c.to)) { reach.add(c.to); queue.push(c.to) }
   assert.equal(reach.size, sc.steps.length, `${sc.id}: có bước không tới được (${sc.steps.map((_, i) => i).filter(i => !reach.has(i)).join(', ')})`)
-  for (let sd = 1; sd < 5; sd++) assert.equal(buildLesson(sc.chapter, 3, false, sd)[0].kind, 'branch', `${sc.id}: chưa vào bài 3`)
+  for (let sd = 1; sd < 5; sd++) { assert.equal(buildLesson(sc.chapter, 3, false, sd, undefined, [], 1)[0].kind, 'branch', `${sc.id}: chưa vào bài 3 (v1)`); assert.equal(buildLesson(sc.chapter, 2, false, sd)[0].kind, 'branch', `${sc.id}: chưa vào bài 2 (v2)`) }
 }
 assert.equal(lessonStatus('1-0', {}, true), 'current'); assert.equal(lessonStatus('1-1', {}, true), 'locked')
-assert.equal(lessonStatus('1-1', {}, false), 'open'); assert.equal(lessonStatus('1-2', {}, false), 'locked')
+assert.equal(lessonStatus('1-1', {}, false), 'open'); assert.equal(lessonStatus('1-2', {}, false, 1), 'locked'); assert.equal(lessonStatus('1-3', {}, false), 'locked')
 assert.equal(lessonStatus('1-2', { '1-0': 1, '1-1': 1 }, true), 'current')
 // Mã xác minh email (server/utils/otp.ts): sai 5 lần thì khóa, vé chỉ dùng một lần, gửi lại phải chờ 60 giây.
 {

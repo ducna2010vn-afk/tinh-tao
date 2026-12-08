@@ -1,5 +1,6 @@
 // Tiến độ và cài đặt lưu trên máy (localStorage). Nhật ký quyết định chỉ gửi lên máy chủ khi người chơi đồng ý.
 // Tiến độ (KN, level, chuỗi, vật phẩm…) có cấu trúc trong utils/reward.ts; với tài khoản, máy chủ là bản gốc.
+import { migrateCourse } from '~/utils/course'
 import { freshProgress, streakNow as streakOf, type Progress } from '~/utils/reward'
 type Settings = { sound: boolean; speak: boolean; size: 'md' | 'lg' | 'xl'; theme?: string; mode?: 'auto' | 'light' | 'dark'; shortName?: boolean; noteSeen?: number }
 export type Age = '<13' | '13-17' | '18-59' | '60+'
@@ -25,6 +26,8 @@ function load(): State {
   let saved: any = {}, ev: any[] | null = null
   try { saved = JSON.parse(localStorage.getItem(KEY) || 'null') ?? (({ settings, profile, player, sent }) => ({ settings, profile, player, sent }))(JSON.parse(localStorage.getItem('tinhtao:v1') || '{}')) } catch { /* hỏng thì bắt đầu lại */ }
   for (const k of Object.keys(saved)) if (saved[k] === undefined) delete saved[k]
+  // Tiến độ lưu trên máy từ trước lộ trình 12 nút: chuyển một lần (tài khoản thì máy chủ ghi đè bằng bản của máy chủ ngay sau đó).
+  if (saved.done && saved.cv === undefined) { saved.done = migrateCourse(saved.done); saved.cv = 2 }
   try { ev = JSON.parse(localStorage.getItem(EKEY) || 'null') } catch { /* như trên */ }
   // Nhật ký (tới 5000 dòng) để ngoài phần phản ứng: watch sâu không phải duyệt, đổi điểm/cài đặt không phải ghi lại cả nhật ký.
   return { ...fresh, ...saved, events: markRaw(ev ?? saved.events ?? []) }

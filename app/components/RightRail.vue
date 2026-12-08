@@ -16,9 +16,14 @@ const tip = computed(() => TIPS[Math.floor(Date.now() / 86400000) % TIPS.length]
       <StatChips />
     </div>
     <!-- Thẻ tài khoản: kêu gọi đăng nhập hoặc chào người dùng -->
-    <div v-if="!user && route.path !== '/ho-so'" class="card" style="--i: 1">
-      <h3>Lưu tiến độ của bạn</h3>
-      <p>Tạo tài khoản để lưu tiến độ trên mọi thiết bị và học theo lộ trình mở dần.</p>
+    <div v-if="!user && route.path !== '/ho-so'" class="card save-card" style="--i: 1">
+      <div class="save-head">
+        <div>
+          <h3>Lưu tiến độ của bạn</h3>
+          <p>Tạo tài khoản để lưu tiến độ trên mọi thiết bị và học theo lộ trình mở dần.</p>
+        </div>
+        <PathScene name="vault" :size="76" />
+      </div>
       <NuxtLink class="btn" to="/ho-so">Tạo tài khoản</NuxtLink>
     </div>
     <!-- Ôn lại các câu từng sai (chỉ hiện khi có) -->
@@ -56,6 +61,8 @@ const tip = computed(() => TIPS[Math.floor(Date.now() / 86400000) % TIPS.length]
   .card .btn { text-decoration: none; }
   .card h3 { font-size: calc(16px * var(--k)); }
   .card p { margin: 0; color: var(--muted); font-size: calc(14px * var(--k)); line-height: 1.45; }
+  .save-head { display: flex; align-items: center; gap: 8px; }
+  .save-head .scene { flex: none; margin: -6px -6px -6px 0; }
   .tip-card { flex-direction: row; align-items: center; gap: 12px; }
   .tip-card h3 { font-size: calc(15px * var(--k)); }
   /* Thẻ lần lượt trồi lên khi cột hiện ra (không phóng to, chỉ mờ + dịch xuống); --i đặt độ trễ so le. */

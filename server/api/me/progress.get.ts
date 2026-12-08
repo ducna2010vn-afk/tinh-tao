@@ -3,5 +3,7 @@ export default defineEventHandler(async event => {
   localLimit(event, 'me', 120, 60_000)
   await payRanks(Date.now()).catch(e => console.error('[rank] trao thưởng lỗi', e))
   const u = await requireUser(event)
-  return { progress: { ...progressOf(u), ...(await getPrefs(u.uid)) } }
+  const p = progressOf(u)
+  if (ensureCourse(p, await courseFor(u.uid))) { u.progress = p; await saveUser(u) }
+  return { progress: { ...p, ...(await getPrefs(u.uid)) } }
 })

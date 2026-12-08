@@ -99,7 +99,7 @@ test('qua mốc level được 3 vật phẩm', () => {
 })
 
 test('câu gửi xuống không lộ đáp án; máy chủ chấm đúng từng dạng câu', () => {
-  const all = [1, 2, 3, 4, 5, 6].flatMap(c => [0, 1, 3, 4, 5].flatMap(n => lessonOf(c, n, n === 5, 11 * c + n, '18-59')))
+  const all = [1, 2, 3, 4, 5, 6].flatMap(c => [0, 1, 2, 4, 11].flatMap(n => lessonOf(c, n, n === 11, 11 * c + n, '18-59')))
   const kinds = new Set(all.map(i => i.kind))
   assert.ok(['inbox', 'hotspot', 'choice', 'order', 'call', 'branch'].every(k => kinds.has(k as any)), [...kinds].join())
   for (const [ri, full] of all.entries()) {

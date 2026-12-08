@@ -20,11 +20,12 @@ window.__bot = async function bot({ maxSteps = 400, wait = 260, god = false } = 
     await sleep(wait)
     // god: trả lời đúng thẳng qua trạng thái trang (các dạng câu đã được thử ở chế độ ngẫu nhiên)
     if (god) { const s = $('.player')?.__vueParentComponent?.setupState; if (s && !s.fb && !s.over && s.item) { s.onAnswer({ correct: true, detail: { bot: true } }); continue } }
-    if ($('.streak')) { btn('tiếp tục')?.click(); continue }
+    if ($('.streak, .lvup')) { btn('tiếp tục')?.click(); await sleep(400); continue } // màn chuỗi ngày, lên level
+    if ($('.boost')) { btn('tuyệt vời')?.click(); await sleep(400); continue } // màn nhân đôi KN
     const h1 = $('.result h1, h1.pop, .end h1'), bestline = $('.bestline') // .end: màn kết mini game
     if ((h1 && !$('.player .foot')) || bestline) return { end: (h1?.textContent || bestline?.textContent || '').trim(), steps: step, errors: [...errors] }
     // trạng thái để phát hiện kẹt
-    const sig = location.pathname + ($('.body')?.textContent.slice(0, 80) ?? '') + ($('.fb')?.textContent ?? '') + ($('.timer b')?.textContent ?? '')
+    const sig = location.pathname + ($('#__nuxt')?.innerText.slice(0, 400) ?? '') + ($('.timer b')?.textContent ?? '') // cả trang: mini game không có .body
     same = sig === last ? same + 1 : 0; last = sig
     if (same > 60) return { end: 'KẸT', steps: step, errors: [...errors], stuck: sig.slice(0, 200), html: $('.body')?.innerHTML.slice(0, 400) }
     if ($('.modal')) { rnd([btn('lừa đảo'), btn('an toàn'), btn('không liên lạc')].filter(Boolean))?.click(); continue }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CHAPTERS, NODES } from '~/utils/course'
+import { CHAPTERS, totalLessons as lessonsIn } from '~/utils/course'
 import { TACTIC_LABEL } from '~/utils/bkt.js'
 import type { Badge } from '~/utils/badges'
 import { levelInfo, titleOf, MILESTONES } from '~/utils/reward'
@@ -8,7 +8,7 @@ const { speak } = useSound()
 const s = state.value.settings
 
 const lessons = computed(() => Object.keys(state.value.done).length)
-const totalLessons = CHAPTERS.length * NODES.length
+const totalLessons = computed(() => lessonsIn(state.value.cv))
 // Độ chính xác theo chương, lấy từ nhật ký quyết định trên máy.
 const byChapter = computed(() => CHAPTERS.map(c => {
   const ev = state.value.events.filter(e => e.chapter === c.n)

@@ -11,7 +11,9 @@ const { log } = useStore()
 const { play } = useSound()
 const nut = route.query.nut as string | undefined
 const chapter = Number(nut?.split('-')[0]) || 1
-const game = GAMES[(chapter - 1) % GAMES.length]!
+// hai rương trong một chương (lộ trình 12 nút: nút 3 và 8) chơi hai trò khác nhau
+const second = Number(nut?.split('-')[1]) > 4
+const game = GAMES[(chapter - 1 + (second ? 1 : 0)) % GAMES.length]!
 
 const result = ref<null | { right: number; total: number; hearts: number }>(null)
 const stars = computed(() => { const r = result.value; if (!r || r.hearts <= 0) return 0; const p = r.right / r.total; return p >= 1 ? 3 : p >= 0.8 ? 2 : p >= 0.6 ? 1 : 0 })

@@ -7,7 +7,7 @@ import cases from '../data/cases.json' with { type: 'json' }
 import { MSG, CALL } from './templates.js'
 const TRAIN_MSG = MSG as any[] // khuôn test: true (bài đo thực nghiệm cũ) nay dùng cho luyện tập như mọi khuôn
 import { BOSSES } from './bosses.js'
-import { rng, LESSON_SIZE, LESSON_KINDS, CHAPTERS, NODES, type Item, type Rng } from './course.ts'
+import { rng, LESSON_SIZE, CHAPTERS, courseOf, totalLessons, type Item, type Rng } from './course.ts'
 import { computeBadges } from './badges.ts'
 import type { Ctx } from './reward.ts'
 import { tacticOf, TACTICS } from './bkt.js'
@@ -80,12 +80,12 @@ const bossStep = (R: Rng, chapter: number, i: number): Item => {
 
 
 // did: câu người chơi đã trả lời. Bài ưu tiên câu chưa làm; hết câu mới thì lấy lại câu cũ.
-export function buildLesson(chapter: number, index: number, boss: boolean, seed: number, age?: string, did: Iterable<string> = []): Item[] {
+export function buildLesson(chapter: number, index: number, boss: boolean, seed: number, age?: string, did: Iterable<string> = [], cv = 2): Item[] {
   const R = rng(seed)
   const B = (BOSSES as any)[chapter]
   if (boss && B && allowed(B.min, age)) return B.steps.map((_: any, i: number) => bossStep(R, chapter, i))
   const size = boss ? LESSON_SIZE + 2 : LESSON_SIZE
-  const kinds = LESSON_KINDS[index]?.kinds ?? ['inbox', 'hotspot', 'choice', 'call']
+  const kinds = courseOf(cv).kinds[index]?.kinds ?? ['inbox', 'hotspot', 'choice', 'call']
   const avoid = new Set(did), take = taker(R, avoid)
   // Câu từ bộ đề của đề tài trước (cùng chương, rồi chương khác cho dạng trắc nghiệm vốn ít câu), phần còn lại sinh từ khuôn.
   const bankOf = (ch?: number) => freshFirst(R, BANK.filter(q => kinds.includes(q.kind) && (ch == null || q.chapter === ch) && allowed(q.aud, age)), avoid)
@@ -214,10 +214,9 @@ export function adaptPool(age?: string) {
 // Ngữ cảnh cho bộ máy thưởng (reward.ts): kho câu theo tuổi, nhóm thủ đoạn và nhãn lừa/thật của từng câu, huy hiệu.
 export function rewardCtx(age: string | undefined, who: string, now = Date.now(), rand = Math.random): Ctx {
   const rows = new Map(allItems().map(r => [r.item, r]))
-  const totalLessons = CHAPTERS.length * NODES.length
   return {
     now, rand, who, pool: trainPool(age),
     meta: id => { const r = rows.get(id); return r && { scam: r.scam, tactic: tacticOf(r.cat, r.kind) } },
-    badges: p => computeBadges({ ...p, age, bank: allItems(), totalLessons }).filter(b => b.on),
+    badges: p => computeBadges({ ...p, age, bank: allItems(), totalLessons: totalLessons(p.cv) }).filter(b => b.on),
   }
 }

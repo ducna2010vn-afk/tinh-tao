@@ -2,6 +2,15 @@
 
 Lối vào cho agent: [AGENTS.md](AGENTS.md). Lệnh: [docs/_shared/van-hanh.md](docs/_shared/van-hanh.md). Hải tặc: đã chạy trên production với Gemini thật (8/10 sinh được, ~4 giây). Đọc log: `vercel logs -n 100 --non-interactive | grep 'hải tặc'` (gói hobby chỉ giữ 30 phút). Khoá Gemini là biến Sensitive, không kéo về máy được. Còn mở: T035 trong [tasks](specs/001-hai-tac-tan-cong/tasks.md) (duyệt 30 mẫu nội dung).
 
+## Đợt 1 spec 002 (2026-12-08): lộ trình 12 nút + cảnh Rive. Việc: [tasks](specs/002-lo-trinh-12-nut/tasks.md), còn T009 (người dùng duyệt hình)
+- Lộ trình có phiên bản (`app/utils/course.ts`, `cv`): 12 nút/chương (rương ở nút 4, 9; trùm 12). Tài khoản đang thực nghiệm giữ 6 nút cũ (`courseFor`/`ensureCourse` trong `server/utils/runs.ts`); tài khoản và khách cũ tự chuyển một chiều, giữ thành quả (`migrateCourse`, trùm xong thì cả chương xong).
+- 24 cảnh trang trí vẽ bằng mã thành Rive: `node scripts/make-scenes-riv.mjs` → `public/scenes/*.riv|svg` (~55 KB). Bộ dựng chung `scripts/rive-kit.mjs`; `scripts/riv.mjs` có màu chuyển tuyến tính. Màu kiểu CSS `#RRGGBBAA`, kit tự đảo sang `#AARRGGBB` cho Rive. Phong cách: phần lớn nhìn chính diện, chiều sâu bằng màu chuyển, viền sáng, dải tối, bóng hai lớp; chỉ xe, xe đẩy, laptop, vàng thỏi nhìn nghiêng.
+- `PathScene.vue`: Rive dựng khi cảnh sắp vào màn, huỷ khi ra xa; chạm thì nảy + âm; SVG khi đang tải hoặc giảm chuyển động.
+- Lộ trình (`index.vue`): dải tiêu đề chương màu chuyển + thanh tiến độ x/12; nút bài có gờ trong và bóng; nút khoá đặc, không mờ; vạch chia chương dạng thẻ. Vị trí cảnh/vẹt (`DECO_AT`/`VET_AT`) chọn sao cho hai thứ cùng phía cách nhau ≥1 ô (trước đây bong bóng vẹt đè cảnh). Thẻ "Lưu tiến độ" ở cột phải có cảnh két sắt.
+- `scripts/bot.js`: nhận ra màn lên level, nhân đôi KN; chữ ký "kẹt" đọc cả trang (mini game không có `.body`). Chế độ `god` bỏ qua chấm ở máy chủ nên bài không được ghi xong, chỉ dùng để dò lỗi giao diện.
+- Đã kiểm: bot chạy cả 12 nút chương 1 (đúng dạng từng nút, 0 lỗi console); bài 1-0 chơi thật được ghi xong; 390px không tràn; `npm test` 47/47, `npm run check`, build, links.
+- Đợt sau: đợt 2 (landing, giới thiệu, hồ sơ, thử thách, vật phẩm), đợt 3 (mini game). Trang `/chao` cũng còn sơ sài.
+
 ## Đã làm (2026-12-08)
 - Pre/Mid/Post-test (`app/pages/pre-test.vue`) làm lại: mỗi màn một câu, màn đầu phần, Likert vòng tròn, phím tắt 1–5/Enter/←, màn rà soát, sheet xác nhận, pháo giấy. Chữ câu hỏi giữ nguyên văn phiếu đo.
 - Màn chơi trên máy tính ≥1280×760: điện thoại tới 460px, cột câu 600px, chữ ×1.14 (`--ku` là cỡ chữ người dùng, `--k` nhân theo màn), vẹt Ớt đứng cạnh câu chỉ có chữ.
