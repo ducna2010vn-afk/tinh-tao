@@ -34,10 +34,12 @@ function load(): State {
 }
 
 const state = ref<State>(load())
-watch(state, ({ events, ...rest }) => localStorage.setItem(KEY, JSON.stringify(rest)), { deep: true })
+// Bộ nhớ trình duyệt đầy hoặc bị chặn (chế độ riêng tư): không để lỗi ghi làm hỏng lượt chơi; lần sau ghi lại.
+const save = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { /* đầy: bỏ qua lần này */ } }
+watch(state, ({ events, ...rest }) => save(KEY, rest), { deep: true })
 // Ghi nhật ký gộp sau 800 ms (mỗi câu trả lời thêm một dòng), và ngay khi rời trang.
 let evTimer: ReturnType<typeof setTimeout> | undefined
-const writeEvents = () => { clearTimeout(evTimer); localStorage.setItem(EKEY, JSON.stringify(state.value.events)) }
+const writeEvents = () => { clearTimeout(evTimer); save(EKEY, state.value.events) }
 addEventListener('pagehide', writeEvents)
 watchEffect(() => {
   document.documentElement.dataset.size = state.value.settings.size

@@ -129,7 +129,7 @@ const finish = () => emit('done', { won: !!result.value?.won })
   .panel { padding: 12px; border-width: 5px; }
   .panel :deep(.qa) { display: flex; flex-direction: column; gap: 10px; }
   /* khung điện thoại cao theo màn (đủ thấy tin nhắn), phần còn lại cho tàu nhỏ + 4 lựa chọn: vừa một màn, không phải cuộn khi đồng hồ chạy */
-  .panel :deep(.qa-scene) { height: max(380px, calc(100dvh - 400px)); flex: none; }
+  .panel :deep(.qa-scene) { height: max(260px, calc(100dvh - 470px)); min-height: 0; flex: none; } /* 375×667: còn chỗ cho 4 lựa chọn dưới tàu */
   .is-play .stage { width: min(120px, 32vw); padding-top: 6px; }
 }
 @media (prefers-reduced-motion: reduce) { .ship-wrap, .stage::before, .stage::after { animation: none; } .sky i { animation: none; } }

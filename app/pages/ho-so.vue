@@ -103,7 +103,7 @@ onMounted(() => { setTimeout(() => (hi.value = true), 400); setTimeout(() => (hi
     <h2>Huy hiệu</h2>
     <div class="badge-wrap" :class="{ locked: !user }">
     <div class="badges" :inert="!user">
-      <button v-for="b in badges" :key="b.id" type="button" class="badge" :class="[b.tier, { on: b.on }]" :aria-label="`${b.name}${b.on ? ', đã đạt' : ''}`" @click="open = b"><span><Icon :name="b.icon" :size="24" /></span><small>{{ b.name }}</small></button>
+      <button v-for="b in badges" :key="b.id" type="button" class="badge" :class="[b.tier, { on: b.on }]" :aria-label="`${b.name}${b.on ? ', đã đạt' : ''}`" @click="open = b"><BadgeArt :id="b.id" :tier="b.tier" :on="b.on" :size="68" /><small>{{ b.name }}</small></button>
     </div>
     <div v-if="!user" class="lockbox">
       <svg class="lk" viewBox="0 0 64 72" width="64" height="72" aria-hidden="true">
@@ -121,7 +121,7 @@ onMounted(() => { setTimeout(() => (hi.value = true), 400); setTimeout(() => (hi
       <div v-if="open" class="sheet-bg" @click.self="open = null">
         <div class="sheet" role="dialog" :aria-label="open.name">
           <button class="x" aria-label="Đóng" @click="open = null"><Icon name="close" :size="22" /></button>
-          <span class="big badge on" :class="open.tier"><span><Icon :name="open.icon" :size="40" /></span></span>
+          <BadgeArt class="big-art" :id="open.id" :tier="open.tier" :on="open.on" :size="136" />
           <p class="tier" :class="open.tier">{{ TIER[open.tier] }}</p>
           <h3>{{ open.name }}</h3>
           <p class="how">{{ open.how }}</p>
@@ -227,19 +227,17 @@ h2 { font-size: calc(20px * var(--k)); margin: 26px 0 12px; }
 .badge { --t: #aab8c0; --tl: #7f8f98; font: inherit; color: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 12px 6px; border-radius: 16px; border: 2px solid var(--border); background: var(--card); transition: transform 120ms var(--spring); }
 .badge:active { transform: scale(0.96); }
 .badge.bronze { --t: #c9814b; --tl: #9a5a2c; } .badge.silver { --t: #8fa6b6; --tl: #627a8b; } .badge.gold { --t: var(--gold); --tl: var(--gold-lip); } .badge.legend { --t: #8b5cf6; --tl: #5b34b8; }
-.badge > span { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--locked); color: color-mix(in srgb, var(--t) 55%, var(--locked-ink)); border: 2px dashed color-mix(in srgb, var(--t) 50%, transparent); }
 .badge:not(.on) small { opacity: 0.55; }
 .badge.on { box-shadow: 0 4px 0 var(--border); }
-.badge.on > span { background: var(--t); color: #fff; border: 0; box-shadow: 0 4px 0 var(--tl); }
-.badge.legend.on > span { background: linear-gradient(135deg, #a78bfa, #6d28d9 60%, #f5a201); }
+.badge.on { background: radial-gradient(90% 70% at 50% 30%, color-mix(in srgb, var(--t) 16%, var(--card)), var(--card) 75%); border-color: color-mix(in srgb, var(--t) 45%, var(--border)); }
+.big-art { margin: -8px auto 0; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.18)); animation: art-in 520ms var(--spring) both; }
+@keyframes art-in { from { transform: scale(0.7) rotate(-8deg); opacity: 0; } }
 .badge small { font-size: calc(12px * var(--k)); font-weight: 800; line-height: 1.25; color: var(--muted); }
 .sheet-bg { position: fixed; inset: 0; z-index: 60; background: rgba(1, 30, 45, 0.45); display: grid; place-items: end center; }
 @media (min-width: 700px) { .sheet-bg { place-items: center; } }
 .sheet { position: relative; width: min(100%, 440px); background: var(--card); border-radius: 24px 24px 0 0; padding: 28px 22px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; }
 @media (min-width: 700px) { .sheet { border-radius: 24px; } }
 .sheet .x { position: absolute; right: 12px; top: 12px; border: 0; background: none; color: var(--muted); cursor: pointer; padding: 6px; }
-.sheet .big { border: 0; padding: 0; background: none; cursor: default; }
-.sheet .big > span { width: 84px; height: 84px; }
 .tier { margin: 6px 0 0; font-size: 12px; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; color: var(--tl, var(--muted)); }
 .tier.bronze { color: #9a5a2c; } .tier.silver { color: #627a8b; } .tier.gold { color: var(--gold-ink, #8a5a00); } .tier.legend { color: #6d28d9; }
 .sheet h3 { margin: 0; font-size: calc(22px * var(--k)); color: var(--heading); }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+useHead({ htmlAttrs: { class: 'lock' } }) // khung hình đứng yên khi chơi (main.css html.lock)
 import GameGate from '~/components/games/GameGate.vue'
 import GameNotify from '~/components/games/GameNotify.vue'
 // Rương giải lao: mỗi chương một mini game (luân phiên), cùng một màn kết thúc. ?nut=<chương>-2 là rương trên lộ trình.
@@ -31,7 +32,11 @@ async function save() {
   await runner.end(x.id, stars.value >= 2).catch((e: Error) => { saveErr.value = e.message })
   saving.value = false
 }
+// Mini game kết thúc qua setTimeout: người chơi đã rời trang thì không được nộp kết quả (máy chủ sẽ chốt lượt, trao sao khi không ai xem).
+let gone = false
+onBeforeUnmount(() => { gone = true })
 function finish(r: { right: number; total: number; hearts: number }) {
+  if (gone) return
   result.value = r
   log({ type: 'session', mode: game.id, lesson: nut, outcome: stars.value >= 2 ? 'win' : 'lose', n: r.total, right: r.right, score: stars.value, hearts: r.hearts })
   save()
@@ -65,7 +70,7 @@ function finish(r: { right: number; total: number; hearts: number }) {
 </template>
 
 <style scoped>
-.mini { --e: cubic-bezier(0.22, 1, 0.36, 1); min-height: 100dvh; max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; }
+.mini { --e: cubic-bezier(0.22, 1, 0.36, 1); height: 100dvh; overflow-y: auto; overscroll-behavior: contain; max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; }
 .bar { display: flex; align-items: center; gap: 14px; padding: max(12px, env(safe-area-inset-top)) 16px 4px; }
 .x { color: var(--faint); display: grid; }
 .label { display: inline-flex; align-items: center; gap: 6px; color: var(--gold-ink); font-weight: 900; font-size: calc(15px * var(--k)); }

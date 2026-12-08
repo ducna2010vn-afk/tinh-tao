@@ -2,6 +2,18 @@
 
 Lối vào cho agent: [AGENTS.md](AGENTS.md). Lệnh: [docs/_shared/van-hanh.md](docs/_shared/van-hanh.md). Hải tặc: đã chạy trên production với Gemini thật (8/10 sinh được, ~4 giây). Đọc log: `vercel logs -n 100 --non-interactive | grep 'hải tặc'` (gói hobby chỉ giữ 30 phút). Khoá Gemini là biến Sensitive, không kéo về máy được. Còn mở: T035 trong [tasks](specs/001-hai-tac-tan-cong/tasks.md) (duyệt 30 mẫu nội dung).
 
+## Lỗi trên điện thoại, PWA, huy hiệu (2026-12-08 tối)
+- Trắng trang khi thua (Safari iOS hết bộ nhớ, tự tải lại): `ScreenBreak.vue` từng nhân bản cả màn chơi vào ~55 lớp to bằng màn hình. Giờ mỗi mảnh chỉ to bằng khung bao của nó (tổng ≈1,8 màn), màn hẹp ít mảnh hơn, bỏ canvas khỏi bản sao.
+- Xếp thứ tự đè nhau: phần câu hỏi trong khung flex 100% bị co (`.qa-side > * { flex-shrink: 0 }`, `.qa` cuộn); bước đã chọn rút khỏi danh sách (`QOrder.vue`). Khung cảnh tối thiểu ~52dvh.
+- Khoá khung hình: `overscroll-behavior` đặt ở `html` (trên body không có tác dụng); trang chơi, giải lao, khảo sát thêm `html.lock` (useHead) → body đứng yên, chỉ vùng trong cuộn.
+- Pre/Mid/Post: đầu trang đứng yên, chỉ vùng câu cuộn (trước đây sticky trên nền trong suốt nên chữ trượt dưới thanh tiến độ). Điền câu thiếu (từ rà soát hoặc nút Nộp): chọn xong tự sang câu thiếu kế tiếp, hết thì về trang nộp.
+- Khung cuộc gọi: nút Nghe lại ra ngoài khung máy (màn hẹp: nút tròn cạnh khung, khung cắt đáy cho rộng); phụ đề nhanh hơn 30% (290ms/chữ); bỏ backdrop-filter và blur động; tên/nhãn một dòng.
+- Audit gameplay (agent): QInbox kẹt khi máy chủ lỗi (thêm reset); màn kết cuộn được khi dài; thanh đáy đo chiều cao thật (ResizeObserver) để không đè lựa chọn; thông báo lỗi mạng tự gỡ và nổi trên thanh đáy; $fetch có timeout (12s, hải tặc 14s); màn "Đang lưu kết quả"; vẹt bật lên và vẹt cạnh câu chỉ dựng trên màn rộng (`useMedia`); localStorage ghi có try/catch; LevelUp/Boost cuộn được; mini game không nộp sau khi đã rời trang; dọn hẹn giờ.
+- Huy hiệu "Hạ trùm" đếm theo nút cuối lộ trình (12 nút: -11), trước đây cứng `-5`.
+- PWA: `public/manifest.webmanifest`, `public/sw.js` (tài nguyên băm: đệm trước; trang: mạng trước), `app/plugins/pwa.client.ts`, thẻ head trong `nuxt.config.ts`. Logo: `node scripts/make-icons.mjs` (mặt chia đôi vẹt Ớt / vẹt hải tặc; PNG qua qlmanage của macOS).
+- Huy hiệu vẽ riêng: `app/components/BadgeArt.vue` (khung theo bậc + hình + hiệu ứng riêng từng cái, chỉ transform/opacity), dùng ở `ho-so.vue`.
+- Chưa làm: nhật ký sự kiện (tới 5000 dòng) vẫn ghi lại cả chuỗi vào localStorage mỗi lần; Pre-test chưa thử trên iPhone thật.
+
 ## Màn thua, sửa sai, khung cuộc gọi (2026-12-08, sau đợt 1)
 - Sửa sai (kiểu "cơ hội thứ hai" của Duolingo), một lần mỗi lượt: `end.post.ts` cất câu ở `redeem:<id lượt>` (1 giờ); `index.post.ts` chế độ `sua-sai` kiểm chủ lượt rồi lấy-và-xoá; 1 tim (`LIVES`). Bài học thua: cất mọi câu chưa đúng, sửa đúng hết thì bài tính xong (+3 KN, `revived`). Bài thắng / thử thách: chỉ ôn câu từng sai, không đổi tiến độ hay kỷ lục. Logic ở `redeemItems` (`server/utils/runs.ts`) và `endRun` (`app/utils/reward.ts`); test `test/redeem.test.ts`.
 - Màn kết (`choi.vue`): ô số liệu có khối; thẻ "Sửa N câu"; danh sách câu sai dạng thẻ mở/gập. Lượt sửa sai thua thì có nút "Học lại bài".

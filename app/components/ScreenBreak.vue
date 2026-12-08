@@ -7,10 +7,12 @@ const emit = defineEmits<{ hit: []; break: [] }>()
 
 const W = innerWidth, H = innerHeight
 const cx = W * 0.5, cy = H * 0.46
-const N = 11
+// Màn hẹp (điện thoại) ít mảnh hơn: mỗi mảnh là một lớp đồ hoạ, nhiều quá thì Safari iOS hết bộ nhớ và tải lại trang.
+const small = W < 700
+const N = small ? 8 : 11
 const D = Math.hypot(W, H)
 // vòng 0 là tâm; vòng cuối ra ngoài mép màn hình
-const RINGS = [0, 0.06, 0.15, 0.3, 0.55, 1.2].map(k => k * D)
+const RINGS = (small ? [0, 0.1, 0.28, 0.55, 1.2] : [0, 0.06, 0.15, 0.3, 0.55, 1.2]).map(k => k * D)
 const rnd = (a: number, b: number) => a + Math.random() * (b - a)
 const ang = Array.from({ length: N }, (_, i) => (i + rnd(-0.32, 0.32)) / N * Math.PI * 2 - Math.PI / 2)
 const rj = ang.map(() => RINGS.map((r, j) => j ? r * rnd(0.78, 1.22) : 0))
@@ -38,8 +40,12 @@ const cracks = Array.from({ length: LAST }, (_, k) => k + 1).flatMap(j => [
 const shards = ang.flatMap((_, i) => Array.from({ length: LAST }, (_, j) => {
   const pts = j ? [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)] : [P(i, 0), P(i + 1, 1), P(i, 1)]
   const gx = pts.reduce((s, p) => s + p[0], 0) / pts.length, gy = pts.reduce((s, p) => s + p[1], 0) / pts.length
-  return { j, gx, gy, pts, clip: `polygon(${pts.map(p => `${p[0]}px ${p[1]}px`).join(',')})` }
-}))
+  // Khung bao của mảnh (cắt theo màn hình): ô chỉ to bằng mảnh, không phải cả màn hình, để tổng bộ nhớ lớp ≈ một màn.
+  const x0 = Math.max(0, Math.floor(Math.min(...pts.map(p => p[0])))), y0 = Math.max(0, Math.floor(Math.min(...pts.map(p => p[1]))))
+  const x1 = Math.min(W, Math.ceil(Math.max(...pts.map(p => p[0])))), y1 = Math.min(H, Math.ceil(Math.max(...pts.map(p => p[1]))))
+  const box = { x: x0, y: y0, w: Math.max(0, x1 - x0), h: Math.max(0, y1 - y0) }
+  return { j, gx, gy, pts, box, clip: `polygon(${pts.map(p => `${p[0] - x0}px ${p[1] - y0}px`).join(',')})` }
+})).filter(s => s.box.w > 2 && s.box.h > 2)
 // Vụn kính: tam giác nhỏ bắn ra từ điểm đập theo mọi hướng, rơi theo trọng lực.
 const chips = Array.from({ length: 28 }, () => {
   const a = rnd(0, Math.PI * 2), v = rnd(160, 460), s = rnd(5, 14)
@@ -60,9 +66,9 @@ function shake(power: number) {
 }
 const SVGNS = 'http://www.w3.org/2000/svg'
 // cạnh kính: viền sáng mảnh bên trong mép mảnh (nửa nét bị clip-path cắt nên chỉ còn phần trong) + vệt loá chéo
-function glassify(el: HTMLElement, pts: readonly (readonly number[])[]) {
+function glassify(el: HTMLElement, pts: readonly (readonly number[])[], b: { x: number; y: number; w: number; h: number }) {
   const svg = document.createElementNS(SVGNS, 'svg')
-  svg.setAttribute('class', 'edge'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`)
+  svg.setAttribute('class', 'edge'); svg.setAttribute('viewBox', `${b.x} ${b.y} ${b.w} ${b.h}`)
   for (const cls of ['rim', 'lit']) { // viền kính xanh đậm + vệt sáng mảnh ngay trong mép
     const poly = document.createElementNS(SVGNS, 'polygon')
     poly.setAttribute('points', pts.map(p => `${p[0]},${p[1]}`).join(' '))
@@ -89,9 +95,16 @@ async function shatter() {
   if (!t) return
   for (const el of cells.value) {
     const s = shards[+el.dataset.k!]! // mảng ref trong v-for không giữ đúng thứ tự
-    el.appendChild(t.cloneNode(true))
-    glassify(el, s.pts)
-    el.style.transformOrigin = `${s.gx}px ${s.gy}px`
+    // bản sao giao diện đặt lệch để khớp đúng chỗ của mảnh; bỏ canvas (Rive) và ảnh động cho nhẹ
+    const copy = t.cloneNode(true) as HTMLElement
+    copy.querySelectorAll('canvas, video, iframe').forEach(n => n.remove())
+    const wrap = document.createElement('div')
+    wrap.className = 'copy'
+    wrap.style.cssText = `left:${-s.box.x}px;top:${-s.box.y}px;width:${W}px;height:${H}px`
+    wrap.appendChild(copy)
+    el.appendChild(wrap)
+    glassify(el, s.pts, s.box)
+    el.style.transformOrigin = `${s.gx - s.box.x}px ${s.gy - s.box.y}px`
     const dx = s.gx - cx, dy = s.gy - cy, d = Math.hypot(dx, dy) || 1
     const near = 1 - Math.min(d / RINGS[LAST]!, 0.75) // gần điểm đập văng mạnh hơn
     const push = (s.j ? 300 : 110) * near
@@ -121,7 +134,7 @@ onBeforeUnmount(() => { timers.forEach(clearTimeout); if (props.target) props.ta
 <template>
   <div class="break" :class="{ broken }" aria-hidden="true">
     <div v-if="broken" class="shards">
-      <div v-for="(s, k) in shards" :key="k" ref="cells" :data-k="k" class="cell" :style="{ clipPath: s.clip }" />
+      <div v-for="(s, k) in shards" :key="k" ref="cells" :data-k="k" class="cell" :style="{ left: `${s.box.x}px`, top: `${s.box.y}px`, width: `${s.box.w}px`, height: `${s.box.h}px`, clipPath: s.clip }" />
       <i v-for="(c, k) in chips" :key="'c' + k" ref="chipEls" class="chip" :style="{ left: `${cx}px`, top: `${cy}px`, width: `${c.s}px`, height: `${c.s * 1.4}px`, clipPath: c.shape }" />
     </div>
     <svg v-else :viewBox="`0 0 ${W} ${H}`">
@@ -156,7 +169,8 @@ svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .flash { position: absolute; inset: 0; background: radial-gradient(circle at 50% 46%, #fff, rgba(255, 255, 255, 0.4) 60%); animation: flash 240ms ease-out forwards; }
 @keyframes flash { from { opacity: 0.6; } to { opacity: 0; } }
 .shards { position: absolute; inset: 0; perspective: 900px; }
-.cell { position: absolute; inset: 0; overflow: hidden; background: var(--bg); will-change: transform; }
+.cell { position: absolute; overflow: hidden; background: var(--bg); }
+.cell :deep(.copy) { position: absolute; transform: translate(0); } /* khối chứa cho phần tử fixed trong bản sao (thanh đáy) */
 .cell :deep(.glare) { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .cell :deep(.edge) { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; }
 .cell :deep(.edge polygon) { fill: none; stroke-linejoin: round; }

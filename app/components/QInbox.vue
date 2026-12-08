@@ -10,6 +10,8 @@ function say(scam: boolean) {
   choice.value = scam
   emit('answer', { correct: scam === props.item.scam, detail: { saidScam: scam } })
 }
+// Máy chủ chưa chấm được (lỗi mạng, 4xx): mở lại hai nút để chọn lại, không kẹt bài.
+defineExpose({ reset: () => { choice.value = null } })
 </script>
 
 <template>

@@ -32,6 +32,7 @@ export default defineNuxtConfig({
       },
     },
     '/api/**': { headers: { 'Cache-Control': 'no-store' } },
+    '/sw.js': { headers: { 'Cache-Control': 'no-cache' } }, // trình duyệt luôn kiểm bản service worker mới
   },
   // Đặt qua biến môi trường NUXT_ADMIN_PASSWORD và NUXT_SESSION_PASSWORD (ít nhất 32 ký tự), xem .env.example.
   // NUXT_GEMINI_API_KEY (chỉ máy chủ, không lộ ra trình duyệt); NUXT_RESEND_KEY + NUXT_MAIL_FROM để gửi mã xác minh qua email.
@@ -45,10 +46,19 @@ export default defineNuxtConfig({
       title: 'CyberSafe: luyện mắt nhìn ra lừa đảo',
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
-        { name: 'theme-color', content: '#0e7490' },
+        { name: 'theme-color', content: '#00537a' },
+        // PWA: thêm vào màn hình chính iPhone, mở toàn màn hình như app
+        { name: 'apple-mobile-web-app-capable', content: 'yes' },
+        { name: 'mobile-web-app-capable', content: 'yes' },
+        { name: 'apple-mobile-web-app-title', content: 'CyberSafe' },
+        { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },
         { name: 'description', content: 'Trò chơi luyện nhận diện lừa đảo trực tuyến cho mọi lứa tuổi.' },
       ],
       link: [
+        { rel: 'manifest', href: '/manifest.webmanifest' },
+        { rel: 'icon', type: 'image/svg+xml', href: '/icon.svg' },
+        { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32.png' },
+        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
         { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap' },

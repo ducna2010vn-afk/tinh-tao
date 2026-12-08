@@ -39,11 +39,12 @@ defineExpose({ grade, response: () => ({ order: chosen.value }) })
       </TransitionGroup>
       <li v-if="!chosen.length" class="hint">Chạm các bước bên dưới theo đúng thứ tự</li>
     </ol>
-    <div class="pool stagger">
-      <button v-for="(i, n) in pool" :key="i" class="card" :style="{ '--i': n }" :class="{ used: chosen.includes(i) }" :disabled="chosen.includes(i)" @click="take(i)">
+    <!-- bước đã chọn rút hẳn khỏi danh sách (để trống chỗ thì các bước còn lại bị đẩy khuất dưới màn điện thoại) -->
+    <TransitionGroup tag="div" name="chip" class="pool stagger">
+      <button v-for="(i, n) in pool.filter(x => !chosen.includes(x))" :key="i" class="card" :style="{ '--i': n }" @click="take(i)">
         {{ item.steps![i] }}
       </button>
-    </div>
+    </TransitionGroup>
   </div>
   </div>
 </template>
@@ -54,9 +55,10 @@ defineExpose({ grade, response: () => ({ order: chosen.value }) })
 .hint { color: var(--faint); margin: auto; text-align: center; font-size: calc(15px * var(--k)); }
 .step { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--brand); color: #fff; display: grid; place-items: center; font-size: calc(14px * var(--k)); }
 .pick { padding: 10px 12px; }
-.pool { display: flex; flex-direction: column; gap: 8px; }
+.pool { position: relative; display: flex; flex-direction: column; gap: 8px; }
 .pool .card { padding: 10px 14px; font-size: calc(var(--fs) - 1px); }
-.card.used { opacity: 0; transform: scale(0.95); pointer-events: none; transition: opacity 160ms, transform 160ms var(--ease); }
 .chip-enter-active, .chip-leave-active { transition: transform 200ms var(--ease), opacity 200ms; }
+.chip-move { transition: transform 240ms var(--ease); }
+.pool .chip-leave-active { position: absolute; width: 100%; pointer-events: none; } /* thẻ rời đi không giữ chỗ, các thẻ khác trượt lên */
 .chip-enter-from, .chip-leave-to { opacity: 0; transform: translateY(16px) scale(0.96); }
 </style>

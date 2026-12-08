@@ -74,6 +74,11 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
+/* Kéo nảy cả trang (iOS) chỉ tắt được ở phần tử gốc: overscroll-behavior trên body không có tác dụng với khung nhìn. */
+html { overscroll-behavior: none; }
+/* Trang đang chơi / làm bài kiểm tra (useHead thêm class lock): khung hình đứng yên, chỉ vùng nội dung bên trong cuộn. */
+html.lock, html.lock body { height: 100%; overflow: hidden; }
+html.lock body { position: fixed; inset: 0; width: 100%; }
 body {
   background: var(--bg);
   color: var(--text);
@@ -157,11 +162,13 @@ h1, h2, h3 { color: var(--heading); margin: 0; font-weight: 900; letter-spacing:
    .qa-scene (điện thoại) co theo chiều cao còn lại; .qa-side (câu hỏi, lựa chọn) nằm dưới trên điện thoại, bên phải trên máy tính.
    .qa-lead là dòng dẫn: trên điện thoại đứng trước khung máy. */
 .qa { display: flex; flex-direction: column; gap: 10px; height: 100%; min-height: 0; }
-.qa-scene { flex: 1 1 0; min-height: 200px; container-type: size; display: grid; place-items: center; }
+.qa-scene { flex: 1 0 0; min-height: min(52dvh, 440px); container-type: size; display: grid; place-items: center; } /* đủ to để đọc; lựa chọn dài thì cả khung .qa cuộn */
 .qa-scene > * { --phone-max: min(360px, 100cqh * 402 / 699); }
 .qa-side { display: contents; }
+/* phần câu hỏi, lựa chọn không bao giờ bị co (co thì ô xếp thứ tự bị ép và đè lên lựa chọn); chỉ khung cảnh co, còn lại thì cuộn */
+.qa-side > *, .qa-lead { flex-shrink: 0; }
 .qa-lead { order: -1; }
-.qa:not(:has(.qa-scene)) { overflow-y: auto; } /* câu chỉ có chữ: dài thì cuộn trong khung, trang vẫn đứng yên */
+.qa { overflow-y: auto; overscroll-behavior: contain; } /* câu chỉ có chữ: dài thì cuộn trong khung, trang vẫn đứng yên */
 @media (min-width: 900px) {
   .qa { display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 480px); gap: 0 56px; align-items: center; }
   .qa-scene { height: 100%; min-height: 0; order: -1; } /* cảnh (điện thoại, cuộc gọi) luôn ở cột trái, mọi dạng câu như nhau */

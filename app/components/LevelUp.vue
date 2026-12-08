@@ -68,7 +68,7 @@ onMounted(() => setTimeout(() => play('combo'), STAMP))
 <style scoped>
 .lvup { --e: cubic-bezier(0.22, 1, 0.36, 1); --spr: cubic-bezier(0.34, 1.5, 0.64, 1);
   position: fixed; inset: 0; z-index: 35; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-  padding: max(40px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom)); overflow: hidden; color: #fff; text-align: center;
+  padding: max(40px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom)); overflow: hidden auto; overscroll-behavior: contain; color: #fff; /* màn thấp: cuộn được tới nút Tiếp tục */ text-align: center;
   /* biển đêm: luôn tối để chữ trắng đạt ≥ 7:1 với mọi bộ màu */
   background: radial-gradient(110% 70% at 50% 30%, color-mix(in srgb, var(--brand) 62%, #0d2b3d), color-mix(in srgb, var(--brand) 30%, #04111a) 72%);
   animation: fade 320ms var(--e) both; }

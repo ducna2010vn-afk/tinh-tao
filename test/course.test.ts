@@ -39,3 +39,12 @@ test('ensureCourse: chuyển một lần, thực nghiệm giữ v1, tài khoản
   assert.deepEqual(guestProgress({ done: { '3-4': 1 } }).done, { '3-5': 1 })
   assert.deepEqual(guestProgress({ cv: 2, done: { '3-4': 1 } }).done, { '3-4': 1 })
 })
+
+test('huy hiệu Hạ trùm theo nút cuối của lộ trình: 12 nút là -11, 6 nút là -5', async () => {
+  const { computeBadges } = await import('../app/utils/badges.ts')
+  const base = { streak: 0, tac: {}, eye: [], did: [], xp: 0, bank: [], totalLessons: 72 }
+  const boss = (cv: number, done: Record<string, number>) => computeBadges({ ...base, cv, done }).find(b => b.id === 'boss')!.on
+  assert.strictEqual(boss(2, { '1-11': 1 }), true)
+  assert.strictEqual(boss(2, { '1-5': 1 }), false) // bài thường của lộ trình 12 nút
+  assert.strictEqual(boss(1, { '1-5': 1 }), true)
+})

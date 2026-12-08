@@ -16,7 +16,7 @@ export function useRun() {
   // Gửi tới máy chủ; mất mạng thì thử lại 2 lần. Lỗi do máy chủ từ chối thì báo nguyên lời của máy chủ.
   async function post<T>(url: string, body: object): Promise<T> {
     for (let i = 0; ; i++) {
-      try { return await $fetch<T>(url, { method: 'POST', body }) } catch (e: any) {
+      try { return await $fetch<T>(url, { method: 'POST', body, timeout: 12_000 }) } catch (e: any) { // treo quá 12 giây: coi như mất mạng, thử lại
         const code = e?.statusCode ?? e?.response?.status
         // 429: máy chủ bảo chờ (trả lời nhanh bất thường, giới hạn tần suất). Chưa ghi gì nên chờ rồi gửi lại, không làm phiền người chơi.
         if (code === 429 && i < 4) { await new Promise(ok => setTimeout(ok, 1600)); continue }
@@ -36,7 +36,7 @@ export function useRun() {
     post<{ choice: any; final?: { correct: boolean; item: Item }; next?: Item[] }>('/api/run/step', { id, ri, step: st, choice, k, h, n, have })
   const next = (id: string, tactic: number, have: number) => post<{ item: Item }>('/api/run/next', { id, tactic, have })
   // Hải tặc: lỗi gì cũng trả null (bỏ lượt, không báo người chơi). 204 = không sinh được.
-  const pirate = (id: string, tactic?: number) => $fetch<{ item: Item; genMs?: number } | null>('/api/run/pirate', { method: 'POST', body: { id, tactic } }).catch(() => null)
+  const pirate = (id: string, tactic?: number) => $fetch<{ item: Item; genMs?: number } | null>('/api/run/pirate', { method: 'POST', body: { id, tactic }, timeout: 14_000 }).catch(() => null)
   const pirateStep = (id: string, st: number, choice: number, k: number, timeout = false) => post<{ choice: any; final?: PirateEnd }>('/api/run/pirate-step', { id, step: st, choice, k, timeout })
 
   // Kết thúc: máy chủ tính thưởng từ các câu đã chấm. Khách gửi kèm tiến độ trên máy để nhận lại bản đã cộng thưởng.

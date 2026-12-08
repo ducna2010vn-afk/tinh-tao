@@ -1,4 +1,5 @@
 <script setup lang="ts">
+useHead({ htmlAttrs: { class: 'lock' } }) // khung hình đứng yên khi chơi (main.css html.lock)
 import { sectionsOf, LIKERT, type Phase, type Q, type Section } from '~/data/pretest'
 import type { Mood } from '~/components/Vet.vue'
 // Làm Pre-test (lần đầu), Mid-test (sau 7 ngày) hoặc Post-test (sau 14 ngày). Mỗi màn một câu (như bài học),
@@ -50,9 +51,22 @@ function go(i: number) {
 }
 const next = () => go(idx.value + 1)
 const back = () => go(idx.value - 1)
+// Đang điền câu còn thiếu (vào từ màn rà soát / nút Nộp): xong câu nào thì nhảy thẳng tới câu thiếu kế tiếp, hết thì về màn nộp,
+// không bắt bấm Tiếp qua từng câu đã làm.
+const fixing = ref(false)
+const firstMissing = () => screens.value.findIndex(x => x.t === 'q' && !has(x.q.code))
+function advance() {
+  if (!fixing.value) return next()
+  const miss = (x: Screen) => x.t === 'q' && !has(x.q.code)
+  const after = screens.value.findIndex((x, i) => i > idx.value && miss(x)) // câu thiếu kế sau câu vừa làm, hết thì vòng lại từ đầu
+  const i = after >= 0 ? after : firstMissing()
+  go(i < 0 ? screens.value.length - 1 : i)
+}
+function fix(i: number) { fixing.value = true; go(i) }
 // Làm tiếp: tới câu đầu tiên chưa trả lời (hoặc màn rà soát nếu đã xong hết).
 function resume() {
-  const i = screens.value.findIndex(x => x.t === 'q' && !has(x.q.code))
+  fixing.value = false
+  const i = firstMissing()
   go(i < 0 ? screens.value.length - 1 : answered.value ? i : 1)
 }
 const vetMood = ref<Mood>('wave')
@@ -61,7 +75,7 @@ let timer: ReturnType<typeof setTimeout> | undefined
 function pick(q: Q, v: any) {
   answers.value[q.code] = v
   play('tap'); vetMood.value = 'happy'
-  clearTimeout(timer); timer = setTimeout(next, 420)
+  clearTimeout(timer); timer = setTimeout(advance, 420)
 }
 function toggle(q: Q, v: any) {
   const c: any[] = answers.value[q.code] ?? []
@@ -74,7 +88,8 @@ function onKey(e: KeyboardEvent) {
   if (e.key === 'ArrowLeft' && idx.value > 0) return back()
   if (e.key === 'Enter' || e.key === 'ArrowRight') {
     if (s.t === 'intro') return resume()
-    if (s.t === 'sec' || (s.t === 'q' && has(s.q.code))) return next()
+    if (s.t === 'sec') return next()
+    if (s.t === 'q' && has(s.q.code)) return advance()
     return
   }
   const n = Number(e.key)
@@ -84,8 +99,8 @@ function onKey(e: KeyboardEvent) {
 }
 
 function ask() {
-  const miss = screens.value.findIndex(x => x.t === 'q' && !has(x.q.code))
-  if (miss >= 0) { go(miss); err.value = 'Câu này chưa trả lời.'; return }
+  const miss = firstMissing()
+  if (miss >= 0) { fix(miss); err.value = 'Câu này chưa trả lời.'; return }
   asking.value = true
 }
 async function submit() {
@@ -180,7 +195,8 @@ const LSIZE = [58, 48, 40, 48, 58]
             </button>
           </div>
           <p v-if="err" class="err" role="alert"><Icon name="warn" :size="18" />{{ err }}</p>
-          <button v-if="cur.q.multi || has(cur.q.code)" class="btn big nextbtn" :disabled="!has(cur.q.code)" @click="next">Tiếp</button>
+          <button v-if="cur.q.multi || has(cur.q.code)" class="btn big nextbtn" :disabled="!has(cur.q.code)" @click="advance">{{ fixing && firstMissing() < 0 ? 'Về trang nộp bài' : 'Tiếp' }}</button>
+          <button v-if="fixing" class="linkbtn" type="button" @click="go(screens.length - 1)"><Icon name="back" :size="16" />Về trang nộp bài · còn {{ all.length - answered }} câu</button>
         </section>
 
         <!-- Rà soát -->
@@ -190,7 +206,7 @@ const LSIZE = [58, 48, 40, 48, 58]
           <div class="map">
             <div v-for="(s, n) in sections" :key="s.id" class="row" :style="{ '--i': n }">
               <span class="rlabel"><Icon :name="ICON[s.id] ?? 'star'" :size="16" />{{ n + 1 }}</span>
-              <button v-for="(q, k) in s.items" :key="q.code" type="button" class="cell" :class="{ on: has(q.code) }" :aria-label="`${q.code}${has(q.code) ? ', đã trả lời' : ', chưa trả lời'}`" @click="go(screens.findIndex(x => x.t === 'q' && x.q.code === q.code))">{{ k + 1 }}</button>
+              <button v-for="(q, k) in s.items" :key="q.code" type="button" class="cell" :class="{ on: has(q.code) }" :aria-label="`${q.code}${has(q.code) ? ', đã trả lời' : ', chưa trả lời'}`" @click="fix(screens.findIndex(x => x.t === 'q' && x.q.code === q.code))">{{ k + 1 }}</button>
             </div>
           </div>
           <p v-if="err" class="err" role="alert"><Icon name="warn" :size="18" />{{ err }}</p>
@@ -214,7 +230,7 @@ const LSIZE = [58, 48, 40, 48, 58]
 </template>
 
 <style scoped>
-.pt { --e: cubic-bezier(0.22, 1, 0.36, 1); --spr: cubic-bezier(0.34, 1.5, 0.64, 1); position: relative; min-height: 100dvh; display: flex; flex-direction: column; overflow-x: clip;
+.pt { --e: cubic-bezier(0.22, 1, 0.36, 1); --spr: cubic-bezier(0.34, 1.5, 0.64, 1); position: relative; height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
   background: radial-gradient(120% 60% at 50% 0%, var(--brand-soft), var(--bg) 60%); }
 /* sóng mờ trôi chậm ở đáy: nền sống động mà không giành chú ý */
 .sea { position: fixed; inset: auto 0 0; height: 30vh; pointer-events: none; z-index: 0; }
@@ -222,7 +238,8 @@ const LSIZE = [58, 48, 40, 48, 58]
   background: color-mix(in srgb, var(--brand) calc(4% + var(--n) * 1.5%), transparent); animation: drift calc(9s + var(--n) * 2s) ease-in-out infinite alternate; }
 @keyframes drift { from { transform: translateX(-4%) scaleY(0.9); } to { transform: translateX(4%) scaleY(1.1); } }
 
-.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 14px; width: min(880px, 100%); margin: 0 auto; padding: max(14px, env(safe-area-inset-top)) 18px 10px; }
+/* đầu trang đứng yên (không sticky trên nền trong suốt: nội dung từng trượt xuống dưới thanh tiến độ); chỉ .stage cuộn */
+.top { flex: none; position: relative; z-index: 5; display: flex; align-items: center; gap: 14px; width: min(880px, 100%); margin: 0 auto; padding: max(14px, env(safe-area-inset-top)) 18px 10px; }
 .iconbtn { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 14px; background: none; color: var(--muted); cursor: pointer; transition: background-color 140ms, transform 140ms var(--e); }
 .iconbtn:hover { background: var(--surface); } .iconbtn:active { transform: scale(0.92); }
 .iconbtn.ghost { pointer-events: none; }
@@ -234,7 +251,8 @@ const LSIZE = [58, 48, 40, 48, 58]
 .count { flex: none; min-width: 56px; text-align: right; font-weight: 900; font-size: calc(17px * var(--k)); color: var(--green-ink); font-variant-numeric: tabular-nums; }
 .count span { color: var(--faint); font-size: 0.8em; }
 
-.stage { position: relative; z-index: 1; flex: 1; display: grid; place-items: center; width: min(880px, 100%); margin: 0 auto; padding: 8px 18px var(--pad-b); }
+.stage { position: relative; z-index: 1; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; align-items: center; width: min(880px, 100%); margin: 0 auto; padding: 8px 18px var(--pad-b); }
+.stage > .pane { margin-block: auto; } /* ngắn thì nằm giữa, dài thì cuộn từ đầu (không bị cắt mất phần trên như place-items: center) */
 .pane { width: 100%; display: flex; flex-direction: column; gap: 14px; }
 .center { align-items: center; text-align: center; }
 h1 { margin: 6px 0 0; font-size: clamp(26px, 4vw, 38px); letter-spacing: -0.02em; }
@@ -288,6 +306,8 @@ h1 { margin: 6px 0 0; font-size: clamp(26px, 4vw, 38px); letter-spacing: -0.02em
 .ends { grid-column: 1 / -1; width: 100%; display: flex; justify-content: space-between; color: var(--muted); font-weight: 800; font-size: calc(14px * var(--k)); }
 .picked { grid-column: 1 / -1; min-height: 1.5em; margin: 4px 0 0; color: var(--brand); font-weight: 900; font-size: calc(18px * var(--k)); }
 .nextbtn { align-self: center; }
+.linkbtn { align-self: center; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border: 0; border-radius: 12px; background: none; color: var(--brand); font: inherit; font-weight: 800; font-size: calc(15px * var(--k)); cursor: pointer; }
+.linkbtn:hover { background: var(--surface); }
 .err { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--red-soft); color: var(--red-ink); font-weight: 800; }
 
 /* rà soát */

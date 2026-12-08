@@ -2,6 +2,7 @@
 import type { Item } from '~/utils/course'
 // Soi màn hình: chạm thẳng lên giao diện điện thoại vào những chỗ đáng ngờ.
 const props = defineProps<{ item: Item; locked: boolean }>()
+const wide = useMedia('(min-width: 900px)') // sổ soi chỉ hiện trên màn rộng; điện thoại không dựng
 const emit = defineEmits<{ ready: [boolean] }>()
 
 const scene = ref<any>(null)
@@ -47,7 +48,7 @@ const clip = (s: string) => s.trim().length > 46 ? s.trim().slice(0, 44) + '…'
       <span class="count" :class="{ has: sel.size }">{{ sel.size }}</span>
     </div>
     <p v-if="item.ctx" class="ctx qa-lead"><Icon name="book" :size="18" /> {{ item.ctx }}</p>
-    <section v-if="total" class="log" :class="{ graded }">
+    <section v-if="total && wide" class="log" :class="{ graded }">
       <header><Vet :mood="graded ? (missed.length ? 'think' : 'happy') : sel.size ? 'determined' : 'lookRight'" :size="64" no-tap /><span><b>Sổ soi của Ớt</b><small>Có {{ total }} dấu hiệu lừa đảo trên màn hình</small></span></header>
       <TransitionGroup tag="ol" name="slot">
         <li v-for="p in shown" :key="p.id" class="hit" :class="graded && 'ok'">

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+useHead({ htmlAttrs: { class: 'lock' } }) // khung hình đứng yên khi chơi (main.css html.lock)
 // Đổi bài trên cùng trang (?bai=…, nút Back/Forward) thì dựng lại trang: toàn bộ trạng thái lượt chơi đọc query một lần lúc dựng.
 definePageMeta({ key: route => route.fullPath })
 import type { Mood } from '~/components/Vet.vue'
@@ -134,6 +135,7 @@ function vetSay(text: string, mood: Mood) {
   clearTimeout(vetTimer); vetTimer = setTimeout(() => (vetLine.value = null), 2200)
 }
 vetTimer = setTimeout(() => (vetLine.value = null), 2200)
+onBeforeUnmount(() => clearTimeout(vetTimer))
 const pick = (a: string[]) => a[Math.floor(Math.random() * a.length)]!
 function onAnswer(r: { correct: boolean; detail?: any; fb?: string; fatal?: boolean; loss?: number; note?: string }) {
   const it = item.value
@@ -181,6 +183,7 @@ async function grade(detail: any) {
   busy.value = true
   try {
     const g = await runner.answer(runId, item.value.ri!, detail, helped, answered.value, received)
+    netErr.value = '' // lần trước lỗi, lần này qua: gỡ thông báo đỏ (nó nằm đè lên nút Tiếp tục)
     pending.push(...g.next); received += g.next.length
     swap(g.item)
     await nextTick()
@@ -202,12 +205,13 @@ let callK = 0 // số lựa chọn đã gửi trong cuộc gọi đang làm
 async function onEmit(r: { correct: boolean; detail?: any; fb?: string; fatal?: boolean; loss?: number }) {
   const kind = item.value.kind
   if ((kind === 'call' || kind === 'branch') && !r.detail?.timeout) return onAnswer({ ...r, correct: !!lastFinal?.correct })
-  try { const g = await grade(r.detail); onAnswer({ ...r, correct: g.correct }) } catch (e) { fail(e, () => onEmit(r)) }
+  try { const g = await grade(r.detail); onAnswer({ ...r, correct: g.correct }) } catch (e) { qref.value?.reset?.(); fail(e, () => onEmit(r)) }
 }
 // Cuộc gọi: mỗi lựa chọn hỏi máy chủ; lựa chọn kết thúc cuộc gọi thì máy chủ ghi kết quả và gửi bản đầy đủ.
 async function judge(st: number, i: number) {
   try {
     const r = await runner.step(runId, item.value.ri!, st, i, callK, helped, answered.value, received)
+    netErr.value = ''
     callK++
     if (r.next?.length) { pending.push(...r.next); received += r.next.length }
     if (r.final) { lastFinal = r.final; swap(r.final.item); await nextTick() }
@@ -325,6 +329,18 @@ const redeemSub = computed(() => over.value === 'lose' && mode === 'bai'
   : `Chơi lại ${reward.value?.redeem} câu vừa sai khi còn nhớ. Chỉ một lượt.`)
 const redeem = () => router.push({ path: '/choi', query: { 'che-do': 'sua-sai', tu: runId, ...(lesson ? { bai: lesson } : {}) } })
 const showWrong = ref(false)
+const wide = useMedia('(min-width: 1100px)') // vẹt đứng cạnh câu: chỉ dựng khi màn đủ rộng
+// điện thoại hẹp: vẹt bật lên sẽ che lựa chọn; lời khen đã có ở thanh đáy nên không dựng (không thành phần nào đè lên nhau)
+const roomy = useMedia('(min-width: 700px)')
+// Thanh đáy (fixed) cao lên khi hiện lời giải: đo chiều cao thật và chừa đúng chừng đó dưới phần câu hỏi, để lựa chọn không bao giờ nằm dưới thanh.
+const footEl = ref<HTMLElement | null>(null)
+const footH = ref(0)
+let footRo: ResizeObserver | undefined
+watch(footEl, el => {
+  footRo?.disconnect(); footH.value = 0
+  if (el) { footRo = new ResizeObserver(() => (footH.value = Math.ceil(el.getBoundingClientRect().height))); footRo.observe(el) }
+})
+onBeforeUnmount(() => footRo?.disconnect())
 
 // Gọi người thân: gửi tình huống (không kèm đáp án) qua link, rồi tự bấm lại lời khuyên nhận được.
 const helpLeft = ref(2)
@@ -375,6 +391,7 @@ function gotAdvice(a: string) {
     </div>
 
     <!-- Màn kết thúc: vẹt trồi lên → tiêu đề → lời nhắn → số liệu lần lượt đếm lên → nút trượt lên (kiểu Duolingo) -->
+    <div v-else-if="over && phase === 'wait'" class="saving" role="status"><Vet mood="think" :size="96" no-tap /><p>Đang lưu kết quả…</p></div>
     <div v-else-if="over && phase === 'result'" class="end" :class="over">
       <div v-if="celebrate" class="confetti" aria-hidden="true">
         <i v-for="k in 28" :key="k" :style="{ '--x': `${(k * 37) % 100}%`, '--d': `${500 + (k % 7) * 90}ms`, '--r': `${k * 47}deg`, background: CONFETTI[k % CONFETTI.length] }" />
@@ -462,16 +479,16 @@ function gotAdvice(a: string) {
       <div v-else-if="boss || mode === 'on-tap' || mode === 'sua-sai'" class="sub"><span class="boss"><Icon :name="boss ? 'crown' : mode === 'sua-sai' ? 'heart' : 'target'" :size="18" /> {{ mode === 'sua-sai' ? 'Sửa sai · một tim, một lượt' : mode === 'on-tap' ? 'Ôn lại câu đã sai' : isBoss ? queue[0]?.cat : `Thử thách cuối chương ${chapter.n}` }}</span></div>
       <div v-if="mode === 'vi-tien'" class="sub money"><span>{{ formatMoney(wallet) }}</span><span>Uy tín {{ trust }}</span></div>
 
-      <main class="body" :class="{ chk: needsCheck, solo: textOnly }">
+      <main class="body" :class="{ chk: needsCheck, solo: textOnly }" :style="footH ? { paddingBottom: `${footH + 12}px` } : undefined">
         <!-- câu chỉ có chữ: trên màn rộng có vẹt Ớt đứng cạnh, đổi nét mặt theo kết quả -->
-        <div v-if="textOnly" class="buddy" aria-hidden="true"><Vet :mood="fb ? (fb.correct ? 'happy' : 'sad') : 'think'" :size="170" no-tap /></div>
+        <div v-if="textOnly && wide" class="buddy" aria-hidden="true"><Vet :mood="fb ? (fb.correct ? 'happy' : 'sad') : 'think'" :size="170" no-tap /></div>
         <Transition name="slide" mode="out-in">
           <component :is="comps[item.kind]" v-if="item" :key="`${(item as any).key ?? item.id}-${turn}`" ref="qref" :item="item" :locked="!!fb || busy" :paused="helping > 0 || !!raid" v-bind="item.kind === 'call' || item.kind === 'branch' ? { judge } : {}" @ready="ready = $event" @answer="onEmit" />
         </Transition>
         <p v-if="advice" class="advice pop"><Icon name="user" :size="18" /> Người thân bảo: <b>{{ advice }}</b>. Quyết định vẫn là của bạn.</p>
       </main>
 
-      <footer v-if="fb || needsCheck" class="foot" :class="fb && (fb.correct ? 'ok' : 'bad')">
+      <footer v-if="fb || needsCheck" ref="footEl" class="foot" :class="fb && (fb.correct ? 'ok' : 'bad')">
         <Transition name="sheet">
           <div v-if="fb" class="fb">
             <span class="badge"><Icon :name="fb.correct ? 'check' : 'close'" :size="22" /></span>
@@ -488,7 +505,7 @@ function gotAdvice(a: string) {
     </template>
 
     <!-- Mất kết nối / máy chủ từ chối: báo, cho thử lại hoặc thoát -->
-    <div v-if="netErr" class="net" role="alert">
+    <div v-if="netErr" class="net" role="alert" :style="footH ? { bottom: `${footH + 10}px` } : undefined">
       <p><Icon name="warn" :size="20" />{{ netErr }}</p>
       <div><button v-if="retryFn" class="btn small" @click="netErr = ''; retryFn!()">Thử lại</button><button class="btn small ghost" @click="leave">Thoát</button></div>
     </div>
@@ -508,7 +525,7 @@ function gotAdvice(a: string) {
     </Teleport>
 
     <!-- Vẹt Ớt ló ra trong lúc chơi -->
-    <Transition name="vetpop"><VetSay v-if="vetLine && !over" :key="vetLine.text" class="vet-pop" :text="vetLine.text" :mood="vetLine.mood" /></Transition>
+    <Transition name="vetpop"><VetSay v-if="vetLine && !over && roomy" :key="vetLine.text" class="vet-pop" :text="vetLine.text" :mood="vetLine.mood" /></Transition>
 
     <!-- Gọi người thân -->
     <Transition name="modal">
@@ -548,7 +565,7 @@ function gotAdvice(a: string) {
 </template>
 
 <style scoped>
-.player { min-height: 100dvh; display: flex; flex-direction: column; max-width: 640px; margin: 0 auto; }
+.player { height: 100dvh; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; max-width: 640px; margin: 0 auto; }
 /* Đang chơi: vừa đúng một màn hình, không cuộn trang. Máy tính rộng: chia hai cột (xem .qa trong main.css). */
 .player.play { position: relative; height: 100dvh; overflow: hidden; }
 @media (min-width: 900px) { .player.play { max-width: 1180px; padding-inline: 24px; } }
@@ -587,7 +604,6 @@ function gotAdvice(a: string) {
 .combo-leave-active { display: none; }
 .boss { display: inline-flex; align-items: center; gap: 6px; color: var(--gold-ink); font-weight: 900; }
 .body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 10px 16px max(14px, env(safe-area-inset-bottom)); }
-.body.chk { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
 .body > * { flex: 1; }
 
 .foot { position: fixed; left: 0; right: 0; bottom: 0; /* fixed: tràn hết bề ngang cửa sổ, không bị khung .player (tối đa 1180px) cắt hai bên */ z-index: 5; padding: 14px 16px max(16px, env(safe-area-inset-bottom)); border-top: 2px solid var(--border); background: var(--bg); transition: background-color 240ms var(--ease), border-color 240ms; }
@@ -595,7 +611,6 @@ function gotAdvice(a: string) {
 @media (min-width: 1280px) and (min-height: 760px) { .foot { padding-inline: max(24px, calc(50% - 460px)); } }
 /* Thanh đúng/sai cao hơn nút Kiểm tra: chừa chỗ để cuộn cột câu hỏi lên khỏi thanh. */
 /* máy tính: luôn chừa chỗ cho thanh đáy (cả khi chưa có nút Kiểm tra) để lúc hiện phản hồi câu hỏi không bị đẩy nhảy lên */
-@media (min-width: 900px) { .body, .body.chk { padding-bottom: calc(150px + env(safe-area-inset-bottom)); } }
 .foot.ok { background: var(--green-soft); border-color: transparent; }
 .foot.bad { background: var(--red-soft); border-color: transparent; }
 .fb { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 14px; }
@@ -613,7 +628,7 @@ function gotAdvice(a: string) {
 .slide-leave-to { transform: translateX(-36px); opacity: 0; }
 
 /* Màn kết thúc: mỗi lớp vào lần lượt, cùng một kiểu êm (ease-out), không bật nảy */
-.end { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 32px 16px max(24px, env(safe-area-inset-bottom)); text-align: center; overflow: hidden; animation: e-bg 360ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.end { position: relative; flex: none; min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 32px 16px max(24px, env(safe-area-inset-bottom)); text-align: center; animation: e-bg 360ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 @keyframes e-bg { from { opacity: 0; } }
 .stage { position: relative; display: grid; place-items: center; width: 210px; height: 190px; margin-bottom: 4px; animation: e-rise 640ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both; }
 .stage::before { content: ''; position: absolute; inset: 18px 14px 6px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--gold) 26%, transparent), transparent); }
@@ -625,7 +640,9 @@ function gotAdvice(a: string) {
 @keyframes e-up { from { opacity: 0; transform: translateY(12px); } }
 .e-late { animation: e-up 420ms cubic-bezier(0.22, 1, 0.36, 1) 1250ms both; }
 .reason { margin: 0; color: var(--muted); }
-.confetti { position: absolute; inset: 0; pointer-events: none; }
+.confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.saving { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--muted); font-weight: 800; }
+.saving p { margin: 0; animation: e-up 420ms cubic-bezier(0.22, 1, 0.36, 1) 300ms both; }
 .confetti i { position: absolute; top: -12px; left: var(--x); width: 9px; height: 14px; border-radius: 3px; animation: fall 1.9s var(--ease) var(--d) both; }
 @keyframes fall { from { transform: translateY(0) rotate(0); opacity: 1; } to { transform: translateY(70vh) rotate(var(--r)); opacity: 0; } }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; margin-top: 8px; }

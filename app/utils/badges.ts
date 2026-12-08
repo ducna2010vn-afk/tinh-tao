@@ -1,5 +1,6 @@
 import { tacticOf } from './bkt.js'
 import { levelOf, MILESTONES } from './reward.ts'
+import { courseOf } from './course.ts'
 // Huy hiệu: 12 cái theo thành tích + 5 cái theo mốc level, 4 bậc khó (đồng, bạc, vàng, huyền thoại).
 // Tính từ tiến độ (máy chủ tính cho tài khoản để trao KN); đạt rồi thì giữ (lưu trong badges).
 
@@ -19,8 +20,10 @@ const TACTIC_BADGES = [
 ]
 
 type Bank = { item: string; kind: string; cat?: string; aud?: string[] }[]
-export function computeBadges(o: { done: Record<string, number>; streak: number; tac: Record<string, [number, number]>; eye: number[]; did: string[]; xp: number; age?: string; bank: Bank; totalLessons: number }): Badge[] {
-  const done = Object.keys(o.done), bosses = done.filter(id => id.endsWith('-5')).length
+export function computeBadges(o: { cv?: number; done: Record<string, number>; streak: number; tac: Record<string, [number, number]>; eye: number[]; did: string[]; xp: number; age?: string; bank: Bank; totalLessons: number }): Badge[] {
+  // ải trùm là nút cuối chương theo lộ trình của người chơi (6 nút: -5, 12 nút: -11); trước đây cứng '-5' nên lộ trình mới đếm nhầm
+  const last = courseOf(o.cv).nodes.length - 1
+  const done = Object.keys(o.done), bosses = done.filter(id => Number(id.split('-')[1]) === last).length
   const did = new Set(o.did)
 
   const mastery = TACTIC_BADGES.map(b => {
