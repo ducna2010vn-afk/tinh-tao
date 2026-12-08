@@ -114,6 +114,7 @@ const qref = ref<any>(null)
 const hurt = ref(0) // đổi giá trị để chạy lại hiệu ứng mất tim
 
 const comps: Record<Item['kind'], any> = { choice: QChoice, order: QOrder, hotspot: QHotspot, inbox: QInbox, call: QCall, branch: QCall }
+const textOnly = computed(() => item.value?.kind === 'order' || (item.value?.kind === 'choice' && !item.value.scene))
 const needsCheck = computed(() => ['choice', 'order', 'hotspot'].includes(item.value?.kind ?? ''))
 const progress = computed(() => lessonMode ? right.value / Math.max(total.value, 1) : Math.min(combo.value / 10, 1))
 const best = computed(() => state.value.best[mode] ?? 0)
@@ -418,7 +419,9 @@ function gotAdvice(a: string) {
       <div v-else-if="boss || mode === 'on-tap'" class="sub"><span class="boss"><Icon :name="boss ? 'crown' : 'target'" :size="18" /> {{ mode === 'on-tap' ? 'Ôn lại câu đã sai' : isBoss ? queue[0]?.cat : `Thử thách cuối chương ${chapter.n}` }}</span></div>
       <div v-if="mode === 'vi-tien'" class="sub money"><span>{{ formatMoney(wallet) }}</span><span>Uy tín {{ trust }}</span></div>
 
-      <main class="body" :class="{ chk: needsCheck }">
+      <main class="body" :class="{ chk: needsCheck, solo: textOnly }">
+        <!-- câu chỉ có chữ: trên màn rộng có vẹt Ớt đứng cạnh, đổi nét mặt theo kết quả -->
+        <div v-if="textOnly" class="buddy" aria-hidden="true"><Vet :mood="fb ? (fb.correct ? 'happy' : 'sad') : 'think'" :size="170" no-tap /></div>
         <Transition name="slide" mode="out-in">
           <component :is="comps[item.kind]" v-if="item" :key="`${(item as any).key ?? item.id}-${turn}`" ref="qref" :item="item" :locked="!!fb || busy" :paused="helping > 0 || !!raid" v-bind="item.kind === 'call' || item.kind === 'branch' ? { judge } : {}" @ready="ready = $event" @answer="onEmit" />
         </Transition>
@@ -506,10 +509,18 @@ function gotAdvice(a: string) {
 /* Đang chơi: vừa đúng một màn hình, không cuộn trang. Máy tính rộng: chia hai cột (xem .qa trong main.css). */
 .player.play { position: relative; height: 100dvh; overflow: hidden; }
 @media (min-width: 900px) { .player.play { max-width: 1180px; padding-inline: 24px; } }
+/* máy tính lớn: rộng hơn và chữ, nút to hơn một nấc (nhân với cỡ chữ người dùng chọn) */
+@media (min-width: 1280px) and (min-height: 760px) {
+  /* --fs tính ở gốc trang nên phải khai báo lại ở đây thì chữ thân mới to theo --k mới */
+  .player.play { max-width: 1400px; --k: calc(var(--ku) * 1.14); --fs: calc(17px * var(--k)); font-size: var(--fs); }
+  .player.play :deep(.qa .card) { min-height: 64px; padding: 16px 18px; border-radius: 18px; }
+  .player.play :deep(.qa-side .btn) { min-height: 60px; }
+  .player.play :deep(.qa .prompt) { font-size: calc(24px * var(--k)); line-height: 1.3; }
+}
 .bar { display: flex; align-items: center; gap: 14px; padding: max(12px, env(safe-area-inset-top)) 16px 8px; }
 .x { border: 0; background: none; color: var(--faint); cursor: pointer; padding: 4px; display: grid; transition: transform 160ms var(--ease), color 160ms; }
 .x:active { transform: scale(0.9); color: var(--muted); }
-.track { position: relative; flex: 1; height: 16px; border-radius: 8px; background: var(--locked); overflow: hidden; }
+.track { position: relative; flex: 1; min-width: 96px; height: 16px; border-radius: 8px; background: var(--locked); overflow: hidden; }
 .fill { position: absolute; inset: 0 auto 0 0; border-radius: 8px; background: linear-gradient(90deg, var(--brand), color-mix(in srgb, var(--brand) 60%, #fff)); transition: width 500ms var(--spring); overflow: hidden; }
 .fill::before { content: ''; position: absolute; left: 6px; right: 6px; top: 3px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.4); }
 .fill::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent); transform: translateX(-100%); animation: run 2.4s ease-in-out infinite; }
@@ -538,6 +549,7 @@ function gotAdvice(a: string) {
 
 .foot { position: fixed; left: 0; right: 0; bottom: 0; /* fixed: tràn hết bề ngang cửa sổ, không bị khung .player (tối đa 1180px) cắt hai bên */ z-index: 5; padding: 14px 16px max(16px, env(safe-area-inset-bottom)); border-top: 2px solid var(--border); background: var(--bg); transition: background-color 240ms var(--ease), border-color 240ms; }
 @media (min-width: 900px) { .foot { padding-inline: max(24px, calc(50% - 380px)); } }
+@media (min-width: 1280px) and (min-height: 760px) { .foot { padding-inline: max(24px, calc(50% - 460px)); } }
 /* Thanh đúng/sai cao hơn nút Kiểm tra: chừa chỗ để cuộn cột câu hỏi lên khỏi thanh. */
 /* máy tính: luôn chừa chỗ cho thanh đáy (cả khi chưa có nút Kiểm tra) để lúc hiện phản hồi câu hỏi không bị đẩy nhảy lên */
 @media (min-width: 900px) { .body, .body.chk { padding-bottom: calc(150px + env(safe-area-inset-bottom)); } }
@@ -645,4 +657,11 @@ function gotAdvice(a: string) {
 .helpbtn b { min-width: 20px; height: 20px; border-radius: 10px; display: grid; place-items: center; background: var(--brand); color: #fff; font-size: 12px; }
 @media (max-width: 599px) { .helpbtn span { display: none; } .helpbtn { padding: 0 8px; } }
 .under { display: contents; }
+.buddy { display: none; }
+@media (min-width: 1100px) {
+  .body.solo { position: relative; }
+  .buddy { display: block; position: absolute; left: max(0px, calc(50% - 560px)); top: 50%; translate: 0 -60%; pointer-events: none; animation: buddy-in 520ms var(--spring) both; }
+  .body.solo > :deep(.qa) { padding-left: 120px; }
+}
+@keyframes buddy-in { from { opacity: 0; transform: translateX(-20px) scale(0.95); } }
 </style>

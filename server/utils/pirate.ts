@@ -149,7 +149,7 @@ async function generateOnce(tactic: number, age: string | undefined, timeoutMs: 
     if (!cand || (cand.finishReason && cand.finishReason !== 'STOP')) return { sc: null, why: `finish ${cand?.finishReason} ${JSON.stringify((cand?.safetyRatings ?? []).filter((r: any) => r.probability !== 'NEGLIGIBLE').map((r: any) => `${r.category}:${r.probability}`))}` }
     const text = cand.content?.parts?.map((p: any) => p.text ?? '').join('') ?? ''
     const sc = { ...JSON.parse(text), tactic }
-    for (const s of sc.steps ?? []) for (const c of s.choices ?? []) delete c.to // luôn sang bước kế: mô hình hay đánh số bước lệch (đo trên production)
+    for (const s of sc.steps ?? []) for (const c of s.choices ?? []) { delete c.to; if (typeof c.t === 'string') c.t = c.t.trim().replace(/\.$/, '') } // nút không có dấu chấm cuối, đều nhau  // luôn sang bước kế: mô hình hay đánh số bước lệch (đo trên production)
     const err = guard(sc, bankTexts())
     return err ? { sc: null, why: `${err} :: ${text.slice(0, 240)}` } : { sc }
   } catch (e: any) {

@@ -1,6 +1,10 @@
 # HANDOVER – CyberSafe (tinh-tao)
 
-Lối vào cho agent: [AGENTS.md](AGENTS.md). Lệnh: [docs/_shared/van-hanh.md](docs/_shared/van-hanh.md). Đang làm: tính năng hải tặc, đã implement, **chưa push** (commit trên máy). Việc còn mở: [specs/001-hai-tac-tan-cong/tasks.md](specs/001-hai-tac-tan-cong/tasks.md) (T018, T032, T035): thử với Gemini thật + duyệt 30 mẫu, người dùng duyệt hình, thử mobile thật, rồi mới push.
+Lối vào cho agent: [AGENTS.md](AGENTS.md). Lệnh: [docs/_shared/van-hanh.md](docs/_shared/van-hanh.md). Hải tặc: đã chạy trên production với Gemini thật (8/10 sinh được, ~4 giây). Đọc log: `vercel logs -n 100 --non-interactive | grep 'hải tặc'` (gói hobby chỉ giữ 30 phút). Khoá Gemini là biến Sensitive, không kéo về máy được. Còn mở: T035 trong [tasks](specs/001-hai-tac-tan-cong/tasks.md) (duyệt 30 mẫu nội dung).
+
+## Đã làm (2026-12-08)
+- Pre/Mid/Post-test (`app/pages/pre-test.vue`) làm lại: mỗi màn một câu, màn đầu phần, Likert vòng tròn, phím tắt 1–5/Enter/←, màn rà soát, sheet xác nhận, pháo giấy. Chữ câu hỏi giữ nguyên văn phiếu đo.
+- Màn chơi trên máy tính ≥1280×760: điện thoại tới 460px, cột câu 600px, chữ ×1.14 (`--ku` là cỡ chữ người dùng, `--k` nhân theo màn), vẹt Ớt đứng cạnh câu chỉ có chữ.
 
 ## Đã làm (2026-12-07): sửa lỗi theo báo cáo học sinh (docs "[Feedback] Phản hồi của học sinh về CyberSafe" + CSV form)
 - Cuộc gọi/rẽ nhánh luôn báo "Chưa đúng": watcher trong `app/pages/choi.vue` chạy lại khi `swap()` thay câu bằng bản đầy đủ và xoá `lastFinal`. Giờ watch theo key + turn. Đây cũng là gốc lỗi "Câu này đã trả lời" + bắt thoát: máy chủ đã ghi đúng, trình duyệt tưởng sai nên đưa câu lại cuối bài.
