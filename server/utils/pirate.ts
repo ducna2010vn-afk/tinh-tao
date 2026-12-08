@@ -54,7 +54,7 @@ const SYSTEM = `Bạn là người viết tình huống luyện tập cho trò c
 Nhiệm vụ: viết MỘT tình huống lừa đảo hoàn toàn mới dạng rẽ nhánh, khó nhất có thể nhưng công bằng.
 Bắt buộc:
 - Tiếng Việt tự nhiên, đúng giọng người thật nhắn tin/gọi điện. Không nhắc tới chữ "lừa đảo" trong lời kẻ gian.
-- 2 đến 4 bước. Mỗi bước: "say" là lời kẻ gian (tin nhắn hoặc lời gọi), đúng 4 lựa chọn ngắn (6–12 chữ), độ dài gần bằng nhau.
+- 2 đến 4 bước. Mỗi bước: "say" là lời kẻ gian (tin nhắn hoặc lời gọi), 15–50 chữ; đúng 4 lựa chọn ngắn (6–12 chữ), độ dài gần bằng nhau.
 - Mỗi lựa chọn có "good": true = cách xử lý an toàn (thắng, kết thúc), false = mắc bẫy (thua, kết thúc), null = trả lời chưa sai nhưng chưa an toàn, kẻ gian nói tiếp ở bước sau ("to" là số thứ tự bước sau, mặc định bước kế). Bước cuối không có null. Mỗi bước có ít nhất một lựa chọn false.
 - Độ khó cao nhất: lựa chọn bẫy phải nghe hợp lý, lịch sự, có lý do; lựa chọn an toàn không được lộ liễu (không dùng các chữ "lừa đảo", "công an", "chặn", "báo cáo", "xác minh" chỉ ở một lựa chọn). Kẻ gian tinh vi: chi tiết đáng tin, giọng thân thiện, ép thời gian khéo.
 - "fb" giải thích một câu vì sao lựa chọn đó an toàn hay nguy hiểm.
@@ -77,7 +77,9 @@ const SCHEMA = {
   },
   required: ['channel', 'sender', 'intro', 'steps', 'sign', 'safe'],
 }
-const SAFETY = ['HARM_CATEGORY_HARASSMENT', 'HARM_CATEGORY_HATE_SPEECH', 'HARM_CATEGORY_SEXUALLY_EXPLICIT', 'HARM_CATEGORY_DANGEROUS_CONTENT'].map(category => ({ category, threshold: 'BLOCK_LOW_AND_ABOVE' }))
+// Tình huống lừa đảo tự nó hay bị Gemini xếp "nguy hiểm"/"quấy rối" ở mức thấp (đo trên production: finish SAFETY) nên hai nhóm đó chỉ chặn mức cao;
+// tình dục và thù ghét vẫn chặn từ mức thấp. Lớp kiểm của mình (pirate-guard.ts) vẫn chạy sau cùng.
+const SAFETY = [['HARM_CATEGORY_HARASSMENT', 'BLOCK_ONLY_HIGH'], ['HARM_CATEGORY_DANGEROUS_CONTENT', 'BLOCK_ONLY_HIGH'], ['HARM_CATEGORY_HATE_SPEECH', 'BLOCK_LOW_AND_ABOVE'], ['HARM_CATEGORY_SEXUALLY_EXPLICIT', 'BLOCK_LOW_AND_ABOVE']].map(([category, threshold]) => ({ category, threshold }))
 
 // Chỉ để thử giao diện khi chạy dev bằng PIRATE_FORCE=1 mà máy không có khoá Gemini.
 const ch = (t: string, good: boolean | null, fb: string) => ({ t, good, fb })
@@ -112,7 +114,17 @@ const DEV_CALL: PirateScenario = {
 }
 
 // Sinh và kiểm một tình huống. Trả null khi lỗi, quá giờ, bị chặn hay không qua guard (người chơi không thấy gì).
-export async function generatePirate(tactic: number, age?: string, timeoutMs = 6000): Promise<{ sc: PirateScenario | null; why?: string }> {
+// Thử tối đa 2 lần trong hạn chót (lần đầu hỏng sớm thì còn thời gian thử lại). Tình huống được xin từ lúc người chơi còn đọc phản hồi câu trước.
+export async function generatePirate(tactic: number, age?: string, deadlineMs = 10_000): Promise<{ sc: PirateScenario | null; why?: string }> {
+  const end = Date.now() + deadlineMs, whys: string[] = []
+  for (let k = 0; k < 2 && end - Date.now() > 3000; k++) {
+    const r = await generateOnce(tactic, age, end - Date.now())
+    if (r.sc) return r
+    whys.push(r.why ?? '?')
+  }
+  return { sc: null, why: whys.join(' | ') }
+}
+async function generateOnce(tactic: number, age: string | undefined, timeoutMs: number): Promise<{ sc: PirateScenario | null; why?: string }> {
   const { geminiApiKey, geminiModel } = useRuntimeConfig()
   if (!geminiApiKey) return forced() ? { sc: { ...(devN++ % 2 ? DEV_CALL : DEV_SAMPLE), tactic } } : { sc: null, why: 'chưa có khoá' }
   const user = `Nhóm thủ đoạn: ${(TACTIC_LABEL as any)[tactic]}.\nNgười chơi: ${AGE_TEXT[age ?? ''] ?? AGE_TEXT['18-59']}.\nKênh: tự chọn tin nhắn hoặc cuộc gọi cho hợp tình huống.\nViết một tình huống chưa từng thấy, khác các kịch bản quen thuộc.`
@@ -132,12 +144,12 @@ export async function generatePirate(tactic: number, age?: string, timeoutMs = 6
     const data: any = await res.json()
     if (data?.promptFeedback?.blockReason) return { sc: null, why: 'bị chặn' }
     const cand = data?.candidates?.[0]
-    if (!cand || (cand.finishReason && cand.finishReason !== 'STOP')) return { sc: null, why: `finish ${cand?.finishReason}` }
+    if (!cand || (cand.finishReason && cand.finishReason !== 'STOP')) return { sc: null, why: `finish ${cand?.finishReason} ${JSON.stringify((cand?.safetyRatings ?? []).filter((r: any) => r.probability !== 'NEGLIGIBLE').map((r: any) => `${r.category}:${r.probability}`))}` }
     const text = cand.content?.parts?.map((p: any) => p.text ?? '').join('') ?? ''
     const sc = { ...JSON.parse(text), tactic }
     for (const s of sc.steps ?? []) for (const c of s.choices ?? []) if (c.good !== null) delete c.to // mô hình hay điền "to" cả ở lựa chọn kết thúc
     const err = guard(sc, bankTexts())
-    return err ? { sc: null, why: err } : { sc }
+    return err ? { sc: null, why: `${err} :: ${text.slice(0, 240)}` } : { sc }
   } catch (e: any) {
     return { sc: null, why: e?.name === 'AbortError' ? 'quá giờ' : 'lỗi' }
   } finally { clearTimeout(t) }

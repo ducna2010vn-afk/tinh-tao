@@ -30,16 +30,16 @@ export function checkShape(sc: any): string | null {
   if (!sc || typeof sc !== 'object') return 'không phải đối tượng'
   if (!(Number.isInteger(sc.tactic) && sc.tactic >= 1 && sc.tactic <= 6)) return 'tactic'
   if (sc.channel !== 'msg' && sc.channel !== 'call') return 'channel'
-  if (!len(sc.sender, 40) || !len(sc.intro, 140) || !len(sc.sign, 160) || !len(sc.safe, 160)) return 'chữ ngoài bước'
+  if (!len(sc.sender, 50) || !len(sc.intro, 200) || !len(sc.sign, 220) || !len(sc.safe, 220)) return 'chữ ngoài bước'
   const steps = sc.steps
   if (!Array.isArray(steps) || steps.length < 2 || steps.length > 4) return 'số bước'
   for (let i = 0; i < steps.length; i++) {
     const s = steps[i]
     if (s?.via !== 'msg' && s?.via !== 'call') return `bước ${i}: via`
-    if (!len(s.say, 280)) return `bước ${i}: say`
+    if (!len(s.say, 420)) return `bước ${i}: say`
     if (!Array.isArray(s.choices) || s.choices.length !== 4) return `bước ${i}: cần 4 lựa chọn`
     for (const c of s.choices) {
-      if (!len(c?.t, 60) || !len(c?.fb, 140)) return `bước ${i}: chữ lựa chọn`
+      if (!len(c?.t, 70) || !len(c?.fb, 220)) return `bước ${i}: chữ lựa chọn`
       if (c.good !== true && c.good !== false && c.good !== null) return `bước ${i}: good`
       if (c.good === null) {
         if (i === steps.length - 1) return 'bước cuối có lựa chọn trung tính'
