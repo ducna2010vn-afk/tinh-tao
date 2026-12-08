@@ -1,7 +1,7 @@
 // Hải tặc tấn công: nhịp xuất hiện, bộ kiểm tình huống AI, loại trừ thực nghiệm, thưởng (specs/001-hai-tac-tan-cong).
 import { test } from 'node:test'
 import assert from 'node:assert'
-import { checkBalance, checkNovel, checkSafe, checkShape, guard, inExperiment, MAX_PER_DAY, rollPirate, type Rhythm } from '../server/utils/pirate-guard.ts'
+import { checkBalance, checkDiacritics, checkNovel, checkSafe, checkShape, guard, inExperiment, MAX_PER_DAY, rollPirate, type Rhythm } from '../server/utils/pirate-guard.ts'
 import { endRun, freshProgress } from '../app/utils/reward.ts'
 import { rewardCtx } from '../app/utils/lessons.ts'
 import { rng } from '../app/utils/course.ts'
@@ -109,4 +109,11 @@ test('thưởng: hạ hải tặc +30 KN × hệ số; thua không đổi câu s
 test('sự kiện hải tặc không lẫn vào số liệu bài (BKT, phân tích)', () => {
   assert.equal(isDecision({ type: 'pirate', lesson: '1-0', outcome: 'win' }), false)
   assert.equal(isDecision({ type: 'pirate', item: 'pirate', correct: true }), false)
+})
+
+test('chữ cho người chơi đọc phải có dấu; lời kẻ gian được không dấu như SMS', () => {
+  const a = VALID(); a.sign = 'Gia mao chuong trinh qua tang de lua'
+  assert.ok(checkDiacritics(a))
+  const b = VALID(); b.steps[0].say = 'Chuc mung ban da trung thuong, bam link de nhan'
+  assert.equal(checkDiacritics(b), null)
 })

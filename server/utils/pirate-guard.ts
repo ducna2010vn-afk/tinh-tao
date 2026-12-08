@@ -58,7 +58,7 @@ export function checkShape(sc: any): string | null {
 
 const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase()
 // Từ lộ đáp án: chỉ một lựa chọn có thì người chơi đoán được mà không cần đọc tình huống.
-const GIVEAWAY = ['lua dao', 'cong an', 'chan so', 'bao cao', '113', 'xac minh', 'kiem tra lai', 'goi lai so', 'nguoi than', 'ngan hang chinh thuc', 'khong chuyen', 'tu choi', 'cup may', 'block']
+const GIVEAWAY = ['lua dao', 'cong an', 'chan so', 'bao cao', '113', 'xac minh', 'kiem tra lai', 'goi lai so', 'nguoi than', 'ngan hang chinh thuc', 'khong chuyen', 'cup may', 'block']
 
 export function checkBalance(sc: PirateScenario): string | null {
   for (const [i, s] of sc.steps.entries()) {
@@ -119,4 +119,12 @@ export function checkNovel(sc: PirateScenario, bank: string[]): string | null {
   return null
 }
 
-export const guard = (sc: any, bank: string[] = []) => checkShape(sc) ?? checkSafe(sc) ?? checkBalance(sc) ?? checkNovel(sc, bank)
+// Chữ cho người chơi đọc (lời dẫn, lựa chọn, giải thích) phải có dấu; chỉ lời kẻ gian được không dấu như SMS thật.
+const hasMarks = (t: string) => /[^\x00-\x7f]/.test(t)
+export function checkDiacritics(sc: PirateScenario): string | null {
+  const texts = [sc.intro, sc.sign, sc.safe, ...sc.steps.flatMap(s => s.choices.flatMap(c => [c.t, c.fb]))]
+  const bare = texts.filter(t => t.trim().split(/\s+/).length >= 3 && !hasMarks(t))
+  return bare.length ? `thiếu dấu: ${bare[0]}` : null
+}
+
+export const guard = (sc: any, bank: string[] = []) => checkShape(sc) ?? checkSafe(sc) ?? checkDiacritics(sc) ?? checkBalance(sc) ?? checkNovel(sc, bank)
