@@ -26,7 +26,7 @@ function frame(now: number) {
   const goal = target.value
   level += (goal - level) * Math.min(1, dt * (goal > level ? 1.6 : 2.4)) // lên chậm (tích đà), tắt nhanh hơn
   const g = ctx
-  if (!g) return
+  if (!g) { raf = 0; return }
   g.clearRect(0, 0, W, H)
   if (goal === 0 && level < 0.01 && !ps.length) { level = 0; raf = 0; return } // đã tắt hẳn (không chỉ khung đầu, khi level còn 0): ngừng vẽ
   // 1) dải lửa: 3 lớp sóng chồng nhau, đỉnh nhấp nhô theo thời gian

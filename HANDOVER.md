@@ -8,6 +8,7 @@ Lối vào cho agent: [AGENTS.md](AGENTS.md). Lệnh: [docs/_shared/van-hanh.md]
 - `LoseHeart.vue`: tim rơi vào nén giãn trên quầng sáng, vết nứt có lằn sáng, vòng sóng và vụn tim lúc vỡ, hai nửa tách rồi rơi; vẹt buồn dựng sau 1,9 giây (Rive không giành luồng lúc nứt).
 - Lửa chuỗi đúng (`StreakFire.vue`) đã gắn vào `choi.vue` theo `combo` (từ 3 câu), mọc từ mép trên thanh đáy (`footH`), `z-index:-1` nên chỉ lộ ở khe trống, không che nội dung. Trang mẫu `/zz-fire` đã xoá.
 - Xếp hạng: ô "N người chơi đã tham gia" = số tài khoản (`players` trong `rankOf`, đếm cả tài khoản 0 KN; khách chưa đăng nhập không tính).
+- Dải "Cộng đồng CyberSafe" ở trang giới thiệu (`SiteStats.vue`, trước Về chúng tôi): số tài khoản và số máy từng ghé, hỏi lại mỗi 30 giây khi đang xem. Máy chủ `server/utils/stats.ts`: tài khoản ở Redis SET `stat:players` (SADD khi tạo ở `auth/complete.post.ts`, SCARD để đếm; nạp tài khoản cũ một lần, cờ `stat:players:init`), lượt ghé `stat:visitors` (INCR từ `app/plugins/visit.client.ts`, một lần mỗi máy). Lượt ghé tính từ 2026-12-09 nên hiện max(lượt ghé, số tài khoản). Ai đổi IP vẫn thổi phồng được lượt ghé. Xoá tài khoản (chưa có) thì phải SREM.
 - Typecheck: `npx nuxi typecheck` giờ báo thiếu vue-tsc; chạy tạm bằng `npx -p typescript@5 -p vue-tsc@3 vue-tsc -b --noEmit` thì có 42 lỗi cũ (thiếu @types/node, `.nuxt/imports.d.ts`), không phải do đợt này.
 - graphify: `graphify-out/` (chỉ mã, dựng bằng `graphify extract . --code-only`, đã gitignore); sửa mã xong chạy `graphify update .`.
 

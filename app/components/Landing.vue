@@ -174,6 +174,8 @@ onMounted(() => (small.value = matchMedia('(max-width: 760px)').matches))
       </div>
     </section>
 
+    <SiteStats />
+
     <section id="ve-chung-toi" class="feat wrap us">
       <div class="copy">
         <h2>Về chúng tôi</h2>
