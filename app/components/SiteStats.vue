@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Dải số liệu ở trang giới thiệu: số người chơi (tài khoản) và số máy từng ghé. Hỏi lại mỗi 30 giây khi đang xem;
+// Dải số liệu ở trang giới thiệu: số người chơi (tài khoản) và số lượt truy cập. Hỏi lại mỗi 30 giây khi đang xem;
 // số chạy từ giá trị cũ tới giá trị mới, tăng thì nảy nhẹ. Giảm chuyển động: hiện thẳng số.
 const shown = reactive({ players: 0, visitors: 0 })
 const bump = reactive({ players: 0, visitors: 0 })
@@ -51,7 +51,7 @@ const fmt = (n: number) => n.toLocaleString('vi-VN')
       <div class="tile gold">
         <span class="ic"><Icon name="eye" :size="28" /></span>
         <b :key="bump.visitors" class="num">{{ fmt(shown.visitors) }}</b>
-        <span class="lbl">người đã ghé thăm từ trước tới nay</span>
+        <span class="lbl">lượt truy cập từ trước tới nay</span>
       </div>
     </div>
   </section>

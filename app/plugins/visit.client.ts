@@ -1,6 +1,6 @@
-// Đếm máy từng vào trang: lần đầu mở trên máy này thì báo máy chủ một lần.
+// Đếm lượt truy cập: mỗi lần mở web (mỗi phiên tab) +1, không cần tài khoản. Tải lại trong cùng tab không tính thêm.
 export default defineNuxtPlugin(() => {
-  const K = 'cs-visited'
-  try { if (localStorage.getItem(K)) return } catch { return } // chặn localStorage (chế độ riêng tư cũ): bỏ qua, không đếm lặp
-  $fetch('/api/visit', { method: 'POST' }).then(() => localStorage.setItem(K, '1')).catch(() => {})
+  const K = 'cs-visit'
+  try { if (sessionStorage.getItem(K)) return; sessionStorage.setItem(K, '1') } catch {} // chặn sessionStorage: vẫn đếm, chỉ mất chống đếm lặp khi tải lại
+  $fetch('/api/visit', { method: 'POST' }).catch(() => {})
 })

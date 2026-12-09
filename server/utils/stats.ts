@@ -1,5 +1,5 @@
-// Số liệu công khai ở trang giới thiệu: số tài khoản và số máy từng vào trang (đếm từ lúc có tính năng này).
-// Máy mới gửi /api/visit một lần (cờ trong localStorage), nên xoá dữ liệu trình duyệt hay đổi máy thì đếm thêm.
+// Số liệu công khai ở trang giới thiệu: số tài khoản và số lượt truy cập (đếm từ 2026-12-09).
+// Mỗi lần mở web (mỗi phiên tab, cờ trong sessionStorage) gửi /api/visit một lần.
 import { kv as redis } from './guard'
 
 const KEY = 'stat:visitors'
@@ -38,7 +38,7 @@ async function countPlayers() {
 export async function siteStats() {
   if (cache && Date.now() - cache.t < 20_000) return cache.v
   const [players, seen] = await Promise.all([countPlayers(), useStorage('data').getItem(KEY)])
-  // ai có tài khoản thì đã từng vào trang; bộ đếm lượt ghé có sau tài khoản nên lấy số lớn hơn
+  // mỗi tài khoản ít nhất một lượt vào; bộ đếm lượt có sau tài khoản nên lấy số lớn hơn
   const v = { players, visitors: Math.max(players, Number(seen) || 0) }
   cache = { t: Date.now(), v }
   return v
