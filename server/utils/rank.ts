@@ -27,7 +27,7 @@ export async function rankOf(per: Period, me?: User | null) {
   const users = (await allUsers()).filter(u => u.uid !== uid).concat(me ? [me] : [])
   const rows = board(users, per, today(Date.now()))
   const i = uid ? rows.findIndex(r => r.uid === uid) : -1
-  return { top: rows.slice(0, 50).map(({ name, xp, uid: id }) => ({ name, xp, me: id === uid })), me: i >= 0 ? { rank: i + 1, xp: rows[i]!.xp, name: rows[i]!.name } : null }
+  return { top: rows.slice(0, 50).map(({ name, xp, uid: id }) => ({ name, xp, me: id === uid })), me: i >= 0 ? { rank: i + 1, xp: rows[i]!.xp, name: rows[i]!.name } : null, players: users.length }
 }
 
 // Trao thưởng các kỳ đã xong (4 tuần, 2 tháng gần nhất, phòng khi cả kỳ không ai mở app) mỗi kỳ một lần.

@@ -504,6 +504,8 @@ function gotAdvice(a: string) {
       </div>
     </template>
 
+    <!-- Lửa chuỗi đúng: mọc từ mép trên thanh đáy -->
+    <StreakFire :streak="over ? 0 : combo" :style="footH ? { bottom: `${footH}px` } : undefined" />
     <!-- Mất kết nối / máy chủ từ chối: báo, cho thử lại hoặc thoát -->
     <div v-if="netErr" class="net" role="alert" :style="footH ? { bottom: `${footH + 10}px` } : undefined">
       <p><Icon name="warn" :size="20" />{{ netErr }}</p>

@@ -4,7 +4,7 @@ const { user } = useAccount()
 const { state } = useStore()
 const PERIODS = [{ v: 'day', t: 'Ngày' }, { v: 'week', t: 'Tuần' }, { v: 'month', t: 'Tháng' }] as const
 const per = ref<'day' | 'week' | 'month'>('week')
-const { data, pending, error } = useFetch<{ top: { name: string; xp: number; me: boolean }[]; me: { rank: number; xp: number; name: string } | null }>('/api/rank', { query: { p: per }, watch: [per, () => state.value.xp], server: false })
+const { data, pending, error } = useFetch<{ top: { name: string; xp: number; me: boolean }[]; me: { rank: number; xp: number; name: string } | null; players: number }>('/api/rank', { query: { p: per }, watch: [per, () => state.value.xp], server: false })
 const meOutside = computed(() => data.value?.me && data.value.me.rank > data.value.top.length)
 </script>
 
@@ -17,6 +17,10 @@ const meOutside = computed(() => data.value?.me && data.value.me.rank > data.val
         <p>Theo KN kiếm được. Top 3 tuần và tháng nhận quà.</p>
       </div>
     </header>
+    <div v-if="data?.players" class="count">
+      <Icon name="user" :size="26" />
+      <div><b>{{ data.players.toLocaleString('vi-VN') }}</b><span>người chơi đã tham gia</span></div>
+    </div>
     <div class="seg" role="tablist">
       <button v-for="o in PERIODS" :key="o.v" role="tab" :aria-selected="per === o.v" :class="{ on: per === o.v }" @click="per = o.v">{{ o.t }}</button>
     </div>
@@ -46,6 +50,10 @@ const meOutside = computed(() => data.value?.me && data.value.me.rank > data.val
 .head { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
 .head h1 { font-size: calc(26px * var(--k)); }
 .head p { margin: 4px 0 0; color: var(--muted); font-weight: 600; font-size: calc(15px * var(--k)); }
+.count { display: flex; align-items: center; gap: 12px; padding: 12px 16px; margin-bottom: 14px; border-radius: 16px; background: var(--brand-soft); border: 2px solid var(--brand); color: var(--brand); box-shadow: 0 3px 0 var(--brand); }
+.count div { display: flex; flex-direction: column; }
+.count b { font-size: calc(24px * var(--k)); font-weight: 900; line-height: 1.1; color: var(--heading); font-variant-numeric: tabular-nums; }
+.count span { font-weight: 700; color: var(--muted); font-size: calc(14px * var(--k)); }
 .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 5px; border-radius: 16px; background: var(--surface); border: 2px solid var(--border); margin-bottom: 14px; }
 .seg button { font: inherit; font-weight: 900; padding: 10px; border: 0; border-radius: 12px; background: none; color: var(--muted); cursor: pointer; }
 .seg button.on { background: var(--card); color: var(--brand); box-shadow: 0 2px 0 var(--border); }

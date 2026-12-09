@@ -6,7 +6,9 @@ Lối vào cho agent: [AGENTS.md](AGENTS.md). Lệnh: [docs/_shared/van-hanh.md]
 - Làm lại: thẻ level (`ho-so.vue`, nền màu chủ đề, huy hiệu level vẽ bằng `BadgeArt`, đường mốc có huy chương), 3 ô thống kê, năng lực nhận diện (mỗi nhóm một thẻ, vạch ngưỡng thành thạo, nhãn trạng thái; nhóm chưa có dữ liệu ghi "Chưa gặp"), `StatChips.vue` (viên số có đĩa biểu tượng). Bong bóng chào ở Hồ sơ/Thử thách chỉ hiện từ 700px.
 - Vỡ kính mượt hơn: rung chỉ lớp phủ (rung body làm tính lại mọi phần tử fixed, khựng 35–40ms mỗi cú đập); bỏ lớp đồ hoạ to bằng màn hình trong mỗi mảnh (`contain` thay `transform`); chuẩn bị mảnh dần 1 mảnh/khung trong lúc nứt; mảnh và vụn rơi hẳn khỏi mép dưới trước 2,6 giây; rơi xong thì bỏ bản sao. Đo trên Mac (Safari): 59 khung/giây, còn 2 khung ~45ms đúng lúc vỡ.
 - `LoseHeart.vue`: tim rơi vào nén giãn trên quầng sáng, vết nứt có lằn sáng, vòng sóng và vụn tim lúc vỡ, hai nửa tách rồi rơi; vẹt buồn dựng sau 1,9 giây (Rive không giành luồng lúc nứt).
-- Bản mẫu lửa chuỗi đúng (CHƯA push, chờ duyệt): `app/components/StreakFire.vue`, xem ở `/zz-fire` (dev). Chưa gắn vào `choi.vue`.
+- Lửa chuỗi đúng (`StreakFire.vue`) đã gắn vào `choi.vue` theo `combo` (từ 3 câu), mọc từ mép trên thanh đáy (`footH`), `z-index:-1` nên chỉ lộ ở khe trống, không che nội dung. Trang mẫu `/zz-fire` đã xoá.
+- Xếp hạng: ô "N người chơi đã tham gia" = số tài khoản (`players` trong `rankOf`, đếm cả tài khoản 0 KN; khách chưa đăng nhập không tính).
+- Typecheck: `npx nuxi typecheck` giờ báo thiếu vue-tsc; chạy tạm bằng `npx -p typescript@5 -p vue-tsc@3 vue-tsc -b --noEmit` thì có 42 lỗi cũ (thiếu @types/node, `.nuxt/imports.d.ts`), không phải do đợt này.
 - graphify: `graphify-out/` (chỉ mã, dựng bằng `graphify extract . --code-only`, đã gitignore); sửa mã xong chạy `graphify update .`.
 
 ## Lỗi trên điện thoại, PWA, huy hiệu (2026-12-08 tối)
