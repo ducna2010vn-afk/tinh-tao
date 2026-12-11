@@ -6,6 +6,11 @@
 // Nhóm 1 (hối thúc) là chiêu đi kèm hầu hết các vụ nên ít loại lừa xếp riêng vào đó.
 export const TACTIC_LABEL = { 1: 'Hối thúc, ép thời gian', 2: 'Giả danh cơ quan, tổ chức', 3: 'Hứa lợi nhuận, quà, việc làm', 4: 'Đánh vào tình cảm, lòng tin', 5: 'Đòi OTP, mật khẩu, giấy tờ', 6: 'Đường dẫn, ứng dụng, chứng từ giả', 0: 'Chưa xếp nhóm' }
 export const TACTICS = [1, 2, 3, 4, 5, 6]
+// Nhãn dùng chung cho trang admin và các file xuất.
+export const AGE_CODE = { '<13': 1, '13-17': 2, '18-59': 3, '60+': 4 }
+// Mã tuổi giữ tên cũ, khoảng tuổi theo đề cương: <12, 12–17, 18–54, ≥55.
+export const AGE_LABEL = { 1: 'Dưới 12', 2: '12–17', 3: '18–54', 4: 'Từ 55' }
+export const KIND_LABEL = { choice: 'Trắc nghiệm', order: 'Sắp xếp', hotspot: 'Soi màn hình', inbox: 'Lướt hộp thư', call: 'Cuộc gọi', domain: 'Gác cổng tên miền', notify: 'Lướt thông báo', branch: 'Tình huống rẽ nhánh' }
 const TACTIC_RULES = [ // luật đầu tiên khớp thắng
   [5, /OTP|thông tin cá nhân|SIM|Chiếm|Trộm|Thẻ giả|Dùng lén|danh tính|bảo mật tài khoản/i],
   [6, /link|mã độc|game|Bill|Giả người mua|điều khiển từ xa|Chuyển nhầm|ứng dụng/i],

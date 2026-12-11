@@ -79,7 +79,6 @@ const path = (s: Series) => s.values.map((v, i) => (v == null ? '' : `${i && s.v
 </template>
 
 <style scoped>
-.chart { position: relative; }
 .wrap { position: relative; }
 svg { display: block; width: 100%; height: auto; overflow: visible; }
 .grid line { stroke: var(--border); stroke-width: 1; }

@@ -1,5 +1,4 @@
 // Tạo link nhờ xem giúp. Chỉ nhận đúng các trường hiển thị, có giới hạn độ dài và số lần tạo mỗi máy.
-import { getHelp, HELP_DAYS, newHelpId, type HelpCase } from '../../utils/help'
 const CHANNELS = ['sms', 'zalo', 'messenger', 'email', 'call', 'app']
 const str = (v: unknown, max: number) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : undefined)
 export default defineEventHandler(async event => {

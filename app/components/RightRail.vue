@@ -1,12 +1,13 @@
 <script setup lang="ts">
 // Cột thông tin phải (>= 1200px): thống kê, tài khoản, ôn câu sai, mẹo theo ngày.
 import { CHAPTERS } from '~/utils/course'
+import { today } from '~/utils/reward'
 const { state } = useStore()
 const { user } = useAccount()
 const route = useRoute() // không lặp thẻ khi chính trang đã có nội dung đó
-// Mẹo đổi theo ngày: cùng một mẹo cho cả ngày, sang ngày thì thay.
+// Mẹo đổi theo ngày: cùng một mẹo cho cả ngày, sang ngày (giờ Việt Nam, như chuỗi ngày) thì thay.
 const TIPS = CHAPTERS.flatMap(c => [...c.tips])
-const tip = computed(() => TIPS[Math.floor(Date.now() / 86400000) % TIPS.length])
+const tip = computed(() => TIPS[Date.parse(today(Date.now())) / 864e5 % TIPS.length])
 </script>
 
 <template>
@@ -58,7 +59,7 @@ const tip = computed(() => TIPS[Math.floor(Date.now() / 86400000) % TIPS.length]
     padding: 16px; box-shadow: 0 3px 0 var(--border);
     display: flex; flex-direction: column; gap: 8px; text-align: left;
   }
-  .card .btn { text-decoration: none; }
+  .card, .card:active { cursor: default; transform: none; box-shadow: 0 3px 0 var(--border); } /* thẻ thông tin, không phải nút: không con trỏ tay, không lún */
   .card h3 { font-size: calc(16px * var(--k)); }
   .card p { margin: 0; color: var(--muted); font-size: calc(14px * var(--k)); line-height: 1.45; }
   .save-head { display: flex; align-items: center; gap: 8px; }
@@ -66,7 +67,7 @@ const tip = computed(() => TIPS[Math.floor(Date.now() / 86400000) % TIPS.length]
   .tip-card { flex-direction: row; align-items: center; gap: 12px; }
   .tip-card h3 { font-size: calc(15px * var(--k)); }
   /* Thẻ lần lượt trồi lên khi cột hiện ra (không phóng to, chỉ mờ + dịch xuống); --i đặt độ trễ so le. */
-  .stats, .card { animation: rise 420ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--i, 0) * 70ms); }
+  .stats, .card { animation: rise 420ms var(--ease) both; animation-delay: calc(var(--i, 0) * 70ms); }
   @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
 }
 </style>

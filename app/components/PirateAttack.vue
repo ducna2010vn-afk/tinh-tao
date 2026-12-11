@@ -3,7 +3,6 @@
 // load: lời hứa trả về câu đã giấu đáp án, hoặc null khi máy chủ không sinh được: khi đó tàu lặng lẽ rút, bài đi tiếp.
 import type { Item } from '~/utils/course'
 import type { PirateEnd } from '~/composables/useRun'
-import QCall from '~/components/QCall.vue'
 const props = defineProps<{ runId: string; load: Promise<Item | null> }>()
 const emit = defineEmits<{ done: [{ won: boolean | null }] }>()
 const runner = useRun()
@@ -16,7 +15,7 @@ const result = ref<PirateEnd | null>(null)
 const ship = ref<any>(null)
 let arrived = false, k = 0
 
-const reduce = import.meta.client && matchMedia('(prefers-reduced-motion: reduce)').matches
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
 const INTRO = reduce ? 300 : 2300
 function arrive() {
   if (arrived) return

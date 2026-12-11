@@ -1,8 +1,8 @@
 // Pre-test / Mid-test / Post-test: đáp án, chấm điểm, lưu bài nộp, trạng thái từng tài khoản.
 // Khóa trong kho "data": pt:<lần>:<uid> = bài đã nộp (mỗi tài khoản một bài mỗi lần), pt-start:<lần>:<uid> = lúc bắt đầu.
 import { sectionsOf, CAP_GROUPS, GAP_DAYS, MID_DAYS, PHASES, type Phase } from '../../app/data/pretest.ts'
-import { isDecision, isSession, signal } from './analysis.js'
-import { getPrefs, type Prefs } from './runs.ts'
+import { groupBy, isDecision, isSession, signal } from './analysis.js'
+import { getMany, getPrefs, USER_BATCH, type Prefs } from './runs.ts'
 import type { User } from './users.ts'
 // Đáp án chuẩn chỉ ở máy chủ, không gửi xuống trình duyệt.
 const KEY_PRE: Record<string, string> = {
@@ -91,9 +91,11 @@ export function needOf(research: boolean, pre: TestRec | null, mid: TestRec | nu
   if (!mid && now >= dueAt(pre, MID_DAYS)) return 'mid'
   return !post && now >= dueAt(pre) ? 'post' : null
 }
-// Chặn chơi ở máy chủ khi tài khoản còn nợ bài khảo sát.
+// Chặn chơi ở máy chủ khi tài khoản còn nợ bài khảo sát; trả trạng thái để nơi gọi không phải đọc lại.
 export async function requirePlayable(uid: string) {
-  if ((await testStatus(uid)).need) throw createError({ statusCode: 403, message: 'Làm bài khảo sát trước đã' })
+  const s = await testStatus(uid)
+  if (s.need) throw createError({ statusCode: 403, message: 'Làm bài khảo sát trước đã' })
+  return s
 }
 export async function testStatus(uid: string) {
   const [prefs, pre, mid, post] = await Promise.all([getPrefs(uid), getTest('pre', uid), getTest('mid', uid), getTest('post', uid)])
@@ -102,17 +104,15 @@ export async function testStatus(uid: string) {
 }
 
 // ---- Cho trang admin và file xuất ----
-async function readAll<T>(prefix: string): Promise<T[]> {
+async function readAll<T>(prefix: string, n?: number): Promise<T[]> {
   const keys = (await st().getKeys(prefix)).filter(k => k.startsWith(prefix + ':'))
-  const out: T[] = []
-  for (let i = 0; i < keys.length; i += 100) out.push(...(await st().getItems(keys.slice(i, i + 100))).map(r => r.value as T).filter(Boolean))
-  return out
+  return (await getMany<T>(keys, n)).filter(Boolean) as T[]
 }
 export async function loadTests() {
-  const [users, pre, mid, post] = await Promise.all([readAll<User>('users'), ...PHASES.map(ph => readAll<TestRec>(`pt:${ph}`).then(rs => rs.filter(r => valid(ph, r))))])
+  const [users, pre, mid, post] = await Promise.all([readAll<User>('users', USER_BATCH), ...PHASES.map(ph => readAll<TestRec>(`pt:${ph}`).then(rs => rs.filter(r => valid(ph, r))))])
   const prefs = new Map<string, Prefs>()
-  const pk = users.map(u => `prefs:${u.uid}`)
-  for (let i = 0; i < pk.length; i += 100) for (const r of await st().getItems(pk.slice(i, i + 100))) if (r.value) prefs.set(r.key.replace(/^prefs:/, ''), r.value as Prefs)
+  const pv = await getMany<Prefs>(users.map(u => `prefs:${u.uid}`))
+  users.forEach((u, i) => { if (pv[i]) prefs.set(u.uid, pv[i]) })
   return { users, pre: new Map(pre.map(r => [r.uid, r])), mid: new Map(mid.map(r => [r.uid, r])), post: new Map(post.map(r => [r.uid, r])), prefs }
 }
 // Số liệu chơi của tài khoản trong hai tuần sau Pre-test, theo giờ lúc chơi (nhật ký gửi trễ vẫn tính đúng ngày); dòng thiếu giờ thì lấy giờ máy chủ nhận. Chỉ gọi khi đang tham gia nghiên cứu.
@@ -122,8 +122,4 @@ export function playStats(rows: any[], pre: TestRec) {
   const s = signal(win.filter(isDecision)), ses = win.filter(isSession)
   return { luot: ses.length, phut: ses.reduce((a, r) => a + (r.durMs ?? 0), 0) / 60000, n: s.n, acc: s.acc, H: s.hitRate, F: s.faRate, d: s.d, c: s.c, xong: Date.now() >= dueAt(pre) }
 }
-export function eventsByUid(all: any[]) {
-  const m = new Map<string, any[]>()
-  for (const r of all) if (r.uid) { const a = m.get(r.uid); if (a) a.push(r); else m.set(r.uid, [r]) }
-  return m
-}
+export const eventsByUid = (all: any[]): Map<string, any[]> => groupBy(all.filter(r => r.uid), r => r.uid)

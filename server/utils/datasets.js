@@ -13,6 +13,8 @@ const ADVICE = ['Lừa đảo', 'An toàn', 'Không liên lạc được']
 const num = (name, label, extra = {}) => ({ name, label, type: 'num', measure: 'scale', decimals: 0, ...extra })
 const pct = (name, label) => num(name, label, { decimals: 3 })
 const nominal = (name, label, values) => num(name, label, { measure: 'nominal', values })
+const str = (name, label, width) => ({ name, label, type: 'str', width })
+const PLAYER = str('player', 'Mã người chơi (ẩn danh)', 16)
 const AGE = { name: 'age', label: 'Nhóm tuổi', type: 'num', measure: 'ordinal', values: AGE_LABEL }
 
 // Biến của một lần đo. Pre-test giữ nguyên mã (NT1, KT5…); Mid-test thêm hậu tố _mid, Post-test thêm _post.
@@ -25,7 +27,7 @@ function testVars(phase) {
     const lab = `${ph} – ${q.code}${q.reverse ? ' (đảo)' : ''}: ${q.text.split('\n')[0]}`.slice(0, 250)
     if (isKt(q.code)) {
       add(nominal(q.code + sfx, lab, { 0: 'Sai', 1: 'Đúng' }), r => (r.kt[q.code] ? +r.kt[q.code].ok : null))
-      add({ name: `${q.code}_chon${sfx}`, label: `${ph} – ${q.code}: phương án đã chọn`, type: 'str', width: 8 }, r => r.kt[q.code]?.chon ?? null)
+      add(str(`${q.code}_chon${sfx}`, `${ph} – ${q.code}: phương án đã chọn`, 8), r => r.kt[q.code]?.chon ?? null)
     } else if (q.multi) {
       for (const o of q.options) add(nominal(`${q.code}_${o.v}${sfx}`, `${ph} – ${q.code}: ${o.t}`.slice(0, 250), YESNO), r => (Array.isArray(r.answers[q.code]) ? +r.answers[q.code].includes(o.v) : null))
     } else {
@@ -36,8 +38,8 @@ function testVars(phase) {
   add(num('KT_diem' + sfx, `${ph} – Điểm kiến thức (0–15)`), r => r.correct)
   add(pct('KT_tile' + sfx, `${ph} – Tỉ lệ đúng KT`), r => r.pct)
   for (const g of CAP_GROUPS) add(num(`${g}_tb${sfx}`, `${ph} – Điểm trung bình ${g}`, { decimals: 3 }), r => r.means[g])
-  add({ name: 'batdau' + sfx, label: `${ph} – Bắt đầu`, type: 'str', width: 24 }, r => r.startedAt)
-  add({ name: 'nop' + sfx, label: `${ph} – Nộp bài`, type: 'str', width: 24 }, r => r.submittedAt)
+  add(str('batdau' + sfx, `${ph} – Bắt đầu`, 24), r => r.startedAt)
+  add(str('nop' + sfx, `${ph} – Nộp bài`, 24), r => r.submittedAt)
   return { vars, get }
 }
 // Excel: trang DuLieu (dòng đầu là mã biến) và trang BienSo (nhãn biến, nhãn giá trị).
@@ -50,19 +52,19 @@ export const DATASETS = {
     title: 'Từng quyết định (dạng dài)',
     build(all) {
       const vars = [
-        { name: 'player', label: 'Mã người chơi (ẩn danh)', type: 'str', width: 16 }, AGE,
-        { name: 'time', label: 'Thời điểm (ISO, giờ máy người chơi)', type: 'str', width: 24 },
-        nominal('mode', 'Chế độ chơi', labels(MODES, MODE_LABEL)), { name: 'lesson', label: 'Bài (chương-nút)', type: 'str', width: 8 },
-        { name: 'item', label: 'Mã câu / khuôn', type: 'str', width: 40 }, nominal('kind', 'Dạng câu', labels(KINDS, KIND_LABEL)),
+        PLAYER, AGE,
+        str('time', 'Thời điểm (ISO, giờ máy người chơi)', 24),
+        nominal('mode', 'Chế độ chơi', labels(MODES, MODE_LABEL)), str('lesson', 'Bài (chương-nút)', 8),
+        str('item', 'Mã câu / khuôn', 40), nominal('kind', 'Dạng câu', labels(KINDS, KIND_LABEL)),
         nominal('chapter', 'Chương', CHAPTER_LABEL), num('diff', 'Độ khó thiết kế (1–3)', { measure: 'ordinal' }),
         nominal('scam', 'Tình huống là lừa đảo', YESNO), nominal('correct', 'Trả lời đúng', YESNO),
         nominal('sdt', 'Kết quả phát hiện tín hiệu', { 1: 'Hit (nhận ra lừa)', 2: 'Miss (bỏ lọt)', 3: 'False alarm (nghi nhầm)', 4: 'Correct rejection' }),
         num('rt_ms', 'Thời gian phản hồi (ms)'), num('attempt', 'Lần thử câu này trong lượt'), num('trial', 'Thứ tự quyết định trong lượt'),
         num('hearts', 'Số tim lúc trả lời'), num('combo', 'Chuỗi đúng lúc trả lời'), nominal('timeout', 'Hết giờ (cuộc gọi)', YESNO), nominal('fatal', 'Lựa chọn chí mạng', YESNO),
         nominal('advice', 'Lời khuyên người thân', labels(ADVICE, {})), nominal('slow', 'Chế độ thong thả', YESNO), num('seed', 'Seed sinh câu'),
-        { name: 'route', label: 'Đường đi (cuộc gọi, rẽ nhánh): các lựa chọn đã bấm', type: 'str', width: 240 },
-        { name: 'cat', label: 'Loại lừa đảo', type: 'str', width: 60 }, nominal('tactic', 'Nhóm thủ đoạn', TACTIC_LABEL),
-        { name: 'channel', label: 'Kênh tiếp xúc', type: 'str', width: 24 },
+        str('route', 'Đường đi (cuộc gọi, rẽ nhánh): các lựa chọn đã bấm', 240),
+        str('cat', 'Loại lừa đảo', 60), nominal('tactic', 'Nhóm thủ đoạn', TACTIC_LABEL),
+        str('channel', 'Kênh tiếp xúc', 24),
       ]
       const rows = all.filter(isDecision).map(r => {
         const sdt = r.scam == null ? null : r.scam ? (r.correct ? 1 : 2) : (r.correct ? 4 : 3)
@@ -80,7 +82,7 @@ export const DATASETS = {
     build(all, { bkt } = {}) {
       const P = players(all, bkt)
       const vars = [
-        { name: 'player', label: 'Mã người chơi (ẩn danh)', type: 'str', width: 16 }, AGE, num('n', 'Số quyết định'),
+        PLAYER, AGE, num('n', 'Số quyết định'),
         pct('acc', 'Tỉ lệ đúng'), pct('hitRate', 'Tỉ lệ nhận ra lừa đảo (H)'), pct('faRate', 'Tỉ lệ nghi nhầm tình huống thật (F)'),
         num('dprime', 'd′ – khả năng phân biệt', { decimals: 3 }), num('c', 'c – tiêu chí (âm: đa nghi, dương: dễ tin)', { decimals: 3 }),
         pct('accFirst', 'Tỉ lệ đúng lần thử đầu'), num('dFirst', 'd′ lần thử đầu', { decimals: 3 }),
@@ -90,7 +92,7 @@ export const DATASETS = {
         num('timeouts', 'Số lần hết giờ'), num('helps', 'Số lần hỏi người thân'), pct('accHelped', 'Tỉ lệ đúng khi có lời khuyên'),
         num('sessions', 'Số lượt chơi'), num('wins', 'Lượt thắng'), num('losses', 'Lượt thua'), num('quits', 'Lượt bỏ dở'),
         num('playMin', 'Tổng thời gian chơi (phút)', { decimals: 1 }), num('days', 'Số ngày có chơi'),
-        { name: 'firstDay', label: 'Ngày đầu', type: 'str', width: 10 }, { name: 'lastDay', label: 'Ngày gần nhất', type: 'str', width: 10 },
+        str('firstDay', 'Ngày đầu', 10), str('lastDay', 'Ngày gần nhất', 10),
         nominal('slow', 'Dùng chế độ thong thả', YESNO), nominal('bigText', 'Dùng chữ to', YESNO), nominal('touch', 'Màn hình cảm ứng', YESNO),
         ...[1, 2, 3, 4, 5, 6].map(ch => pct(`accCh${ch}`, `Tỉ lệ đúng – chương ${ch}: ${CHAPTER_LABEL[ch]}`)),
         ...KINDS.map(k => pct(`acc_${k}`, `Tỉ lệ đúng – ${KIND_LABEL[k]}`)),
@@ -104,10 +106,10 @@ export const DATASETS = {
     title: 'Phân tích từng câu',
     build(all) {
       const vars = [
-        { name: 'item', label: 'Mã câu / khuôn', type: 'str', width: 40 }, nominal('kind', 'Dạng câu', labels(KINDS, KIND_LABEL)), nominal('chapter', 'Chương', CHAPTER_LABEL),
+        str('item', 'Mã câu / khuôn', 40), nominal('kind', 'Dạng câu', labels(KINDS, KIND_LABEL)), nominal('chapter', 'Chương', CHAPTER_LABEL),
         nominal('scam', 'Là lừa đảo', YESNO), num('n', 'Số lượt trả lời (lần đầu)'), pct('p', 'Độ khó p (tỉ lệ đúng)'),
         num('disc', 'Độ phân biệt (tương quan câu – tổng hiệu chỉnh)', { decimals: 3 }), num('rt', 'Trung vị thời gian (ms)'), num('timeouts', 'Số lần hết giờ'),
-        { name: 'flag', label: 'Cảnh báo', type: 'str', width: 16 },
+        str('flag', 'Cảnh báo', 16),
       ]
       return { vars, rows: items(all).map(i => [i.item, code(KINDS, i.kind), i.chapter, b01(i.scam), i.n, i.p, i.disc, i.rt, i.timeouts, i.flag]) }
     },
@@ -116,7 +118,7 @@ export const DATASETS = {
     title: 'Ma trận đáp án người × câu (cho IRT, Cronbach α)',
     build(all) {
       const { cols, rows } = matrix(all)
-      const vars = [{ name: 'player', label: 'Mã người chơi (ẩn danh)', type: 'str', width: 16 }, AGE,
+      const vars = [PLAYER, AGE,
         ...cols.map((c, i) => nominal(`q${String(i + 1).padStart(3, '0')}`, c, { 0: 'Sai', 1: 'Đúng' }))]
       return { vars, rows }
     },
@@ -126,7 +128,7 @@ export const DATASETS = {
     build(all, { tests }) {
       const { users, pre, mid, post, prefs } = tests
       const A = testVars('pre'), M = testVars('mid'), B = testVars('post'), ev = eventsByUid(all)
-      const vars = [{ name: 'uid', label: 'Mã tài khoản', type: 'str', width: 24 }, nominal('nghien_cuu', 'Đang tham gia nghiên cứu', YESNO), AGE,
+      const vars = [str('uid', 'Mã tài khoản', 24), nominal('nghien_cuu', 'Đang tham gia nghiên cứu', YESNO), AGE,
         ...A.vars, ...M.vars, ...B.vars, ...PLAY.map(([k, l, d]) => num(`choi_${k}`, `Chơi trong 14 ngày sau Pre-test – ${l}`, { decimals: d }))]
       const rows = users.filter(u => pre.has(u.uid)).map(u => {
         const a = pre.get(u.uid), m = mid?.get(u.uid), b = post.get(u.uid), pf = prefs.get(u.uid)?.profile, on = inResearch(pf)

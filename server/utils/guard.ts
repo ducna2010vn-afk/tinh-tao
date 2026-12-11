@@ -4,7 +4,7 @@ import { Redis } from '@upstash/redis'
 const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL
 const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN
 const redis = url && token ? new Redis({ url, token }) : null
-export { redis as kv } // tên riêng: runs.ts cũng có biến redis, tránh nhầm khi tự import
+export { redis as kv } // tên riêng cho nơi khác import (runs.ts, stats.ts)
 const buckets = new Map<string, [number, number][]>() // [thời điểm, lượng]
 
 // Header x-forwarded-for do trình duyệt tự đặt được (giả IP để lách giới hạn), nên chỉ tin khi máy chủ thật sự đứng sau proxy

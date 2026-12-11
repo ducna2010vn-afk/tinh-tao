@@ -1,6 +1,4 @@
 // Gửi mã xác minh tới email. Luôn trả như nhau dù email đã có tài khoản hay chưa.
-import { emailUid, issueCode, normalizeEmail, sendCode } from '../../utils/otp'
-import { getUser } from '../../utils/users'
 export default defineEventHandler(async event => {
   await rateLimit(event, 'otp-send', 100, 3600_000, 'Bạn gửi nhiều quá, thử lại sau ít phút')
   // Trần chung cả trang: không ai dùng trang để gửi thư hàng loạt tới email người khác hay đốt hết hạn mức Resend.

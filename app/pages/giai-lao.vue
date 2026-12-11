@@ -70,7 +70,7 @@ function finish(r: { right: number; total: number; hearts: number }) {
 </template>
 
 <style scoped>
-.mini { --e: cubic-bezier(0.22, 1, 0.36, 1); height: 100dvh; overflow-y: auto; overscroll-behavior: contain; max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; }
+.mini { --e: var(--ease); height: 100dvh; overflow-y: auto; overscroll-behavior: contain; max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; }
 .bar { display: flex; align-items: center; gap: 14px; padding: max(12px, env(safe-area-inset-top)) 16px 4px; }
 .x { color: var(--faint); display: grid; }
 .label { display: inline-flex; align-items: center; gap: 6px; color: var(--gold-ink); font-weight: 900; font-size: calc(15px * var(--k)); }
@@ -81,7 +81,6 @@ function finish(r: { right: number; total: number; hearts: number }) {
 .end p { margin: 0; color: var(--muted); animation: rise 420ms var(--e) 820ms both; }
 .tip { padding: 10px 12px; border-radius: 14px; background: var(--surface); color: var(--text) !important; }
 .acts { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 420px; animation: rise 380ms var(--e) 1000ms both; }
-.acts .btn { text-decoration: none; }
 .stars { display: flex; gap: 6px; color: var(--locked); }
 .stars .on { color: var(--gold); animation: star 520ms cubic-bezier(0.34, 1.4, 0.64, 1) both; }
 .stars .on:nth-child(1) { animation-delay: 380ms; } .stars .on:nth-child(2) { animation-delay: 520ms; } .stars .on:nth-child(3) { animation-delay: 660ms; }

@@ -1,5 +1,4 @@
 // Link ngắn /h/<mã>: trả HTML có thẻ Open Graph để Zalo, Messenger, Facebook hiện thẻ xem trước, rồi chuyển sang trang /hoi.
-import { getHelp } from '../../utils/help'
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!))
 export default defineEventHandler(async event => {
   localLimit(event, 'help-read', 60, 60_000)

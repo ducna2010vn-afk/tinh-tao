@@ -2,7 +2,6 @@
 // Tài khoản: ghi vào tiến độ trên máy chủ. Khách: tính trên tiến độ trình duyệt gửi kèm và trả lại (khách không lên bảng xếp hạng).
 import { rewardCtx } from '../../../app/utils/lessons'
 import { ADAPT_SIZE, endRun } from '../../../app/utils/reward'
-import type { RedeemRec } from '../../utils/runs'
 
 export default defineEventHandler(async event => {
   await rateLimit(event, 'run-end', 240, 60_000)

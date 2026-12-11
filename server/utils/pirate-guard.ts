@@ -3,7 +3,6 @@
 import type { PirateScenario } from './runs.ts'
 
 export type Rhythm = { since: number; day: string; n: number }
-export const PIRATE_XP = 30
 export const MAX_PER_DAY = 3
 const CHANCE = [0, 0, 0.15, 0.25, 0.35] // theo số bài thường từ lần trước; từ 5 trở lên 0.5
 
@@ -41,15 +40,12 @@ export function checkShape(sc: any): string | null {
     for (const c of s.choices) {
       if (!len(c?.t, 70) || !len(c?.fb, 220)) return `bước ${i}: chữ lựa chọn`
       if (c.good !== true && c.good !== false && c.good !== null) return `bước ${i}: good`
-      if (c.good === null) {
-        if (i === steps.length - 1) return 'bước cuối có lựa chọn trung tính'
-        const to = c.to ?? i + 1
-        if (!Number.isInteger(to) || to <= i || to >= steps.length) return `bước ${i}: to`
-      } else if (c.to !== undefined && c.to !== null) return `bước ${i}: to ở lựa chọn kết thúc`
+      // lựa chọn trung tính luôn sang bước kế (pirate.ts bỏ trường to của mô hình), nên bước cuối không được có
+      if (c.good === null && i === steps.length - 1) return 'bước cuối có lựa chọn trung tính'
     }
   }
   // có đường thắng từ bước 0
-  const win = (i: number): boolean => steps[i].choices.some((c: any) => c.good === true || (c.good === null && win(c.to ?? i + 1)))
+  const win = (i: number): boolean => steps[i].choices.some((c: any) => c.good === true || (c.good === null && win(i + 1)))
   if (!win(0)) return 'không có đường thắng'
   // mỗi bước phải có ít nhất một bẫy, không thì không có gì để thua
   if (steps.some((s: any) => !s.choices.some((c: any) => c.good === false))) return 'bước không có bẫy'

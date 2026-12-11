@@ -1,7 +1,4 @@
 // Dùng vé đã xác minh: tạo tài khoản mới, hoặc đặt lại mật khẩu nếu email đã có tài khoản. Xong thì mở phiên.
-import { emailUid, takeTicket } from '../../utils/otp'
-import { addPlayer } from '../../utils/stats'
-import { getUser, hashPassword, publicUser, saveUser, userSession, type User } from '../../utils/users'
 export default defineEventHandler(async event => {
   await rateLimit(event, 'otp-complete', 100, 10 * 60_000)
   const body = await readBody(event).catch(() => null)

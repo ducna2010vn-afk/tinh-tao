@@ -4,12 +4,9 @@
 // và ước lượng bằng BKT như trong game. Cả ba cách chọn dùng chung một nhóm người học ảo (cùng seed) để so sánh công bằng.
 import { BKT, POLICIES, bktStep } from './bkt.js'
 import { sdt } from '../../server/utils/sdt.js'
+import { rng } from './course.ts'
 
 const POOL = [2, 3, 4, 5, 6] // các nhóm thủ đoạn đang có câu trong game
-function mulberry(seed) {
-  let a = seed >>> 0
-  return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
-}
 const between = (r, [lo, hi]) => lo + r() * (hi - lo)
 
 // Khoảng tham số của người học ảo (mặc định) — phân tích độ nhạy thay đổi các khoảng này.
@@ -40,7 +37,7 @@ export function simulate({ n = 500, budget = 30, maxSteps = 300, seed = 2026, ra
   for (const [name, policy] of Object.entries(POLICIES)) {
     const toTrue = [], toEst = [], knownAt = [], dAt = [], cAt = [], faAt = []
     for (let i = 0; i < n; i++) {
-      const r = mulberry(seed + i * 7919), learner = makeLearner(r, range), rp = mulberry(seed * 31 + i)
+      const r = rng(seed + i * 7919).next, learner = makeLearner(r, range), rp = rng(seed * 31 + i).next
       const L = Object.fromEntries(POOL.map(t => [t, sys.L0]))
       let trueDone = null, estDone = null
       for (let step = 0; step < maxSteps && (trueDone == null || estDone == null || step < budget); step++) {

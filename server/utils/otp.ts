@@ -1,6 +1,7 @@
 // Mã xác minh 6 số gửi qua email: chỉ lưu băm có salt, sống 10 phút, sai 5 lần thì hủy. Redis tự xóa bản ghi sau 1 giờ (TTL).
 // Nhập đúng thì nhận vé dùng một lần (15 phút) để tạo tài khoản hoặc đặt lại mật khẩu.
 import { createHash, randomBytes, randomInt, timingSafeEqual } from 'node:crypto'
+import { takeKey } from './runs.ts'
 const TTL = 10 * 60_000, RESEND = 60_000, MAX_TRIES = 5, PER_HOUR = 5, TICKET_TTL = 15 * 60_000
 type Rec = { salt: string; hash: string; exp: number; tries: number; sends: number[] }
 const sha = (s: string) => createHash('sha256').update(s).digest()
@@ -42,8 +43,7 @@ export async function checkCode(email: string, code: string): Promise<{ ticket: 
 export async function takeTicket(ticket: unknown) {
   const t = String(ticket ?? '')
   if (!/^[\w-]{24}$/.test(t)) return null
-  const s = useStorage('data'), v = await s.getItem<{ email: string; exp: number }>('ticket:' + t)
-  await s.removeItem('ticket:' + t)
+  const v = await takeKey<{ email: string; exp: number }>('ticket:' + t) // lấy-và-xoá một lệnh: hai yêu cầu cùng lúc không dùng chung một vé
   return v && v.exp > Date.now() ? v.email : null
 }
 

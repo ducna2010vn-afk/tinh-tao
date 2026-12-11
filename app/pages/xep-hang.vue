@@ -10,13 +10,7 @@ const meOutside = computed(() => data.value?.me && data.value.me.rank > data.val
 
 <template>
   <div class="page">
-    <header class="head">
-      <Vet :size="72" mood="determined" />
-      <div>
-        <h1>Xếp hạng</h1>
-        <p>Theo KN kiếm được. Top 3 tuần và tháng nhận quà.</p>
-      </div>
-    </header>
+    <PageHead title="Xếp hạng" mood="determined">Theo KN kiếm được. Top 3 tuần và tháng nhận quà.</PageHead>
     <div v-if="data?.players" class="count">
       <Icon name="user" :size="26" />
       <div><b>{{ data.players.toLocaleString('vi-VN') }}</b><span>người chơi đã tham gia</span></div>
@@ -46,10 +40,6 @@ const meOutside = computed(() => data.value?.me && data.value.me.rank > data.val
 </template>
 
 <style scoped>
-.page { max-width: 640px; margin: 0 auto; padding: max(20px, env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom)); }
-.head { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
-.head h1 { font-size: calc(26px * var(--k)); }
-.head p { margin: 4px 0 0; color: var(--muted); font-weight: 600; font-size: calc(15px * var(--k)); }
 .count { display: flex; align-items: center; gap: 12px; padding: 12px 16px; margin-bottom: 14px; border-radius: 16px; background: var(--brand-soft); border: 2px solid var(--brand); color: var(--brand); box-shadow: 0 3px 0 var(--brand); }
 .count div { display: flex; flex-direction: column; }
 .count b { font-size: calc(24px * var(--k)); font-weight: 900; line-height: 1.1; color: var(--heading); font-variant-numeric: tabular-nums; }

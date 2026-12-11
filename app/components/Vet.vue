@@ -62,9 +62,9 @@ function poke() {
 
 <style scoped>
 .vet { position: relative; display: inline-block; flex: none; cursor: pointer; vertical-align: middle; }
-.rive { position: absolute; left: calc(-100% * 10 / 240); top: calc(-100% * 50 / 240); width: calc(100% * 260 / 240); height: calc(100% * 290 / 240); pointer-events: none; opacity: 0; transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1); }
+.rive { position: absolute; left: calc(-100% * 10 / 240); top: calc(-100% * 50 / 240); width: calc(100% * 260 / 240); height: calc(100% * 290 / 240); pointer-events: none; opacity: 0; transition: opacity 220ms var(--ease); }
 .rive.on { opacity: 1; }
 /* ảnh tĩnh mờ dần khi Rive đã vẽ, để không thấy chỗ đổi */
-.still { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1); pointer-events: none; }
+.still { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity 220ms var(--ease); pointer-events: none; }
 .still.off { opacity: 0; }
 </style>

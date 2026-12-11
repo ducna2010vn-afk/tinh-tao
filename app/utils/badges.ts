@@ -1,10 +1,9 @@
 import { tacticOf } from './bkt.js'
-import { levelOf, MILESTONES } from './reward.ts'
+import { levelOf, MILESTONES, type Tier } from './reward.ts'
 import { courseOf } from './course.ts'
 // Huy hiệu: 12 cái theo thành tích + 5 cái theo mốc level, 4 bậc khó (đồng, bạc, vàng, huyền thoại).
 // Tính từ tiến độ (máy chủ tính cho tài khoản để trao KN); đạt rồi thì giữ (lưu trong badges).
 
-export type Tier = 'bronze' | 'silver' | 'gold' | 'legend'
 export type Bar = { label: string; cur: number; need: number; pct?: boolean }
 export type Badge = { id: string; icon: string; tier: Tier; name: string; how: string; on: boolean; bars: Bar[] }
 

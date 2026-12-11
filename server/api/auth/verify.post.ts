@@ -1,6 +1,4 @@
 // Kiểm mã. Đúng thì trả vé để tạo tài khoản (exists = false) hoặc đặt mật khẩu mới (exists = true).
-import { checkCode, emailUid, normalizeEmail } from '../../utils/otp'
-import { getUser } from '../../utils/users'
 export default defineEventHandler(async event => {
   await rateLimit(event, 'otp-verify', 150, 10 * 60_000)
   const body = await readBody(event).catch(() => null)

@@ -3,20 +3,15 @@
 // shortcut: đọc mọi tài khoản mỗi lần tính (giữ 30 giây trong bộ nhớ); đủ cho vài nghìn tài khoản, nhiều hơn thì cộng dồn vào Redis ZSET.
 import { addDay, ITEM_NAME, randItem, today, weekStart, type Period } from '../../app/utils/reward'
 import type { User } from './users'
-import type { Prefs } from './runs'
+import { getMany, USER_BATCH, type Prefs } from './runs'
 
 let cache: { t: number; users: User[] } | undefined
 async function allUsers(fresh = false): Promise<User[]> {
   if (!fresh && cache && Date.now() - cache.t < 30_000) return cache.users
-  const st = useStorage('data'), keys = await st.getKeys('users')
-  const users: User[] = []
-  // 20 tài khoản mỗi lệnh: mỗi bản ghi có thể tới vài chục KB (câu đã làm, câu sai…), lô lớn hơn dễ vượt giới hạn trả về của Upstash.
-  for (let i = 0; i < keys.length; i += 20) users.push(...(await st.getItems(keys.slice(i, i + 20))).map(r => r.value as User).filter(u => u?.uid))
+  const users = (await getMany<User>(await useStorage('data').getKeys('users'), USER_BATCH)).filter(u => u?.uid) as User[]
   // chọn "viết tắt tên" nằm trong prefs:<uid>
-  for (let i = 0; i < users.length; i += 50) {
-    const prefs = await st.getItems(users.slice(i, i + 50).map(u => `prefs:${u.uid}`))
-    prefs.forEach((r, k) => { (users[i + k] as any).short = (r.value as Prefs | null)?.settings?.shortName })
-  }
+  const prefs = await getMany<Prefs>(users.map(u => `prefs:${u.uid}`), 50)
+  users.forEach((u, k) => { (u as any).short = prefs[k]?.settings?.shortName })
   cache = { t: Date.now(), users }
   return users
 }

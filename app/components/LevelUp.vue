@@ -66,7 +66,7 @@ onMounted(() => setTimeout(() => play('combo'), STAMP))
 </template>
 
 <style scoped>
-.lvup { --e: cubic-bezier(0.22, 1, 0.36, 1); --spr: cubic-bezier(0.34, 1.5, 0.64, 1);
+.lvup { --e: var(--ease); --spr: cubic-bezier(0.34, 1.5, 0.64, 1);
   position: fixed; inset: 0; z-index: 35; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
   padding: max(40px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom)); overflow: hidden auto; overscroll-behavior: contain; color: #fff; /* màn thấp: cuộn được tới nút Tiếp tục */ text-align: center;
   /* biển đêm: luôn tối để chữ trắng đạt ≥ 7:1 với mọi bộ màu */

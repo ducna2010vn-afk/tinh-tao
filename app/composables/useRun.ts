@@ -4,9 +4,9 @@
 import { useItem as applyItem, PROGRESS_KEYS, type ItemKind, type Progress, type Result } from '~/utils/reward'
 import type { Item } from '~/utils/course'
 
-export type RunStart = { id: string; items: Item[]; tactics?: number[]; boss?: boolean; pirate?: number }
+type RunStart = { id: string; items: Item[]; tactics?: number[]; boss?: boolean; pirate?: number }
 export type PirateEnd = { won: boolean; sign: string; safe: string }
-export type Graded = { correct: boolean; note?: string; item: Item; next: Item[] }
+type Graded = { correct: boolean; note?: string; item: Item; next: Item[] }
 
 export function useRun() {
   const { state } = useStore()

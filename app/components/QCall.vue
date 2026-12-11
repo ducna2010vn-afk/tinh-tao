@@ -107,9 +107,7 @@ async function choose(i: number) {
 .card.on .letter, .card.ok .letter, .card.bad .letter { border-color: currentColor; color: inherit; }
 /* Điện thoại: bỏ khoảng thừa, lựa chọn xếp 2 cột để khung máy còn đủ cao */
 @media (max-width: 899px) {
-  .timer, .ask { margin: 0; }
-  .intro { margin: 0; }
-  .note { margin: 0; }
+  .timer, .ask, .intro, .note { margin: 0; }
   .ask { font-size: var(--fs); }
   .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .opts .card { padding: 10px; gap: 8px; font-size: calc(15px * var(--k)); line-height: 1.3; align-items: flex-start; }

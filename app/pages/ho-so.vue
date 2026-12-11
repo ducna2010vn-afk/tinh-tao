@@ -5,7 +5,7 @@ import type { Badge } from '~/utils/badges'
 import { levelInfo, titleOf, MILESTONES } from '~/utils/reward'
 const { state, streakNow } = useStore()
 const { speak } = useSound()
-const s = state.value.settings
+const s = computed(() => state.value.settings) // state được thay khi đăng nhập: luôn đọc bản hiện tại
 
 const lessons = computed(() => Object.keys(state.value.done).length)
 const totalLessons = computed(() => lessonsIn(state.value.cv))
@@ -50,22 +50,11 @@ const themes = [
   { v: 'rung', t: 'Rừng & cam', c: ['#006454', '#e26d33', '#fabf40'] },
   { v: 'sanho', t: 'Xanh & san hô', c: ['#3b67b0', '#c14954', '#f1999d'] },
 ]
-// Vẹt Ớt ló ra chào khi mở trang, tự ẩn sau 2,5 giây.
-const HI = 'Bạn đang tiến bộ đấy!'
-const hi = ref(false)
-const roomy = useMedia('(min-width: 700px)') // điện thoại: bong bóng chào đè lên thẻ nội dung nên không hiện
-onMounted(() => { setTimeout(() => (hi.value = true), 400); setTimeout(() => (hi.value = false), 2900) })
 </script>
 
 <template>
   <div class="page">
-    <header class="head">
-      <Vet :size="80" />
-      <div>
-        <h1>Hồ sơ</h1>
-        <p>Mã người chơi: {{ state.player }}</p>
-      </div>
-    </header>
+    <PageHead title="Hồ sơ" :size="80" hi="Bạn đang tiến bộ đấy!">Mã người chơi: {{ state.player }}</PageHead>
 
     <AccountCard />
 
@@ -182,15 +171,11 @@ onMounted(() => { setTimeout(() => (hi.value = true), 400); setTimeout(() => (hi
       <label class="set"><span>Âm thanh</span><input v-model="s.sound" type="checkbox" class="sw"></label>
       <label class="set"><span>Đọc to câu hỏi</span><input v-model="s.speak" type="checkbox" class="sw" @change="s.speak && speak('Đã bật đọc to', true)"></label>
     </div>
-    <Transition name="vetpop"><VetSay v-if="hi && roomy" class="vet-pop" :text="HI" mood="wave" /></Transition>
   </div>
 </template>
 
 <style scoped>
-.page { max-width: 640px; margin: 0 auto; padding: max(20px, env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom)); }
-.head { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
-.head h1 { font-size: calc(26px * var(--k)); }
-.head p { margin: 4px 0 0; color: var(--muted); font-weight: 600; font-size: calc(14px * var(--k)); }
+.page :deep(.head p) { font-size: calc(14px * var(--k)); }
 h2 { font-size: calc(20px * var(--k)); margin: 26px 0 12px; }
 .lvcard { position: relative; overflow: hidden; color: #fff; border-radius: 26px; padding: 18px 18px 14px;
   background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--brand) 70%, #5fd0ff) 0%, transparent 55%), linear-gradient(160deg, var(--brand) 0%, color-mix(in srgb, var(--brand) 80%, #021623) 100%);
@@ -250,8 +235,7 @@ h2 { font-size: calc(20px * var(--k)); margin: 26px 0 12px; }
 .hint { margin: -6px 0 12px; color: var(--muted); font-size: calc(14px * var(--k)); }
 /* năng lực: mỗi nhóm một thẻ, vạch đứt là ngưỡng thành thạo */
 .skills { display: flex; flex-direction: column; gap: 10px; }
-.sk { --c: var(--brand); display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: var(--card); border: 2px solid var(--border); box-shadow: 0 3px 0 var(--border); }
-.sk { --ink: var(--brand); }
+.sk { --c: var(--brand); --ink: var(--brand); display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: var(--card); border: 2px solid var(--border); box-shadow: 0 3px 0 var(--border); }
 .sk.ok { --c: var(--green); --ink: var(--green-ink); } .sk.weak { --c: var(--red); --ink: var(--red-ink); border-color: color-mix(in srgb, var(--red) 40%, var(--border)); } .sk.none { --c: var(--faint); --ink: var(--muted); }
 .sico { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; color: #fff; background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--c) 60%, #fff), var(--c) 75%); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.15); }
 .sk.none .sico { background: var(--surface); color: var(--faint); box-shadow: none; }
@@ -275,16 +259,14 @@ h2 { font-size: calc(20px * var(--k)); margin: 26px 0 12px; }
 .lk .body { fill: var(--gold); } .lk .lip { fill: var(--gold-lip); }
 .lk .shine { fill: #fff; opacity: 0.45; } .lk .hole { fill: var(--gold-lip); }
 @keyframes lk-sway { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-6deg); } 90% { transform: rotate(5deg); } 95% { transform: rotate(-2deg); } }
-@media (prefers-reduced-motion: reduce) { .lk { animation: none; } }
 .lockbox b { color: var(--heading); font-size: calc(17px * var(--k)); }
 .lockbox .btn { width: auto; padding: 0 22px; }
 .badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
-.badge { --t: #aab8c0; --tl: #7f8f98; font: inherit; color: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 12px 6px; border-radius: 16px; border: 2px solid var(--border); background: var(--card); transition: transform 120ms var(--spring); }
+.badge { --t: #aab8c0; font: inherit; color: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 12px 6px; border-radius: 16px; border: 2px solid var(--border); background: var(--card); transition: transform 120ms var(--spring); }
 .badge:active { transform: scale(0.96); }
-.badge.bronze { --t: #c9814b; --tl: #9a5a2c; } .badge.silver { --t: #8fa6b6; --tl: #627a8b; } .badge.gold { --t: var(--gold); --tl: var(--gold-lip); } .badge.legend { --t: #8b5cf6; --tl: #5b34b8; }
+.badge.bronze { --t: #c9814b; } .badge.silver { --t: #8fa6b6; } .badge.gold { --t: var(--gold); } .badge.legend { --t: #8b5cf6; }
 .badge:not(.on) small { opacity: 0.55; }
-.badge.on { box-shadow: 0 4px 0 var(--border); }
-.badge.on { background: radial-gradient(90% 70% at 50% 30%, color-mix(in srgb, var(--t) 16%, var(--card)), var(--card) 75%); border-color: color-mix(in srgb, var(--t) 45%, var(--border)); }
+.badge.on { box-shadow: 0 4px 0 var(--border); background: radial-gradient(90% 70% at 50% 30%, color-mix(in srgb, var(--t) 16%, var(--card)), var(--card) 75%); border-color: color-mix(in srgb, var(--t) 45%, var(--border)); }
 .big-art { margin: -8px auto 0; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.18)); animation: art-in 520ms var(--spring) both; }
 @keyframes art-in { from { transform: scale(0.7) rotate(-8deg); opacity: 0; } }
 .badge small { font-size: calc(12px * var(--k)); font-weight: 800; line-height: 1.25; color: var(--muted); }
@@ -293,7 +275,7 @@ h2 { font-size: calc(20px * var(--k)); margin: 26px 0 12px; }
 .sheet { position: relative; width: min(100%, 440px); background: var(--card); border-radius: 24px 24px 0 0; padding: 28px 22px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; }
 @media (min-width: 700px) { .sheet { border-radius: 24px; } }
 .sheet .x { position: absolute; right: 12px; top: 12px; border: 0; background: none; color: var(--muted); cursor: pointer; padding: 6px; }
-.tier { margin: 6px 0 0; font-size: 12px; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; color: var(--tl, var(--muted)); }
+.tier { margin: 6px 0 0; font-size: 12px; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
 .tier.bronze { color: #9a5a2c; } .tier.silver { color: #627a8b; } .tier.gold { color: var(--gold-ink, #8a5a00); } .tier.legend { color: #6d28d9; }
 .sheet h3 { margin: 0; font-size: calc(22px * var(--k)); color: var(--heading); }
 .how { margin: 2px 0 10px; color: var(--muted); line-height: 1.5; }

@@ -1,14 +1,19 @@
 import { test } from 'node:test'
 import assert from 'node:assert'
-import { endRun, freshProgress, freezeNeed, levelOf, LEVEL_XP, MAX_LEVEL, questsOf, useItem, streakNow, type Ctx } from '../app/utils/reward.ts'
+import { endRun, freshProgress, freezeNeed, levelOf, LEVEL_XP, MAX_LEVEL, questsOf, useItem, streakNow, today, type Ctx } from '../app/utils/reward.ts'
 import { buildLesson, challengeStream, rewardCtx, trainPool } from '../app/utils/lessons.ts'
 import { board, canAnswer, record, shownName, TOO_FAST, type RunRec } from '../server/utils/runs.ts'
-import { buildLesson as lessonOf } from '../app/utils/lessons.ts'
 import { callStep, gradeItem, prep, redact, regionsOf } from '../app/utils/grade.ts'
 import { rng } from '../app/utils/course.ts'
 
 const T0 = Date.parse('2026-11-02T03:00:00Z') // 10 giờ sáng thứ Hai, giờ Việt Nam
 const ctx = (now = T0, rand = () => 0.99): Ctx => ({ now, rand, who: 'u', pool: new Set(['a', 'b', 'c', 'd']), meta: () => ({ tactic: 2, scam: true }), badges: () => [] })
+
+test('ngày tính theo giờ Việt Nam: sang ngày lúc 0 giờ (17 giờ UTC), không phải 7 giờ sáng', () => {
+  assert.equal(today(Date.parse('2026-12-10T16:59:59Z')), '2026-12-10')
+  assert.equal(today(Date.parse('2026-12-10T17:00:00Z')), '2026-12-11')
+  assert.equal(today(Date.parse('2026-12-10T23:30:00Z')), '2026-12-11') // 6:30 sáng ở Việt Nam, UTC vẫn là hôm trước
+})
 
 test('level tăng dần, càng lên càng cần nhiều KN, tối đa 50', () => {
   assert.equal(levelOf(0), 1)
@@ -99,7 +104,7 @@ test('qua mốc level được 3 vật phẩm', () => {
 })
 
 test('câu gửi xuống không lộ đáp án; máy chủ chấm đúng từng dạng câu', () => {
-  const all = [1, 2, 3, 4, 5, 6].flatMap(c => [0, 1, 2, 4, 11].flatMap(n => lessonOf(c, n, n === 11, 11 * c + n, '18-59')))
+  const all = [1, 2, 3, 4, 5, 6].flatMap(c => [0, 1, 2, 4, 11].flatMap(n => buildLesson(c, n, n === 11, 11 * c + n, '18-59')))
   const kinds = new Set(all.map(i => i.kind))
   assert.ok(['inbox', 'hotspot', 'choice', 'order', 'call', 'branch'].every(k => kinds.has(k as any)), [...kinds].join())
   for (const [ri, full] of all.entries()) {

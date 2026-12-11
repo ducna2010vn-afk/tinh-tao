@@ -98,11 +98,10 @@ const bits = Array.from({ length: 12 }, (_, i) => {
   50% { transform: translate(22px, -2px) rotate(18deg); animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.4); }
   100% { transform: translate(44px, 270px) rotate(54deg); opacity: 0; }
 }
-.lose-card h2 { margin: 10px 0 0; color: #fff; font-size: calc(30px * var(--k)); text-shadow: 0 3px 0 rgba(0, 0, 0, 0.35), 0 0 24px rgba(255, 110, 90, 0.35); animation: e-up 460ms cubic-bezier(0.22, 1, 0.36, 1) 2450ms both; }
+.lose-card h2 { margin: 10px 0 0; color: #fff; font-size: calc(30px * var(--k)); text-shadow: 0 3px 0 rgba(0, 0, 0, 0.35), 0 0 24px rgba(255, 110, 90, 0.35); animation: e-up 460ms var(--ease) 2450ms both; }
 .vet-ph { display: block; width: 124px; height: 124px; }
-.lc-vet { animation: e-rise 600ms cubic-bezier(0.22, 1, 0.36, 1) 2550ms both; }
+.lc-vet { animation: e-rise 600ms var(--ease) 2550ms both; }
 @keyframes e-up { from { opacity: 0; transform: translateY(14px); } }
-@keyframes e-rise { from { opacity: 0; transform: translateY(36px) scale(0.96); } }
 /* giảm chuyển động: tim nguyên có vết nứt, không bay vụn */
 @media (prefers-reduced-motion: reduce) {
   .bh, .bh-l, .bh-r, .bh-crack, .bh-glint, .bh-whole, .aura, .wave, .bit { animation: none; }

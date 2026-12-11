@@ -141,13 +141,14 @@ export type Result = {
 export const ADAPT_SIZE = 10
 const LIVES = 5 // bài học, ôn, luyện: 5 tim
 
-// Thắng bài: còn tim và mọi câu của bài đều đã trả lời đúng (ải trùm: đi hết các bước, câu sai không quay lại).
+// Thắng bài: còn tim và mọi câu của bài đều đã trả lời đúng, hoặc đã sai cả lần làm lại (câu sai chỉ quay lại một lần).
+// Ải trùm: đi hết các bước, câu sai không quay lại.
 export function lessonWon(mode: string, spec: string[] | null, answers: Answer[]) {
   if (answers.filter(a => !a.ok).length >= LIVES) return false
   const ids = spec ?? [...new Set(answers.map(a => a.id))]
   if (!spec && ids.length < ADAPT_SIZE) return false
   const boss = ids[0]?.startsWith('boss')
-  return ids.length > 0 && ids.every(id => answers.some(a => a.id === id && (boss || a.ok)))
+  return ids.length > 0 && ids.every(id => { const t = answers.filter(a => a.id === id); return t.some(a => boss || a.ok) || t.length >= 2 })
 }
 // Điểm thử thách: 10 điểm mỗi câu đúng, nhân theo chuỗi đúng liền (tối đa ×3), +3 nếu đã hỏi người thân.
 export function scoreOf(answers: Answer[]) {
@@ -217,7 +218,7 @@ export function endRun(p: Progress, run: Run, ctx: Ctx): Result {
   }
   res.mult = boostOn(p, ctx.now) ? p.boost!.x : 1
   add('Lượt chơi', base * res.mult)
-  if (run.pirate) add('Hạ hải tặc', 30 * res.mult) // = PIRATE_XP (server/utils/pirate-guard.ts)
+  if (run.pirate) add('Hạ hải tặc', 30 * res.mult)
 
   // Chuỗi ngày: tính khi xong một lượt (thắng hay thua). Bỏ ngày thì về 1, còn khôi phục được bằng đóng băng trong hôm nay.
   if (p.lastDay !== d) {

@@ -1,6 +1,6 @@
 // Tiến độ và cài đặt lưu trên máy (localStorage). Nhật ký quyết định chỉ gửi lên máy chủ khi người chơi đồng ý.
 // Tiến độ (KN, level, chuỗi, vật phẩm…) có cấu trúc trong utils/reward.ts; với tài khoản, máy chủ là bản gốc.
-import { migrateCourse } from '~/utils/course'
+import { migrateCourse, mmss } from '~/utils/course'
 import { freshProgress, streakNow as streakOf, type Progress } from '~/utils/reward'
 type Settings = { sound: boolean; speak: boolean; size: 'md' | 'lg' | 'xl'; theme?: string; mode?: 'auto' | 'light' | 'dark'; shortName?: boolean; noteSeen?: number }
 export type Age = '<13' | '13-17' | '18-59' | '60+'
@@ -57,11 +57,11 @@ async function flush() {
   } finally { flushing = false }
 }
 // Gửi cả nhật ký của lượt bỏ dở: mỗi lần mở trang, và trong lúc chơi cứ đủ 10 quyết định chưa gửi.
-if (import.meta.client) setTimeout(flush, 3000)
+setTimeout(flush, 3000)
 
 // Đồng hồ chung (1 giây) cho bộ đếm ngược nhân đôi điểm.
 const now = ref(Date.now())
-if (import.meta.client) setInterval(() => (now.value = Date.now()), 1000)
+setInterval(() => (now.value = Date.now()), 1000)
 export function useStore() {
   function log(e: Record<string, any>) {
     const s = state.value
@@ -74,5 +74,6 @@ export function useStore() {
   // Tăng KN đang chạy: còn bao nhiêu ms, ×2 hay ×3.
   const boostLeft = computed(() => Math.max(0, (state.value.boost?.until ?? 0) - now.value))
   const boostX = computed(() => (boostLeft.value > 0 ? state.value.boost!.x ?? 2 : 1))
-  return { state, log, flush, streakNow, boostLeft, boostX, now }
+  const boostLabel = computed(() => mmss(Math.ceil(boostLeft.value / 1000)))
+  return { state, log, streakNow, boostLeft, boostX, boostLabel, now }
 }

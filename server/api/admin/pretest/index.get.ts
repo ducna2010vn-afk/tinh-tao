@@ -1,4 +1,3 @@
-import { testStats } from '../../../utils/pretest-stats'
 // Danh sách mọi tài khoản kèm trạng thái và kết quả Pre / Mid / Post (không kèm từng câu trả lời),
 // và thống kê nghiên cứu ba lần đo (xem server/utils/pretest-stats.ts).
 export default defineEventHandler(async event => {

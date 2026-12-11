@@ -16,12 +16,8 @@ function toggle(id: string) {
 }
 function grade() {
   graded.value = true
-  const regions: { id: string; type: string }[] = scene.value.regions
-  const picked = regions.filter(r => sel.value.has(r.id))
-  const total = regions.filter(r => r.type === 'cue').length
-  const found = picked.filter(r => r.type === 'cue').length
-  const decoys = picked.filter(r => r.type === 'decoy').length
-  const stray = picked.filter(r => r.type === 'plain').length
+  const count = (list: R[], type: string) => list.filter(r => r.type === type).length
+  const total = count(regions.value, 'cue'), found = count(picks.value, 'cue'), decoys = count(picks.value, 'decoy'), stray = count(picks.value, 'plain')
   // Đạt khi tìm được phần lớn dấu hiệu, không chạm chi tiết gây nhiễu, chạm thừa tối đa 1 chỗ.
   const correct = found >= Math.ceil(total * 0.6) && decoys === 0 && stray <= 1
   return { correct, detail: { found, total, decoys, stray, picked: [...sel.value] }, note: `Tìm được ${found}/${total} dấu hiệu.` }
@@ -71,27 +67,24 @@ const clip = (s: string) => s.trim().length > 46 ? s.trim().slice(0, 44) + '…'
 .ask h2 { font-size: calc(var(--fs) + 3px); }
 .count { min-width: 34px; height: 34px; padding: 0 10px; border-radius: 999px; display: grid; place-items: center; background: var(--locked); color: var(--locked-ink); font-weight: 900; transition: background-color 200ms, color 200ms, transform 200ms var(--spring); }
 .count.has { background: var(--gold); color: #3d2a00; transform: scale(1.08); }
-.log { display: none; }
-@media (min-width: 900px) {
-  .log { display: block; margin-top: 8px; padding: 18px; border-radius: 24px; background: var(--card); border: 2px solid var(--border); box-shadow: 0 5px 0 var(--border); animation: rise 360ms var(--ease) 120ms both; }
-  .log header { display: flex; align-items: center; gap: 12px; margin: -4px 0 14px; }
-  .log header span { display: grid; }
-  .log header b { font-size: calc(var(--fs) + 1px); color: var(--heading); }
-  .log header small { color: var(--muted); font-size: calc(14px * var(--k)); }
-  .log ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-  .log li { position: relative; padding: 10px 14px; border-radius: 14px; font-size: calc(15px * var(--k)); line-height: 1.4; }
-  .slot { border: 2px dashed var(--border); color: var(--faint); font-weight: 800; }
-  .hit { background: var(--surface); border: 2px solid transparent; transition: background-color 220ms, border-color 220ms; }
-  .hit q { font-weight: 800; color: var(--heading); quotes: '“' '”'; }
-  .hit small { display: block; margin-top: 4px; color: var(--muted); font-size: calc(13px * var(--k)); }
-  .hit .mk { position: absolute; right: 10px; top: 11px; }
-  .graded .hit { padding-right: 34px; }
-  .hit.ok { background: var(--green-soft); border-color: color-mix(in srgb, var(--green) 40%, transparent); } .ok .mk { color: var(--green-ink); }
-  .hit.miss { background: transparent; border: 2px dashed var(--gold); } .miss .mk { color: var(--gold-lip); }
-  .hit.slot-enter-active { transition: opacity 240ms var(--ease), transform 360ms var(--spring); }
-  .hit.slot-enter-from { opacity: 0; transform: translateX(-12px) scale(0.96); }
-  .slot-leave-active { display: none; }
-}
-@media (min-width: 900px) and (prefers-reduced-motion: reduce) { .log, .hit.slot-enter-active { animation: none; transition: none; } }
+/* Sổ soi chỉ dựng khi màn rộng (wide), nên các luật dưới không cần media query. */
+.log { margin-top: 8px; padding: 18px; border-radius: 24px; background: var(--card); border: 2px solid var(--border); box-shadow: 0 5px 0 var(--border); animation: rise 360ms var(--ease) 120ms both; }
+.log header { display: flex; align-items: center; gap: 12px; margin: -4px 0 14px; }
+.log header span { display: grid; }
+.log header b { font-size: calc(var(--fs) + 1px); color: var(--heading); }
+.log header small { color: var(--muted); font-size: calc(14px * var(--k)); }
+.log ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.log li { position: relative; padding: 10px 14px; border-radius: 14px; font-size: calc(15px * var(--k)); line-height: 1.4; }
+.slot { border: 2px dashed var(--border); color: var(--faint); font-weight: 800; }
+.hit { background: var(--surface); border: 2px solid transparent; transition: background-color 220ms, border-color 220ms; }
+.hit q { font-weight: 800; color: var(--heading); quotes: '“' '”'; }
+.hit small { display: block; margin-top: 4px; color: var(--muted); font-size: calc(13px * var(--k)); }
+.hit .mk { position: absolute; right: 10px; top: 11px; }
+.graded .hit { padding-right: 34px; }
+.hit.ok { background: var(--green-soft); border-color: color-mix(in srgb, var(--green) 40%, transparent); } .ok .mk { color: var(--green-ink); }
+.hit.miss { background: transparent; border: 2px dashed var(--gold); } .miss .mk { color: var(--gold-lip); }
+.hit.slot-enter-active { transition: opacity 240ms var(--ease), transform 360ms var(--spring); }
+.hit.slot-enter-from { opacity: 0; transform: translateX(-12px) scale(0.96); }
+.slot-leave-active { display: none; }
 .ctx { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 12px; padding: 10px 12px; border-radius: 14px; background: var(--brand-soft); color: var(--brand); font-size: calc(15px * var(--k)); animation: rise 320ms var(--ease) 60ms both; }
 </style>

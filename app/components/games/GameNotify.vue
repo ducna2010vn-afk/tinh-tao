@@ -38,15 +38,11 @@ const POOL: Noti[] = [
   { id: 28, app: 'HongHaBank', sender: 'HongHaBank', text: 'Cảnh báo an toàn: tài khoản của bạn có đăng nhập từ thiết bị lạ. Xác minh ngay tại link này:', scam: true, why: 'Ngân hàng thật không gửi link xác minh qua tin nhắn' },
 ]
 
-// Xáo trộn và chọn 12: tối thiểu 5 giả + 5 thật, còn lại lấy bừa.
+// Xáo trộn và chọn 12: 6 giả + 6 thật.
 function pick12(): Noti[] {
   const scam = [...POOL.filter(n => n.scam)].sort(() => Math.random() - 0.5)
   const real = [...POOL.filter(n => !n.scam)].sort(() => Math.random() - 0.5)
-  const chosen = [...scam.slice(0, 6), ...real.slice(0, 6)]
-  // bổ sung 2 cái bừa (có thể trùng loại) để đủ 12
-  const rest = POOL.filter(n => !chosen.includes(n)).sort(() => Math.random() - 0.5)
-  while (chosen.length < 12 && rest.length) chosen.push(rest.shift()!)
-  return chosen.sort(() => Math.random() - 0.5)
+  return [...scam.slice(0, 6), ...real.slice(0, 6)].sort(() => Math.random() - 0.5)
 }
 
 const TOTAL = 12
@@ -67,8 +63,7 @@ let locked = false // khóa trong lúc hiển thị lý do, tránh bấm lại
 // Khi tin trôi tới đáy mà chưa bị chạm: tin giả = sai (mất tim), tin thật = đúng.
 function onDriftEnd() {
   if (locked || state.value !== 'drift') return
-  const n = cur.value
-  if (n.scam) { resolve(false, 'miss') } else { resolve(true, 'safe') }
+  resolve(!cur.value.scam, cur.value.scam ? 'miss' : 'safe')
 }
 
 function tap() {
@@ -90,15 +85,11 @@ function resolve(ok: boolean, s: typeof state.value) {
 
 function advance() {
   locked = false
-  if (hearts.value <= 0 || i.value + 1 >= TOTAL) return finish()
+  if (hearts.value <= 0 || i.value + 1 >= TOTAL) return emit('finish', { right: right.value, total: TOTAL, hearts: hearts.value })
   i.value++
   state.value = 'drift'
   reason.value = ''
   shownAt.value = Date.now()
-}
-
-function finish() {
-  emit('finish', { right: right.value, total: TOTAL, hearts: hearts.value })
 }
 
 // Icon app: ô vuông bo góc màu + chữ cái đầu (SMS = bong bóng thoại).
@@ -109,7 +100,6 @@ const APP_STYLE: Record<string, { bg: string; ch: string }> = {
   'ABCBank': { bg: '#0f4c81', ch: 'A' },
   'SaoVietBank': { bg: '#c0392b', ch: 'S' },
   'HongHaBank': { bg: '#7d3c98', ch: 'H' },
-  'ShopVui': { bg: '#e67e22', ch: 'S' },
   'GiaoNhanh': { bg: '#16a085', ch: 'G' },
   'Email': { bg: '#607d8b', ch: '@' },
   'VNeID': { bg: '#1a5276', ch: 'V' },
@@ -163,7 +153,7 @@ const icon = (app: string) => APP_STYLE[app] ?? { bg: '#607d8b', ch: app[0] }
 
     <!-- Lý do 1 dòng dưới điện thoại, hiện ~1.6s sau mỗi quyết định. -->
     <div class="why" :class="{ show: reason !== '' }">
-      <Icon v-if="reason && cur?.scam === (state === 'block' || state === 'miss')" name="warn" :size="18" class="w" />
+      <Icon v-if="reason && cur?.scam" name="warn" :size="18" class="w" />
       <Icon v-else-if="reason" name="shield" :size="18" class="g" />
       <span>{{ reason || 'Chờ thông báo…' }}</span>
     </div>
@@ -199,26 +189,23 @@ h2 { font-size: calc(22px * var(--k)); margin: 0; }
   color: #fff; font-weight: 900; font-size: calc(18px * var(--k)); }
 .body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .top { display: flex; align-items: baseline; gap: 8px; }
-.top b { font-size: calc(14px * var(--k)); color: #0d1b26; }
-.top b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.top b { font-size: calc(14px * var(--k)); color: #0d1b26; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .top small { flex: none; margin-left: auto; white-space: nowrap; font-size: calc(11px * var(--k)); color: #7a8a99; }
 .txt { font-size: calc(13.5px * var(--k)); line-height: 1.35; color: #2c3e50;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
 /* Chặn thành công: bay sang trái + con dấu đỏ. */
-.noti.block { animation: fly-left 520ms cubic-bezier(0.22,1,0.36,1) forwards; pointer-events: none; }
+.noti.block { animation: fly-left 520ms var(--ease) forwards; pointer-events: none; }
 @keyframes fly-left { to { transform: translateX(-160%) rotate(-8deg); opacity: 0; } }
 .stamp { position: absolute; inset: 0; display: grid; place-items: center;
   color: var(--red); border: 4px solid var(--red); border-radius: 18px;
   font-size: calc(20px * var(--k)); font-weight: 900; letter-spacing: 1px;
   transform: rotate(-12deg); background: rgba(255,255,255,.75); }
 
-/* Tin giả trôi tới đáy: đỏ + rung. */
-.noti.miss { animation: shake 380ms var(--ease); background: var(--red-soft); border: 2px solid var(--red); pointer-events: none; }
-/* Chạm nhầm tin thật: đỏ + rung. */
-.noti.tap-real { animation: shake 380ms var(--ease); background: var(--red-soft); border: 2px solid var(--red); pointer-events: none; }
+/* Tin giả trôi tới đáy, hoặc chạm nhầm tin thật: đỏ + rung. */
+.noti.miss, .noti.tap-real { animation: shake 380ms var(--ease); background: var(--red-soft); border: 2px solid var(--red); pointer-events: none; }
 /* Tin thật tới đáy: sáng xanh + nhãn An toàn, rồi mờ dần. */
-.noti.safe { animation: glow-fade 1200ms cubic-bezier(0.22,1,0.36,1) forwards; pointer-events: none; }
+.noti.safe { animation: glow-fade 1200ms var(--ease) forwards; pointer-events: none; }
 @keyframes glow-fade { 0% { box-shadow: 0 0 0 rgba(22,163,74,0); } 35% { box-shadow: 0 0 26px rgba(22,163,74,.8); background: var(--green-soft); } 100% { opacity: 0; transform: translateY(340px); } }
 .tag { position: absolute; right: 10px; top: -12px; display: flex; align-items: center; gap: 4px;
   padding: 3px 10px; border-radius: 999px; background: var(--green); color: #fff;
@@ -231,7 +218,7 @@ h2 { font-size: calc(22px * var(--k)); margin: 0; }
 .why { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 14px;
   border-radius: 14px; background: var(--card); border: 2px solid var(--border);
   font-size: calc(14px * var(--k)); color: var(--text);
-  opacity: .55; transition: opacity 200ms cubic-bezier(0.22,1,0.36,1), border-color 200ms cubic-bezier(0.22,1,0.36,1); }
+  opacity: .55; transition: opacity 200ms var(--ease), border-color 200ms var(--ease); }
 .why.show { opacity: 1; }
 .why .w { color: var(--red); flex: none; }
 .why .g { color: var(--green); flex: none; }

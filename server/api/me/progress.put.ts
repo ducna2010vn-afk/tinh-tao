@@ -1,6 +1,5 @@
 // Lưu cài đặt và hồ sơ (tuổi, đồng ý nghiên cứu, chơi thong thả) vào khoá riêng prefs:<uid>.
 // Tiến độ (KN, bài, chuỗi…) chỉ máy chủ ghi, qua /api/run; tách khoá nên đổi cài đặt không đè lên kết quả lượt vừa nộp.
-const AGES = ['<13', '13-17', '18-59', '60+']
 export default defineEventHandler(async event => {
   await rateLimit(event, 'progress', 300, 60_000)
   const u = await requireUser(event)

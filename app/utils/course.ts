@@ -137,3 +137,4 @@ export function migrateCourse(done: Record<string, number>): Record<string, numb
 
 export const lessonId = (chapter: number, node: number) => `${chapter}-${node}`
 export const formatMoney = (n: number) => n.toLocaleString('vi-VN') + 'đ'
+export const mmss = (sec: number) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`

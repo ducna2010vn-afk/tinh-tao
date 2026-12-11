@@ -112,8 +112,7 @@ function gone() {
             <g fill="#cfefff"><rect x="14" y="16" width="22" height="18" rx="3" /><rect x="42" y="16" width="22" height="18" rx="3" /><rect x="70" y="16" width="22" height="18" rx="3" /><rect x="98" y="16" width="22" height="18" rx="3" /><path d="M126 16 L142 16 C145 16 147 18 147 21 L149 40 L126 40 Z" /></g>
             <rect x="6" y="44" width="148" height="6" fill="#fff" opacity="0.55" />
           </template>
-          <g class="wheel" :style="{ transformOrigin: car.model === 'scooter' ? '56px 64px' : '40px 64px' }"><circle :cx="car.model === 'scooter' ? 56 : 40" cy="64" r="12" fill="#1f2937" /><circle :cx="car.model === 'scooter' ? 56 : 40" cy="64" r="5" fill="#cbd5e1" /><rect :x="(car.model === 'scooter' ? 56 : 40) - 1" y="53" width="2" height="22" fill="#cbd5e1" /></g>
-          <g class="wheel" :style="{ transformOrigin: car.model === 'scooter' ? '118px 64px' : '124px 64px' }"><circle :cx="car.model === 'scooter' ? 118 : 124" cy="64" r="12" fill="#1f2937" /><circle :cx="car.model === 'scooter' ? 118 : 124" cy="64" r="5" fill="#cbd5e1" /><rect :x="(car.model === 'scooter' ? 118 : 124) - 1" y="53" width="2" height="22" fill="#cbd5e1" /></g>
+          <g v-for="x in car.model === 'scooter' ? [56, 118] : [40, 124]" :key="x" class="wheel" :style="{ transformOrigin: `${x}px 64px` }"><circle :cx="x" cy="64" r="12" fill="#1f2937" /><circle :cx="x" cy="64" r="5" fill="#cbd5e1" /><rect :x="x - 1" y="53" width="2" height="22" fill="#cbd5e1" /></g>
           <circle v-if="car.model !== 'scooter'" cx="149" cy="50" r="3" fill="#fde68a" />
         </svg>
       </div>
@@ -137,7 +136,7 @@ function gone() {
 </template>
 
 <style scoped>
-.gate-game { --e: cubic-bezier(0.22, 1, 0.36, 1); flex: 1; display: flex; flex-direction: column; gap: 10px; }
+.gate-game { --e: var(--ease); flex: 1; display: flex; flex-direction: column; gap: 10px; }
 .top { display: flex; align-items: flex-start; gap: 10px; } .top > div { flex: 1; }
 h2 { font-size: calc(22px * var(--k)); } .sub { margin: 2px 0 0; color: var(--muted); font-size: calc(14px * var(--k)); }
 .hearts { display: flex; color: #e5484d; } .hearts .lost { color: var(--locked); }
@@ -201,5 +200,4 @@ h2 { font-size: calc(22px * var(--k)); } .sub { margin: 2px 0 0; color: var(--mu
 .why { background: var(--card); border: 2px solid var(--border); border-radius: 10px; padding: 4px 10px; font-size: calc(14px * var(--k)); color: var(--text); }
 .why-enter-active { transition: opacity 220ms var(--e), transform 280ms var(--e); } .why-enter-from { opacity: 0; transform: translateY(6px); }
 .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: auto; } .row .btn { min-height: 60px; font-size: calc(16px * var(--k)); }
-@media (prefers-reduced-motion: reduce) { .cloud, .dash, .puffs i { animation: none; } }
 </style>

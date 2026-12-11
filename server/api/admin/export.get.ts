@@ -1,4 +1,4 @@
-import { DATASETS, toCsv, toXlsx } from '../../utils/datasets.js'
+import { DATASETS, toCsv, toXlsx } from '../../utils/datasets.js' // import tay: Nitro không tự gắn DATASETS (bản build để thành biến toàn cục)
 import { writeSav } from '../../utils/sav.js'
 // Xuất dữ liệu: ?dang=quyet-dinh|nguoi-choi|cau-hoi|ma-tran|pre-test &dinh-dang=csv|sav|xlsx (sav = SPSS, mở thẳng bằng SPSS 27).
 // Lọc thêm (dùng cho pre-test): &nhom=TT|TX|NT|AWA|DET|RES|PRE|KT|choi giữ cột cùng tiền tố mã biến; &uid=… chỉ một tài khoản.

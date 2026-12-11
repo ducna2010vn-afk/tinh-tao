@@ -1,12 +1,12 @@
 // Chống gian lận: đáp án chỉ ở máy chủ. Mỗi lượt chơi, máy chủ dựng câu (ưu tiên câu chưa làm), giữ bản đầy đủ trong khoá
 // runs:<id> và chỉ gửi bản đã giấu đáp án (utils/grade.ts). Người chơi trả lời từng câu, máy chủ chấm, ghi kết quả rồi mới trả lời giải.
 // Khi kết thúc, KN, level, vật phẩm, nhiệm vụ được tính từ các câu máy chủ đã chấm, không từ số liệu trình duyệt gửi lên.
-import { Redis } from '@upstash/redis'
 import { ADAPT_SIZE, CHALLENGES, freshProgress, inPeriod, PROGRESS_KEYS, type Answer, type Period, type Progress } from '../../app/utils/reward.ts'
 import { challengeStream, tacticPicker } from '../../app/utils/lessons.ts'
 import { prep } from '../../app/utils/grade.ts'
 import { migrateCourse, rng, type CourseV, type Item } from '../../app/utils/course.ts'
 import { inExperiment } from './pirate-guard.ts'
+import { kv } from './guard.ts'
 
 export type RunRec = {
   id: string; uid?: string; mode: string; lesson?: string; age?: string; seed: number; t0: number; lastAt: number
@@ -31,7 +31,7 @@ export function redeemItems(run: RunRec, won: boolean): Item[] {
   const bad = new Set(run.answers.filter(a => !a.ok).map(a => a.id))
   return run.items.filter((it, ri) => lessonLost ? run.last[ri] !== true : bad.has(it.id)).slice(0, REDEEM_MAX)
 }
-export type PirateChoice = { t: string; good: boolean | null; to?: number; fb: string }
+export type PirateChoice = { t: string; good: boolean | null; fb: string }
 export type PirateScenario = { tactic: number; channel: 'msg' | 'call'; sender: string; intro: string; steps: { via: 'msg' | 'call'; say: string; choices: PirateChoice[] }[]; sign: string; safe: string }
 export type PirateState = { at: number; sc?: PirateScenario; route: number[]; at2: number; won?: boolean; failed?: true; who?: string }
 export type Prefs = { settings?: Record<string, unknown>; profile?: { age?: string; consent?: boolean; slow?: boolean; asked?: boolean } }
@@ -39,7 +39,6 @@ export const MIN_ANSWER_MS = 1500 // nhanh hơn mức này mỗi câu là không
 export const TOO_FAST = 'Trả lời nhanh bất thường' // trả 429: trình duyệt tự chờ rồi gửi lại, người chơi không bị đẩy ra
 // Ví tiền không tính mạng: trình duyệt kết thúc khi hết tiền/uy tín (mỗi lần mất từ 175 nghìn, nên có thể sai rất nhiều câu).
 const LIVES: Record<string, number> = { 'mot-mang': 1, 'ba-mang': 3, 'vi-tien': Infinity, 'sua-sai': 1 }
-export const livesOf = (mode: string) => LIVES[mode] ?? 5
 export const isBoss = (run: RunRec) => !!run.items[0]?.id.startsWith('boss')
 
 // Tiến độ của tài khoản; bản cũ (trước hệ thống level) thì bắt đầu lại.
@@ -77,7 +76,7 @@ export function guestProgress(x: any): Progress {
 export function canAnswer(run: RunRec, ri: number, now: number): string | null {
   const it = run.items[ri]
   if (!Number.isInteger(ri) || !it) return 'Câu không thuộc lượt chơi'
-  if (run.lost >= livesOf(run.mode)) return 'Lượt chơi đã kết thúc'
+  if (run.lost >= (LIVES[run.mode] ?? 5)) return 'Lượt chơi đã kết thúc'
   if (now - run.lastAt < MIN_ANSWER_MS) return TOO_FAST
   if (CHALLENGES.includes(run.mode)) return ri === run.answers.length ? null : 'Câu không khớp lượt chơi' // thử thách: đúng thứ tự, mỗi câu một lần
   if (run.last[ri] === true || (isBoss(run) && ri in run.last)) return 'Câu này đã trả lời' // câu sai được làm lại (trừ ải trùm)
@@ -120,14 +119,11 @@ const ID = /^[0-9a-f-]{36}$/
 export const runKey = (id: unknown) => typeof id === 'string' && ID.test(id) ? `runs:${id}` : null
 export async function getRun(id: unknown) { const k = runKey(id); return k ? useStorage('data').getItem<RunRec>(k) : null }
 export async function saveRun(run: RunRec) { await useStorage('data').setItem(`runs:${run.id}`, run, { ttl: RUN_TTL }) }
-let redis: Redis | null | undefined
 export const takeRun = (id: unknown) => takeKey<RunRec>(runKey(id))
 export const takeRedeem = (id: unknown) => takeKey<RedeemRec>(runKey(id) && `redeem:${id}`)
-async function takeKey<T>(k: string | null): Promise<T | null> {
+export async function takeKey<T>(k: string | null): Promise<T | null> {
   if (!k) return null
-  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL, token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN
-  redis ??= url && token ? new Redis({ url, token }) : null
-  if (redis) { const v = await redis.getdel<T | string>(k); return typeof v === 'string' ? JSON.parse(v) : v }
+  if (kv) { const v = await kv.getdel<T | string>(k); return typeof v === 'string' ? JSON.parse(v) : v }
   // chạy trên máy (kho file): một người dùng, không cần nguyên tử
   const st = useStorage('data'), v = await st.getItem<T>(k)
   await st.removeItem(k)
@@ -135,7 +131,16 @@ async function takeKey<T>(k: string | null): Promise<T | null> {
 }
 
 // Cài đặt và hồ sơ (tuổi…) ở khoá riêng prefs:<uid>: đổi cài đặt không bao giờ ghi đè lên tiến độ vừa tính.
+export const AGES = ['<13', '13-17', '18-59', '60+']
 export const getPrefs = async (uid: string) => (await useStorage('data').getItem<Prefs>(`prefs:${uid}`)) ?? {}
+// Đọc nhiều khoá, mỗi lô n khoá một lệnh (Redis MGET); giữ đúng thứ tự, khoá thiếu cho null.
+export const USER_BATCH = 20 // bản ghi tài khoản tới vài chục KB (câu đã làm, câu sai…)
+// Bản ghi lớn thì để lô nhỏ: một lần trả về quá to sẽ vượt giới hạn của Upstash.
+export async function getMany<T>(keys: string[], n = 100): Promise<(T | null)[]> {
+  const out: (T | null)[] = []
+  for (let i = 0; i < keys.length; i += n) out.push(...(await useStorage('data').getItems(keys.slice(i, i + n))).map(r => r.value as T | null))
+  return out
+}
 
 // Tên trên bảng xếp hạng: đầy đủ, hoặc viết tắt nếu người chơi chọn ("Nguyễn Anh Đức" → "N.A.Đ.", "NguyenAnhDuc" → "N.A.D.").
 export function shownName(name: string, short?: unknown) {

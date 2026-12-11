@@ -28,7 +28,6 @@ const time = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '
 const sent = new Date(Date.now() - 4 * 60e3).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
 // Màu avatar cố định theo tên, như các ứng dụng thật.
 const hue = computed(() => [...name.value].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7))
-const attr = (r: Region) => props.tappable ? { role: 'button', tabindex: 0 } : {}
 
 // Tách nội dung thành vùng (utils/grade.ts, máy chủ chấm cùng cách). Bản chưa trả lời chỉ có vị trí các cụm (marks), chưa biết loại.
 const body = computed<Region[]>(() => bodyRegions(props.item.message ?? '', props.item.marks ?? [
@@ -53,6 +52,11 @@ function cls(r: Region) {
 const zt = ref<HTMLElement | null>(null)
 watch(() => [props.before?.length, props.item.message], () => nextTick(() => { if (zt.value && props.before?.length) zt.value.scrollTop = zt.value.scrollHeight }), { immediate: true })
 const tap = (r: Region) => props.tappable && !props.graded && emit('tap', r.id)
+// Mỗi vùng chạm được: lớp tô màu khi chấm, vai trò nút, chạm bằng chuột hoặc phím Enter.
+const attr = (r: Region) => ({
+  class: cls(r), ...(props.tappable ? { role: 'button', tabindex: 0 } : {}),
+  onClick: () => tap(r), onKeydown: (e: KeyboardEvent) => { if (e.key === 'Enter') { e.preventDefault(); tap(r) } },
+})
 </script>
 
 <template>
@@ -69,13 +73,13 @@ const tap = (r: Region) => props.tappable && !props.graded && emit('tap', r.id)
         <span class="back"><Icon name="chev" :size="22" /><b>3</b></span>
         <span class="ios-who">
           <span class="ava" :style="{ background: `linear-gradient(#a7adb6, #858b95)` }">{{ initial }}</span>
-          <span class="t name" :class="cls(head)" v-bind="attr(head)" @click="tap(head)" @keydown.enter.prevent="tap(head)">{{ head.text }} ›</span>
+          <span class="t name" v-bind="attr(head)">{{ head.text }} ›</span>
         </span>
       </header>
       <div class="thread ios-thread">
         <p class="meta">Tin nhắn văn bản<br>Hôm nay {{ sent }}</p>
         <div class="bubble ios-b">
-          <template v-for="r in body" :key="r.id"><span class="t" :class="cls(r)" v-bind="attr(r)" @click="tap(r)" @keydown.enter.prevent="tap(r)"><template v-for="(p, k) in parts(r.text)" :key="k"><u v-if="p.link">{{ p.s }}</u><template v-else>{{ p.s }}</template></template></span>{{ ' ' }}</template>
+          <template v-for="r in body" :key="r.id"><span class="t" v-bind="attr(r)"><template v-for="(p, k) in parts(r.text)" :key="k"><u v-if="p.link">{{ p.s }}</u><template v-else>{{ p.s }}</template></template></span>{{ ' ' }}</template>
         </div>
       </div>
       <footer class="ios-in"><span class="plus"><Icon name="plus" :size="18" /></span><span class="pill">Tin nhắn văn bản</span></footer>
@@ -86,7 +90,7 @@ const tap = (r: Region) => props.tappable && !props.graded && emit('tap', r.id)
       <header class="zh">
         <Icon name="back" :size="22" />
         <span class="zwho">
-          <span class="t name" :class="cls(head)" v-bind="attr(head)" @click="tap(head)" @keydown.enter.prevent="tap(head)">{{ head.text }}</span>
+          <span class="t name" v-bind="attr(head)">{{ head.text }}</span>
           <small>{{ /video/i.test(item.channel ?? '') ? 'Cuộc gọi video' : appName ? `${item.channel} · vừa truy cập` : 'Vừa mới truy cập' }}</small>
         </span>
         <Icon name="phone" :size="20" /><Icon name="video" :size="22" /><Icon name="more" :size="20" />
@@ -100,7 +104,7 @@ const tap = (r: Region) => props.tappable && !props.graded && emit('tap', r.id)
         <div class="zrow">
           <span class="ava sm" :style="{ background: `hsl(${hue} 55% 52%)` }">{{ initial }}</span>
           <div class="bubble zb">
-            <template v-for="r in body" :key="r.id"><span class="t" :class="cls(r)" v-bind="attr(r)" @click="tap(r)" @keydown.enter.prevent="tap(r)"><template v-for="(p, k) in parts(r.text)" :key="k"><u v-if="p.link">{{ p.s }}</u><template v-else>{{ p.s }}</template></template></span>{{ ' ' }}</template>
+            <template v-for="r in body" :key="r.id"><span class="t" v-bind="attr(r)"><template v-for="(p, k) in parts(r.text)" :key="k"><u v-if="p.link">{{ p.s }}</u><template v-else>{{ p.s }}</template></template></span>{{ ' ' }}</template>
             <small class="ztime">{{ sent }}</small>
           </div>
         </div>
@@ -116,14 +120,14 @@ const tap = (r: Region) => props.tappable && !props.graded && emit('tap', r.id)
         <div class="gfrom">
           <span class="ava" :style="{ background: `hsl(${hue} 60% 50%)` }">{{ initial }}</span>
           <span class="gwho">
-            <span><span class="t name" :class="cls(head)" v-bind="attr(head)" @click="tap(head)" @keydown.enter.prevent="tap(head)">{{ head.text }}</span> <small>{{ sent }}</small></span>
-            <small v-if="from" class="t addr" :class="cls(from)" v-bind="attr(from)" @click="tap(from)" @keydown.enter.prevent="tap(from)">{{ from.text }}</small>
+            <span><span class="t name" v-bind="attr(head)">{{ head.text }}</span> <small>{{ sent }}</small></span>
+            <small v-if="from" class="t addr" v-bind="attr(from)">{{ from.text }}</small>
             <small v-else>tới tôi ▾</small>
           </span>
           <Icon name="reply" :size="20" /><Icon name="more" :size="20" />
         </div>
         <div class="gtext">
-          <template v-for="r in body" :key="r.id"><span class="t" :class="cls(r)" v-bind="attr(r)" @click="tap(r)" @keydown.enter.prevent="tap(r)"><template v-for="(p, k) in parts(r.text)" :key="k"><u v-if="p.link">{{ p.s }}</u><template v-else>{{ p.s }}</template></template></span>{{ ' ' }}</template>
+          <template v-for="r in body" :key="r.id"><span class="t" v-bind="attr(r)"><template v-for="(p, k) in parts(r.text)" :key="k"><u v-if="p.link">{{ p.s }}</u><template v-else>{{ p.s }}</template></template></span>{{ ' ' }}</template>
           <button v-if="cta" class="cta t" :class="cls(cta)" type="button" @click="tap(cta)">{{ cta.text }}</button>
         </div>
       </div>
@@ -132,11 +136,11 @@ const tap = (r: Region) => props.tappable && !props.graded && emit('tap', r.id)
 
     <!-- Thông báo trong ứng dụng -->
     <template v-else>
-      <header class="apph"><Icon name="back" :size="22" /><b class="t name" :class="cls(head)" v-bind="attr(head)" @click="tap(head)">{{ head.text }}</b></header>
+      <header class="apph"><Icon name="back" :size="22" /><b class="t name" v-bind="attr(head)">{{ head.text }}</b></header>
       <div class="thread appthread">
         <div class="note">
           <span class="nhead"><Icon name="verified" :size="18" /> Thông báo · {{ sent }}</span>
-          <div><template v-for="r in body" :key="r.id"><span class="t" :class="cls(r)" v-bind="attr(r)" @click="tap(r)" @keydown.enter.prevent="tap(r)">{{ r.text }}</span>{{ ' ' }}</template></div>
+          <div><template v-for="r in body" :key="r.id"><span class="t" v-bind="attr(r)">{{ r.text }}</span>{{ ' ' }}</template></div>
         </div>
       </div>
     </template>
@@ -148,13 +152,12 @@ const tap = (r: Region) => props.tappable && !props.graded && emit('tap', r.id)
 /* Khung máy: viền đen, tai thỏ, thanh home. Màn hình dùng màu thật của từng ứng dụng (luôn sáng). */
 /* Khung theo tỉ lệ iPhone 17 nhưng chỉ cao 80% (402×699) để ít tin vẫn cân đối; rộng tối đa 310px: không giãn theo màn hình to. Nội dung dài cuộn bên trong như máy thật. */
 .phone { --ink: #111; position: relative; display: flex; flex-direction: column; width: min(100%, var(--phone-max, 310px)); aspect-ratio: 402 / 699; margin-inline: auto; border: 10px solid #15191c; border-radius: 42px; overflow: hidden; background: #fff; color: var(--ink); font-family: -apple-system, 'Nunito', system-ui, sans-serif; font-weight: 500; box-shadow: 0 0 0 2px #3a4248, 0 22px 40px -22px rgba(0, 0, 0, 0.55); animation: slideUp 420ms var(--ease) both; }
-@keyframes slideUp { from { opacity: 0; transform: translateY(18px) scale(0.98); } }
 .status { display: flex; align-items: center; justify-content: space-between; padding: 8px 18px 4px; font-size: calc(13px * var(--k)); font-weight: 700; }
 .island { width: 84px; height: 22px; border-radius: 12px; background: #000; }
 .sys { display: flex; gap: 4px; align-items: center; }
 .home { position: absolute; bottom: 6px; left: 50%; width: 110px; height: 4px; border-radius: 2px; background: rgba(0, 0, 0, 0.35); transform: translateX(-50%); }
 .phone > :is(.status, header, footer) { flex: none; }
-.gbody { flex: 1; min-height: 0; overflow-y: auto; }
+.gbody { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 14px; }
 .thread { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 10px 12px 14px; }
 .bubble { max-width: 86%; padding: 9px 13px; line-height: 1.4; font-size: calc(15px * var(--k)); white-space: pre-line; overflow-wrap: anywhere; animation: arrive 460ms var(--spring) 180ms both; }
 @keyframes arrive { from { opacity: 0; transform: translateY(10px) scale(0.9); } }
@@ -164,7 +167,6 @@ const tap = (r: Region) => props.tappable && !props.graded && emit('tap', r.id)
 u { color: #0a66d6; text-decoration-thickness: 1.5px; }
 
 /* iMessage */
-.sms { background: #fff; }
 .ios { display: flex; align-items: flex-start; padding: 2px 10px 8px; border-bottom: 1px solid #e6e6e9; background: #f6f6f8; }
 .back { display: flex; align-items: center; color: #0a7aff; margin-top: 10px; }
 .back b { min-width: 20px; height: 20px; border-radius: 10px; background: #0a7aff; color: #fff; font-size: calc(12px * var(--k)); display: grid; place-items: center; }
@@ -196,7 +198,6 @@ u { color: #0a66d6; text-decoration-thickness: 1.5px; }
 /* Gmail */
 .email { background: #f8fafd; }
 .gtop { display: flex; align-items: center; gap: 18px; padding: 8px 16px; color: #444746; }
-.gbody { flex: 1; padding: 4px 16px 14px; }
 .gsubj { display: flex; gap: 10px; align-items: flex-start; color: #444746; }
 .gsubj h3 { flex: 1; color: #1f1f1f; font-size: calc(20px * var(--k)); font-weight: 500; line-height: 1.3; }
 .label { display: inline-block; vertical-align: middle; padding: 1px 6px; border-radius: 4px; background: #e1e3e1; color: #444746; font-size: calc(11px * var(--k)); font-weight: 500; }

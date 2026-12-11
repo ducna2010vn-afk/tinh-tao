@@ -4,21 +4,19 @@ import { CHAPTERS, courseOf, lessonStatus, rng } from '../../../app/utils/course
 import { buildLesson, buildPractice, tacticPicker } from '../../../app/utils/lessons'
 import { CHALLENGES } from '../../../app/utils/reward'
 import { prep, redact } from '../../../app/utils/grade'
-import type { RedeemRec } from '../../utils/runs'
 
-const AGES = ['<13', '13-17', '18-59', '60+']
 const ids = (v: unknown, max: number) => Array.isArray(v) ? v.filter(x => typeof x === 'string' && x.length <= 80).slice(-max) : []
 export default defineEventHandler(async event => {
   await rateLimit(event, 'run', 240, 60_000)
   const u = await sessionUser(event)
   // Tài khoản tham gia nghiên cứu phải làm xong Pre-test (và Post-test khi tới hạn) mới được chơi; kiểm ở máy chủ, không chỉ ẩn trên giao diện.
-  if (u) await requirePlayable(u.uid)
+  const ts = u ? await requirePlayable(u.uid) : null
   const b = await readBody(event).catch(() => null)
   const mode = String(b?.mode ?? ''), lesson = typeof b?.lesson === 'string' ? b.lesson.slice(0, 10) : undefined
   // Tài khoản: tiến độ trên máy chủ. Khách: trình duyệt gửi câu đã làm / câu sai / tuổi (chỉ để chọn câu cho chính máy đó).
   const p = u ? progressOf(u) : null, g = b?.guest ?? {}
   // Phiên bản lộ trình: tài khoản do máy chủ quyết (đang thực nghiệm → v1); khách luôn v2.
-  const cv = u ? await courseFor(u.uid) : 2
+  const cv = inExperiment(ts) ? 1 : 2
   if (u && p && ensureCourse(p, cv)) { u.progress = p; await saveUser(u) }
   const NODES = courseOf(cv).nodes
   const did = p ? p.did : ids(g.did, 3000), wrong = p ? p.wrong : ids(g.wrong, 200)
@@ -30,7 +28,7 @@ export default defineEventHandler(async event => {
     if (!lesson || !CHAPTERS[c - 1] || !NODES[n] || (NODES[n] === 'ruong') !== (mode === 'ruong')) throw createError({ statusCode: 400, message: 'Bài không hợp lệ' })
     if (p && lessonStatus(lesson, p.done, true, cv) === 'locked') throw createError({ statusCode: 403, message: 'Bài này chưa mở' })
     if (mode === 'bai') run.items = buildLesson(c, n, NODES[n] === 'trum', seed, age, did, cv).map(it => prep(R, it))
-    if (mode === 'bai' && NODES[n] !== 'trum') await schedulePirate(event, run, g.player) // hải tặc: chỉ bài thường
+    if (mode === 'bai' && NODES[n] !== 'trum' && cv === 2) await schedulePirate(event, run, g.player) // hải tặc: chỉ bài thường, không với tài khoản đang thực nghiệm
   } else if (CHALLENGES.includes(mode)) { run.did0 = did; fillChallenge(run) }
   else if (mode === 'sua-sai') {
     // Sửa sai: lấy-và-xoá bản câu của lượt gốc (chỉ một lần), phải đúng người chơi lượt đó.

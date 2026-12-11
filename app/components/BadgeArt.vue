@@ -2,7 +2,7 @@
 // Huy hiệu vẽ riêng từng cái: khung theo bậc (đồng: huy chương răng cưa + ruy băng, bạc: khiên, vàng: lục giác,
 // huyền thoại: đá quý trên tia sáng xoay) và một hình + một hiệu ứng riêng cho mỗi huy hiệu (utils/badges.ts).
 // Hiệu ứng chỉ chạy khi đã đạt, chỉ dùng transform/opacity (nhẹ cho máy yếu); chưa đạt thì xám, có ổ khoá nhỏ.
-import type { Tier } from '~/utils/badges'
+import type { Tier } from '~/utils/reward'
 const props = defineProps<{ id: string; tier: Tier; on: boolean; size?: number }>()
 const u = useId() // id màu chuyển riêng cho từng hình (nhiều huy hiệu trên một trang)
 const g = (n: string) => `url(#${u}${n})`
@@ -161,7 +161,7 @@ const FLAME_IN = 'M50 40 C54 45 57 48 57 52 C57 56 54 58 50 58 C46 58 43 56 43 5
 .on .fx-tick { animation: tick 2.2s ease-in-out infinite; }
 .on .fx-look { animation: look 4s ease-in-out infinite; }
 .on .fx-scan { animation: scan 2.6s ease-in-out infinite; }
-.on .fx-unmask { transform-origin: 0% 0%; animation: unmask 3.6s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+.on .fx-unmask { transform-origin: 0% 0%; animation: unmask 3.6s var(--ease) infinite; }
 .on .fx-bubble { animation: bubble 3s ease-in infinite; }
 .on .fx-burst { opacity: 0; animation: burst 3s ease-out infinite; }
 .on .fx-beat { animation: beat 1.4s ease-in-out infinite; }
@@ -188,5 +188,4 @@ const FLAME_IN = 'M50 40 C54 45 57 48 57 52 C57 56 54 58 50 58 C46 58 43 56 43 5
 @keyframes pullL { 0%, 100% { transform: none; } 50% { transform: translate(-3px, 2px); } }
 @keyframes pullR { 0%, 100% { transform: none; } 50% { transform: translate(3px, -2px); } }
 @keyframes spark { 0%, 40% { opacity: 0; transform: scale(0.4); } 50% { opacity: 1; transform: scale(1.2); } 70%, 100% { opacity: 0; transform: scale(0.6) rotate(45deg); } }
-@media (prefers-reduced-motion: reduce) { .bart * { animation: none !important; } }
 </style>

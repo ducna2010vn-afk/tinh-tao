@@ -3,12 +3,13 @@
 import { redact } from '../../../app/utils/grade'
 
 export default defineEventHandler(async event => {
+  localLimit(event, 'pirate', 60, 60_000) // chặn gọi dồn trước khi đọc kho
   const b = await readBody(event).catch(() => null)
   const run = await getRun(b?.id)
   if (!run?.pirate) throw createError({ statusCode: 409, message: 'Lượt này không có hải tặc' })
   const u = await sessionUser(event)
   if (run.uid && u?.uid !== run.uid) throw createError({ statusCode: 403, message: 'Không phải lượt của bạn' })
-  if (!(await pirateEligible(run.uid))) throw createError({ statusCode: 403, message: 'Không áp dụng' })
+  if (run.uid && inExperiment(await testStatus(run.uid))) throw createError({ statusCode: 403, message: 'Không áp dụng' })
   const pr = run.pirate
   if (pr.sc) return { item: redact(toItem(pr.sc), -1) } // gửi lại: trả bản cũ, không sinh lại
   if (pr.failed || !(pr.at in run.last)) throw createError({ statusCode: 409, message: 'Chưa tới lúc' })

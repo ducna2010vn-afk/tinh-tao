@@ -6,8 +6,7 @@ const s = (via, sender, say, right, wrong1, wrong2, channel) => ({
   via, sender, channel, say,
   choices: [
     { t: right[0], good: true, fb: right[1] },
-    { t: wrong1[0], good: false, fb: wrong1[1], fatal: !!wrong1[2], loss: wrong1[2] ? 5e7 : 1e7 },
-    { t: wrong2[0], good: false, fb: wrong2[1], fatal: !!wrong2[2], loss: wrong2[2] ? 5e7 : 1e7 },
+    ...[wrong1, wrong2].map(w => ({ t: w[0], good: false, fb: w[1], fatal: !!w[2], loss: w[2] ? 5e7 : 1e7 })),
   ],
 })
 const ADULT = ['18-59', '60+'], TEEN = ['13-17', '18-59', '60+']

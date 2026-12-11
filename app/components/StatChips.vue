@@ -7,7 +7,7 @@ const hintAt = { t: 0 } // lần nhắc gần nhất, chung mọi chỗ đặt S
 // Lửa chuỗi ngày và KN ở thanh trên. Bấm vào thì hiện bong bóng ngay dưới:
 // lửa → số đóng băng, nút khôi phục chuỗi khi lỡ ngày; KN → level, số ×2 / ×3 kèm nút dùng.
 import { freezeNeed, levelInfo, today, type ItemKind } from '~/utils/reward'
-const { state, streakNow, boostLeft, boostX, now } = useStore()
+const { state, streakNow, boostLeft, boostX, boostLabel: left, now } = useStore()
 const { use } = useRun()
 const open = ref<'' | 'fire' | 'xp'>('')
 const err = ref('')
@@ -16,7 +16,6 @@ const info = computed(() => levelInfo(state.value.xp))
 const need = computed(() => freezeNeed(state.value, now.value))
 // chuỗi đang chờ cứu: vừa đứt hôm nay (broke) hoặc chưa chơi từ hôm lỡ ngày
 const lost = computed(() => (state.value.broke?.day === today(now.value) ? state.value.broke.prev : state.value.streak))
-const left = computed(() => { const s = Math.ceil(boostLeft.value / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` })
 // Bong bóng đặt ngay dưới nút vừa bấm, giữ trong màn hình; mũi nhọn chỉ đúng vào nút.
 const pos = ref({ top: 0, left: 0, ax: 0 })
 const fireBtn = ref<HTMLElement | null>(null), xpBtn = ref<HTMLElement | null>(null)

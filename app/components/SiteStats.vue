@@ -6,7 +6,7 @@ const bump = reactive({ players: 0, visitors: 0 })
 const ok = ref(false)
 const el = ref<HTMLElement | null>(null)
 let timer: ReturnType<typeof setInterval> | undefined, raf = 0, seen = false, busy = false, alive = true
-const reduce = import.meta.client && matchMedia('(prefers-reduced-motion: reduce)').matches
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
 
 function tween(to: { players: number; visitors: number }) {
   const from = { ...shown }, t0 = performance.now(), dur = from.players || from.visitors ? 700 : 1400
@@ -82,5 +82,4 @@ const fmt = (n: number) => n.toLocaleString('vi-VN')
   .num { font-size: 38px; }
   .head h2 { font-size: 32px; }
 }
-@media (prefers-reduced-motion: reduce) { .live.on i, .num { animation: none; } }
 </style>

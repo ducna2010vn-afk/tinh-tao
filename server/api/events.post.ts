@@ -1,5 +1,4 @@
 // Nhận nhật ký quyết định từ game. Dữ liệu từ trình duyệt không đáng tin: chỉ giữ các trường đã biết, giới hạn kích thước.
-const AGES = ['<13', '13-17', '18-59', '60+']
 const str = (v: unknown, max: number) => typeof v === 'string' ? v.slice(0, max) : undefined
 export default defineEventHandler(async event => {
   await rateLimit(event, 'events', 120, 60_000) // mức theo IP: cả lớp chung một Wi-Fi vẫn gửi được; bị chặn thì game giữ lại gửi sau

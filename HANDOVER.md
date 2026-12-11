@@ -2,6 +2,21 @@
 
 Lối vào cho agent: [AGENTS.md](AGENTS.md). Lệnh: [docs/_shared/van-hanh.md](docs/_shared/van-hanh.md). Hải tặc: đã chạy trên production với Gemini thật (8/10 sinh được, ~4 giây). Đọc log: `vercel logs -n 100 --non-interactive | grep 'hải tặc'` (gói hobby chỉ giữ 30 phút). Khoá Gemini là biến Sensitive, không kéo về máy được. Còn mở: T035 trong [tasks](specs/001-hai-tac-tan-cong/tasks.md) (duyệt 30 mẫu nội dung).
 
+## Sửa lỗi lúc chơi và dọn mã (2026-12-11, spec 003). Việc: [tasks](specs/003-sua-loi-va-don-ma/tasks.md)
+- **Đổi luật từ 2026-12-11 (ghi vào báo cáo nghiên cứu, áp dụng cho mọi tài khoản kể cả nhóm thực nghiệm):** câu sai trong bài chỉ quay lại một lần; sai cả lần làm lại thì bỏ qua, còn tim vẫn qua bài (`lessonWon` trong `app/utils/reward.ts`, hàng câu trong `choi.vue`). Một bài không lặp một tình huống (`taker` trong `app/utils/lessons.ts`).
+- Crash khi thua trên iPhone: bản sao màn chơi của `ScreenBreak.vue` dựng một lần, không `fixed`/`contain` (đo GPU +694 MB → ~+300 MB). Lửa chuỗi đúng: đốm lửa có quầng, ngọn thấp (`StreakFire.vue`).
+- Dọn mã (app/ + server/, không tính comment, dòng trống): 10.701 → 10.490 dòng (−211, −2%), 756,2 → 744,3 KB. Gồm bỏ mã/CSS/icon chết, gộp nhãn admin vào `app/utils/bkt.js`, `groupBy` dùng chung ở `server/utils/analysis.js`, `mmss` ở `course.ts`, `PageHead.vue` cho đầu trang Hồ sơ/Thử thách/Hàng ngày/Xếp hạng, `.page` vào `main.css`. Đích 50% không đạt được nếu giữ y nguyên giao diện và cơ chế; các hướng cắt lớn hơn (đều đổi hành vi) ở [research.md R1](specs/003-sua-loi-va-don-ma/research.md).
+- Lỗi thật sửa kèm: vé đăng nhập dùng được hai lần (`takeTicket` lấy-và-xoá một lệnh, test `test/otp.test.ts`); ôn câu sai hỏng khi mã ải trùm không còn; xuất dữ liệu admin cỡ lô 20 (Upstash giới hạn cỡ phản hồi); hải tặc có giới hạn tần suất; cài đặt Hồ sơ có tác dụng ngay sau đăng nhập; admin gỡ trình nghe phím khi rời trang; bốn lỗi giao diện: ô Thời gian không tính màn chúc mừng, mini game thông báo hiện khiên xanh cho tin thật, thẻ cột phải không còn như nút, mẹo hôm nay đổi theo giờ Việt Nam.
+- Bẫy: `server/api/admin/export.get.ts` phải import tay `datasets.js` và `sav.js` (Nitro không tự gắn `DATASETS`, bản build báo `DATASETS is not defined`).
+- Kiểm: `npm test`, `npm run check`, build; so ảnh bản build trước/sau (Playwright WebKit, đồng hồ giả, phát lại API đã ghi; script ở scratchpad phiên này, không lưu repo); gọi thử 33 API trên hai bản build; chơi thử thật khổ iPhone 14 Pro Max và máy tính (thắng, thua, vỡ kính, Sửa sai) và Safari thật; 8 ván thua liền trong một trang: nút DOM không tăng, heap JS tăng nhẹ giống hệt bản gốc. Mẹo cột phải dùng `today()` (test ranh giới 0 giờ Việt Nam trong `test/reward.test.ts`).
+- Còn mở: heap JS tăng ~1,5 MB sau 8 ván ở cả bản cũ (mức tăng nhỏ dần, chưa tìm nguồn); nút "Chơi lại" tải lại cả trang (`$router.go(0)`), giữ như cũ.
+
+## Hồ sơ đăng ký quyền tác giả (2026-12-10)
+- Soạn ở `~/Documents/CyberSafe-ban-quyen/` (ngoài repo vì sẽ chứa CCCD): Tờ khai Mẫu 03, Bản mô tả và cam đoan dùng AI (Claude Code), Bản sao tác phẩm (ảnh màn hình + trích mã), zip mã nguồn (`git archive HEAD`), `HUONG-DAN-NOP.md` điền form dichvucong.bvhttdl.gov.vn.
+- Zip mã nguồn đã xóa comment và chỉ gồm app, server, scripts, test, public và file cấu hình (`_nguon/strip.js`); bản đó qua `npm test` và `nuxi build`.
+- Ngày hoàn thành 09/12/2026, công bố 12/11/2026 (deploy Vercel đầu tiên). Người dùng tự điền nhân thân, ký, nộp.
+- Script sinh lại: `~/Documents/CyberSafe-ban-quyen/_nguon/make.js` (cần `npm i docx@9`, chạy `node make.js <thư mục ra>`).
+
 ## Hồ sơ, thanh số, màn thua (2026-12-09)
 - Làm lại: thẻ level (`ho-so.vue`, nền màu chủ đề, huy hiệu level vẽ bằng `BadgeArt`, đường mốc có huy chương), 3 ô thống kê, năng lực nhận diện (mỗi nhóm một thẻ, vạch ngưỡng thành thạo, nhãn trạng thái; nhóm chưa có dữ liệu ghi "Chưa gặp"), `StatChips.vue` (viên số có đĩa biểu tượng). Bong bóng chào ở Hồ sơ/Thử thách chỉ hiện từ 700px.
 - Vỡ kính mượt hơn: rung chỉ lớp phủ (rung body làm tính lại mọi phần tử fixed, khựng 35–40ms mỗi cú đập); bỏ lớp đồ hoạ to bằng màn hình trong mỗi mảnh (`contain` thay `transform`); chuẩn bị mảnh dần 1 mảnh/khung trong lúc nứt; mảnh và vụn rơi hẳn khỏi mép dưới trước 2,6 giây; rơi xong thì bỏ bản sao. Đo trên Mac (Safari): 59 khung/giây, còn 2 khung ~45ms đúng lúc vỡ.

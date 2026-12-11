@@ -7,12 +7,9 @@ export async function appendEvents(rows: object[]) {
   await useStorage('data').setItem(`events:${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, rows)
 }
 export async function readEvents(): Promise<any[]> {
-  const st = useStorage('data')
-  const keys = (await st.getKeys('events')).sort()
-  // Đọc 100 khóa mỗi lệnh (Redis MGET): đọc từng khóa thì tốn cả trăm nghìn lệnh Upstash mỗi lần mở trang admin,
+  // Đọc 100 khóa mỗi lệnh: đọc từng khóa thì tốn cả trăm nghìn lệnh Upstash mỗi lần mở trang admin,
   // còn gom nhiều hơn thì một lô đầy (200 sự kiện, khoảng 100 KB) nhân lên có thể vượt giới hạn dung lượng trả về.
-  const vals: unknown[] = []
-  for (let i = 0; i < keys.length; i += 100) vals.push(...(await st.getItems(keys.slice(i, i + 100))).map(r => r.value))
+  const vals = await getMany((await useStorage('data').getKeys('events')).sort(), 100)
   return vals.flatMap(v => Array.isArray(v) ? v : [])
     // dữ liệu cũ: câu soi màn hình chưa ghi scam, mà dạng này luôn là tin lừa
     .map(r => (r.kind === 'hotspot' && r.scam == null ? { ...r, scam: true } : r))

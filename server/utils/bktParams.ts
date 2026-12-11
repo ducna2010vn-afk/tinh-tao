@@ -1,6 +1,5 @@
 // Bộ tham số BKT đang dùng: ước lượng từ nhật ký quyết định (fitBkt), lưu trong kho để game tải về nhanh.
-import { BKT, fitBkt, bktSequences } from '../../app/utils/bkt.js'
-import { isDecision } from './analysis.js'
+import { BKT, fitBkt, bktSequences, isDecision } from '../../app/utils/bkt.js'
 const KEY = 'bkt-params'
 const MAX_AGE = 24 * 3600_000 // tự ước lượng lại mỗi ngày khi có người mở game
 export type BktParams = typeof BKT & { fitted: boolean; answers: number; seqs: number; ll?: number; llDefault?: number; at: string }

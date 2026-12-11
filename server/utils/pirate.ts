@@ -7,7 +7,7 @@ import cases from '../../app/data/cases.json' with { type: 'json' }
 import { TACTIC_LABEL } from '../../app/utils/bkt.js'
 import { today } from '../../app/utils/reward.ts'
 import type { Item } from '../../app/utils/course.ts'
-import { guard, inExperiment, rollPirate, type Rhythm } from './pirate-guard.ts'
+import { guard, rollPirate, type Rhythm } from './pirate-guard.ts'
 import type { PirateScenario, RunRec } from './runs.ts'
 
 const st = () => useStorage('data')
@@ -17,18 +17,12 @@ export const pirateWho = (event: any, uid?: string, player?: unknown) => uid ?? 
 
 // Chỉ dev: ép hải tặc xuất hiện ở mọi bài để thử (vẫn giữ loại trừ thực nghiệm).
 export const pirateForced = () => import.meta.dev && process.env.PIRATE_FORCE === '1'
-const forced = pirateForced
 
-export async function pirateEligible(uid?: string) {
-  if (!uid) return true
-  return !inExperiment(await testStatus(uid))
-}
-
-// Gọi lúc tạo lượt bài thường (không phải ải trùm). Ghi run.pirate nếu tấn công; luôn cập nhật nhịp.
+// Gọi lúc tạo lượt bài thường (không phải ải trùm), chỉ khi người chơi không đang thực nghiệm (nơi gọi đã kiểm).
+// Ghi run.pirate nếu tấn công; luôn cập nhật nhịp.
 export async function schedulePirate(event: any, run: RunRec, player?: unknown) {
-  if (!(await pirateEligible(run.uid))) return
   const who = pirateWho(event, run.uid, player), key = `pirate:${who}`
-  const { at, next } = rollPirate(await st().getItem<Rhythm>(key), today(Date.now()), run.items.length, Math.random, forced())
+  const { at, next } = rollPirate(await st().getItem<Rhythm>(key), today(Date.now()), run.items.length, Math.random, pirateForced())
   await st().setItem(key, next, { ttl: 30 * 86400 })
   if (at >= 0) run.pirate = { at, route: [], at2: 0, who }
 }
@@ -128,12 +122,11 @@ export async function generatePirate(tactic: number, age?: string, deadlineMs = 
 }
 async function generateOnce(tactic: number, age: string | undefined, timeoutMs: number): Promise<{ sc: PirateScenario | null; why?: string }> {
   const { geminiApiKey, geminiModel } = useRuntimeConfig()
-  if (!geminiApiKey) return forced() ? { sc: { ...(devN++ % 2 ? DEV_CALL : DEV_SAMPLE), tactic } } : { sc: null, why: 'chưa có khoá' }
+  if (!geminiApiKey) return pirateForced() ? { sc: { ...(devN++ % 2 ? DEV_CALL : DEV_SAMPLE), tactic } } : { sc: null, why: 'chưa có khoá' }
   const user = `Nhóm thủ đoạn: ${(TACTIC_LABEL as any)[tactic]}.\nNgười chơi: ${AGE_TEXT[age ?? ''] ?? AGE_TEXT['18-59']}.\nKênh: tự chọn tin nhắn hoặc cuộc gọi cho hợp tình huống.\nViết một tình huống chưa từng thấy, khác các kịch bản quen thuộc.`
-  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), timeoutMs)
   try {
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(geminiModel)}:generateContent`, {
-      method: 'POST', signal: ctl.signal,
+      method: 'POST', signal: AbortSignal.timeout(timeoutMs),
       headers: { 'content-type': 'application/json', 'x-goog-api-key': geminiApiKey },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: SYSTEM }] },
@@ -153,8 +146,8 @@ async function generateOnce(tactic: number, age: string | undefined, timeoutMs: 
     const err = guard(sc, bankTexts())
     return err ? { sc: null, why: `${err} :: ${text.slice(0, 240)}` } : { sc }
   } catch (e: any) {
-    return { sc: null, why: e?.name === 'AbortError' ? 'quá giờ' : 'lỗi' }
-  } finally { clearTimeout(t) }
+    return { sc: null, why: e?.name === 'TimeoutError' ? 'quá giờ' : 'lỗi' }
+  }
 }
 
 // Ánh xạ sang dạng câu rẽ nhánh có sẵn để dùng lại redact / callStep / QCall.

@@ -28,7 +28,7 @@ const redeemFrom = typeof route.query.tu === 'string' ? route.query.tu : undefin
 const seed = Date.now() % 1e9 // chỉ để ghi nhật ký; câu do máy chủ dựng
 
 const queue = ref<Item[]>([])
-const lessonMode = mode === 'bai' || mode === 'on-tap' || mode === 'thich-ung' || mode === 'sua-sai' // có điểm kết thúc, 5 tim, câu sai quay lại
+const lessonMode = mode === 'bai' || mode === 'on-tap' || mode === 'thich-ung' || mode === 'sua-sai' // có điểm kết thúc, 5 tim, câu sai quay lại một lần
 // Luyện theo năng lực: mỗi câu mới lấy từ nhóm thủ đoạn có P(L) thấp nhất (BKT), tính lại sau từng câu.
 const ADAPT_SIZE = 10
 // Lượt chơi do máy chủ dựng và chấm (useRun): câu nhận về chưa có đáp án; trả lời xong máy chủ mới gửi lời giải.
@@ -105,6 +105,7 @@ const right = ref(0)
 const answered = ref(0)
 const seen = new Map<string, number>() // số lần mỗi câu đã hiện trong lượt (câu sai quay lại = lần 2)
 const wrongs = ref<Item[]>([])
+const skipped = ref(0) // câu sai cả lần làm lại: không quay lại nữa, vẫn tính vào thanh tiến độ
 const startedAt = Date.now()
 let shownAt = Date.now()
 
@@ -118,7 +119,7 @@ const hurt = ref(0) // đổi giá trị để chạy lại hiệu ứng mất t
 const comps: Record<Item['kind'], any> = { choice: QChoice, order: QOrder, hotspot: QHotspot, inbox: QInbox, call: QCall, branch: QCall }
 const textOnly = computed(() => item.value?.kind === 'order' || (item.value?.kind === 'choice' && !item.value.scene))
 const needsCheck = computed(() => ['choice', 'order', 'hotspot'].includes(item.value?.kind ?? ''))
-const progress = computed(() => lessonMode ? right.value / Math.max(total.value, 1) : Math.min(combo.value / 10, 1))
+const progress = computed(() => lessonMode ? (right.value + skipped.value) / Math.max(total.value, 1) : Math.min(combo.value / 10, 1))
 const best = computed(() => state.value.best[mode] ?? 0)
 
 
@@ -128,13 +129,13 @@ const PRAISE = ['Tuyệt vời!', 'Chính xác!', 'Giỏi lắm!', 'Rất cảnh
 // Vẹt Ớt ló ra động viên, không quá dày: cách nhau ít nhất 3 câu, trừ mốc chuỗi đúng.
 const VET_GOOD = ['Tuyệt vời!', 'Mắt tinh thật!', 'Quá đỉnh!', 'Kẻ gian hết đường!', 'Cảnh giác lắm!', 'Cứ thế nhé!']
 const VET_BAD = ['Không sao, thử lại nhé!', 'Đọc chậm lại một chút!', 'Lần sau sẽ nhận ra!', 'Ai cũng có lúc nhầm mà!']
-const vetLine = ref<{ text: string; mood: Mood } | null>({ text: boss ? 'Trùm đây rồi! Bình tĩnh nhé.' : lessonMode ? 'Bắt đầu nào! Đọc kỹ nhé.' : 'Phá kỷ lục nào!', mood: boss ? 'determined' : 'wave' })
+const vetLine = ref<{ text: string; mood: Mood } | null>(null)
 let sinceVet = 0, vetTimer: ReturnType<typeof setTimeout> | undefined
 function vetSay(text: string, mood: Mood) {
   vetLine.value = { text, mood }; sinceVet = 0
   clearTimeout(vetTimer); vetTimer = setTimeout(() => (vetLine.value = null), 2200)
 }
-vetTimer = setTimeout(() => (vetLine.value = null), 2200)
+vetSay(boss ? 'Trùm đây rồi! Bình tĩnh nhé.' : lessonMode ? 'Bắt đầu nào! Đọc kỹ nhé.' : 'Phá kỷ lục nào!', boss ? 'determined' : 'wave')
 onBeforeUnmount(() => clearTimeout(vetTimer))
 const pick = (a: string[]) => a[Math.floor(Math.random() * a.length)]!
 function onAnswer(r: { correct: boolean; detail?: any; fb?: string; fatal?: boolean; loss?: number; note?: string }) {
@@ -242,7 +243,8 @@ async function proceed() {
   advice.value = ''
   if (lessonMode) {
     if (more) queue.value.push(more)
-    if (wasWrong && !isBoss.value) queue.value.push(it) // câu sai quay lại cuối bài (ải trùm thì đi tiếp theo kịch bản)
+    // câu sai quay lại cuối bài một lần (cùng luật lessonWon ở máy chủ); ải trùm thì đi tiếp theo kịch bản
+    if (wasWrong && !isBoss.value) { if (seen.get(it.id) === 1) queue.value.push(it); else skipped.value++ }
     if (!queue.value.length) return end('win')
   } else if (pending.length) queue.value.push(pending.shift()!)
   else return end('lose') // hết câu máy chủ chuẩn bị (không xảy ra khi mạng ổn)
@@ -279,9 +281,10 @@ const phase = ref<'wait' | 'shatter' | 'streak' | 'boost' | 'level' | 'result'>(
 const reward = ref<Result | null>(null) // phần thưởng máy chủ (hoặc máy, với khách) tính cho lượt này
 const saveErr = ref('') // không lưu được kết quả (mất mạng…): báo trên màn kết quả, cho lưu lại (lượt còn giữ 6 giờ)
 const saving = ref(false)
+const endRun = () => runner.end(runId).catch((e: Error) => { saveErr.value = e.message; return null })
 async function saveAgain() {
   saving.value = true; saveErr.value = ''
-  const r = await runner.end(runId).catch((e: Error) => { saveErr.value = e.message; return null })
+  const r = await endRun()
   if (r) { reward.value = r; countUp('a', lessonMode ? r.xp : score.value, 0) } // lần đầu lưu hỏng đã đếm từ 0
   saving.value = false
 }
@@ -299,11 +302,12 @@ watch([over, phase], ([o, p]) => {
 async function end(r: 'win' | 'lose') {
   phase.value = 'wait'
   over.value = r
+  endedAt.value = Date.now()
   // Tóm tắt cả lượt chơi: dùng cho tỉ lệ hoàn thành, thời lượng, điểm.
-  log({ type: 'session', mode, lesson, outcome: r, durMs: Date.now() - startedAt, n: answered.value, right: right.value, score: score.value, hearts: hearts.value, helps: 2 - helpLeft.value, seed })
+  logSession(r)
   vetLine.value = null
   if (mode === 'vi-tien' && !lostReason.value) lostReason.value = wallet.value <= 0 ? 'Ví tiền đã cạn.' : 'Uy tín về 0 vì nghi ngờ nhầm quá nhiều tình huống thật.'
-  const wait = runId ? runner.end(runId).catch((e: Error) => { saveErr.value = e.message; return null }) : Promise.resolve(null)
+  const wait = runId ? endRun() : Promise.resolve(null)
   const after = async () => { reward.value = await wait; if (reward.value?.first) { phase.value = 'streak'; play('fire') } else afterStreak() }
   if (r === 'lose') { phase.value = 'shatter'; setTimeout(() => play('lose'), 1900); setTimeout(after, 3000) }
   else after()
@@ -315,8 +319,14 @@ const weekDays = computed(() => {
 })
 const xpEarned = computed(() => reward.value?.xp ?? 0)
 const accuracy = computed(() => Math.round((right.value / Math.max(answered.value, 1)) * 100))
-const minutes = computed(() => { const s = Math.round((Date.now() - startedAt) / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` })
+const endedAt = ref(0) // lúc bài kết thúc: các màn chúc mừng sau đó không tính vào thời gian chơi
+const minutes = computed(() => mmss(Math.round((endedAt.value - startedAt) / 1000)))
 const newBest = computed(() => !lessonMode && score.value > 0 && score.value > startBest)
+const endStats = computed(() => [
+  { cls: 'gold', label: lessonMode && reward.value ? (reward.value.mult > 1 ? `KN ×${reward.value.mult}` : 'Tổng KN') : 'Điểm', icon: lessonMode && reward.value ? 'bolt' : 'trophy', v: shown.a },
+  { cls: 'green', label: 'Chính xác', icon: 'target', v: `${shown.b}%` },
+  { cls: 'brand', label: 'Thời gian', icon: 'clock', v: minutes.value },
+])
 const celebrate = computed(() => over.value === 'win' || newBest.value)
 const CONFETTI = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)', 'var(--gold)']
 
@@ -345,7 +355,8 @@ onBeforeUnmount(() => footRo?.disconnect())
 // Gọi người thân: gửi tình huống (không kèm đáp án) qua link, rồi tự bấm lại lời khuyên nhận được.
 const helpLeft = ref(2)
 // Bỏ dở giữa chừng cũng là dữ liệu (tỉ lệ bỏ cuộc theo chương/độ khó).
-onBeforeUnmount(() => { if (!over.value && answered.value) log({ type: 'session', mode, lesson, outcome: 'quit', durMs: Date.now() - startedAt, n: answered.value, right: right.value, score: score.value, hearts: hearts.value, helps: 2 - helpLeft.value, seed }) })
+const logSession = (outcome: 'win' | 'lose' | 'quit') => log({ type: 'session', mode, lesson, outcome, durMs: Date.now() - startedAt, n: answered.value, right: right.value, score: score.value, hearts: hearts.value, helps: 2 - helpLeft.value, seed })
+onBeforeUnmount(() => { if (!over.value && answered.value) logSession('quit') })
 const helping = ref<0 | 1 | 2>(0) // 0 đóng, 1 gửi link, 2 chọn lời khuyên
 const advice = ref('')
 const copied = ref(false)
@@ -401,17 +412,9 @@ function gotAdvice(a: string) {
       <p class="e-sub">{{ endSub }}</p>
       <p v-if="mode === 'vi-tien'" class="reason e-sub">{{ lostReason }}</p>
       <div class="stats">
-        <div class="stat gold" style="--i: 0">
-          <small>{{ lessonMode && reward ? (reward.mult > 1 ? `KN ×${reward.mult}` : 'Tổng KN') : 'Điểm' }}</small>
-          <div class="sv"><span class="si"><Icon :name="lessonMode && reward ? 'bolt' : 'trophy'" :size="18" /></span><b>{{ shown.a }}</b></div>
-        </div>
-        <div class="stat green" style="--i: 1">
-          <small>Chính xác</small>
-          <div class="sv"><span class="si"><Icon name="target" :size="18" /></span><b>{{ shown.b }}%</b></div>
-        </div>
-        <div class="stat brand" style="--i: 2">
-          <small>Thời gian</small>
-          <div class="sv"><span class="si"><Icon name="clock" :size="18" /></span><b>{{ minutes }}</b></div>
+        <div v-for="(st, i) in endStats" :key="st.cls" class="stat" :class="st.cls" :style="{ '--i': i }">
+          <small>{{ st.label }}</small>
+          <div class="sv"><span class="si"><Icon :name="st.icon" :size="18" /></span><b>{{ st.v }}</b></div>
         </div>
       </div>
       <p v-if="!lessonMode" class="bestline e-late">Kỷ lục: {{ Math.max(best, score) }} điểm<template v-if="reward"> · +{{ reward.xp }} KN</template></p>
@@ -445,12 +448,9 @@ function gotAdvice(a: string) {
       </section>
       <div class="end-actions">
         <button v-if="lessonMode && over === 'win'" class="btn shine" @click="leave">Tiếp tục</button>
-        <template v-else-if="mode === 'sua-sai'">
-          <button v-if="lesson" class="btn shine" @click="router.push({ path: '/choi', query: { bai: lesson } })">Học lại bài</button>
-          <button class="btn ghost" @click="leave">Về trang trước</button>
-        </template>
         <template v-else>
-          <button class="btn" :class="canRedeem ? 'ghost' : 'shine'" @click="$router.go(0)">Chơi lại</button>
+          <button v-if="mode !== 'sua-sai'" class="btn" :class="canRedeem ? 'ghost' : 'shine'" @click="$router.go(0)">Chơi lại</button>
+          <button v-else-if="lesson" class="btn shine" @click="router.push({ path: '/choi', query: { bai: lesson } })">Học lại bài</button>
           <button class="btn ghost" @click="leave">Về trang trước</button>
         </template>
       </div>
@@ -465,7 +465,7 @@ function gotAdvice(a: string) {
           <span class="meter"><Icon name="wallet" :size="16" class="gold-i" /><span class="track"><span class="fill gold" :style="{ width: (wallet / 50_000_000) * 100 + '%' }" /></span></span>
           <span class="meter"><Icon name="shield" :size="16" class="brand-i" /><span class="track"><span class="fill brandf" :style="{ width: trust + '%' }" /></span></span>
         </div>
-        <div v-else class="track main"><span class="fill" :style="{ width: Math.max(progress * 100, 4) + '%' }" /></div>
+        <div v-else class="track"><span class="fill" :style="{ width: Math.max(progress * 100, 4) + '%' }" /></div>
         <span v-if="mode === 'vi-tien'" class="score"><Icon name="trophy" :size="20" />{{ score }}</span>
         <span v-else :key="hurt" class="hearts" :class="{ low: hearts === 1, hit: hurt }"><Icon name="heart" :size="24" />{{ hearts }}</span>
         <BoostChip />
@@ -479,7 +479,7 @@ function gotAdvice(a: string) {
       <div v-else-if="boss || mode === 'on-tap' || mode === 'sua-sai'" class="sub"><span class="boss"><Icon :name="boss ? 'crown' : mode === 'sua-sai' ? 'heart' : 'target'" :size="18" /> {{ mode === 'sua-sai' ? 'Sửa sai · một tim, một lượt' : mode === 'on-tap' ? 'Ôn lại câu đã sai' : isBoss ? queue[0]?.cat : `Thử thách cuối chương ${chapter.n}` }}</span></div>
       <div v-if="mode === 'vi-tien'" class="sub money"><span>{{ formatMoney(wallet) }}</span><span>Uy tín {{ trust }}</span></div>
 
-      <main class="body" :class="{ chk: needsCheck, solo: textOnly }" :style="footH ? { paddingBottom: `${footH + 12}px` } : undefined">
+      <main class="body" :class="{ solo: textOnly }" :style="footH ? { paddingBottom: `${footH + 12}px` } : undefined">
         <!-- câu chỉ có chữ: trên màn rộng có vẹt Ớt đứng cạnh, đổi nét mặt theo kết quả -->
         <div v-if="textOnly && wide" class="buddy" aria-hidden="true"><Vet :mood="fb ? (fb.correct ? 'happy' : 'sad') : 'think'" :size="170" no-tap /></div>
         <Transition name="slide" mode="out-in">
@@ -509,7 +509,7 @@ function gotAdvice(a: string) {
     <!-- Mất kết nối / máy chủ từ chối: báo, cho thử lại hoặc thoát -->
     <div v-if="netErr" class="net" role="alert" :style="footH ? { bottom: `${footH + 10}px` } : undefined">
       <p><Icon name="warn" :size="20" />{{ netErr }}</p>
-      <div><button v-if="retryFn" class="btn small" @click="netErr = ''; retryFn!()">Thử lại</button><button class="btn small ghost" @click="leave">Thoát</button></div>
+      <div><button v-if="retryFn" class="btn" @click="netErr = ''; retryFn!()">Thử lại</button><button class="btn ghost" @click="leave">Thoát</button></div>
     </div>
     <PirateAttack v-if="raid" :run-id="runId" :load="raid.load" @done="endRaid" />
     <!-- Màn thưởng nhân đôi điểm (sau chuỗi ngày, trước kết quả) -->
@@ -630,25 +630,24 @@ function gotAdvice(a: string) {
 .slide-leave-to { transform: translateX(-36px); opacity: 0; }
 
 /* Màn kết thúc: mỗi lớp vào lần lượt, cùng một kiểu êm (ease-out), không bật nảy */
-.end { position: relative; flex: none; min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 32px 16px max(24px, env(safe-area-inset-bottom)); text-align: center; animation: e-bg 360ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.end { position: relative; flex: none; min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 32px 16px max(24px, env(safe-area-inset-bottom)); text-align: center; animation: e-bg 360ms var(--ease) both; }
 @keyframes e-bg { from { opacity: 0; } }
-.stage { position: relative; display: grid; place-items: center; width: 210px; height: 190px; margin-bottom: 4px; animation: e-rise 640ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both; }
+.stage { position: relative; display: grid; place-items: center; width: 210px; height: 190px; margin-bottom: 4px; animation: e-rise 640ms var(--ease) 120ms both; }
 .stage::before { content: ''; position: absolute; inset: 18px 14px 6px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--gold) 26%, transparent), transparent); }
 .end.lose .stage::before { background: radial-gradient(closest-side, color-mix(in srgb, var(--brand) 20%, transparent), transparent); }
-@keyframes e-rise { from { opacity: 0; transform: translateY(36px) scale(0.96); } }
-.e-title { font-size: calc(28px * var(--k)); animation: e-up 420ms cubic-bezier(0.22, 1, 0.36, 1) 520ms both; }
+.e-title { font-size: calc(28px * var(--k)); animation: e-up 420ms var(--ease) 520ms both; }
 .e-title.win { color: var(--gold-ink); } .e-title.lose { color: var(--red-ink); }
-.e-sub { margin: -4px 0 0; color: var(--muted); max-width: 320px; animation: e-up 420ms cubic-bezier(0.22, 1, 0.36, 1) 640ms both; }
+.e-sub { margin: -4px 0 0; color: var(--muted); max-width: 320px; animation: e-up 420ms var(--ease) 640ms both; }
 @keyframes e-up { from { opacity: 0; transform: translateY(12px); } }
-.e-late { animation: e-up 420ms cubic-bezier(0.22, 1, 0.36, 1) 1250ms both; }
+.e-late { animation: e-up 420ms var(--ease) 1250ms both; }
 .reason { margin: 0; color: var(--muted); }
 .confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .saving { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--muted); font-weight: 800; }
-.saving p { margin: 0; animation: e-up 420ms cubic-bezier(0.22, 1, 0.36, 1) 300ms both; }
+.saving p { margin: 0; animation: e-up 420ms var(--ease) 300ms both; }
 .confetti i { position: absolute; top: -12px; left: var(--x); width: 9px; height: 14px; border-radius: 3px; animation: fall 1.9s var(--ease) var(--d) both; }
 @keyframes fall { from { transform: translateY(0) rotate(0); opacity: 1; } to { transform: translateY(70vh) rotate(var(--r)); opacity: 0; } }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; margin-top: 8px; }
-.stats .stat { animation: e-card 460ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(820ms + var(--i) * 140ms); }
+.stats .stat { animation: e-card 460ms var(--ease) both; animation-delay: calc(820ms + var(--i) * 140ms); }
 @keyframes e-card { from { opacity: 0; transform: translateY(18px) scale(0.96); } }
 /* Ô số liệu: viền màu dày bao một lõi sáng, gờ dưới đậm như nút; nhãn trên dải màu chuyển có vệt sáng. */
 .stat { --lip: color-mix(in srgb, var(--c) 72%, #000); display: flex; flex-direction: column; padding: 0 3px 3px; border-radius: 18px; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 82%, #fff), var(--c) 42%); box-shadow: 0 4px 0 var(--lip), 0 14px 22px -16px var(--lip); }
@@ -695,11 +694,11 @@ function gotAdvice(a: string) {
 .mk-body ul { min-height: 0; overflow: hidden; list-style: none; margin: 0; padding: 0 12px; display: flex; flex-direction: column; gap: 8px; }
 .mistakes.open .mk-body ul { padding-bottom: 12px; }
 .mk-body li { display: flex; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--surface); border-left: 4px solid var(--red); }
-.mistakes.open li { animation: e-up 320ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--i) * 50ms); }
+.mistakes.open li { animation: e-up 320ms var(--ease) both; animation-delay: calc(var(--i) * 50ms); }
 .mk-x { flex: none; width: 22px; height: 22px; margin-top: 1px; border-radius: 50%; display: grid; place-items: center; background: var(--red); color: #fff; }
 .mk-body b { display: block; color: var(--red-ink); font-size: calc(13px * var(--k)); text-transform: uppercase; letter-spacing: 0.4px; }
 .mk-body p { margin: 2px 0 0; font-weight: 600; font-size: calc(15px * var(--k)); line-height: 1.45; }
-.end-actions { width: 100%; display: flex; flex-direction: column; gap: 12px; margin-top: auto; animation: e-up 380ms cubic-bezier(0.22, 1, 0.36, 1) 1400ms both; }
+.end-actions { width: 100%; display: flex; flex-direction: column; gap: 12px; margin-top: auto; animation: e-up 380ms var(--ease) 1400ms both; }
 
 .modal { position: fixed; inset: 0; background: rgba(11, 34, 38, 0.55); display: flex; align-items: flex-end; z-index: 10; }
 .modal .sheet { width: 100%; max-width: 640px; margin: 0 auto; background: var(--card); border-radius: 24px 24px 0 0; padding: 20px 16px max(20px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
@@ -712,7 +711,7 @@ function gotAdvice(a: string) {
 .modal-enter-from .sheet, .modal-leave-to .sheet { transform: translateY(100%); }
 
 /* Vỡ màn hình */
-.shatter-out-leave-active { transition: opacity 480ms cubic-bezier(0.22, 1, 0.36, 1); }
+.shatter-out-leave-active { transition: opacity 480ms var(--ease); }
 .shatter-out-leave-to { opacity: 0; }
 
 

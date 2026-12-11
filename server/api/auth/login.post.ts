@@ -1,6 +1,4 @@
 // Đăng nhập bằng email + mật khẩu. Mỗi IP: 150 lần/10 phút (cả lớp chung một Wi-Fi); mỗi cặp IP + email: 5 lần/5 phút.
-import { emailUid, normalizeEmail } from '../../utils/otp'
-import { DUMMY_HASH, getUser, publicUser, userSession, verifyPassword } from '../../utils/users'
 export default defineEventHandler(async event => {
   await rateLimit(event, 'login', 150, 10 * 60_000)
   const { ident, password } = await readBody(event).catch(() => null) ?? {}

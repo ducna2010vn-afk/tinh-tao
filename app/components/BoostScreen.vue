@@ -31,7 +31,7 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.boost { --e: cubic-bezier(0.22, 1, 0.36, 1); position: fixed; inset: 0; z-index: 35; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: max(40px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom)); overflow: hidden auto; overscroll-behavior: contain; color: #fff; text-align: center;
+.boost { --e: var(--ease); position: fixed; inset: 0; z-index: 35; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: max(40px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom)); overflow: hidden auto; overscroll-behavior: contain; color: #fff; text-align: center;
   background: radial-gradient(110% 70% at 50% 30%, color-mix(in srgb, var(--brand) 62%, #0d2b3d), color-mix(in srgb, var(--brand) 30%, #04111a) 72%); animation: bg 420ms var(--e) both; }
 @keyframes bg { from { opacity: 0; } }
 .center { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; max-width: 380px; }

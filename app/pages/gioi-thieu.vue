@@ -12,10 +12,9 @@ const PSYCH = [['Quan hệ, thiện cảm', 39], ['Lợi lộc', 28], ['Uy quy�
 // Hiện dần khi cuộn: phần tử có data-r được gắn lớp .in khi vào màn hình; CSS lo kiểu hiện (up, scale, side, wipe, stagger).
 // Giảm chuyển động hoặc chưa chạy JS thì không ẩn gì cả.
 const root = ref<HTMLElement | null>(null)
-const small = ref(false)
+const small = useMedia('(max-width: 760px)')
 let motion = false
 onMounted(() => {
-  small.value = matchMedia('(max-width: 760px)').matches
   motion = !matchMedia('(prefers-reduced-motion: reduce)').matches
   if (!motion) return
   const el = root.value!
@@ -331,7 +330,6 @@ function toggle(e: MouseEvent) {
 .logo img { transition: transform 300ms var(--spring); }
 .logo:hover img { transform: rotate(-12deg) scale(1.1); }
 .btn.small { width: auto; min-height: 42px; font-size: 13px; padding: 0 18px; }
-a.btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
 
 .hero { display: grid; grid-template-columns: 1fr auto; gap: 24px 40px; align-items: center; padding-block: 56px 48px; }
 h1 { font-size: clamp(30px, 5vw, 48px); line-height: 1.15; color: var(--heading); letter-spacing: -0.02em; margin: 0 0 16px; }
@@ -487,10 +485,6 @@ footer { padding-block: 24px calc(24px + env(safe-area-inset-bottom)); font-size
 
 @media (prefers-reduced-motion: no-preference) {
   :global(html:has(.gt)) { scroll-behavior: smooth; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .script li, .stamp, .bob { animation: none; }
-  .swap-enter-active, .swap-leave-active { transition: none; }
 }
 
 /* Máy tính bảng: kịch bản và dấu hiệu xếp một cột */

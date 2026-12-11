@@ -11,8 +11,9 @@ const router = useRouter()
 const course = computed(() => courseOf(state.value.cv))
 const NODES = computed(() => course.value.nodes)
 const LESSON_KINDS = computed(() => course.value.kinds)
-const flat = computed(() => CHAPTERS.flatMap(c => NODES.value.map((type, i) => ({ id: lessonId(c.n, i), chapter: c.n, i, type }))))
-const node = (c: number, i: number) => flat.value.find(f => f.id === lessonId(c, i))!
+// Các nút của từng chương, theo thứ tự trên lộ trình.
+const path = computed(() => CHAPTERS.map(c => NODES.value.map((type, i) => ({ id: lessonId(c.n, i), chapter: c.n, i, type }))))
+type PathNode = (typeof path.value)[number][number]
 const { user } = useAccount()
 const status = (id: string) => lessonStatus(id, state.value.done, !!user.value, state.value.cv)
 // đường zig-zag theo hình sin, dùng cho mọi độ dài chương (6 nút: 0 −55 −78 −55 0 55; 12 nút: thêm nửa vòng)
@@ -43,7 +44,7 @@ const restMood = (i: number): Mood => (state.value.xp > 0 && !streakNow.value ? 
 function tap(id: string) {
   open.value = open.value === id ? null : id
 }
-function start(n: (typeof flat.value)[number]) {
+function start(n: PathNode) {
   if (n.type === 'ruong') return router.push({ path: '/giai-lao', query: { nut: n.id } }) // rương mở bằng mini game
   router.push({ path: '/choi', query: { bai: n.id } })
 }
@@ -73,11 +74,11 @@ onMounted(() => {
 })
 const ch = computed(() => CHAPTERS[activeChapter.value - 1]!)
 const chDone = computed(() => NODES.value.filter((_, i) => state.value.done[lessonId(ch.value.n, i)]).length)
-const nodeLabel = (n: (typeof flat.value)[number]) => n.type === 'trum' ? 'Ải trùm cuối chương' : n.type === 'ruong' ? 'Rương giải lao' : `Bài ${NODES.value.slice(0, n.i + 1).filter(t => t === 'bai').length}`
+const nodeLabel = (n: PathNode) => n.type === 'trum' ? 'Ải trùm cuối chương' : n.type === 'ruong' ? 'Rương giải lao' : `Bài ${NODES.value.slice(0, n.i + 1).filter(t => t === 'bai').length}`
 </script>
 
 <template>
-  <Landing v-if="!state.profile" @start="router.push('/chao')" />
+  <Landing v-if="!state.profile" />
   <div v-else class="home" @click="open = null">
     <header class="top">
       <NuxtLink to="/ve-cybersafe" class="brand" aria-label="Giới thiệu CyberSafe"><Vet :size="34" no-tap /><b>CyberSafe</b></NuxtLink>
@@ -99,34 +100,34 @@ const nodeLabel = (n: (typeof flat.value)[number]) => n.type === 'trum' ? 'Ải 
       <section v-for="c in CHAPTERS" :key="c.n" ref="sections" :data-ch="c.n" class="chapter" :style="{ '--c': c.color, '--lip': c.lip }">
         <div v-if="c.n > 1" class="divider"><span><b>Phần {{ c.n }}</b>{{ c.sub }}</span></div>
         <div
-          v-for="(t, i) in NODES" :key="i" class="slot" :class="{ open: open === lessonId(c.n, i), cur: status(node(c.n, i).id) === 'current' }"
-          :style="{ '--x': `${offset(i)}px`, '--i': i }"
+          v-for="n in path[c.n - 1]" :key="n.i" class="slot" :class="{ open: open === n.id, cur: status(n.id) === 'current' }"
+          :style="{ '--x': `${offset(n.i)}px`, '--i': n.i }"
         >
-          <div v-if="status(node(c.n, i).id) === 'current'" class="tip">{{ state.done[node(c.n, i).id] ? 'ÔN LẠI' : 'BẮT ĐẦU' }}</div>
+          <div v-if="status(n.id) === 'current'" class="tip">{{ state.done[n.id] ? 'ÔN LẠI' : 'BẮT ĐẦU' }}</div>
           <button
-            class="node" :class="[status(node(c.n, i).id), t]" :aria-label="nodeLabel(node(c.n, i))"
-            @click.stop="tap(node(c.n, i).id)"
+            class="node" :class="[status(n.id), n.type]" :aria-label="nodeLabel(n)"
+            @click.stop="tap(n.id)"
           >
-            <Icon :name="status(node(c.n, i).id) === 'locked' ? 'lock' : status(node(c.n, i).id) === 'done' && t === 'bai' ? 'check' : ICON[t]" :size="36" />
+            <Icon :name="status(n.id) === 'locked' ? 'lock' : status(n.id) === 'done' && n.type === 'bai' ? 'check' : ICON[n.type]" :size="36" />
           </button>
           <Transition name="pop-card">
-            <div v-if="open === node(c.n, i).id" class="popover" @click.stop>
-              <b>{{ nodeLabel(node(c.n, i)) }}</b>
-              <template v-if="status(node(c.n, i).id) === 'locked'">
+            <div v-if="open === n.id" class="popover" @click.stop>
+              <b>{{ nodeLabel(n) }}</b>
+              <template v-if="status(n.id) === 'locked'">
                 <p>{{ user ? 'Hoàn thành các bài phía trên để mở khóa.' : 'Làm xong các bài phía trên trong chương để mở rương.' }}</p>
                 <button class="btn" disabled><Icon name="lock" :size="18" /> Đã khóa</button>
               </template>
               <template v-else>
-                <p>{{ t === 'ruong' ? 'Giải lao: Gác cổng tên miền. Đạt 2 sao để mở rương.' : LESSON_KINDS[i] ? `${LESSON_KINDS[i].name} · ${c.sub}` : c.sub }}</p>
-                <button class="btn shine" @click="start(node(c.n, i))">{{ t === 'ruong' ? 'Chơi giải lao' : status(node(c.n, i).id) === 'done' ? 'Ôn lại' : 'Bắt đầu' }}</button>
+                <p>{{ n.type === 'ruong' ? 'Giải lao: Gác cổng tên miền. Đạt 2 sao để mở rương.' : LESSON_KINDS[n.i] ? `${LESSON_KINDS[n.i].name} · ${c.sub}` : c.sub }}</p>
+                <button class="btn shine" @click="start(n)">{{ n.type === 'ruong' ? 'Chơi giải lao' : status(n.id) === 'done' ? 'Ôn lại' : 'Bắt đầu' }}</button>
               </template>
             </div>
           </Transition>
-          <button v-if="c.n === activeChapter && vetAt[c.n - 1] === i" class="mascot" :class="side(i)" aria-label="Vẹt Ớt" @click.stop="cheer()">
+          <button v-if="c.n === activeChapter && vetAt[c.n - 1] === n.i" class="mascot" :class="side(n.i)" aria-label="Vẹt Ớt" @click.stop="cheer()">
             <Transition name="bubble"><span v-if="vetTalk" class="say">{{ vetTalk }}</span></Transition>
-            <Vet :size="104" :mood="vetMood ?? restMood(i)" no-tap />
+            <Vet :size="104" :mood="vetMood ?? restMood(n.i)" no-tap />
           </button>
-          <PathScene v-else-if="decoOf(c.n, i)" class="deco" :class="side(i)" :name="decoOf(c.n, i)!" :size="120" />
+          <PathScene v-else-if="decoOf(c.n, n.i)" class="deco" :class="side(n.i)" :name="decoOf(c.n, n.i)!" :size="120" />
         </div>
       </section>
     </main>
@@ -220,11 +221,10 @@ const nodeLabel = (n: (typeof flat.value)[number]) => n.type === 'trum' ? 'Ải 
   .say { bottom: 55%; right: calc(100% - 8px); }
   .mascot.r .say { left: calc(100% - 8px); right: auto; }
 }
-.bubble-enter-active { transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1) 180ms, opacity 240ms cubic-bezier(0.22, 1, 0.36, 1) 180ms; }
-.bubble-leave-active { transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms; }
+.bubble-enter-active { transition: transform 320ms var(--ease) 180ms, opacity 240ms var(--ease) 180ms; }
+.bubble-leave-active { transition: transform 220ms var(--ease), opacity 180ms; }
 .bubble-enter-from { transform: scale(0.95) translateY(6px); opacity: 0; }
-.bubble-leave-to { transform: translateY(-4px); }
-.bubble-leave-to { opacity: 0; }
+.bubble-leave-to { transform: translateY(-4px); opacity: 0; }
 
 .modal { position: fixed; inset: 0; z-index: 20; background: rgba(11, 34, 38, 0.55); display: flex; align-items: flex-end; }
 .modal .sheet { width: 100%; max-width: 640px; margin: 0 auto; background: var(--card); border-radius: 24px 24px 0 0; padding: 18px 18px max(20px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 8px; }

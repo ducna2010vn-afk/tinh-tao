@@ -55,11 +55,11 @@ const back = () => go(idx.value - 1)
 // Đang điền câu còn thiếu (vào từ màn rà soát / nút Nộp): xong câu nào thì nhảy thẳng tới câu thiếu kế tiếp, hết thì về màn nộp,
 // không bắt bấm Tiếp qua từng câu đã làm.
 const fixing = ref(false)
-const firstMissing = () => screens.value.findIndex(x => x.t === 'q' && !has(x.q.code))
+const missing = (x: Screen) => x.t === 'q' && !has(x.q.code)
+const firstMissing = () => screens.value.findIndex(missing)
 function advance() {
   if (!fixing.value) return next()
-  const miss = (x: Screen) => x.t === 'q' && !has(x.q.code)
-  const after = screens.value.findIndex((x, i) => i > idx.value && miss(x)) // câu thiếu kế sau câu vừa làm, hết thì vòng lại từ đầu
+  const after = screens.value.findIndex((x, i) => i > idx.value && missing(x)) // câu thiếu kế sau câu vừa làm, hết thì vòng lại từ đầu
   const i = after >= 0 ? after : firstMissing()
   go(i < 0 ? screens.value.length - 1 : i)
 }
@@ -231,7 +231,7 @@ const LSIZE = [58, 48, 40, 48, 58]
 </template>
 
 <style scoped>
-.pt { --e: cubic-bezier(0.22, 1, 0.36, 1); --spr: cubic-bezier(0.34, 1.5, 0.64, 1); position: relative; height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
+.pt { --e: var(--ease); --spr: cubic-bezier(0.34, 1.5, 0.64, 1); position: relative; height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
   background: radial-gradient(120% 60% at 50% 0%, var(--brand-soft), var(--bg) 60%); }
 /* sóng mờ trôi chậm ở đáy: nền sống động mà không giành chú ý */
 .sea { position: fixed; inset: auto 0 0; height: 30vh; pointer-events: none; z-index: 0; }
@@ -352,5 +352,5 @@ h1 { margin: 6px 0 0; font-size: clamp(26px, 4vw, 38px); letter-spacing: -0.02em
   .likert { gap: 2px; }
   .dot { width: calc(var(--sz) * 0.85); height: calc(var(--sz) * 0.85); }
 }
-@media (prefers-reduced-motion: reduce) { .sea i { animation: none; } .confetti { display: none; } }
+@media (prefers-reduced-motion: reduce) { .confetti { display: none; } }
 </style>

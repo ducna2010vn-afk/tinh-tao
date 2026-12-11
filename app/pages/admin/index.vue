@@ -1,33 +1,33 @@
 <script setup lang="ts">
 import type { Item } from '~/utils/course'
+import { AGE_CODE, AGE_LABEL, KIND_LABEL } from '~/utils/bkt.js'
 import { sectionsOf, LIKERT, isKt, PHASES, PHASE_NAME, type Q } from '~/data/pretest'
 // Trang admin cho nghiên cứu: đăng nhập, tổng quan, so sánh nhóm, phân tích câu, người chơi, xuất SPSS (.sav) / Excel / CSV. Pre-test ở /admin/pre-test.
-const stats = ref<any>(null)
+const s = ref<any>(null)
 const password = ref('')
 const error = ref('')
 const busy = ref(false)
 const loadedAt = ref('')
 async function load() {
-  try { stats.value = await $fetch('/api/admin/stats'); loadedAt.value = new Date().toLocaleTimeString('vi-VN') }
-  catch (e: any) { stats.value = null; if (e?.statusCode !== 401) error.value = e?.data?.message ?? 'Không tải được dữ liệu' }
+  try { s.value = await $fetch('/api/admin/stats'); loadedAt.value = new Date().toLocaleTimeString('vi-VN') }
+  catch (e: any) { s.value = null; if (e?.statusCode !== 401) error.value = e?.data?.message ?? 'Không tải được dữ liệu' }
 }
 async function login() {
   busy.value = true; error.value = ''
   try { await $fetch('/api/admin/login', { method: 'POST', body: { password: password.value } }); password.value = ''; await load() }
   catch (e: any) { error.value = e?.data?.message ?? 'Đăng nhập thất bại' } finally { busy.value = false }
 }
-async function logout() { await $fetch('/api/admin/logout', { method: 'POST' }); stats.value = null }
+async function logout() { await $fetch('/api/admin/logout', { method: 'POST' }); s.value = null }
 onMounted(load)
 
 const pct = (v: number | null | undefined) => v == null ? '–' : Math.round(v * 100) + '%'
 const dec = (v: number | null | undefined, k = 2) => v == null ? '–' : v.toFixed(k)
 const sec = (ms: number | null | undefined) => ms == null ? '–' : (ms / 1000).toFixed(1) + ' s'
-const AGE: Record<string, string> = { '<13': 'Dưới 12', '13-17': '12–17', '18-59': '18–54', '60+': 'Từ 55', 1: 'Dưới 12', 2: '12–17', 3: '18–54', 4: 'Từ 55' }
+const ageName = (a: any): string | undefined => (AGE_LABEL as any)[(AGE_CODE as any)[a] ?? a] // khoá là nhóm tuổi hoặc mã 1–4
 
 const TABS = [{ id: 'tong', t: 'Tổng quan' }, { id: 'nhom', t: 'So sánh nhóm' }, { id: 'cau', t: 'Câu hỏi' }, { id: 'nguoi', t: 'Người chơi' }, { id: 'pt', t: 'Pre / Mid / Post' }, { id: 'mp', t: 'Mô phỏng' }, { id: 'xuat', t: 'Xuất dữ liệu' }, { id: 'gt', t: 'Giải thích' }]
 const tab = ref('tong')
 
-const s = computed(() => stats.value)
 const tiles = computed(() => s.value && [
   { v: s.value.players, t: 'Người chơi', d: `${s.value.returning} người quay lại ≥ 2 ngày` },
   { v: s.value.decisions, t: 'Quyết định', d: `${dec(s.value.perPlayer, 1)} / người` },
@@ -46,7 +46,7 @@ const tiles = computed(() => s.value && [
 // So sánh nhóm: chọn chiều so sánh, vẽ H và F cạnh nhau, bảng đầy đủ bên dưới.
 const DIMS = [{ id: 'byAge', t: 'Nhóm tuổi' }, { id: 'byChapter', t: 'Chương' }, { id: 'byKind', t: 'Dạng câu' }, { id: 'byMode', t: 'Chế độ' }, { id: 'byDiff', t: 'Độ khó' }, { id: 'byScam', t: 'Loại tình huống' }, { id: 'byTactic', t: 'Nhóm thủ đoạn' }, { id: 'byChannel', t: 'Kênh tiếp xúc' }]
 const dim = ref('byAge')
-const groups = computed(() => (s.value?.[dim.value] ?? []).map((g: any) => ({ ...g, label: dim.value === 'byAge' ? AGE[g.key] ?? g.key : dim.value === 'byDiff' ? 'Mức ' + g.key : g.label })))
+const groups = computed(() => (s.value?.[dim.value] ?? []).map((g: any) => ({ ...g, label: dim.value === 'byAge' ? ageName(g.key) ?? g.key : dim.value === 'byDiff' ? 'Mức ' + g.key : g.label })))
 
 // Câu hỏi: sắp xếp theo cột
 const sortKey = ref('p'), sortDir = ref(1)
@@ -55,17 +55,15 @@ const BANK_ALL = computed<any[]>(() => (s.value as any)?.bank ?? [])
 const itemFilter = ref<'all' | 'played' | 'unplayed'>('all')
 const mergedItems = computed(() => {
   const played = new Map((s.value?.items ?? []).map((i: any) => [i.item, i]))
-  const rows = [...played.values(), ...BANK_ALL.value.filter(b => !played.has(b.item)).map(b => ({ ...b, n: 0 }))]
+  const rows = [...played.values(), ...BANK_ALL.value.filter(b => !played.has(b.item)).map(b => ({ ...b, n: 0, flag: '' }))]
   return itemFilter.value === 'all' ? rows : rows.filter((r: any) => itemFilter.value === 'played' ? r.n > 0 : !r.n)
 })
 const itemRows = computed(() => [...mergedItems.value].sort((a: any, b: any) => ((a[sortKey.value] ?? -1) > (b[sortKey.value] ?? -1) ? 1 : -1) * sortDir.value))
 function sortBy(k: string) { if (sortKey.value === k) sortDir.value *= -1; else { sortKey.value = k; sortDir.value = 1 } }
 // Bấm tên câu: dựng lại nội dung từ mã câu (bộ đề, khuôn tin nhắn/cuộc gọi, ải trùm) giống chế độ ôn tập.
 const detail = ref<{ row: any; it: Item | null } | null>(null)
-onMounted(() => addEventListener('keydown', e => { if (e.key === 'Escape') detail.value = null }))
 async function openItem(row: any) { detail.value = { row, it: await $fetch<any>('/api/admin/item', { query: { id: row.item } }).catch(() => null) } }
 const isTemplate = (id: string) => !/^(Q\d|C\d|boss|nhanh-|kb)/.test(id) && !id.startsWith("domain:") // bộ đề: Q…, C…; trùm: boss…; rẽ nhánh: nhanh-…; kho bản án: kb-, kb7-
-const KIND_NAME: Record<string, string> = { choice: 'Trắc nghiệm', order: 'Sắp xếp', hotspot: 'Soi màn hình', inbox: 'Lướt hộp thư', call: 'Cuộc gọi', branch: 'Tình huống rẽ nhánh', domain: 'Gác cổng tên miền' }
 const scatter = computed(() => (s.value?.items ?? []).filter((i: any) => i.disc != null && i.n >= 5).map((i: any) => ({ x: i.p, y: i.disc, label: i.item })))
 
 // Mô phỏng người học ảo: chạy ngay trên trình duyệt.
@@ -126,7 +124,9 @@ const ptShown = computed(() => ptRows.value.slice(ptPage.value * PT_PER, (ptPage
 const when = (iso?: string | null) => iso ? new Date(iso).toLocaleString('vi-VN') : '–'
 const ptOne = ref<any>(null)
 async function openPt(uid: string) { ptOne.value = await $fetch(`/api/admin/pretest/${encodeURIComponent(uid)}`).catch(() => null) }
-onMounted(() => addEventListener('keydown', e => { if (e.key === 'Escape') ptOne.value = null }))
+const onEsc = (e: KeyboardEvent) => { if (e.key === 'Escape') detail.value = ptOne.value = null }
+onMounted(() => addEventListener('keydown', onEsc))
+onUnmounted(() => removeEventListener('keydown', onEsc))
 // Hiện câu trả lời bằng chữ của phương án (Likert thì kèm mức), theo đúng phiếu của lần đo.
 const ansText = (q: Q, likert: boolean | undefined, v: any) => v == null ? '–'
   : likert ? `${v}. ${LIKERT[v - 1]}` : (Array.isArray(v) ? v : [v]).map(x => `${x}. ${q.options?.find(o => o.v === x)?.t ?? ''}`).join(' | ')
@@ -143,7 +143,7 @@ const EXPORTS = [
 
 <template>
   <div class="admin">
-    <form v-if="!stats" class="login" @submit.prevent="login">
+    <form v-if="!s" class="login" @submit.prevent="login">
       <Vet :size="90" />
       <h1>Quản trị CyberSafe</h1>
       <label>Mật khẩu<input v-model="password" type="password" autocomplete="current-password" required></label>
@@ -160,7 +160,7 @@ const EXPORTS = [
       <nav class="tabs" role="tablist">
         <button v-for="t in TABS" :key="t.id" role="tab" :aria-selected="tab === t.id" :class="{ on: tab === t.id }" @click="tab = t.id">{{ t.t }}</button>
       </nav>
-      <p v-if="!s.decisions && !['ks', 'mp', 'pt', 'gt'].includes(tab)" class="empty">Chưa có dữ liệu chơi game. Chỉ người chơi từ 12 tuổi đã đồng ý ở màn chào mới gửi dữ liệu về.</p>
+      <p v-if="!s.decisions && !['mp', 'pt', 'gt'].includes(tab)" class="empty">Chưa có dữ liệu chơi game. Chỉ người chơi từ 12 tuổi đã đồng ý ở màn chào mới gửi dữ liệu về.</p>
 
       <!-- Tổng quan -->
       <section v-show="tab === 'tong'">
@@ -171,7 +171,7 @@ const EXPORTS = [
           <div class="card2"><h2>Quyết định mỗi ngày</h2><p class="sub">30 ngày gần nhất</p>
             <AdminChart type="bar" :labels="s.days.map((d: any) => d.day.slice(5))" :series="[{ name: 'Quyết định', values: s.days.map((d: any) => d.n) }]" /></div>
           <div class="card2"><h2>Đường cong học</h2><p class="sub">Tỉ lệ đúng theo thứ tự quyết định của mỗi người (đường đứt: 50%)</p>
-            <AdminChart type="line" :labels="s.learning.map((b: any) => `${b.from}–${b.to}`)" :series="[{ name: 'Tỉ lệ đúng', values: s.learning.map((b: any) => b.acc) }]" :y-min="0" :y-max="1" :ref0="0.5" :fmt="(v: number) => Math.round(v * 100) + '%'" x-title="Quyết định thứ" /></div>
+            <AdminChart type="line" :labels="s.learning.map((b: any) => `${b.from}–${b.to}`)" :series="[{ name: 'Tỉ lệ đúng', values: s.learning.map((b: any) => b.acc) }]" :y-min="0" :y-max="1" :ref0="0.5" :fmt="pct" x-title="Quyết định thứ" /></div>
           <div class="card2"><h2>d′ theo thứ tự quyết định</h2><p class="sub">Khả năng phân biệt lừa/thật có tăng khi chơi nhiều hơn? (đường đứt: 0 = đoán mò)</p>
             <AdminChart type="line" :labels="s.learning.map((b: any) => `${b.from}–${b.to}`)" :series="[{ name: 'd′', values: s.learning.map((b: any) => b.d) }]" :ref0="0" :fmt="(v: number) => v.toFixed(1)" x-title="Quyết định thứ" /></div>
           <div class="card2"><h2>Phân bố thời gian phản hồi</h2><p class="sub">Số quyết định theo khoảng giây</p>
@@ -184,7 +184,7 @@ const EXPORTS = [
         <div class="seg"><button v-for="d in DIMS" :key="d.id" :class="{ on: dim === d.id }" @click="dim = d.id">{{ d.t }}</button></div>
         <div class="card2">
           <h2>Nhận ra lừa đảo (H) và nghi nhầm tin thật (F)</h2><p class="sub">Cột xanh cao, cột cam thấp là tốt</p>
-          <AdminChart type="bar" :labels="groups.map((g: any) => g.label)" :series="[{ name: 'Nhận ra lừa đảo (H)', values: groups.map((g: any) => g.hitRate) }, { name: 'Nghi nhầm tin thật (F)', values: groups.map((g: any) => g.faRate) }]" :y-min="0" :y-max="1" :fmt="(v: number) => Math.round(v * 100) + '%'" />
+          <AdminChart type="bar" :labels="groups.map((g: any) => g.label)" :series="[{ name: 'Nhận ra lừa đảo (H)', values: groups.map((g: any) => g.hitRate) }, { name: 'Nghi nhầm tin thật (F)', values: groups.map((g: any) => g.faRate) }]" :y-min="0" :y-max="1" :fmt="pct" />
         </div>
         <div class="scroll">
           <table>
@@ -212,7 +212,7 @@ const EXPORTS = [
       <!-- Câu hỏi -->
       <section v-show="tab === 'cau'">
         <div class="card2"><h2>Độ khó × độ phân biệt</h2><p class="sub">Mỗi chấm là một câu (≥ 5 lượt). Câu tốt nằm giữa trục ngang và cao trên trục dọc.</p>
-          <AdminChart type="scatter" :points="scatter" :x-min="0" :x-max="1" :y-min="-1" :y-max="1" :ref0="0" x-title="Độ khó p (tỉ lệ đúng)" y-title="Độ phân biệt" :xfmt="(v: number) => Math.round(v * 100) + '%'" :fmt="(v: number) => v.toFixed(2)" /></div>
+          <AdminChart type="scatter" :points="scatter" :x-min="0" :x-max="1" :y-min="-1" :y-max="1" :ref0="0" x-title="Độ khó p (tỉ lệ đúng)" y-title="Độ phân biệt" :xfmt="pct" :fmt="(v: number) => v.toFixed(2)" /></div>
         <p class="sub">Ngân hàng có {{ BANK_ALL.length }} câu, {{ (s?.items ?? []).length }} câu đã có lượt chơi.
           <select v-model="itemFilter"><option value="all">Tất cả</option><option value="played">Đã có lượt chơi</option><option value="unplayed">Chưa ai chơi</option></select></p>
         <div class="scroll">
@@ -231,7 +231,7 @@ const EXPORTS = [
         <div class="scroll">
           <table>
             <thead><tr><th>Mã</th><th>Tuổi</th><th>Số câu</th><th>Đúng</th><th>H</th><th>F</th><th>d′</th><th>c</th><th>Tiến bộ</th><th>Thời gian</th><th>Lượt</th><th>Ngày</th></tr></thead>
-            <tbody><tr v-for="p in s.people" :key="p.player"><td class="mono">{{ p.player }}</td><td>{{ AGE[p.age] ?? '–' }}</td><td>{{ p.n }}</td><td>{{ pct(p.acc) }}</td><td>{{ pct(p.hitRate) }}</td><td>{{ pct(p.faRate) }}</td><td>{{ dec(p.dprime) }}</td><td>{{ dec(p.c) }}</td><td>{{ p.learnGain == null ? '–' : (p.learnGain > 0 ? '+' : '') + pct(p.learnGain) }}</td><td>{{ sec(p.rtMed) }}</td><td>{{ p.sessions }}</td><td>{{ p.days }}</td></tr></tbody>
+            <tbody><tr v-for="p in s.people" :key="p.player"><td class="mono">{{ p.player }}</td><td>{{ ageName(p.age) ?? '–' }}</td><td>{{ p.n }}</td><td>{{ pct(p.acc) }}</td><td>{{ pct(p.hitRate) }}</td><td>{{ pct(p.faRate) }}</td><td>{{ dec(p.dprime) }}</td><td>{{ dec(p.c) }}</td><td>{{ p.learnGain == null ? '–' : (p.learnGain > 0 ? '+' : '') + pct(p.learnGain) }}</td><td>{{ sec(p.rtMed) }}</td><td>{{ p.sessions }}</td><td>{{ p.days }}</td></tr></tbody>
           </table>
         </div>
       </section>
@@ -374,7 +374,7 @@ const EXPORTS = [
       <div v-if="detail" class="overlay" @click.self="detail = null">
         <article class="sheet" role="dialog" aria-modal="true" :aria-label="`Nội dung câu ${detail.row.item}`">
           <header class="sh-head">
-            <div><b class="mono">{{ detail.row.item }}</b><small>{{ KIND_NAME[detail.row.kind] ?? detail.row.kind }}<template v-if="detail.it?.cat"> · {{ detail.it.cat }}</template><template v-if="(detail.it as any)?.src"> · Bản án {{ (detail.it as any).src }}</template></small></div>
+            <div><b class="mono">{{ detail.row.item }}</b><small>{{ KIND_LABEL[detail.row.kind as 'call'] ?? detail.row.kind }}<template v-if="detail.it?.cat"> · {{ detail.it.cat }}</template><template v-if="(detail.it as any)?.src"> · Bản án {{ (detail.it as any).src }}</template></small></div>
             <button class="btn ghost small" @click="detail = null">Đóng</button>
           </header>
           <div class="chips">
@@ -423,8 +423,6 @@ const EXPORTS = [
 .tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 16px; padding-bottom: 2px; }
 .tabs button, .seg button { flex: none; border: 2px solid var(--border); background: var(--card); border-radius: 12px; padding: 8px 14px; font-weight: 800; cursor: pointer; color: var(--muted); }
 .tabs button.on, .seg button.on { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); }
-.tests { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; font-size: calc(14px * var(--k)); }
-.answers { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; max-height: 320px; overflow-y: auto; }
 td.wrap { white-space: normal; min-width: 280px; }
 .simn { display: inline-flex; align-items: center; gap: 8px; margin-right: 12px; font-weight: 700; }
 .simn input { width: 90px; padding: 6px 8px; border-radius: 10px; border: 2px solid var(--border); background: var(--surface); color: var(--text); font: inherit; }
@@ -475,8 +473,8 @@ th { color: var(--muted); font-size: calc(12px * var(--k)); text-transform: uppe
 .opts li.right { color: var(--green); font-weight: 900; } .opts li.right::after { content: ' ✓'; } .opts li.wrong { color: var(--red-ink); } .opts em { color: var(--muted); font-style: normal; font-weight: 600; }
 .turns { display: flex; flex-direction: column; gap: 10px; } .turn { border-left: 3px solid var(--border); padding-left: 10px; } .turn small { color: var(--muted); }
 .fbk { margin: 0; font-weight: 600; }
-.sheet-up-enter-active, .sheet-up-leave-active { transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1); }
-.sheet-up-enter-active .sheet, .sheet-up-leave-active .sheet { transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+.sheet-up-enter-active, .sheet-up-leave-active { transition: opacity 240ms var(--ease); }
+.sheet-up-enter-active .sheet, .sheet-up-leave-active .sheet { transition: transform 320ms var(--ease); }
 .sheet-up-enter-from, .sheet-up-leave-to { opacity: 0; }
 .sheet-up-enter-from .sheet, .sheet-up-leave-to .sheet { transform: translateY(40px); }
 </style>

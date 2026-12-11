@@ -19,13 +19,7 @@ const reset = computed(() => {
 
 <template>
   <div class="page">
-    <header class="head">
-      <Vet :size="72" mood="happy" />
-      <div>
-        <h1>Hàng ngày</h1>
-        <p>Nhiệm vụ mới sau {{ reset }}.</p>
-      </div>
-    </header>
+    <PageHead title="Hàng ngày" mood="happy">Nhiệm vụ mới sau {{ reset }}.</PageHead>
     <div class="list stagger">
       <NuxtLink v-for="(m, i) in list" :key="m.id" :to="GO[m.id] ?? '/'" class="quest" :class="{ done: m.done }" :style="{ '--i': i }">
         <span class="ico"><Icon :name="m.done ? 'check' : 'target'" :size="26" /></span>
@@ -45,10 +39,6 @@ const reset = computed(() => {
 </template>
 
 <style scoped>
-.page { max-width: 640px; margin: 0 auto; padding: max(20px, env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom)); }
-.head { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
-.head h1 { font-size: calc(26px * var(--k)); }
-.head p { margin: 4px 0 0; color: var(--muted); font-weight: 600; font-size: calc(15px * var(--k)); }
 .list { display: flex; flex-direction: column; gap: 12px; }
 .quest { display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: var(--card); border: 2px solid var(--border); border-radius: 18px; box-shadow: 0 4px 0 var(--border); text-decoration: none; color: inherit; transition: transform 100ms var(--ease), box-shadow 100ms; }
 .quest:active { transform: translateY(4px); box-shadow: none; }

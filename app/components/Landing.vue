@@ -2,7 +2,6 @@
 import type { Mood } from '~/components/Vet.vue'
 // Trang giới thiệu cho người mới (chưa qua màn chào). Bố cục theo landing Duolingo: hero, bốn phần tính năng, dải kêu gọi cuối.
 // Mỗi cảnh là một vòng lặp vài nhịp, chỉ chạy khi cảnh nằm trong màn hình; giảm chuyển động thì đứng ở khung kết quả.
-const emit = defineEmits<{ start: [] }>()
 
 function useBeats(durs: number[], poster: number) {
   const el = ref<HTMLElement | null>(null)
@@ -61,10 +60,10 @@ const login = ref<HTMLDialogElement | null>(null)
 // Đăng nhập xong có hồ sơ: tải lại để trang chủ dựng lộ trình từ đầu.
 const { state } = useStore()
 watch(() => state.value.profile, p => p && reloadNuxtApp(), { flush: 'sync' })
+const start = () => navigateTo(state.value.profile ? '/' : '/chao') // chưa có hồ sơ thì qua màn chào
 const MAIL = 'aducult1212@gmail.com'
 const REPORT = 'https://docs.google.com/forms/d/e/1FAIpQLSfvwhZM_uO65RXVCXMcqWhIqNSWpttR8vQFop6e41NGfTz-nA/viewform'
-const small = ref(false)
-onMounted(() => (small.value = matchMedia('(max-width: 760px)').matches))
+const small = useMedia('(max-width: 760px)')
 </script>
 
 <template>
@@ -73,7 +72,7 @@ onMounted(() => (small.value = matchMedia('(max-width: 760px)').matches))
       <div class="wrap">
         <NuxtLink to="/" class="logo"><img src="/vet.svg" alt="" width="34" height="34">CyberSafe</NuxtLink>
         <nav class="menu">
-          <button class="btn gold small" :tabindex="ctaGone ? 0 : -1" @click="emit('start')">Bắt đầu ngay</button>
+          <button class="btn gold small" :tabindex="ctaGone ? 0 : -1" @click="start">Bắt đầu ngay</button>
           <NuxtLink to="/gioi-thieu" class="about">Giới thiệu</NuxtLink>
           <a href="#ve-chung-toi" class="about">Về chúng tôi</a>
           <button class="enter" @click="login?.showModal()"><Icon name="user" :size="18" />Đăng nhập / Đăng ký</button>
@@ -98,7 +97,7 @@ onMounted(() => (small.value = matchMedia('(max-width: 760px)').matches))
       <div class="pitch">
         <h1>Tập nhận ra lừa đảo trước khi gặp thật</h1>
         <div ref="heroCta" class="ctas">
-          <button class="btn shine" @click="emit('start')">Bắt đầu ngay</button>
+          <button class="btn shine" @click="start">Bắt đầu ngay</button>
           <button class="btn ghost" @click="login?.showModal()">Tôi đã có tài khoản</button>
         </div>
       </div>
@@ -195,7 +194,7 @@ onMounted(() => (small.value = matchMedia('(max-width: 760px)').matches))
     <section class="end">
       <Vet mood="wave" :size="140" no-tap />
       <h2>Sẵn sàng trước chiêu lừa tiếp theo</h2>
-      <button class="btn gold" @click="emit('start')">Bắt đầu ngay</button>
+      <button class="btn gold" @click="start">Bắt đầu ngay</button>
     </section>
 
     <footer class="foot">
@@ -243,7 +242,6 @@ onMounted(() => (small.value = matchMedia('(max-width: 760px)').matches))
 .enter { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 16px; border-radius: 999px; border: 2px solid rgba(255, 255, 255, 0.55); background: transparent; color: #fff; font: inherit; font-weight: 800; font-size: 14px; cursor: pointer; transition: background-color 150ms, border-color 150ms; }
 .enter:hover { background: rgba(255, 255, 255, 0.12); border-color: #fff; }
 .top .btn.small { order: 9; }
-html { scroll-behavior: smooth; }
 #ve-chung-toi { scroll-margin-top: 80px; }
 
 /* Về chúng tôi: chữ một bên, thẻ thông tin đề tài một bên */
@@ -402,7 +400,6 @@ h2 { font-size: 42px; line-height: 1.1; color: var(--brand); margin: 0 0 18px; l
   .copy p { margin: 0 auto; font-size: 16px; }
   h2 { font-size: 32px; margin-bottom: 10px; }
   .art { width: min(100%, 380px); }
-  .bait .float { font-size: 12px; padding: 8px 10px; }
   .url { font-size: 13px; padding: 12px; }
   .glass { --g: 116px; top: calc(14% + 27px - var(--c)); }
   .lens { aspect-ratio: 46 / 42; }
@@ -422,8 +419,5 @@ h2 { font-size: 42px; line-height: 1.1; color: var(--brand); margin: 0 0 18px; l
   .team { text-align: left; margin-top: 56px; }
   .cols { grid-template-columns: 1fr 1fr; gap: 32px 24px; }
   .cols .brand { grid-column: 1 / -1; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .bait .float, .j0, .j1 { animation: none; }
 }
 </style>

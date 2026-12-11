@@ -85,7 +85,30 @@ function glassify(el: HTMLElement, pts: readonly (readonly number[])[], b: { x: 
   glare.style.background = `linear-gradient(${rnd(100, 160)}deg, rgba(255,255,255,0) ${rnd(20, 35)}%, rgba(255,255,255,0.6) ${rnd(40, 48)}%, rgba(255,255,255,0) ${rnd(55, 70)}%), linear-gradient(160deg, rgba(150,205,225,0.1), rgba(60,130,160,0.22))`
   el.append(glare, svg)
 }
-// Chuẩn bị một mảnh: bản sao giao diện đặt lệch cho khớp đúng chỗ của mảnh, bỏ canvas (Rive), thêm cạnh kính.
+// Bản sao giao diện dựng một lần rồi nhân cho từng mảnh. Trong bản sao, mỗi vùng cuộn, mỗi phần tử fixed và khối có contain: paint
+// đều thành một lớp đồ hoạ to cỡ màn hình; nhân 16–18 mảnh, đo trên WebKit @3x được +690 MB lúc vỡ (Safari iOS tự tải lại trang).
+// Nên: fixed → absolute đúng toạ độ cũ, vùng cuộn → overflow hidden (giữ vị trí cuộn), không dùng contain cho bản sao.
+let master: HTMLElement | null = null
+function makeMaster(t: HTMLElement) {
+  const copy = t.cloneNode(true) as HTMLElement
+  const src = [t, ...t.querySelectorAll<HTMLElement>('*')], dst = [copy, ...copy.querySelectorAll<HTMLElement>('*')]
+  src.forEach((e, i) => {
+    const cs = getComputedStyle(e), d = dst[i]!
+    if (cs.position === 'fixed') {
+      // khối chứa mới = tổ tiên có position gần nhất trong bản sao (không có thì là khung .copy, trùng cửa sổ)
+      let p = e.parentElement
+      while (p && p !== t.parentElement && getComputedStyle(p).position === 'static') p = p.parentElement
+      const o = p && p !== t.parentElement ? p.getBoundingClientRect() : { left: 0, top: 0 }
+      // padding theo % (thanh đáy: calc(50% - 460px)) đổi theo khối chứa mới, nên giữ nguyên số px đã tính
+      Object.assign(d.style, { position: 'absolute', left: `${e.offsetLeft - o.left}px`, top: `${e.offsetTop - o.top}px`, right: 'auto', bottom: 'auto', width: `${e.offsetWidth}px`, height: `${e.offsetHeight}px`,
+        paddingTop: cs.paddingTop, paddingRight: cs.paddingRight, paddingBottom: cs.paddingBottom, paddingLeft: cs.paddingLeft })
+    }
+    if (/auto|scroll/.test(cs.overflowX + cs.overflowY)) { d.style.overflow = 'hidden'; if (e.scrollTop || e.scrollLeft) d.dataset.sb = `${e.scrollTop} ${e.scrollLeft}` }
+  })
+  copy.querySelectorAll('canvas, video, iframe').forEach(n => n.remove())
+  return copy
+}
+// Chuẩn bị một mảnh: bản sao giao diện đặt lệch cho khớp đúng chỗ của mảnh, thêm cạnh kính.
 // Làm dần vài mảnh mỗi khung hình trong lúc kính còn đang nứt (mảnh còn ẩn), để lúc vỡ không phải nhân bản cả loạt cùng lúc (giật).
 const ready = new Set<HTMLElement>()
 function prepare(el: HTMLElement) {
@@ -93,13 +116,12 @@ function prepare(el: HTMLElement) {
   if (!t || ready.has(el)) return
   ready.add(el)
   const s = shards[+el.dataset.k!]! // mảng ref trong v-for không giữ đúng thứ tự
-  const copy = t.cloneNode(true) as HTMLElement
-  copy.querySelectorAll('canvas, video, iframe').forEach(n => n.remove())
   const wrap = document.createElement('div')
   wrap.className = 'copy'
   wrap.style.cssText = `left:${-s.box.x}px;top:${-s.box.y}px;width:${W}px;height:${H}px`
-  wrap.appendChild(copy)
+  wrap.appendChild((master ??= makeMaster(t)).cloneNode(true))
   el.appendChild(wrap)
+  wrap.querySelectorAll<HTMLElement>('[data-sb]').forEach(e => { const [y, x] = e.dataset.sb!.split(' '); e.scrollTop = +y!; e.scrollLeft = +x! })
   glassify(el, s.pts, s.box)
   el.style.transformOrigin = `${s.gx - s.box.x}px ${s.gy - s.box.y}px`
 }
@@ -197,7 +219,7 @@ svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .shards.flat { perspective: none; }
 .shards:not(.go) { visibility: hidden; } /* mảnh dựng sẵn trong lúc nứt, chỉ hiện lúc vỡ (thử mờ 1% để vẽ sẵn lớp: khựng rải ra nhiều khung hơn) */
 .cell { position: absolute; overflow: hidden; background: var(--bg); contain: strict; will-change: transform; } /* cỡ cố định: bố cục bên trong không lan ra ngoài */
-.cell :deep(.copy) { position: absolute; contain: layout paint; } /* khối chứa cho phần tử fixed trong bản sao (thanh đáy); không dùng transform: nó tạo thêm một lớp đồ hoạ to bằng màn hình mỗi mảnh */
+.cell :deep(.copy) { position: absolute; } /* không contain/transform: cả hai đều biến mỗi bản sao thành một lớp đồ hoạ to bằng màn hình (xem makeMaster) */
 .cell :deep(.glare) { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .cell :deep(.edge) { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; }
 .cell :deep(.edge polygon) { fill: none; stroke-linejoin: round; }

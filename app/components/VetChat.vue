@@ -13,16 +13,14 @@ const list = ref<HTMLElement | null>(null)
 const field = ref<HTMLTextAreaElement | null>(null)
 // Nhiều người không để ý chiếc đuôi ở góc: thỉnh thoảng (lần đầu sau 6 giây, rồi mỗi 30 giây) ló chữ "Hỏi Ớt" ra khoảng 2 giây.
 const shout = ref(false)
-if (import.meta.client) {
-  let t: ReturnType<typeof setTimeout> | undefined
-  const cycle = (wait: number) => { t = setTimeout(() => { if (!open.value && !matchMedia('(prefers-reduced-motion: reduce)').matches) { shout.value = true; setTimeout(() => (shout.value = false), 2000) } cycle(30_000) }, wait) }
-  onMounted(() => cycle(6000))
-  onBeforeUnmount(() => clearTimeout(t))
-}
+let t: ReturnType<typeof setTimeout> | undefined
+const cycle = (wait: number) => { t = setTimeout(() => { if (!open.value && !matchMedia('(prefers-reduced-motion: reduce)').matches) { shout.value = true; setTimeout(() => (shout.value = false), 2000) } cycle(30_000) }, wait) }
+onMounted(() => cycle(6000))
+onBeforeUnmount(() => clearTimeout(t))
 const SUGGEST = ['Tin nhắn này có phải lừa đảo không?', 'Lỡ bấm vào link lạ thì làm gì?', 'Cách nhận ra cuộc gọi giả công an?']
 
 onMounted(() => { try { msgs.value = JSON.parse(sessionStorage.getItem(KEY) || '[]') } catch { /* bỏ qua */ } })
-watch(msgs, m => sessionStorage.setItem(KEY, JSON.stringify(m.slice(-30))), { deep: true })
+watch(msgs, m => { try { sessionStorage.setItem(KEY, JSON.stringify(m.slice(-30))) } catch { /* Safari riêng tư hoặc đầy: bỏ lưu */ } }, { deep: true })
 
 let moodTimer: ReturnType<typeof setTimeout> | undefined
 const setMood = (m: Mood, back?: number) => { mood.value = m; clearTimeout(moodTimer); if (back) moodTimer = setTimeout(() => (mood.value = 'idle'), back) }
@@ -66,7 +64,6 @@ async function send(text = input.value) {
   } finally { busy.value = false; scrollEnd() }
 }
 function onEnter(e: KeyboardEvent) { if (!e.shiftKey && !e.isComposing) { e.preventDefault(); send() } }
-function clear() { msgs.value = [] }
 
 // Hiển thị an toàn: thoát HTML trước, rồi mới thêm **đậm** và gạch đầu dòng.
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!))
@@ -97,7 +94,7 @@ function render(t: string) {
         <div class="perch"><Vet :size="70" :mood="mood" no-tap /></div>
         <header class="head">
           <div><b>Hỏi Ớt</b><small>{{ busy ? 'Ớt đang suy nghĩ…' : 'Hỏi về tin nhắn, cuộc gọi đáng ngờ' }}</small></div>
-          <button v-if="msgs.length" class="icon-btn" type="button" aria-label="Xóa cuộc trò chuyện" @click="clear"><Icon name="trash" :size="20" /></button>
+          <button v-if="msgs.length" class="icon-btn" type="button" aria-label="Xóa cuộc trò chuyện" @click="msgs = []"><Icon name="trash" :size="20" /></button>
           <button class="icon-btn" type="button" aria-label="Đóng" @click="toggle(false)"><Icon name="close" :size="22" /></button>
         </header>
 
@@ -125,7 +122,7 @@ function render(t: string) {
 </template>
 
 <style scoped>
-.vchat { --e: cubic-bezier(0.22, 1, 0.36, 1); position: fixed; right: 0; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 20; pointer-events: none; }
+.vchat { --e: var(--ease); position: fixed; right: 0; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 20; pointer-events: none; }
 .vchat > * { pointer-events: auto; }
 
 /* Đuôi: ló 38px khỏi mép, ngoe nguẩy định kỳ; rê/chạm thì ló thêm */

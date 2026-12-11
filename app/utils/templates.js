@@ -1,4 +1,5 @@
 import { BANKS, SHOP, tld, fakeDomain } from './links.js'
+import { formatMoney as money } from './course.ts'
 /* =========================================================================
  * NỘI DUNG KỊCH BẢN – "khuôn" sinh tình huống ngẫu nhiên
  * Mọi tên ngân hàng, cửa hàng, tên miền, số điện thoại, số tài khoản đều là
@@ -25,7 +26,6 @@ import { BANKS, SHOP, tld, fakeDomain } from './links.js'
   const GIVEN = ["TUAN", "HUNG", "LINH", "HAI", "DUNG", "PHUONG", "QUAN", "THAO"];
   const PREFIX = ["86", "96", "97", "98", "32", "33", "34", "35", "37", "38", "39", "70", "77", "78", "81", "83", "85", "88", "91", "94"];
 
-  const money = (n) => n.toLocaleString("vi-VN") + "đ";
   const phone = (R) => `0${R.pick(PREFIX)}${R.int(0, 9)} ••• ${R.int(100, 999)}`;
   const acct = (R) => String(R.int(1000, 9999)) + String(R.int(100000, 999999)) + String(R.int(10, 99));
   const person = (R) => `${R.pick(SURN)} ${R.pick(MID)} ${R.pick(GIVEN)}`;
@@ -117,14 +117,12 @@ import { BANKS, SHOP, tld, fakeDomain } from './links.js'
     },
     {
       id: "vneid_official", cat: "Giả danh cơ quan nhà nước", scam: false, w: 2, diff: 2,
-      gen(R) {
-        return {
-          ch: "app", sender: "VNeID",
-          parts: [`Thông báo: Hồ sơ của công dân đã được cập nhật địa chỉ theo đơn vị hành chính mới (${R.pick(WARDS)}). Công dân có thể kiểm tra trong mục Thông tin cá nhân. Mọi thắc mắc vui lòng liên hệ Công an xã/phường nơi cư trú.`],
-          explain: "Thông báo nằm TRONG ứng dụng VNeID chính thức, không có link, không đòi tiền hay cài thêm gì, hướng dẫn liên hệ trực tiếp công an xã/phường.",
-          loss: 0, facts: [{ tool: "Kiểm tra nguồn", q: "VNeID", a: "✅ Thông báo hiển thị trong ứng dụng chính thức đã cài từ kho ứng dụng.", bad: false }],
-        };
-      },
+      gen: (R) => ({
+        ch: "app", sender: "VNeID",
+        parts: [`Thông báo: Hồ sơ của công dân đã được cập nhật địa chỉ theo đơn vị hành chính mới (${R.pick(WARDS)}). Công dân có thể kiểm tra trong mục Thông tin cá nhân. Mọi thắc mắc vui lòng liên hệ Công an xã/phường nơi cư trú.`],
+        explain: "Thông báo nằm TRONG ứng dụng VNeID chính thức, không có link, không đòi tiền hay cài thêm gì, hướng dẫn liên hệ trực tiếp công an xã/phường.",
+        loss: 0, facts: [{ tool: "Kiểm tra nguồn", q: "VNeID", a: "✅ Thông báo hiển thị trong ứng dụng chính thức đã cài từ kho ứng dụng.", bad: false }],
+      }),
     },
     /* ===== Mua bán, shipper ===== */
     {
@@ -278,15 +276,13 @@ import { BANKS, SHOP, tld, fakeDomain } from './links.js'
     /* ===== Khác ===== */
     {
       id: "sim_lock", cat: "Giả danh cơ quan nhà nước", scam: true, w: 1, diff: 2,
-      gen(R) {
-        return {
-          ch: "sms", sender: R.pick(["Nha mang", "THONG-BAO"]),
-          parts: [{ cue: "Thue bao cua quy khach se bi khoa 2 chieu sau 2 gio", why: "Đe dọa, ép thời gian." },
-            " do sai thong tin chuan hoa. De giu so, ", { cue: `bam **21*${R.int(10, 99)}${R.int(1000000, 9999999)}# roi bam goi`, why: "Cú pháp này CHUYỂN HƯỚNG cuộc gọi sang số của kẻ gian – chúng sẽ nhận OTP qua cuộc gọi." }, "."],
-          explain: "Kẻ gian dụ bạn bấm cú pháp chuyển hướng cuộc gọi, rồi nhận OTP gửi bằng cuộc gọi để chiếm ví điện tử, tài khoản mạng xã hội. Muốn hỏi, gọi tổng đài nhà mạng hoặc ra cửa hàng.",
-          loss: R.pick([5, 20]) * 1e6, facts: [{ tool: "Hỏi tổng đài nhà mạng", q: "khóa SIM", a: "⚠️ Nhà mạng không yêu cầu bấm cú pháp **21*.", bad: true }],
-        };
-      },
+      gen: (R) => ({
+        ch: "sms", sender: R.pick(["Nha mang", "THONG-BAO"]),
+        parts: [{ cue: "Thue bao cua quy khach se bi khoa 2 chieu sau 2 gio", why: "Đe dọa, ép thời gian." },
+          " do sai thong tin chuan hoa. De giu so, ", { cue: `bam **21*${R.int(10, 99)}${R.int(1000000, 9999999)}# roi bam goi`, why: "Cú pháp này CHUYỂN HƯỚNG cuộc gọi sang số của kẻ gian – chúng sẽ nhận OTP qua cuộc gọi." }, "."],
+        explain: "Kẻ gian dụ bạn bấm cú pháp chuyển hướng cuộc gọi, rồi nhận OTP gửi bằng cuộc gọi để chiếm ví điện tử, tài khoản mạng xã hội. Muốn hỏi, gọi tổng đài nhà mạng hoặc ra cửa hàng.",
+        loss: R.pick([5, 20]) * 1e6, facts: [{ tool: "Hỏi tổng đài nhà mạng", q: "khóa SIM", a: "⚠️ Nhà mạng không yêu cầu bấm cú pháp **21*.", bad: true }],
+      }),
     },
     {
       id: "wrong_transfer", cat: "Lừa đảo lần hai", scam: true, w: 1, diff: 3,
@@ -335,84 +331,65 @@ import { BANKS, SHOP, tld, fakeDomain } from './links.js'
   ];
 
   /* ----------------------------- CUỘC GỌI ------------------------------ */
+  // Cuộc gọi thật một bước, ba lựa chọn theo thứ tự: đúng (ok), báo "Lừa đảo!" nhầm nên mất uy tín (no), trung tính (meh).
+  const realCall = (id, cat, diff, scene) => ({
+    id, cat, scam: false, w: 1, diff, kind: "call",
+    gen(R) {
+      const { caller, say, ok, no, meh, explain, facts } = scene(R);
+      const choices = [{ t: ok.t, good: true, fb: ok.fb }, { t: no.t, good: false, trust: no.trust, fb: no.fb }, { t: meh.t, good: null, fb: meh.fb }];
+      return { caller, steps: [{ say, choices }], explain, facts };
+    },
+  });
   const CALL = [
     // Cuộc gọi thật (thêm để bài cuộc gọi có đủ tình huống hợp pháp, đề cương: ~50% lừa / 50% thật).
-    {
-      id: "call_shipper_real", cat: "Mua bán trực tuyến", scam: false, w: 1, diff: 2, kind: "call",
-      gen(R) {
-        const cod = R.pick([189, 245, 320]) * 1000;
-        return {
-          caller: { name: "Số không lưu", num: phone(R) },
-          steps: [{
-            say: `Alo, em giao hàng đây ạ. Đơn của anh/chị trên Shopee, thu hộ ${money(cod)}. Em đang ở đầu ngõ, anh/chị ra nhận giúp em nhé, kiểm tra hàng rồi trả tiền mặt cho em cũng được ạ.`,
-            choices: [
-              { t: "Xem đơn trong app rồi ra nhận.", good: true, fb: "Hợp lý: đơn có trong app, số tiền khớp, được kiểm tra hàng trước khi trả. Không có gì phải chuyển khoản trước." },
-              { t: "Lừa đảo! Tôi cúp máy.", good: false, trust: 15, fb: "Lần này là đơn thật bạn đã đặt. Thay vì bỏ qua, chỉ cần mở app đối chiếu mã đơn và số tiền." },
-              { t: "Gửi số tài khoản, tôi chuyển trước.", good: null, fb: "Không cần chuyển trước. Trả khi đã nhận và kiểm tra hàng là cách an toàn nhất." },
-            ],
-          }],
-          explain: "Cuộc gọi thật: đơn có trong ứng dụng, số tiền khớp, nhận hàng và kiểm tra trước khi trả tiền mặt. Không xin mã, không gửi link.",
-          facts: [{ tool: "Đối chiếu đơn trong ứng dụng", q: money(cod), a: "✅ Có đơn đang giao, số tiền khớp.", bad: false }],
-        };
-      },
-    },
-    {
-      id: "call_relative_real", cat: "Giả danh người thân", scam: false, w: 1, diff: 2, kind: "call",
-      gen(R) {
-        const kid = R.pick(KIDS);
-        return {
-          caller: { name: `${kid} (con)`, num: "" }, // số đã lưu: màn gọi hiện tên như danh bạ
-          steps: [{
-            say: `Bố mẹ ơi, con ${kid} đây. Chiều nay con ở lại trường học nhóm, khoảng 6 giờ con về. Bố mẹ không cần đón đâu ạ.`,
-            choices: [
-              { t: "Ừ, con về cẩn thận nhé.", good: true, fb: "Hợp lý: gọi từ số đã lưu, giọng quen, không xin tiền, không giục giã." },
-              { t: "Lừa đảo! Tôi chặn số này.", good: false, trust: 20, fb: "Cuộc gọi đến từ số của con đã lưu, chỉ báo lịch về, không đòi gì. Nghi ngờ mọi cuộc gọi của người thân khiến bạn bỏ lỡ tin thật." },
-              { t: "Con gửi mã OTP cho bố mẹ.", good: null, fb: "Không cần: không ai cần mã OTP để báo lịch về nhà." },
-            ],
-          }],
-          explain: "Cuộc gọi thật: số đã lưu trong danh bạ, nội dung bình thường, không nhắc đến tiền hay chuyện gấp.",
-          facts: [{ tool: "Xem danh bạ", q: kid, a: "✅ Số trùng với số của con đã lưu từ trước.", bad: false }],
-        };
-      },
-    },
-    {
-      id: "call_teacher_real", cat: "Giả danh nhà trường", scam: false, w: 1, diff: 2, kind: "call",
-      gen(R) {
-        const kid = R.pick(KIDS);
-        return {
-          caller: { name: "Cô chủ nhiệm", num: "" },
-          steps: [{
-            say: `Chào phụ huynh em ${kid}, cô là giáo viên chủ nhiệm. Thứ Bảy này lớp họp phụ huynh lúc 8 giờ tại phòng học của lớp. Phụ huynh sắp xếp đến dự giúp cô nhé.`,
-            choices: [
-              { t: "Vâng, tôi sẽ đến họp.", good: true, fb: "Hợp lý: số cô đã lưu, chỉ mời họp tại trường, không thu tiền qua điện thoại." },
-              { t: "Lừa đảo! Tôi không đi.", good: false, trust: 15, fb: "Đây là lời mời họp bình thường từ số cô chủ nhiệm. Nếu còn nghi, bạn có thể hỏi lại trong nhóm lớp." },
-              { t: "Cô gửi link đăng ký giúp tôi.", good: null, fb: "Không cần link: chỉ cần đến trường đúng giờ." },
-            ],
-          }],
-          explain: "Cuộc gọi thật: giáo viên gọi từ số đã lưu, mời họp tại trường, không đòi tiền, không gửi link.",
-          facts: [{ tool: "Hỏi lại trong nhóm phụ huynh lớp", q: "Họp phụ huynh", a: "✅ Nhóm lớp cũng đã thông báo lịch họp.", bad: false }],
-        };
-      },
-    },
-    {
-      id: "call_job_real", cat: "Tuyển dụng, việc làm", scam: false, w: 1, diff: 3, kind: "call",
-      gen(R) {
-        const job = R.pick(["nhân viên bán hàng", "nhân viên kho", "lễ tân"]);
-        return {
-          caller: { name: "Số không lưu", num: phone(R) },
-          steps: [{
-            say: `Chào bạn, mình gọi từ phòng nhân sự của siêu thị. Bạn đã nộp hồ sơ vị trí ${job} trên trang tuyển dụng chính thức của siêu thị. Mời bạn đến phỏng vấn tại cửa hàng vào 9 giờ sáng thứ Hai, mang theo CCCD bản gốc để đối chiếu.`,
-            choices: [
-              { t: "Tôi sẽ đến phỏng vấn.", good: true, fb: "Hợp lý: bạn có nộp hồ sơ, phỏng vấn trực tiếp tại cửa hàng, không thu phí, không làm nhiệm vụ online." },
-              { t: "Lừa đảo! Tôi chặn số.", good: false, trust: 15, fb: "Bạn đã nộp hồ sơ vị trí này, cuộc gọi chỉ mời phỏng vấn trực tiếp. Nếu còn nghi, hãy tự tìm số cửa hàng và gọi lại." },
-              { t: "Tôi gửi ảnh CCCD qua Zalo.", good: null, fb: "Không cần: mang CCCD đến đối chiếu trực tiếp an toàn hơn gửi ảnh qua mạng." },
-            ],
-          }],
-          explain: "Cuộc gọi thật: đúng vị trí bạn đã ứng tuyển, phỏng vấn trực tiếp, không thu phí, không yêu cầu nạp tiền hay làm nhiệm vụ.",
-          facts: [{ tool: "Xem lại email ứng tuyển", q: job, a: "✅ Bạn đã nộp hồ sơ vị trí này 3 ngày trước.", bad: false }],
-        };
-      },
-    },
+    realCall("call_shipper_real", "Mua bán trực tuyến", 2, (R) => {
+      const cod = R.pick([189, 245, 320]) * 1000;
+      return {
+        caller: { name: "Số không lưu", num: phone(R) },
+        say: `Alo, em giao hàng đây ạ. Đơn của anh/chị trên Shopee, thu hộ ${money(cod)}. Em đang ở đầu ngõ, anh/chị ra nhận giúp em nhé, kiểm tra hàng rồi trả tiền mặt cho em cũng được ạ.`,
+        ok: { t: "Xem đơn trong app rồi ra nhận.", fb: "Hợp lý: đơn có trong app, số tiền khớp, được kiểm tra hàng trước khi trả. Không có gì phải chuyển khoản trước." },
+        no: { t: "Lừa đảo! Tôi cúp máy.", trust: 15, fb: "Lần này là đơn thật bạn đã đặt. Thay vì bỏ qua, chỉ cần mở app đối chiếu mã đơn và số tiền." },
+        meh: { t: "Gửi số tài khoản, tôi chuyển trước.", fb: "Không cần chuyển trước. Trả khi đã nhận và kiểm tra hàng là cách an toàn nhất." },
+        explain: "Cuộc gọi thật: đơn có trong ứng dụng, số tiền khớp, nhận hàng và kiểm tra trước khi trả tiền mặt. Không xin mã, không gửi link.",
+        facts: [{ tool: "Đối chiếu đơn trong ứng dụng", q: money(cod), a: "✅ Có đơn đang giao, số tiền khớp.", bad: false }],
+      };
+    }),
+    realCall("call_relative_real", "Giả danh người thân", 2, (R) => {
+      const kid = R.pick(KIDS);
+      return {
+        caller: { name: `${kid} (con)`, num: "" }, // số đã lưu: màn gọi hiện tên như danh bạ
+        say: `Bố mẹ ơi, con ${kid} đây. Chiều nay con ở lại trường học nhóm, khoảng 6 giờ con về. Bố mẹ không cần đón đâu ạ.`,
+        ok: { t: "Ừ, con về cẩn thận nhé.", fb: "Hợp lý: gọi từ số đã lưu, giọng quen, không xin tiền, không giục giã." },
+        no: { t: "Lừa đảo! Tôi chặn số này.", trust: 20, fb: "Cuộc gọi đến từ số của con đã lưu, chỉ báo lịch về, không đòi gì. Nghi ngờ mọi cuộc gọi của người thân khiến bạn bỏ lỡ tin thật." },
+        meh: { t: "Con gửi mã OTP cho bố mẹ.", fb: "Không cần: không ai cần mã OTP để báo lịch về nhà." },
+        explain: "Cuộc gọi thật: số đã lưu trong danh bạ, nội dung bình thường, không nhắc đến tiền hay chuyện gấp.",
+        facts: [{ tool: "Xem danh bạ", q: kid, a: "✅ Số trùng với số của con đã lưu từ trước.", bad: false }],
+      };
+    }),
+    realCall("call_teacher_real", "Giả danh nhà trường", 2, (R) => {
+      const kid = R.pick(KIDS);
+      return {
+        caller: { name: "Cô chủ nhiệm", num: "" },
+        say: `Chào phụ huynh em ${kid}, cô là giáo viên chủ nhiệm. Thứ Bảy này lớp họp phụ huynh lúc 8 giờ tại phòng học của lớp. Phụ huynh sắp xếp đến dự giúp cô nhé.`,
+        ok: { t: "Vâng, tôi sẽ đến họp.", fb: "Hợp lý: số cô đã lưu, chỉ mời họp tại trường, không thu tiền qua điện thoại." },
+        no: { t: "Lừa đảo! Tôi không đi.", trust: 15, fb: "Đây là lời mời họp bình thường từ số cô chủ nhiệm. Nếu còn nghi, bạn có thể hỏi lại trong nhóm lớp." },
+        meh: { t: "Cô gửi link đăng ký giúp tôi.", fb: "Không cần link: chỉ cần đến trường đúng giờ." },
+        explain: "Cuộc gọi thật: giáo viên gọi từ số đã lưu, mời họp tại trường, không đòi tiền, không gửi link.",
+        facts: [{ tool: "Hỏi lại trong nhóm phụ huynh lớp", q: "Họp phụ huynh", a: "✅ Nhóm lớp cũng đã thông báo lịch họp.", bad: false }],
+      };
+    }),
+    realCall("call_job_real", "Tuyển dụng, việc làm", 3, (R) => {
+      const job = R.pick(["nhân viên bán hàng", "nhân viên kho", "lễ tân"]);
+      return {
+        caller: { name: "Số không lưu", num: phone(R) },
+        say: `Chào bạn, mình gọi từ phòng nhân sự của siêu thị. Bạn đã nộp hồ sơ vị trí ${job} trên trang tuyển dụng chính thức của siêu thị. Mời bạn đến phỏng vấn tại cửa hàng vào 9 giờ sáng thứ Hai, mang theo CCCD bản gốc để đối chiếu.`,
+        ok: { t: "Tôi sẽ đến phỏng vấn.", fb: "Hợp lý: bạn có nộp hồ sơ, phỏng vấn trực tiếp tại cửa hàng, không thu phí, không làm nhiệm vụ online." },
+        no: { t: "Lừa đảo! Tôi chặn số.", trust: 15, fb: "Bạn đã nộp hồ sơ vị trí này, cuộc gọi chỉ mời phỏng vấn trực tiếp. Nếu còn nghi, hãy tự tìm số cửa hàng và gọi lại." },
+        meh: { t: "Tôi gửi ảnh CCCD qua Zalo.", fb: "Không cần: mang CCCD đến đối chiếu trực tiếp an toàn hơn gửi ảnh qua mạng." },
+        explain: "Cuộc gọi thật: đúng vị trí bạn đã ứng tuyển, phỏng vấn trực tiếp, không thu phí, không yêu cầu nạp tiền hay làm nhiệm vụ.",
+        facts: [{ tool: "Xem lại email ứng tuyển", q: job, a: "✅ Bạn đã nộp hồ sơ vị trí này 3 ngày trước.", bad: false }],
+      };
+    }),
     {
       id: "call_police", cat: "Giả danh cơ quan nhà nước", scam: true, w: 3, diff: 2, kind: "call",
       gen(R) {
@@ -493,25 +470,18 @@ import { BANKS, SHOP, tld, fakeDomain } from './links.js'
         };
       },
     },
-    {
-      id: "call_police_real", cat: "Giả danh cơ quan nhà nước", scam: false, w: 1, diff: 3, kind: "call",
-      gen(R) {
-        const e = R.pick(ELDERS), w = R.pick(WARDS);
-        return {
-          caller: { name: "Số không lưu", num: phone(R) },
-          steps: [{
-            say: `Chào ${e.g}, tôi là cán bộ Công an ${w}. Căn cước công dân ${e.g} đăng ký cấp đổi đã có. Mời ${e.g} mang giấy hẹn đến trụ sở Công an ${w} trong giờ hành chính để nhận. Không mất phí gì ạ.`,
-            choices: [
-              { t: `Cảm ơn, tôi sẽ mang giấy hẹn đến.`, good: true, fb: "Hợp lý: không đòi tiền, không link, mời đến TRỤ SỞ trực tiếp – bạn tự kiểm chứng được khi đến nơi." },
-              { t: "Lừa đảo! Tôi chặn số, không đi đâu.", good: false, trust: 15, fb: "Cuộc gọi này không đòi tiền hay thông tin gì, chỉ mời đến trụ sở – đến tận nơi là cách kiểm chứng an toàn. Nghi ngờ mọi thứ khiến bạn bỏ lỡ việc thật." },
-              { t: "Anh gửi giấy hẹn qua Zalo được không?", good: null, fb: "Không cần thiết: đến trụ sở với giấy hẹn bạn đang giữ là đủ." },
-            ],
-          }],
-          explain: "Cuộc gọi thật: không yêu cầu tiền, OTP, cài ứng dụng; mời đến trụ sở công an xã/phường (cấp đang hoạt động).",
-          facts: [{ tool: "Gọi công an xã/phường (số niêm yết)", q: w, a: "✅ Xác nhận có thông báo nhận CCCD.", bad: false }],
-        };
-      },
-    },
+    realCall("call_police_real", "Giả danh cơ quan nhà nước", 3, (R) => {
+      const e = R.pick(ELDERS), w = R.pick(WARDS);
+      return {
+        caller: { name: "Số không lưu", num: phone(R) },
+        say: `Chào ${e.g}, tôi là cán bộ Công an ${w}. Căn cước công dân ${e.g} đăng ký cấp đổi đã có. Mời ${e.g} mang giấy hẹn đến trụ sở Công an ${w} trong giờ hành chính để nhận. Không mất phí gì ạ.`,
+        ok: { t: `Cảm ơn, tôi sẽ mang giấy hẹn đến.`, fb: "Hợp lý: không đòi tiền, không link, mời đến TRỤ SỞ trực tiếp – bạn tự kiểm chứng được khi đến nơi." },
+        no: { t: "Lừa đảo! Tôi chặn số, không đi đâu.", trust: 15, fb: "Cuộc gọi này không đòi tiền hay thông tin gì, chỉ mời đến trụ sở – đến tận nơi là cách kiểm chứng an toàn. Nghi ngờ mọi thứ khiến bạn bỏ lỡ việc thật." },
+        meh: { t: "Anh gửi giấy hẹn qua Zalo được không?", fb: "Không cần thiết: đến trụ sở với giấy hẹn bạn đang giữ là đủ." },
+        explain: "Cuộc gọi thật: không yêu cầu tiền, OTP, cài ứng dụng; mời đến trụ sở công an xã/phường (cấp đang hoạt động).",
+        facts: [{ tool: "Gọi công an xã/phường (số niêm yết)", q: w, a: "✅ Xác nhận có thông báo nhận CCCD.", bad: false }],
+      };
+    }),
   ];
 
 
@@ -615,14 +585,12 @@ import { BANKS, SHOP, tld, fakeDomain } from './links.js'
     },
     {
       id: "teacher_meeting_real", cat: "Giả danh nhà trường", chap: 4, scam: false, w: 2, diff: 2, aud: ADULT,
-      gen(R) {
-        return {
-          ch: "zalo", sender: `Cô ${R.pick(["Hương", "Thủy", "Nga"])} – GVCN (nhóm lớp)`, ctx: "Nhóm lớp này có từ đầu năm học.",
-          parts: [`Kính gửi phụ huynh: nhà trường họp phụ huynh giữa kỳ lúc 8h Chủ nhật tại phòng học của lớp. Phụ huynh vui lòng xác nhận tham dự trước thứ Sáu. Các khoản thu (nếu có) sẽ thông báo trực tiếp tại buổi họp.`],
-          explain: "Tin thật: không link, không thu tiền qua nhóm chat, mời gặp trực tiếp tại trường.",
-          loss: 0, facts: [{ tool: "Gọi giáo viên (số đã lưu)", q: "GVCN", a: "✅ Cô xác nhận có lịch họp.", bad: false }],
-        };
-      },
+      gen: (R) => ({
+        ch: "zalo", sender: `Cô ${R.pick(["Hương", "Thủy", "Nga"])} – GVCN (nhóm lớp)`, ctx: "Nhóm lớp này có từ đầu năm học.",
+        parts: [`Kính gửi phụ huynh: nhà trường họp phụ huynh giữa kỳ lúc 8h Chủ nhật tại phòng học của lớp. Phụ huynh vui lòng xác nhận tham dự trước thứ Sáu. Các khoản thu (nếu có) sẽ thông báo trực tiếp tại buổi họp.`],
+        explain: "Tin thật: không link, không thu tiền qua nhóm chat, mời gặp trực tiếp tại trường.",
+        loss: 0, facts: [{ tool: "Gọi giáo viên (số đã lưu)", q: "GVCN", a: "✅ Cô xác nhận có lịch họp.", bad: false }],
+      }),
     },
     {
       id: "mxh_clip_link", cat: "Chiếm đoạt tài khoản", chap: 5, scam: true, w: 3, diff: 1,
@@ -638,26 +606,22 @@ import { BANKS, SHOP, tld, fakeDomain } from './links.js'
     },
     {
       id: "mxh_recover_service", cat: "Chiếm đoạt tài khoản", chap: 5, scam: true, w: 2, diff: 2,
-      gen(R) {
-        return {
-          ch: "Messenger", sender: "Hỗ trợ khôi phục MạngBạn 24/7", ctx: "Bạn vừa đăng bài hỏi cách lấy lại tài khoản bị mất.",
-          parts: ["Chào bạn, ", { cue: "bên mình là đối tác của MạngBạn", why: "Mạng xã hội không có dịch vụ khôi phục thu phí qua tin nhắn." }, ", lấy lại tài khoản trong 30 phút, ", { decoy: "đã giúp hơn 5.000 khách", why: "Con số tự nói, không kiểm chứng được." }, ". ",
-            { cue: "Phí 500k, chuyển trước 50%", why: "Thu phí trước." }, ". Bạn gửi mình ", { cue: "mã xác nhận gửi về máy", why: "Đưa mã là mất luôn các tài khoản còn lại." }, " nhé."],
-          explain: "Chỉ khôi phục tài khoản qua mục Trợ giúp trong chính ứng dụng. Đây là lừa lần hai.",
-          loss: 5e5, facts: [{ tool: "Xem minh bạch trang", q: "Hỗ trợ khôi phục", a: "⚠️ Trang tạo 3 tuần trước, không liên quan MạngBạn.", bad: true }],
-        };
-      },
+      gen: (R) => ({
+        ch: "Messenger", sender: "Hỗ trợ khôi phục MạngBạn 24/7", ctx: "Bạn vừa đăng bài hỏi cách lấy lại tài khoản bị mất.",
+        parts: ["Chào bạn, ", { cue: "bên mình là đối tác của MạngBạn", why: "Mạng xã hội không có dịch vụ khôi phục thu phí qua tin nhắn." }, ", lấy lại tài khoản trong 30 phút, ", { decoy: "đã giúp hơn 5.000 khách", why: "Con số tự nói, không kiểm chứng được." }, ". ",
+          { cue: "Phí 500k, chuyển trước 50%", why: "Thu phí trước." }, ". Bạn gửi mình ", { cue: "mã xác nhận gửi về máy", why: "Đưa mã là mất luôn các tài khoản còn lại." }, " nhé."],
+        explain: "Chỉ khôi phục tài khoản qua mục Trợ giúp trong chính ứng dụng. Đây là lừa lần hai.",
+        loss: 5e5, facts: [{ tool: "Xem minh bạch trang", q: "Hỗ trợ khôi phục", a: "⚠️ Trang tạo 3 tuần trước, không liên quan MạngBạn.", bad: true }],
+      }),
     },
     {
       id: "tinnhanh_otp", cat: "Chiếm đoạt tài khoản", chap: 5, scam: true, w: 3, diff: 2,
-      gen(R) {
-        return {
-          ch: "Telegram", sender: R.pick(KIDS), ctx: `Vài giây trước, chính ứng dụng gửi bạn: "Mã đăng nhập của bạn là ${R.int(10000, 99999)}. Không đưa mã này cho ai."`,
-          parts: ["Ơi mình đổi máy, ", { cue: "lỡ điền nhầm số bạn nên mã gửi về máy bạn", why: "Không ai 'gửi nhầm' mã của họ sang máy bạn được." }, ". ", { cue: "Bạn đọc giúp mình 5 số đó với", why: "Mã đó là mã đăng nhập tài khoản CỦA BẠN." }, ", gấp lắm!"],
-          explain: "Mã đăng nhập chỉ dùng cho chính bạn. Đọc mã là mất tài khoản.",
-          loss: 1e7, facts: [{ tool: "Gọi điện cho người quen", q: "người quen", a: "⚠️ 'Mình có nhắn gì đâu, tài khoản mình bị lấy rồi.'", bad: true }],
-        };
-      },
+      gen: (R) => ({
+        ch: "Telegram", sender: R.pick(KIDS), ctx: `Vài giây trước, chính ứng dụng gửi bạn: "Mã đăng nhập của bạn là ${R.int(10000, 99999)}. Không đưa mã này cho ai."`,
+        parts: ["Ơi mình đổi máy, ", { cue: "lỡ điền nhầm số bạn nên mã gửi về máy bạn", why: "Không ai 'gửi nhầm' mã của họ sang máy bạn được." }, ". ", { cue: "Bạn đọc giúp mình 5 số đó với", why: "Mã đó là mã đăng nhập tài khoản CỦA BẠN." }, ", gấp lắm!"],
+        explain: "Mã đăng nhập chỉ dùng cho chính bạn. Đọc mã là mất tài khoản.",
+        loss: 1e7, facts: [{ tool: "Gọi điện cho người quen", q: "người quen", a: "⚠️ 'Mình có nhắn gì đâu, tài khoản mình bị lấy rồi.'", bad: true }],
+      }),
     },
     {
       id: "game_gift", cat: "Trúng thưởng, quà tặng", chap: 5, scam: true, w: 2, diff: 1,
@@ -686,14 +650,12 @@ import { BANKS, SHOP, tld, fakeDomain } from './links.js'
     },
     {
       id: "mxh_security_real", cat: "Chiếm đoạt tài khoản", chap: 5, scam: false, w: 2, diff: 3,
-      gen(R) {
-        return {
-          ch: "app", sender: "MạngBạn",
-          parts: [`Có người vừa đăng nhập vào tài khoản của bạn từ thiết bị Android ở ${R.pick(["Hà Nội", "Đà Nẵng", "TP.HCM"])}. Đó có phải bạn không? Nếu không, vào Cài đặt > Bảo mật trong ứng dụng để đổi mật khẩu.`],
-          explain: "Cảnh báo thật: nằm trong ứng dụng, không link ngoài, không đòi mã.",
-          loss: 0, facts: [{ tool: "Kiểm tra nguồn", q: "MạngBạn", a: "✅ Thông báo hiển thị trong ứng dụng chính thức.", bad: false }],
-        };
-      },
+      gen: (R) => ({
+        ch: "app", sender: "MạngBạn",
+        parts: [`Có người vừa đăng nhập vào tài khoản của bạn từ thiết bị Android ở ${R.pick(["Hà Nội", "Đà Nẵng", "TP.HCM"])}. Đó có phải bạn không? Nếu không, vào Cài đặt > Bảo mật trong ứng dụng để đổi mật khẩu.`],
+        explain: "Cảnh báo thật: nằm trong ứng dụng, không link ngoài, không đòi mã.",
+        loss: 0, facts: [{ tool: "Kiểm tra nguồn", q: "MạngBạn", a: "✅ Thông báo hiển thị trong ứng dụng chính thức.", bad: false }],
+      }),
     },
     {
       id: "game_event_real", cat: "Trúng thưởng, quà tặng", chap: 5, scam: false, w: 1, diff: 2,
@@ -721,26 +683,22 @@ import { BANKS, SHOP, tld, fakeDomain } from './links.js'
     },
     {
       id: "lottery_tips", cat: "Đầu tư, làm giàu nhanh", chap: 6, scam: true, w: 1, diff: 1, aud: ADULT,
-      gen(R) {
-        return {
-          ch: "zalo", sender: `Cao thủ ${R.pick(["Bảy", "Long", "Tài"])} – Chia sẻ kinh nghiệm`,
-          parts: [{ cue: "Cam kết chính xác 100%", why: "Không ai đoán trước được kết quả." }, ", cả nhóm đã thắng 3 ngày liên tiếp. ", { cue: `Nạp tiền vào ứng dụng tại ${R.pick(["winvip", "sodep"])}.${tld(R)} để theo lệnh chuyên gia`, why: "Ứng dụng qua link: kẻ gian kiểm soát mọi con số." }, "."],
-          explain: "Cam kết thắng chắc chắn là lừa đảo. Thắng nhỏ lúc đầu chỉ để dụ nạp lớn.",
-          loss: R.pick([5, 15, 30]) * 1e6, facts: [{ tool: "Tra ứng dụng", q: "ứng dụng", a: "⚠️ Không có trên kho ứng dụng chính thức.", bad: true }],
-        };
-      },
+      gen: (R) => ({
+        ch: "zalo", sender: `Cao thủ ${R.pick(["Bảy", "Long", "Tài"])} – Chia sẻ kinh nghiệm`,
+        parts: [{ cue: "Cam kết chính xác 100%", why: "Không ai đoán trước được kết quả." }, ", cả nhóm đã thắng 3 ngày liên tiếp. ", { cue: `Nạp tiền vào ứng dụng tại ${R.pick(["winvip", "sodep"])}.${tld(R)} để theo lệnh chuyên gia`, why: "Ứng dụng qua link: kẻ gian kiểm soát mọi con số." }, "."],
+        explain: "Cam kết thắng chắc chắn là lừa đảo. Thắng nhỏ lúc đầu chỉ để dụ nạp lớn.",
+        loss: R.pick([5, 15, 30]) * 1e6, facts: [{ tool: "Tra ứng dụng", q: "ứng dụng", a: "⚠️ Không có trên kho ứng dụng chính thức.", bad: true }],
+      }),
     },
     {
       id: "job_real", cat: "Tuyển dụng, việc làm", chap: 6, scam: false, w: 2, diff: 2, aud: ADULT,
-      gen(R) {
-        return {
-          ch: "email", sender: "Công ty Bán lẻ Sao Mai", subject: "Thư mời phỏng vấn", from: "tuyendung@saomai-retail.vn",
-          ctx: "Tuần trước bạn đã nộp hồ sơ vào công ty này qua trang tuyển dụng.",
-          parts: [`Cảm ơn bạn đã ứng tuyển vị trí nhân viên bán hàng. Mời bạn phỏng vấn trực tiếp lúc 9h thứ ${R.int(2, 6)} tại văn phòng công ty. Lương thỏa thuận từ ${R.int(7, 10)} triệu, có hợp đồng lao động và bảo hiểm. Bạn không cần nộp khoản phí nào.`],
-          explain: "Thư thật: bạn đã chủ động ứng tuyển, phỏng vấn trực tiếp, có hợp đồng, không thu phí.",
-          loss: 0, facts: [{ tool: "Tra doanh nghiệp", q: "Sao Mai", a: "✅ Doanh nghiệp có đăng ký, địa chỉ văn phòng khớp.", bad: false }],
-        };
-      },
+      gen: (R) => ({
+        ch: "email", sender: "Công ty Bán lẻ Sao Mai", subject: "Thư mời phỏng vấn", from: "tuyendung@saomai-retail.vn",
+        ctx: "Tuần trước bạn đã nộp hồ sơ vào công ty này qua trang tuyển dụng.",
+        parts: [`Cảm ơn bạn đã ứng tuyển vị trí nhân viên bán hàng. Mời bạn phỏng vấn trực tiếp lúc 9h thứ ${R.int(2, 6)} tại văn phòng công ty. Lương thỏa thuận từ ${R.int(7, 10)} triệu, có hợp đồng lao động và bảo hiểm. Bạn không cần nộp khoản phí nào.`],
+        explain: "Thư thật: bạn đã chủ động ứng tuyển, phỏng vấn trực tiếp, có hợp đồng, không thu phí.",
+        loss: 0, facts: [{ tool: "Tra doanh nghiệp", q: "Sao Mai", a: "✅ Doanh nghiệp có đăng ký, địa chỉ văn phòng khớp.", bad: false }],
+      }),
     },
     {
       id: "prize_real", cat: "Trúng thưởng, quà tặng", chap: 6, scam: false, w: 1, diff: 3, aud: ADULT,
@@ -937,5 +895,5 @@ import { BANKS, SHOP, tld, fakeDomain } from './links.js'
     })),
   );
 
-  export { MSG, CALL, money };
+  export { MSG, CALL };
 
