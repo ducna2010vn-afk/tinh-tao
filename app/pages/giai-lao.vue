@@ -1,5 +1,7 @@
 <script setup lang="ts">
 useHead({ htmlAttrs: { class: 'lock' } }) // khung hình đứng yên khi chơi (main.css html.lock)
+// Chơi lại đổi ?lan: trang khoá theo fullPath nên dựng lại trò mới (lượt rương mới) mà không tải lại cả trang
+definePageMeta({ key: route => route.fullPath })
 import GameGate from '~/components/games/GameGate.vue'
 import GameNotify from '~/components/games/GameNotify.vue'
 // Rương giải lao: mỗi chương một mini game (luân phiên), cùng một màn kết thúc. ?nut=<chương>-2 là rương trên lộ trình.
@@ -8,6 +10,7 @@ const GAMES = [
   { id: 'mini-thongbao', comp: GameNotify, title: 'Lướt thông báo cừ lắm!', tip: 'Thông báo kèm link, đòi tiền hay giục gấp là dấu hiệu lừa. Thông báo thật không bắt bạn bấm link.' },
 ]
 const route = useRoute()
+const router = useRouter()
 const { log } = useStore()
 const { play } = useSound()
 const nut = route.query.nut as string | undefined
@@ -60,7 +63,7 @@ function finish(r: { right: number; total: number; hearts: number }) {
         <p v-if="saveErr" class="save-err" role="alert"><Icon name="warn" :size="18" /><span>{{ saveErr }}</span><button v-if="started" type="button" :disabled="saving" @click="save">Lưu lại</button></p>
         <p class="tip">Mẹo: {{ game.tip }}</p>
         <div class="acts">
-          <button v-if="stars < 2" class="btn shine" @click="$router.go(0)">Chơi lại</button>
+          <button v-if="stars < 2" class="btn shine" @click="router.replace({ query: { ...route.query, lan: String(Date.now()) } })">Chơi lại</button>
           <NuxtLink to="/" class="btn" :class="{ ghost: stars < 2 }">Về lộ trình</NuxtLink>
         </div>
       </div>

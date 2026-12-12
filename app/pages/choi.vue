@@ -337,6 +337,8 @@ const canRedeem = computed(() => mode !== 'sua-sai' && !!reward.value?.redeem &&
 const redeemSub = computed(() => over.value === 'lose' && mode === 'bai'
   ? `Đúng cả ${reward.value?.redeem} câu là vẫn qua bài. Chỉ một lượt, sai là hết.`
   : `Chơi lại ${reward.value?.redeem} câu vừa sai khi còn nhớ. Chỉ một lượt.`)
+// Chơi lại: trang khoá theo fullPath nên đổi ?lan là dựng lại lượt mới ngay trong app, không tải lại cả trang (tải lại phải nạp lại mọi thứ)
+const again = () => router.replace({ query: { ...route.query, lan: String(Date.now()) } })
 const redeem = () => router.push({ path: '/choi', query: { 'che-do': 'sua-sai', tu: runId, ...(lesson ? { bai: lesson } : {}) } })
 const showWrong = ref(false)
 const wide = useMedia('(min-width: 1100px)') // vẹt đứng cạnh câu: chỉ dựng khi màn đủ rộng
@@ -449,7 +451,7 @@ function gotAdvice(a: string) {
       <div class="end-actions">
         <button v-if="lessonMode && over === 'win'" class="btn shine" @click="leave">Tiếp tục</button>
         <template v-else>
-          <button v-if="mode !== 'sua-sai'" class="btn" :class="canRedeem ? 'ghost' : 'shine'" @click="$router.go(0)">Chơi lại</button>
+          <button v-if="mode !== 'sua-sai'" class="btn" :class="canRedeem ? 'ghost' : 'shine'" @click="again">Chơi lại</button>
           <button v-else-if="lesson" class="btn shine" @click="router.push({ path: '/choi', query: { bai: lesson } })">Học lại bài</button>
           <button class="btn ghost" @click="leave">Về trang trước</button>
         </template>
