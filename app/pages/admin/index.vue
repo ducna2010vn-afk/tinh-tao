@@ -2,7 +2,6 @@
 import type { Item } from '~/utils/course'
 import { AGE_CODE, AGE_LABEL, KIND_LABEL } from '~/utils/bkt.js'
 import { sectionsOf, LIKERT, isKt, PHASES, PHASE_NAME, type Q } from '~/data/pretest'
-// Trang admin cho nghiên cứu: đăng nhập, tổng quan, so sánh nhóm, phân tích câu, người chơi, xuất SPSS (.sav) / Excel / CSV. Pre-test ở /admin/pre-test.
 const s = ref<any>(null)
 const password = ref('')
 const error = ref('')
@@ -23,7 +22,7 @@ onMounted(load)
 const pct = (v: number | null | undefined) => v == null ? '–' : Math.round(v * 100) + '%'
 const dec = (v: number | null | undefined, k = 2) => v == null ? '–' : v.toFixed(k)
 const sec = (ms: number | null | undefined) => ms == null ? '–' : (ms / 1000).toFixed(1) + ' s'
-const ageName = (a: any): string | undefined => (AGE_LABEL as any)[(AGE_CODE as any)[a] ?? a] // khoá là nhóm tuổi hoặc mã 1–4
+const ageName = (a: any): string | undefined => (AGE_LABEL as any)[(AGE_CODE as any)[a] ?? a]
 
 const TABS = [{ id: 'tong', t: 'Tổng quan' }, { id: 'nhom', t: 'So sánh nhóm' }, { id: 'cau', t: 'Câu hỏi' }, { id: 'nguoi', t: 'Người chơi' }, { id: 'pt', t: 'Pre / Mid / Post' }, { id: 'mp', t: 'Mô phỏng' }, { id: 'xuat', t: 'Xuất dữ liệu' }, { id: 'gt', t: 'Giải thích' }]
 const tab = ref('tong')
@@ -43,14 +42,11 @@ const tiles = computed(() => s.value && [
   { v: s.value.help.n, t: 'Hỏi người thân', d: `đúng khi có lời khuyên ${pct(s.value.help.withAdvice.acc)}` },
 ])
 
-// So sánh nhóm: chọn chiều so sánh, vẽ H và F cạnh nhau, bảng đầy đủ bên dưới.
 const DIMS = [{ id: 'byAge', t: 'Nhóm tuổi' }, { id: 'byChapter', t: 'Chương' }, { id: 'byKind', t: 'Dạng câu' }, { id: 'byMode', t: 'Chế độ' }, { id: 'byDiff', t: 'Độ khó' }, { id: 'byScam', t: 'Loại tình huống' }, { id: 'byTactic', t: 'Nhóm thủ đoạn' }, { id: 'byChannel', t: 'Kênh tiếp xúc' }]
 const dim = ref('byAge')
 const groups = computed(() => (s.value?.[dim.value] ?? []).map((g: any) => ({ ...g, label: dim.value === 'byAge' ? ageName(g.key) ?? g.key : dim.value === 'byDiff' ? 'Mức ' + g.key : g.label })))
 
-// Câu hỏi: sắp xếp theo cột
 const sortKey = ref('p'), sortDir = ref(1)
-// Ghép câu đã có lượt chơi với toàn bộ ngân hàng câu: câu chưa ai chơi vẫn hiện, số lượt 0.
 const BANK_ALL = computed<any[]>(() => (s.value as any)?.bank ?? [])
 const itemFilter = ref<'all' | 'played' | 'unplayed'>('all')
 const mergedItems = computed(() => {
@@ -60,20 +56,17 @@ const mergedItems = computed(() => {
 })
 const itemRows = computed(() => [...mergedItems.value].sort((a: any, b: any) => ((a[sortKey.value] ?? -1) > (b[sortKey.value] ?? -1) ? 1 : -1) * sortDir.value))
 function sortBy(k: string) { if (sortKey.value === k) sortDir.value *= -1; else { sortKey.value = k; sortDir.value = 1 } }
-// Bấm tên câu: dựng lại nội dung từ mã câu (bộ đề, khuôn tin nhắn/cuộc gọi, ải trùm) giống chế độ ôn tập.
 const detail = ref<{ row: any; it: Item | null } | null>(null)
 async function openItem(row: any) { detail.value = { row, it: await $fetch<any>('/api/admin/item', { query: { id: row.item } }).catch(() => null) } }
-const isTemplate = (id: string) => !/^(Q\d|C\d|boss|nhanh-|kb)/.test(id) && !id.startsWith("domain:") // bộ đề: Q…, C…; trùm: boss…; rẽ nhánh: nhanh-…; kho bản án: kb-, kb7-
+const isTemplate = (id: string) => !/^(Q\d|C\d|boss|nhanh-|kb)/.test(id) && !id.startsWith("domain:")
 const scatter = computed(() => (s.value?.items ?? []).filter((i: any) => i.disc != null && i.n >= 5).map((i: any) => ({ x: i.p, y: i.disc, label: i.item })))
 
-// Mô phỏng người học ảo: chạy ngay trên trình duyệt.
 const sim = ref<any>(null), simN = ref(500), simBusy = ref(false)
 async function runSim() {
   simBusy.value = true
   const { sensitivity, simulate, LEARNER, POLICY_LABEL } = await import('~/utils/simulate.js')
   await new Promise(r => setTimeout(r, 30))
   const rows = sensitivity({ n: simN.value })
-  // Đề cương (Hình 2): hiệu chỉnh tham số từ dữ liệu thật rồi chạy lại người học ảo. Người học ảo lấy quanh bộ tham số ước lượng (±50%).
   const p = s.value?.bktParams
   if (p?.fitted) {
     const near = (v: number) => [Math.max(0.01, v * 0.5), Math.min(0.95, v * 1.5)]
@@ -83,7 +76,6 @@ async function runSim() {
   simBusy.value = false
 }
 
-// Pre-test – quản lý kết quả khảo sát đầu vào: tải khi mở tab, lọc / sắp xếp / phân trang ngay trên trình duyệt.
 const pt = ref<{ rows: any[]; stats: any } | null>(null)
 async function loadPt() { pt.value = await $fetch<any>('/api/admin/pretest').catch(() => null) }
 watch(tab, t => { if (t === 'pt' && !pt.value) loadPt() })
@@ -127,7 +119,6 @@ async function openPt(uid: string) { ptOne.value = await $fetch(`/api/admin/pret
 const onEsc = (e: KeyboardEvent) => { if (e.key === 'Escape') detail.value = ptOne.value = null }
 onMounted(() => addEventListener('keydown', onEsc))
 onUnmounted(() => removeEventListener('keydown', onEsc))
-// Hiện câu trả lời bằng chữ của phương án (Likert thì kèm mức), theo đúng phiếu của lần đo.
 const ansText = (q: Q, likert: boolean | undefined, v: any) => v == null ? '–'
   : likert ? `${v}. ${LIKERT[v - 1]}` : (Array.isArray(v) ? v : [v]).map(x => `${x}. ${q.options?.find(o => o.v === x)?.t ?? ''}`).join(' | ')
 const PT_GROUPS = ['TT', 'TX', 'NT', 'AWA', 'DET', 'RES', 'PRE', 'KT', 'choi']
@@ -162,7 +153,6 @@ const EXPORTS = [
       </nav>
       <p v-if="!s.decisions && !['mp', 'pt', 'gt'].includes(tab)" class="empty">Chưa có dữ liệu chơi game. Chỉ người chơi từ 12 tuổi đã đồng ý ở màn chào mới gửi dữ liệu về.</p>
 
-      <!-- Tổng quan -->
       <section v-show="tab === 'tong'">
         <div class="tiles">
           <div v-for="k in tiles" :key="k.t" class="tile"><small>{{ k.t }}</small><b>{{ k.v }}</b><span>{{ k.d }}</span></div>
@@ -179,7 +169,6 @@ const EXPORTS = [
         </div>
       </section>
 
-      <!-- So sánh nhóm -->
       <section v-show="tab === 'nhom'">
         <div class="seg"><button v-for="d in DIMS" :key="d.id" :class="{ on: dim === d.id }" @click="dim = d.id">{{ d.t }}</button></div>
         <div class="card2">
@@ -209,7 +198,6 @@ const EXPORTS = [
         </div>
       </section>
 
-      <!-- Câu hỏi -->
       <section v-show="tab === 'cau'">
         <div class="card2"><h2>Độ khó × độ phân biệt</h2><p class="sub">Mỗi chấm là một câu (≥ 5 lượt). Câu tốt nằm giữa trục ngang và cao trên trục dọc.</p>
           <AdminChart type="scatter" :points="scatter" :x-min="0" :x-max="1" :y-min="-1" :y-max="1" :ref0="0" x-title="Độ khó p (tỉ lệ đúng)" y-title="Độ phân biệt" :xfmt="pct" :fmt="(v: number) => v.toFixed(2)" /></div>
@@ -225,7 +213,6 @@ const EXPORTS = [
         </div>
       </section>
 
-      <!-- Người chơi -->
       <section v-show="tab === 'nguoi'">
         <p class="sub">Mã ẩn danh, không có tên hay số điện thoại. Hiện tối đa 300 người chơi nhiều nhất; đủ danh sách trong file xuất.</p>
         <div class="scroll">
@@ -236,7 +223,6 @@ const EXPORTS = [
         </div>
       </section>
 
-      <!-- Pre-test – quản lý kết quả khảo sát đầu vào -->
       <section v-show="tab === 'pt'">
         <div class="top"><div><h1>Pre-test, Mid-test, Post-test</h1><small>Mid-test mở sau 7 ngày, Post-test sau 14 ngày kể từ lúc nộp Pre-test, chỉ với tài khoản đang tham gia nghiên cứu. Thống kê chỉ tính những tài khoản này. Ba đề KT khác nhau nên chênh điểm kiến thức gồm cả chênh độ khó giữa các đề. Ý nghĩa từng số: tab Giải thích.</small></div><button class="btn ghost small" @click="loadPt">Tải lại</button></div>
         <p v-if="!pt" class="empty">Đang tải…</p>
@@ -307,7 +293,6 @@ const EXPORTS = [
 
       <section v-show="tab === 'gt'"><AdminGlossary /></section>
 
-      <!-- Mô phỏng -->
       <section v-show="tab === 'mp'">
         <div class="card2"><h2>Mô phỏng người học ảo</h2>
           <p class="sub">So sánh ba cách chọn tình huống (cố định, ngẫu nhiên, thích ứng theo BKT) trên cùng một nhóm người học ảo, với nhiều kịch bản để phân tích độ nhạy. Bản chính thức: <code>npm run mo-phong</code> (2.000 người, ghi docs/mo-phong/ket-qua.csv).</p>
@@ -320,7 +305,6 @@ const EXPORTS = [
         </table></div>
       </section>
 
-      <!-- Xuất -->
       <section v-show="tab === 'xuat'">
         <div class="exports">
           <div v-for="e in EXPORTS" :key="e.id" class="card2 ex">

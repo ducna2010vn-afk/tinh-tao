@@ -1,4 +1,3 @@
-// Lộ trình: chương, nút bài, khóa bài, kiểu dữ liệu câu hỏi. Dựng bài (kèm kho câu lớn) nằm ở lessons.ts để trang lộ trình tải nhẹ.
 
 export type Span = { start: number; end: number; why: string }
 export type Item = {
@@ -31,18 +30,14 @@ export type Item = {
   source?: string
   facts?: { tool: string; q: string; a: string; bad: boolean }[]
   key?: string
-  // Tình huống rẽ nhánh (chạy bằng QCall): lời dẫn ngắn và ảnh nhân vật.
   intro?: string
   avatar?: string
-  // Câu trong bộ đề có lời thoại: hiện thành cuộc gọi hoặc tin nhắn thay cho đoạn chữ dài.
   scene?: { type: 'call' | 'msg'; channel?: string; sender: string; say: string; ctx?: string; ask: string; video?: boolean }
-  // Bản giấu đáp án gửi trình duyệt (utils/grade.ts): vị trí câu trong lượt chơi, vị trí các cụm đánh dấu.
   ri?: number
   marks?: { start: number; end: number }[]
   cueN?: number
 }
 
-// Bộ sinh số có seed để tái hiện đúng một lượt khi phân tích.
 export function rng(seed: number) {
   let a = seed >>> 0
   const next = () => {
@@ -82,8 +77,6 @@ export const CHAPTERS = [
     tips: ['Việc thật không bắt nộp tiền trước.', 'Được trả thưởng nhỏ lúc đầu không chứng minh gì.', 'Hứa lãi rất cao, rất nhanh là lừa đảo.'] },
 ] as const
 
-// Lộ trình có phiên bản (specs/002-lo-trinh-12-nut). v1: 6 nút cũ, giữ cho tài khoản đang thực nghiệm.
-// v2: 12 nút như Duolingo: bài×3, rương, bài×4, rương, bài×2, trùm. kinds: dạng câu của từng nút bài.
 type Node = 'bai' | 'ruong' | 'trum'
 type Kind = { kinds: Item['kind'][]; name: string }
 const K = {
@@ -102,13 +95,10 @@ export const COURSES: Record<CourseV, { nodes: readonly Node[]; kinds: Record<nu
 }
 export const courseOf = (cv?: number) => COURSES[cv === 1 ? 1 : 2]
 export const totalLessons = (cv?: number) => CHAPTERS.length * courseOf(cv).nodes.length
-// Mặc định (người chơi mới, khách): v2.
 export const NODES = COURSES[2].nodes
 export const LESSON_KINDS = COURSES[2].kinds
 export const LESSON_SIZE = 6
 
-// Khóa bài: đã đăng nhập thì chỉ mở bài đầu tiên chưa xong (mở dần như Duolingo);
-// khách thì mọi bài mở sẵn, riêng rương phải xong các bài trước nó trong chương.
 export function lessonStatus(id: string, done: Record<string, number>, loggedIn: boolean, cv?: number): 'done' | 'current' | 'open' | 'locked' {
   if (done[id]) return 'done'
   const flat = CHAPTERS.flatMap(c => courseOf(cv).nodes.map((type, i) => ({ id: lessonId(c.n, i), chapter: c.n, i, type })))
@@ -119,8 +109,6 @@ export function lessonStatus(id: string, done: Record<string, number>, loggedIn:
   return flat.filter(f => f.chapter === n.chapter && f.i < n.i).every(f => done[f.id]) ? 'open' : 'locked'
 }
 
-// Chuyển tiến độ v1 → v2, giữ thành quả: bài đã xong ở v1 tính xong ở nút tương ứng; qua trùm thì cả chương xong.
-// Khoá khác dạng "chương-nút" (nếu có) giữ nguyên.
 const V1_TO_V2: Record<number, number> = { 0: 0, 1: 1, 2: 3, 3: 4, 4: 5, 5: 11 }
 export function migrateCourse(done: Record<string, number>): Record<string, number> {
   const out: Record<string, number> = {}

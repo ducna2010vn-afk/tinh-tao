@@ -6,7 +6,6 @@ const active = computed(() => Math.max(0, items.findIndex(i => i.to === route.pa
 
 <template>
   <nav class="nav" :style="{ '--n': items.length }">
-    <!-- Ô sáng trượt theo tab đang chọn -->
     <span class="pill" :style="{ transform: `translateX(${active * 100}%)` }" />
     <NuxtLink v-for="(it, i) in items" :key="it.to" :to="it.to" class="item" :class="{ on: i === active }">
       <Icon :name="it.icon" :size="26" />
@@ -22,6 +21,5 @@ const active = computed(() => Math.max(0, items.findIndex(i => i.to === route.pa
 .item.on { color: var(--brand); }
 .item.on .icon { animation: bounce 420ms var(--spring); }
 @keyframes bounce { 40% { transform: translateY(-4px) scale(1.12); } }
-/* Trên desktop điều hướng nằm ở sidebar bên trái, thanh đáy chỉ dành cho mobile. */
 @media (min-width: 1024px) { .nav { display: none; } }
 </style>

@@ -1,11 +1,3 @@
-/**
- * Tạo Google Form "CyberSafe: Báo cáo lỗi" và một bảng tính nhận câu trả lời.
- * Cách chạy: script.google.com > Dự án mới > dán toàn bộ file này > chọn hàm taoFormBaoLoi > Chạy > cấp quyền.
- * Xong mở Nhật ký thực thi để lấy link gửi người dùng và link sửa form.
- *
- * Apps Script không tạo được câu hỏi "Tải tệp lên" (Google chưa mở API này),
- * nên script để sẵn chỗ và nhắc bạn thêm câu đó trong trình sửa form (mất khoảng 30 giây).
- */
 function taoFormBaoLoi() {
   const form = FormApp.create('CyberSafe: Báo cáo lỗi');
   form
@@ -18,7 +10,6 @@ function taoFormBaoLoi() {
     .setShowLinkToRespondAgain(true)
     .setProgressBar(true);
 
-  // Phần 1: lỗi là gì
   form.addSectionHeaderItem().setTitle('Lỗi bạn gặp');
 
   form.addMultipleChoiceItem()
@@ -47,7 +38,6 @@ function taoFormBaoLoi() {
     .setChoiceValues(['Nhỏ, vẫn chơi tiếp được', 'Khó chịu, phải thử lại vài lần', 'Không dùng được nữa'])
     .setRequired(true);
 
-  // Phần 2: thiết bị
   form.addPageBreakItem().setTitle('Thiết bị của bạn');
 
   form.addMultipleChoiceItem()
@@ -60,7 +50,6 @@ function taoFormBaoLoi() {
     .setTitle('Trình duyệt')
     .setChoiceValues(['Chrome', 'Safari', 'Cốc Cốc', 'Microsoft Edge', 'Firefox', 'Zalo / Facebook (mở link trong ứng dụng)', 'Không rõ']);
 
-  // Phần 3: hình ảnh
   form.addPageBreakItem()
     .setTitle('Ảnh chụp hoặc video')
     .setHelpText('Không bắt buộc, nhưng giúp nhóm sửa lỗi nhanh hơn nhiều.');
@@ -74,7 +63,6 @@ function taoFormBaoLoi() {
     .setHelpText('Không bắt buộc.')
     .setValidation(FormApp.createTextValidation().requireTextIsEmail().setHelpText('Email chưa đúng định dạng').build());
 
-  // Bảng tính nhận câu trả lời
   const sheet = SpreadsheetApp.create('CyberSafe: Báo cáo lỗi (câu trả lời)');
   form.setDestination(FormApp.DestinationType.SPREADSHEET, sheet.getId());
 

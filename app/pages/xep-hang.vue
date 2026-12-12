@@ -1,5 +1,4 @@
 <script setup lang="ts">
-// Bảng xếp hạng theo KN kiếm được trong ngày / tuần / tháng. Hạng 1–3 bảng tuần và tháng nhận quà khi hết kỳ.
 const { user } = useAccount()
 const { state } = useStore()
 const PERIODS = [{ v: 'day', t: 'Ngày' }, { v: 'week', t: 'Tuần' }, { v: 'month', t: 'Tháng' }] as const

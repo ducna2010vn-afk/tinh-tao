@@ -1,5 +1,3 @@
-// Ngân hàng, cửa hàng, tên miền hư cấu dùng chung cho khuôn tin nhắn (templates.js) và mini game "Gác cổng".
-// Tách riêng để mini game chạy trên trình duyệt không kéo theo kho câu hỏi (có đáp án).
 export const BANKS = [
   { name: "Ngân hàng ABC", sms: "ABCBank", base: "abcbank", domain: "abcbank.com.vn" },
   { name: "Ngân hàng Sao Việt", sms: "SaoVietBank", base: "saovietbank", domain: "saovietbank.com.vn" },
@@ -17,7 +15,6 @@ export function fakeDomain(R, b) {
   ]);
 }
 
-/* Danh sách tên miền cho mini game "Chém link" */
 export function linkPool(R) {
   const b = R.pick(BANKS);
   return R.chance(0.45)

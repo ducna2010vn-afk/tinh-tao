@@ -1,10 +1,7 @@
-// Pre-test / Mid-test / Post-test: đáp án, chấm điểm, lưu bài nộp, trạng thái từng tài khoản.
-// Khóa trong kho "data": pt:<lần>:<uid> = bài đã nộp (mỗi tài khoản một bài mỗi lần), pt-start:<lần>:<uid> = lúc bắt đầu.
 import { sectionsOf, CAP_GROUPS, GAP_DAYS, MID_DAYS, PHASES, type Phase } from '../../app/data/pretest.ts'
 import { groupBy, isDecision, isSession, signal } from './analysis.js'
 import { getMany, getPrefs, USER_BATCH, type Prefs } from './runs.ts'
 import type { User } from './users.ts'
-// Đáp án chuẩn chỉ ở máy chủ, không gửi xuống trình duyệt.
 const KEY_PRE: Record<string, string> = {
   KT1: 'A', KT2: 'B', KT3: 'C', KT4: 'D', KT5: 'ACE', KT6: 'BCE', KT7: 'ACD', KT8: 'BCE',
   KT9: 'C', KT10: 'D', KT11: 'B', KT12: 'D', KT13: 'B', KT14: 'D', KT15: 'B',
@@ -18,19 +15,17 @@ const KEY_POST: Record<string, string> = {
   KT9: 'D', KT10: 'B', KT11: 'C', KT12: 'A', KT13: 'D', KT14: 'C', KT15: 'A',
 }
 export const ANSWER_KEY: Record<Phase, Record<string, string>> = { pre: KEY_PRE, mid: KEY_MID, post: KEY_POST }
-// Phiên bản đề mỗi lần đo. Post-test trước bản 2 là câu giữ chỗ: bài đó không tính, người làm được làm lại bằng đề thật (bài cũ cất ở pt-old:).
 const VER: Record<Phase, number> = { pre: 1, mid: 1, post: 2 }
 const valid = (phase: Phase, r: TestRec | null | undefined) => !!r && (r.ver ?? 1) >= VER[phase]
 export type TestAnswer = number | number[] | string | string[]
 export type TestRec = {
   uid: string; phase: Phase; ver?: number; startedAt: string | null; submittedAt: string
-  answers: Record<string, TestAnswer> // nguyên giá trị chọn: Likert 1–5, TT/TX số phương án, KT chữ cái; câu nhiều lựa chọn là mảng
-  kt: Record<string, { chon: string; dung: string; ok: boolean }> // chon/dung: chữ cái nối liền, vd "ACE"
+  answers: Record<string, TestAnswer>
+  kt: Record<string, { chon: string; dung: string; ok: boolean }>
   correct: number; wrong: number; total: number; pct: number
-  means: Record<string, number> // điểm trung bình AWA, DET, RES, PRE (tính riêng, không gộp với điểm kiến thức)
+  means: Record<string, number>
 }
 
-// Kiểm và chấm một bài nộp. Thiếu câu hoặc giá trị lạ thì báo lỗi, không lưu gì.
 export function scoreTest(phase: Phase, raw: unknown) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('Bài nộp không hợp lệ')
   const src = raw as Record<string, unknown>, answers: Record<string, TestAnswer> = {}, missing: string[] = []
@@ -40,7 +35,7 @@ export function scoreTest(phase: Phase, raw: unknown) {
     if (q.multi) {
       const arr = Array.isArray(v) ? [...new Set(v)] : []
       if (!arr.length || !arr.every(x => allowed.includes(x as never))) { missing.push(q.code); continue }
-      answers[q.code] = (arr as any[]).sort() // Likert/TT/TX là số, KT là chữ: cùng kiểu trong một câu nên sort mặc định đúng
+      answers[q.code] = (arr as any[]).sort()
     } else {
       if (!allowed.includes(v as never)) { missing.push(q.code); continue }
       answers[q.code] = v as TestAnswer
@@ -50,7 +45,7 @@ export function scoreTest(phase: Phase, raw: unknown) {
   const key = ANSWER_KEY[phase], kt: TestRec['kt'] = {}
   for (const code of Object.keys(key)) {
     const a = answers[code]!, chon = Array.isArray(a) ? a.join('') : String(a)
-    kt[code] = { chon, dung: key[code]!, ok: chon === key[code] } // câu nhiều đáp án: đúng khi chọn đủ và không thừa
+    kt[code] = { chon, dung: key[code]!, ok: chon === key[code] }
   }
   const total = Object.keys(key).length, correct = Object.values(kt).filter(k => k.ok).length
   const means = Object.fromEntries(CAP_GROUPS.map(g => {
@@ -67,12 +62,11 @@ export const getStart = (phase: Phase, uid: string) => st().getItem<string>(`pt-
 export async function startTest(phase: Phase, uid: string) {
   const at = await getStart(phase, uid)
   const old = await getRaw(phase, uid)
-  if (at && (!old || at > old.submittedAt)) return at // giờ bắt đầu cũ thuộc bài đề giữ chỗ thì tính lại từ lần làm mới
+  if (at && (!old || at > old.submittedAt)) return at
   const now = new Date().toISOString()
   await st().setItem(`pt-start:${phase}:${uid}`, now)
   return now
 }
-// shortcut: kiểm "đã nộp chưa" rồi mới ghi, không khóa nguyên tử (unstorage không có SET NX). Hai lần nộp chồng nhau (hai tab, cách nhau vài trăm ms) đều trả ok và bài sau ghi đè bài trước; vẫn chỉ một bản ghi mỗi lần đo. Nút nộp đã khóa khi đang gửi. Cần chặt hơn thì dùng khóa Redis theo uid.
 export async function saveTest(phase: Phase, uid: string, raw: unknown) {
   const old = await getRaw(phase, uid)
   if (valid(phase, old)) return null
@@ -81,29 +75,25 @@ export async function saveTest(phase: Phase, uid: string, raw: unknown) {
   await st().setItem(`pt:${phase}:${uid}`, rec)
   return rec
 }
-// Tham gia nghiên cứu = bật "Góp dữ liệu nghiên cứu" và từ 12 tuổi. Chỉ khi đó mới bắt làm Pre-test và thu dữ liệu sau hai tuần.
 export const inResearch = (profile?: { age?: string; consent?: boolean }) => !!profile?.consent && profile.age !== '<13'
 export const dueAt = (pre: TestRec, days = GAP_DAYS) => new Date(pre.submittedAt).getTime() + days * 864e5
-// Mid-test trước Post-test: ai để quá ngày 14 mới vào thì làm Mid rồi làm tiếp Post.
 export function needOf(research: boolean, pre: TestRec | null, mid: TestRec | null, post: TestRec | null, now = Date.now()): Phase | null {
   if (!research) return null
   if (!pre) return 'pre'
   if (!mid && now >= dueAt(pre, MID_DAYS)) return 'mid'
   return !post && now >= dueAt(pre) ? 'post' : null
 }
-// Chặn chơi ở máy chủ khi tài khoản còn nợ bài khảo sát; trả trạng thái để nơi gọi không phải đọc lại.
-export async function requirePlayable(uid: string) {
-  const s = await testStatus(uid)
-  if (s.need) throw createError({ statusCode: 403, message: 'Làm bài khảo sát trước đã' })
-  return s
-}
 export async function testStatus(uid: string) {
   const [prefs, pre, mid, post] = await Promise.all([getPrefs(uid), getTest('pre', uid), getTest('mid', uid), getTest('post', uid)])
+  return statusOf(prefs, pre, mid, post)
+}
+export const testKeys = (uid: string) => PHASES.map(ph => `pt:${ph}:${uid}`)
+export function statusOf(prefs: Prefs, rawPre: TestRec | null, rawMid: TestRec | null, rawPost: TestRec | null) {
+  const [pre, mid, post] = [valid('pre', rawPre) ? rawPre : null, valid('mid', rawMid) ? rawMid : null, valid('post', rawPost) ? rawPost : null]
   const research = inResearch(prefs.profile)
   return { research, asked: !!(prefs.profile as any)?.asked, need: needOf(research, pre, mid, post), pre: pre?.submittedAt ?? null, mid: mid?.submittedAt ?? null, post: post?.submittedAt ?? null, midAt: pre ? new Date(dueAt(pre, MID_DAYS)).toISOString() : null, dueAt: pre ? new Date(dueAt(pre)).toISOString() : null }
 }
 
-// ---- Cho trang admin và file xuất ----
 async function readAll<T>(prefix: string, n?: number): Promise<T[]> {
   const keys = (await st().getKeys(prefix)).filter(k => k.startsWith(prefix + ':'))
   return (await getMany<T>(keys, n)).filter(Boolean) as T[]
@@ -115,7 +105,6 @@ export async function loadTests() {
   users.forEach((u, i) => { if (pv[i]) prefs.set(u.uid, pv[i]) })
   return { users, pre: new Map(pre.map(r => [r.uid, r])), mid: new Map(mid.map(r => [r.uid, r])), post: new Map(post.map(r => [r.uid, r])), prefs }
 }
-// Số liệu chơi của tài khoản trong hai tuần sau Pre-test, theo giờ lúc chơi (nhật ký gửi trễ vẫn tính đúng ngày); dòng thiếu giờ thì lấy giờ máy chủ nhận. Chỉ gọi khi đang tham gia nghiên cứu.
 export function playStats(rows: any[], pre: TestRec) {
   const from = pre.submittedAt, to = new Date(dueAt(pre)).toISOString()
   const win = rows.filter(r => { const t = r.t ?? r.recv; return t >= from && t < to })

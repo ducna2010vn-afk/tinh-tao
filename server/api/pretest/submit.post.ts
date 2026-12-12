@@ -1,4 +1,3 @@
-// Nộp bài: máy chủ kiểm đủ câu, chấm, lưu một lần duy nhất. Không trả điểm hay đáp án về cho người làm.
 export default defineEventHandler(async event => {
   await rateLimit(event, 'pretest-submit', 20, 60_000)
   const u = await requireUser(event)

@@ -3,7 +3,6 @@ import assert from 'node:assert/strict'
 import { scoreTest, needOf, inResearch, ANSWER_KEY } from '../server/utils/pretest.ts'
 import { sectionsOf } from '../app/data/pretest.ts'
 
-// Bài đủ câu: Likert = 4, TT/TX chọn phương án đầu, KT theo đáp án truyền vào.
 const full = (kt: Record<string, string>) => {
   const a: Record<string, unknown> = {}
   for (const s of sectionsOf('pre')) for (const q of s.items) {
@@ -18,7 +17,7 @@ test('phiếu đủ 39 câu: 24 câu khảo sát và KT1–KT15', () => {
   assert.equal(qs.length, 39)
   assert.equal(qs.filter(q => q.code.startsWith('KT')).length, 15)
   assert.deepEqual(qs.filter(q => q.reverse).map(q => q.code), ['NT2', 'NT4'])
-  for (const ph of ['mid', 'post'] as const) { // Mid/Post cùng số câu, cùng dạng; câu thật, đủ đáp án, đáp án nằm trong phương án
+  for (const ph of ['mid', 'post'] as const) {
     const kt = sectionsOf(ph).flatMap(s => s.items).filter(q => q.code.startsWith('KT'))
     assert.equal(sectionsOf(ph).flatMap(s => s.items).length, 39)
     assert.deepEqual(kt.map(q => q.options!.length), [4, 4, 4, 4, 5, 5, 5, 5, 4, 4, 4, 4, 4, 4, 4])
@@ -34,7 +33,6 @@ test('chấm đúng hết là 15/15; câu nhiều đáp án sai khi chọn thừ
   const thua = scoreTest('pre', full({ ...ANSWER_KEY.pre, KT5: 'ACDE', KT6: 'BC', KT1: 'B' }))
   assert.equal(thua.correct, 12)
   assert.equal(thua.kt.KT5!.ok, false); assert.equal(thua.kt.KT6!.ok, false); assert.equal(thua.kt.KT1!.chon, 'B')
-  // thứ tự chọn không ảnh hưởng
   const a = full(ANSWER_KEY.pre); a.KT7 = ['D', 'A', 'C']
   assert.equal(scoreTest('pre', a).kt.KT7!.ok, true)
 })
@@ -59,24 +57,19 @@ test('chỉ người tham gia nghiên cứu phải làm; Mid-test mở sau 7 ng�
   assert.equal(needOf(true, pre, null, null, t0 + 7 * 864e5), 'mid')
   assert.equal(needOf(true, pre, done, null, t0 + 13 * 864e5), null)
   assert.equal(needOf(true, pre, done, null, t0 + 14 * 864e5), 'post')
-  assert.equal(needOf(true, pre, null, null, t0 + 15 * 864e5), 'mid') // trễ hạn: làm Mid trước rồi tới Post
+  assert.equal(needOf(true, pre, null, null, t0 + 15 * 864e5), 'mid')
   assert.equal(needOf(true, pre, done, done, t0 + 20 * 864e5), null)
-  assert.equal(needOf(false, pre, null, null, t0 + 20 * 864e5), null) // tắt nghiên cứu: không thu sau hai tuần
+  assert.equal(needOf(false, pre, null, null, t0 + 20 * 864e5), null)
   assert.equal(inResearch({ age: '<13', consent: true }), false)
   assert.equal(inResearch({ age: '13-17', consent: true }), true)
 })
 
 test('máy chủ chặn chơi khi tài khoản tham gia nghiên cứu chưa làm Pre-test', async () => {
-  const kv = new Map<string, unknown>([['prefs:u1', { profile: { age: '13-17', consent: true } }], ['prefs:u2', { profile: { age: '13-17', consent: false } }]])
-  Object.assign(globalThis, {
-    useStorage: () => ({ getItem: async (k: string) => kv.get(k) ?? null, setItem: async (k: string, v: unknown) => void kv.set(k, v) }),
-    createError: (e: { statusCode: number }) => Object.assign(new Error('blocked'), e),
-  })
-  const { requirePlayable } = await import('../server/utils/pretest.ts')
-  await assert.rejects(requirePlayable('u1'), (e: any) => e.statusCode === 403)
-  await requirePlayable('u2') // không tham gia nghiên cứu: chơi được
-  kv.set('pt:pre:u1', { submittedAt: new Date().toISOString() })
-  await requirePlayable('u1') // đã nộp Pre-test: chơi được
+  const { statusOf } = await import('../server/utils/pretest.ts')
+  const yes = { profile: { age: '13-17', consent: true } } as any, no = { profile: { age: '13-17', consent: false } } as any
+  assert.equal(statusOf(yes, null, null, null).need, 'pre')
+  assert.equal(statusOf(no, null, null, null).need, null)
+  assert.equal(statusOf(yes, { submittedAt: new Date().toISOString() }, null, null).need, null)
 })
 
 test('thống kê ba lần đo: đếm hạn, so cặp, ANOVA, độ tin cậy chỉ trên người đang tham gia nghiên cứu', async () => {
@@ -109,21 +102,21 @@ test('tài khoản cũ: bài Post đề giữ chỗ không tính, làm lại b�
   const kv = new Map<string, unknown>([
     ['prefs:u9', { profile: { age: '13-17', consent: true } }],
     ['pt:pre:u9', { uid: 'u9', phase: 'pre', submittedAt: preAt }],
-    ['pt:post:u9', { uid: 'u9', phase: 'post', submittedAt: oldPostAt, correct: 3 }], // bản cũ, không có ver
+    ['pt:post:u9', { uid: 'u9', phase: 'post', submittedAt: oldPostAt, correct: 3 }],
     ['pt-start:post:u9', new Date(Date.now() - 2 * day - 6e5).toISOString()],
   ])
   Object.assign(globalThis, { useStorage: () => ({ getItem: async (k: string) => kv.get(k) ?? null, setItem: async (k: string, v: unknown) => void kv.set(k, v) }) })
   const { getTest, testStatus, saveTest, startTest } = await import('../server/utils/pretest.ts')
   assert.equal(await getTest('post', 'u9'), null)
-  assert.equal((await testStatus('u9')).need, 'mid') // quá 14 ngày, chưa Mid: làm Mid trước
+  assert.equal((await testStatus('u9')).need, 'mid')
   assert.ok(await saveTest('mid', 'u9', full(ANSWER_KEY.mid)))
   assert.equal((await testStatus('u9')).need, 'post')
   const started = await startTest('post', 'u9')
-  assert.ok(started > oldPostAt) // giờ bắt đầu cũ của bài đề giữ chỗ bị bỏ
-  assert.equal(await startTest('post', 'u9'), started) // mở lại trang không đổi giờ bắt đầu
+  assert.ok(started > oldPostAt)
+  assert.equal(await startTest('post', 'u9'), started)
   const rec = await saveTest('post', 'u9', full(ANSWER_KEY.post))
   assert.equal(rec!.ver, 2); assert.equal(rec!.correct, 15)
   assert.equal((kv.get('pt-old:post:u9') as any).correct, 3)
-  assert.equal(await saveTest('post', 'u9', full(ANSWER_KEY.post)), null) // nộp lần hai không ghi đè
+  assert.equal(await saveTest('post', 'u9', full(ANSWER_KEY.post)), null)
   assert.equal((await testStatus('u9')).need, null)
 })

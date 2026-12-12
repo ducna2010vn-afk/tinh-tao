@@ -1,25 +1,21 @@
 <script setup lang="ts">
-// Huy hiệu vẽ riêng từng cái: khung theo bậc (đồng: huy chương răng cưa + ruy băng, bạc: khiên, vàng: lục giác,
-// huyền thoại: đá quý trên tia sáng xoay) và một hình + một hiệu ứng riêng cho mỗi huy hiệu (utils/badges.ts).
-// Hiệu ứng chỉ chạy khi đã đạt, chỉ dùng transform/opacity (nhẹ cho máy yếu); chưa đạt thì xám, có ổ khoá nhỏ.
 import type { Tier } from '~/utils/reward'
 const props = defineProps<{ id: string; tier: Tier; on: boolean; size?: number }>()
-const u = useId() // id màu chuyển riêng cho từng hình (nhiều huy hiệu trên một trang)
+const u = useId()
 const g = (n: string) => `url(#${u}${n})`
-const PAL: Record<Tier, [string, string, string, string, string]> = { // ngoài sáng, ngoài tối, trong sáng, trong tối, viền
+const PAL: Record<Tier, [string, string, string, string, string]> = {
   bronze: ['#ffd3a8', '#b8682f', '#e9a064', '#9a5426', '#7a3d16'],
   silver: ['#f6fafc', '#9db2c1', '#c3d2dc', '#6f8798', '#566b7b'],
   gold: ['#fff2b0', '#e8a20a', '#ffcf45', '#c98606', '#94600a'],
   legend: ['#efe4ff', '#7c3aed', '#9d6bff', '#4c1d95', '#3b0f80'],
 }
 const p = computed(() => PAL[props.tier])
-// huy chương răng cưa: n răng quanh tâm
 const scallop = (cx: number, cy: number, r: number, n: number, d: number) =>
   Array.from({ length: n * 2 }, (_, i) => { const a = (i / (n * 2)) * Math.PI * 2, rr = i % 2 ? r - d : r; return `${(cx + Math.cos(a) * rr).toFixed(1)},${(cy + Math.sin(a) * rr).toFixed(1)}` }).join(' ')
 const hex = (cx: number, cy: number, r: number) => Array.from({ length: 6 }, (_, i) => { const a = (i / 6) * Math.PI * 2 - Math.PI / 2; return `${(cx + Math.cos(a) * r).toFixed(1)},${(cy + Math.sin(a) * r).toFixed(1)}` }).join(' ')
 const star = (cx: number, cy: number, r: number) => `M${cx} ${cy - r} Q${cx + r * 0.18} ${cy - r * 0.18} ${cx + r} ${cy} Q${cx + r * 0.18} ${cy + r * 0.18} ${cx} ${cy + r} Q${cx - r * 0.18} ${cy + r * 0.18} ${cx - r} ${cy} Q${cx - r * 0.18} ${cy - r * 0.18} ${cx} ${cy - r}Z`
 const lvl = computed(() => (props.id.startsWith('lv') ? Number(props.id.slice(2)) : 0))
-const stars = computed(() => Math.floor(lvl.value / 10)) // mỗi mốc 10 level một sao (level lẻ như 7 dùng ở thẻ level hồ sơ)
+const stars = computed(() => Math.floor(lvl.value / 10))
 const FLAME = 'M50 24 C57 33 63 38 63 48 C63 56 57 61 50 61 C43 61 37 56 37 48 C37 42 41 38 43 33 C45 38 47 40 50 40 C49 35 48 29 50 24 Z'
 const FLAME_IN = 'M50 40 C54 45 57 48 57 52 C57 56 54 58 50 58 C46 58 43 56 43 52 C43 49 46 47 47 44 C48 46 49 47 50 47 Z'
 </script>
@@ -32,7 +28,6 @@ const FLAME_IN = 'M50 40 C54 45 57 48 57 52 C57 56 54 58 50 58 C46 58 43 56 43 5
       <radialGradient :id="`${u}r`"><stop offset="0" stop-color="#fff3c4" stop-opacity=".9" /><stop offset="1" stop-color="#fff3c4" stop-opacity="0" /></radialGradient>
     </defs>
 
-    <!-- KHUNG -->
     <template v-if="tier !== 'legend'">
       <path d="M38 62 L29 96 L37 91 L42 98 L49 68 Z" fill="#e2583e" /><path d="M62 62 L71 96 L63 91 L58 98 L51 68 Z" fill="#2a9d8f" />
     </template>
@@ -53,12 +48,9 @@ const FLAME_IN = 'M50 40 C54 45 57 48 57 52 C57 56 54 58 50 58 C46 58 43 56 43 5
       <polygon points="50,6 61,20 80,16 76,35 90,46 76,57 80,76 61,72 50,86 39,72 20,76 24,57 10,46 24,35 20,16 39,20" :fill="g('o')" :stroke="p[4]" stroke-width="1.5" stroke-linejoin="round" />
       <circle cx="50" cy="46" r="27" :fill="g('i')" stroke="#ffd76a" stroke-width="3" />
     </g>
-    <!-- vệt sáng chung trên khung -->
     <path d="M28 30 C33 22 41 18 49 17" stroke="#fff" stroke-opacity=".55" stroke-width="3" fill="none" stroke-linecap="round" />
 
-    <!-- HÌNH RIÊNG -->
     <g v-if="id === 'first'">
-      <!-- bước chân đầu tiên: dấu chân vẹt đóng xuống như con dấu -->
       <g class="fx-stamp">
         <path d="M50 60 L50 34 M50 60 L37 41 M50 60 L63 41" stroke="#fff7e8" stroke-width="6.5" stroke-linecap="round" fill="none" />
         <circle cx="50" cy="61" r="6" fill="#fff7e8" />
@@ -76,7 +68,6 @@ const FLAME_IN = 'M50 40 C54 45 57 48 57 52 C57 56 54 58 50 58 C46 58 43 56 43 5
       <circle cx="64" cy="60" r="8.5" fill="#e2583e" stroke="#fff" stroke-width="1.5" /><text x="64" y="63.4" text-anchor="middle" font-size="9" font-weight="900" fill="#fff">10</text>
     </g>
     <g v-else-if="id === 'boss'">
-      <!-- vương miện của trùm bị đánh nứt -->
       <g class="fx-wobble">
         <path d="M33 58 L35 35 L43 45 L50 30 L57 45 L65 35 L67 58 Z" fill="#ffd85a" stroke="#a66b00" stroke-width="1.5" stroke-linejoin="round" />
         <rect x="33" y="56" width="34" height="6" rx="2" fill="#f0b42a" />
@@ -95,14 +86,12 @@ const FLAME_IN = 'M50 40 C54 45 57 48 57 52 C57 56 54 58 50 58 C46 58 43 56 43 5
       <rect class="fx-scan" x="27" y="45" width="46" height="2" rx="1" fill="#ffd76a" />
     </g>
     <g v-else-if="id === 'master2'">
-      <!-- giả danh: thẻ ngành, mặt nạ nhấc lên lộ dấu ! -->
       <rect x="30" y="31" width="40" height="29" rx="4" fill="#fff7e8" />
       <circle cx="41" cy="45" r="7" fill="#e2583e" /><rect x="40" y="40" width="2" height="6" rx="1" fill="#fff" /><circle cx="41" cy="48.6" r="1.3" fill="#fff" />
       <path d="M52 40 H65 M52 46 H63 M52 52 H60" stroke="#c98a12" stroke-width="2.2" stroke-linecap="round" />
       <g class="fx-unmask"><path d="M31 39 C31 35 51 35 51 39 L51 46 C51 54 41 58 41 58 C41 58 31 54 31 46 Z" fill="#ffe08a" stroke="#a66b00" stroke-width="1.3" /><ellipse cx="36.5" cy="43" rx="2.6" ry="1.8" fill="#3b2200" /><ellipse cx="45.5" cy="43" rx="2.6" ry="1.8" fill="#3b2200" /><path d="M37 51 Q41 54 45 51" stroke="#3b2200" stroke-width="1.4" fill="none" /></g>
     </g>
     <g v-else-if="id === 'master3'">
-      <!-- lợi nhuận ảo: biểu đồ đi lên, bong bóng lời hứa vỡ -->
       <rect x="33" y="51" width="7" height="10" rx="1.5" fill="#fff7e8" /><rect x="43" y="45" width="7" height="16" rx="1.5" fill="#fff7e8" /><rect x="53" y="38" width="7" height="23" rx="1.5" fill="#fff7e8" />
       <path d="M31 50 L44 40 L52 43 L64 31" stroke="#2f9148" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M58 30 L65 30 L65 37" stroke="#2f9148" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round" />
       <g class="fx-bubble"><circle cx="66" cy="25" r="7" fill="#fff" fill-opacity=".25" stroke="#fff" stroke-width="1.6" /><text x="66" y="28.4" text-anchor="middle" font-size="8.5" font-weight="900" fill="#fff">$</text></g>
@@ -113,13 +102,11 @@ const FLAME_IN = 'M50 40 C54 45 57 48 57 52 C57 56 54 58 50 58 C46 58 43 56 43 5
       <path class="fx-beat" d="M50 56 C42 50 39 46 39 42 C39 38.5 41.6 36 44.6 36 C47 36 48.8 37.4 50 39.4 C51.2 37.4 53 36 55.4 36 C58.4 36 61 38.5 61 42 C61 46 58 50 50 56 Z" fill="#ff6b6b" stroke="#fff" stroke-width="1.4" />
     </g>
     <g v-else-if="id === 'master5'">
-      <!-- OTP: ổ khoá, 6 chấm sáng lần lượt -->
       <path d="M41 42 V36 C41 26 59 26 59 36 V42" stroke="#fff7e8" stroke-width="4.5" fill="none" stroke-linecap="round" />
       <rect x="33" y="41" width="34" height="22" rx="5" fill="#fff7e8" />
       <circle v-for="k in 6" :key="k" class="fx-dot" :style="{ animationDelay: `${k * 0.18}s` }" :cx="36.5 + k * 3.9" cy="52" r="1.6" fill="#c98606" />
     </g>
     <g v-else-if="id === 'master6'">
-      <!-- link giả: mắt xích đứt, toé lửa ở chỗ đứt -->
       <g class="fx-left"><rect x="27" y="40" width="22" height="12" rx="6" fill="none" stroke="#fff7e8" stroke-width="4" transform="rotate(-35 38 46)" /></g>
       <g class="fx-right"><rect x="51" y="40" width="22" height="12" rx="6" fill="none" stroke="#fff7e8" stroke-width="4" transform="rotate(-35 62 46)" /></g>
       <path class="fx-spark" :d="star(50, 46, 6)" fill="#ffd76a" />
@@ -132,13 +119,11 @@ const FLAME_IN = 'M50 40 C54 45 57 48 57 52 C57 56 54 58 50 58 C46 58 43 56 43 5
       <path class="fx-twinkle" :d="star(30, 24, 4)" fill="#fff" /><path class="fx-twinkle d2" :d="star(71, 60, 3.5)" fill="#fff" />
     </g>
     <g v-else-if="lvl">
-      <!-- mốc level: số level, sao theo mốc (1–5 sao), level 50 đội vương miện -->
       <path v-if="lvl === 50" d="M37 24 L39 13 L45 19 L50 10 L55 19 L61 13 L63 24 Z" fill="#ffd76a" stroke="#a66b00" stroke-width="1.2" stroke-linejoin="round" />
       <text x="50" y="55" text-anchor="middle" font-size="22" font-weight="900" fill="#fff" stroke="rgba(0,0,0,.18)" stroke-width="1">{{ lvl }}</text>
       <path v-for="k in stars" :key="k" class="fx-twinkle" :style="{ animationDelay: `${k * 0.3}s` }" :d="star(50 + (k - (stars + 1) / 2) * 8, lvl === 50 ? 31 : 29, 3.4)" fill="#fff4b8" />
     </g>
 
-    <!-- chưa đạt: ổ khoá nhỏ góc dưới -->
     <g v-if="!on" transform="translate(70 70)">
       <circle r="11" fill="#fff" stroke="#c9d3da" stroke-width="2" /><path d="M-3.5 -1 V-4 C-3.5 -8 3.5 -8 3.5 -4 V-1" stroke="#8796a1" stroke-width="2" fill="none" /><rect x="-5.5" y="-1.5" width="11" height="8" rx="2" fill="#8796a1" />
     </g>
@@ -148,8 +133,7 @@ const FLAME_IN = 'M50 40 C54 45 57 48 57 52 C57 56 54 58 50 58 C46 58 43 56 43 5
 <style scoped>
 .bart { display: block; overflow: visible; }
 .bart:not(.on) > :not(:last-child) { filter: grayscale(1); opacity: 0.45; }
-/* hiệu ứng riêng: chỉ khi đã đạt, chỉ transform/opacity */
-[class*='fx-'] { transform-box: fill-box; transform-origin: center; } /* chỉ phần có hiệu ứng: đặt cho mọi phần tử sẽ làm lệch các transform="rotate(...)" */
+[class*='fx-'] { transform-box: fill-box; transform-origin: center; }
 .on .fx-spin { transform-box: view-box; transform-origin: 50px 46px; animation: spin 18s linear infinite; }
 .on .fx-stamp { transform-origin: 50% 100%; animation: stamp 3.2s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; }
 .on .fx-twinkle { animation: twinkle 2.4s ease-in-out infinite; }

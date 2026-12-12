@@ -1,8 +1,6 @@
 <script setup lang="ts">
-// Nhiệm vụ ngày: 5 nhiệm vụ rút từ danh sách cố định, làm mới lúc 0 giờ (giờ Việt Nam). Xong là tự cộng KN.
 import { QUESTS, QUEST_ALL_XP, questsOf, today } from '~/utils/reward'
 const { state, now } = useStore()
-// Xem trước không ghi vào tiến độ: lượt chơi đầu tiên trong ngày mới rút chính thức (cùng kết quả).
 const q = computed(() => questsOf({ ...state.value }, today(now.value), state.value.account ?? state.value.player))
 const list = computed(() => q.value.ids.map(id => {
   const d = QUESTS.find(x => x.id === id)!, cur = Math.min(q.value.prog[id] ?? 0, d.need)
@@ -10,7 +8,6 @@ const list = computed(() => q.value.ids.map(id => {
 }))
 const all = computed(() => list.value.every(x => x.done))
 const GO: Record<string, string> = { thach: '/thu-thach', diem300: '/thu-thach', on3: '/choi?che-do=on-tap', nangluc: '/choi?che-do=thich-ung' }
-// Giờ còn lại tới 0 giờ (giờ Việt Nam).
 const reset = computed(() => {
   const s = Math.max(0, Math.floor((Date.parse(today(now.value)) + 864e5 - 7 * 3600e3 - now.value) / 1000))
   return `${Math.floor(s / 3600)} giờ ${Math.floor((s % 3600) / 60)} phút`

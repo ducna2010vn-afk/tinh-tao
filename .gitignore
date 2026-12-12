@@ -26,3 +26,4 @@ logs
 .env*
 .icons-tmp/
 graphify-out/
+scripts/bench/out

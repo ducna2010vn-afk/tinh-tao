@@ -1,10 +1,6 @@
 <script setup lang="ts">
 import type { Item } from '~/utils/course'
 import { bodyRegions, type Region } from '~/utils/grade'
-// Màn hình điện thoại thật (SMS / Zalo / Email / thông báo ứng dụng).
-// Ở chế độ chạm: tên người gửi, địa chỉ email, nút trong thư và từng cụm chữ đều chạm được,
-// nhưng trông như tin nhắn bình thường để không lộ đâu là dấu hiệu.
-// before: các tin trước đó trong cùng cuộc trò chuyện (tình huống rẽ nhánh), me = tin người chơi gửi.
 const props = defineProps<{ item: Item; tappable?: boolean; selected?: Set<string>; graded?: boolean; before?: { me?: boolean; text: string }[] }>()
 const emit = defineEmits<{ tap: [id: string] }>()
 
@@ -17,7 +13,6 @@ const kind = computed(() => {
   return 'sms'
 })
 const name = computed(() => props.item.sender || props.item.channel || 'Người gửi')
-// Màu thanh tiêu đề theo ứng dụng chat (bố cục chung kiểu Zalo).
 const head2 = computed(() => {
   const c = props.item.channel ?? ''
   return /messenger/i.test(c) ? 'linear-gradient(90deg, #0a7cff, #a334fa)' : /telegram/i.test(c) ? '#2aabee' : /facebook|fanpage/i.test(c) ? '#1877f2' : /game/i.test(c) ? 'linear-gradient(90deg, #4c1d95, #7c3aed)' : 'linear-gradient(90deg, #0b6cff, #2a8bff)'
@@ -26,10 +21,8 @@ const appName = computed(() => (props.item.channel ?? '').match(/messenger|teleg
 const initial = computed(() => name.value.replace(/[^\p{L}\p{N}]/gu, '').charAt(0).toUpperCase() || '?')
 const time = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
 const sent = new Date(Date.now() - 4 * 60e3).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
-// Màu avatar cố định theo tên, như các ứng dụng thật.
 const hue = computed(() => [...name.value].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7))
 
-// Tách nội dung thành vùng (utils/grade.ts, máy chủ chấm cùng cách). Bản chưa trả lời chỉ có vị trí các cụm (marks), chưa biết loại.
 const body = computed<Region[]>(() => bodyRegions(props.item.message ?? '', props.item.marks ?? [
   ...(props.item.cues ?? []).map(s => ({ ...s, type: 'cue' as const })),
   ...(props.item.decoys ?? []).map(s => ({ ...s, type: 'decoy' as const })),
@@ -39,8 +32,7 @@ const from = computed<Region | null>(() => props.item.from ? { id: 'from', text:
 const cta = computed<Region | null>(() => props.item.cta ? { id: 'cta', text: props.item.cta, type: props.item.ctaWhy ? 'cue' : 'plain', why: props.item.ctaWhy } : null)
 defineExpose({ regions: computed(() => [head.value, ...(from.value ? [from.value] : []), ...body.value, ...(cta.value ? [cta.value] : [])]) })
 
-// Đường link trong tin nhắn hiện như link thật.
-const LINK = /((?:https?:\/\/)?[\w-]+(?:\.[a-z][\w-]*)+(?:\/[\w./-]*)?)/gi // đuôi phải có chữ để không nhầm số tiền 15.000
+const LINK = /((?:https?:\/\/)?[\w-]+(?:\.[a-z][\w-]*)+(?:\/[\w./-]*)?)/gi
 const parts = (t: string) => t.split(LINK).map((s, i) => ({ s, link: i % 2 === 1 }))
 
 function cls(r: Region) {
@@ -48,11 +40,9 @@ function cls(r: Region) {
   if (!props.graded) return { on }
   return { on, hit: on && r.type === 'cue', miss: !on && r.type === 'cue', wrong: on && r.type !== 'cue' }
 }
-// Hội thoại nhiều tin: luôn cuộn xuống tin mới nhất như ứng dụng thật.
 const zt = ref<HTMLElement | null>(null)
 watch(() => [props.before?.length, props.item.message], () => nextTick(() => { if (zt.value && props.before?.length) zt.value.scrollTop = zt.value.scrollHeight }), { immediate: true })
 const tap = (r: Region) => props.tappable && !props.graded && emit('tap', r.id)
-// Mỗi vùng chạm được: lớp tô màu khi chấm, vai trò nút, chạm bằng chuột hoặc phím Enter.
 const attr = (r: Region) => ({
   class: cls(r), ...(props.tappable ? { role: 'button', tabindex: 0 } : {}),
   onClick: () => tap(r), onKeydown: (e: KeyboardEvent) => { if (e.key === 'Enter') { e.preventDefault(); tap(r) } },
@@ -67,7 +57,6 @@ const attr = (r: Region) => ({
       <span class="sys"><Icon name="signal" :size="13" /><Icon name="battery" :size="18" /></span>
     </div>
 
-    <!-- SMS kiểu iMessage -->
     <template v-if="kind === 'sms'">
       <header class="ios">
         <span class="back"><Icon name="chev" :size="22" /><b>3</b></span>
@@ -85,7 +74,6 @@ const attr = (r: Region) => ({
       <footer class="ios-in"><span class="plus"><Icon name="plus" :size="18" /></span><span class="pill">Tin nhắn văn bản</span></footer>
     </template>
 
-    <!-- Zalo -->
     <template v-else-if="kind === 'zalo'">
       <header class="zh">
         <Icon name="back" :size="22" />
@@ -112,7 +100,6 @@ const attr = (r: Region) => ({
       <footer class="zin"><Icon name="smile" :size="22" /><span>Tin nhắn</span><Icon name="more" :size="18" /><Icon name="mic" :size="20" /><Icon name="image" :size="20" /></footer>
     </template>
 
-    <!-- Gmail Android -->
     <template v-else-if="kind === 'email'">
       <header class="gtop"><Icon name="back" :size="22" /><span class="flex" /><Icon name="archive" :size="20" /><Icon name="trash" :size="20" /><Icon name="mail" :size="20" /><Icon name="more" :size="20" /></header>
       <div class="gbody">
@@ -134,7 +121,6 @@ const attr = (r: Region) => ({
       <footer class="greply"><Icon name="attach" :size="20" /><span class="rpill"><Icon name="reply" :size="18" /> Trả lời</span><Icon name="forward" :size="20" /><Icon name="smile" :size="20" /></footer>
     </template>
 
-    <!-- Thông báo trong ứng dụng -->
     <template v-else>
       <header class="apph"><Icon name="back" :size="22" /><b class="t name" v-bind="attr(head)">{{ head.text }}</b></header>
       <div class="thread appthread">
@@ -149,8 +135,6 @@ const attr = (r: Region) => ({
 </template>
 
 <style scoped>
-/* Khung máy: viền đen, tai thỏ, thanh home. Màn hình dùng màu thật của từng ứng dụng (luôn sáng). */
-/* Khung theo tỉ lệ iPhone 17 nhưng chỉ cao 80% (402×699) để ít tin vẫn cân đối; rộng tối đa 310px: không giãn theo màn hình to. Nội dung dài cuộn bên trong như máy thật. */
 .phone { --ink: #111; position: relative; display: flex; flex-direction: column; width: min(100%, var(--phone-max, 310px)); aspect-ratio: 402 / 699; margin-inline: auto; border: 10px solid #15191c; border-radius: 42px; overflow: hidden; background: #fff; color: var(--ink); font-family: -apple-system, 'Nunito', system-ui, sans-serif; font-weight: 500; box-shadow: 0 0 0 2px #3a4248, 0 22px 40px -22px rgba(0, 0, 0, 0.55); animation: slideUp 420ms var(--ease) both; }
 .status { display: flex; align-items: center; justify-content: space-between; padding: 8px 18px 4px; font-size: calc(13px * var(--k)); font-weight: 700; }
 .island { width: 84px; height: 22px; border-radius: 12px; background: #000; }
@@ -165,8 +149,6 @@ const attr = (r: Region) => ({
 .ava.sm { width: 34px; height: 34px; font-size: calc(14px * var(--k)); }
 .flex { flex: 1; }
 u { color: #0a66d6; text-decoration-thickness: 1.5px; }
-
-/* iMessage */
 .ios { display: flex; align-items: flex-start; padding: 2px 10px 8px; border-bottom: 1px solid #e6e6e9; background: #f6f6f8; }
 .back { display: flex; align-items: center; color: #0a7aff; margin-top: 10px; }
 .back b { min-width: 20px; height: 20px; border-radius: 10px; background: #0a7aff; color: #fff; font-size: calc(12px * var(--k)); display: grid; place-items: center; }
@@ -177,8 +159,6 @@ u { color: #0a66d6; text-decoration-thickness: 1.5px; }
 .ios-in { display: flex; align-items: center; gap: 8px; padding: 8px 12px 18px; }
 .plus { width: 32px; height: 32px; border-radius: 50%; background: #e9e9eb; display: grid; place-items: center; color: #8a8a8e; }
 .pill { flex: 1; border: 1px solid #d1d1d6; border-radius: 18px; padding: 6px 12px; color: #b0b0b5; font-size: calc(14px * var(--k)); }
-
-/* Zalo */
 .zalo { background: #e2e9f1; }
 .zh { display: flex; align-items: center; gap: 12px; padding: 8px 12px 10px; background: var(--zh); color: #fff; }
 .zalo .status { background: var(--zh); color: #fff; }
@@ -194,8 +174,6 @@ u { color: #0a66d6; text-decoration-thickness: 1.5px; }
 .ztime { display: block; margin-top: 4px; color: #8a96a3; font-size: calc(11px * var(--k)); }
 .zin { display: flex; align-items: center; gap: 12px; padding: 10px 14px 20px; background: #fff; color: #7b8794; font-size: calc(15px * var(--k)); }
 .zin span { flex: 1; }
-
-/* Gmail */
 .email { background: #f8fafd; }
 .gtop { display: flex; align-items: center; gap: 18px; padding: 8px 16px; color: #444746; }
 .gsubj { display: flex; gap: 10px; align-items: flex-start; color: #444746; }
@@ -210,14 +188,10 @@ u { color: #0a66d6; text-decoration-thickness: 1.5px; }
 .cta { display: block; margin-top: 14px; border: 0; border-radius: 20px; padding: 10px 18px; background: #0b57d0; color: #fff; font-weight: 700; cursor: pointer; }
 .greply { display: flex; align-items: center; gap: 14px; padding: 10px 14px 20px; color: #444746; }
 .rpill { flex: 1; display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 20px; background: #d3e3fd; color: #0b57d0; font-size: calc(14px * var(--k)); }
-
-/* Thông báo ứng dụng */
 .app { background: #f2f4f7; }
 .apph { display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: #fff; border-bottom: 1px solid #e3e6ea; }
 .note { background: #fff; border-radius: 16px; padding: 12px 14px; line-height: 1.5; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); animation: arrive 460ms var(--spring) 160ms both; }
 .nhead { display: flex; align-items: center; gap: 6px; color: #1a73e8; font-size: calc(13px * var(--k)); font-weight: 700; margin-bottom: 6px; }
-
-/* Vùng chạm: không đóng khung, chỉ tô khi chạm (bút dạ quang). */
 .tappable .t { cursor: pointer; border-radius: 4px; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-color 160ms var(--ease), box-shadow 160ms; }
 .t.on { background: rgba(255, 196, 0, 0.5); box-shadow: 0 0 0 2px rgba(255, 196, 0, 0.5); animation: mark 260ms var(--spring); }
 @keyframes mark { from { box-shadow: 0 0 0 8px rgba(255, 196, 0, 0); } }

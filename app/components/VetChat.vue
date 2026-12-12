@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import type { Mood } from './Vet.vue'
-// Hỏi Ớt: lúc đóng chỉ ló chóp đuôi vẹt ở mép phải; bấm vào thì vẹt ngó vào và kéo khung chat theo.
-// Câu trả lời từ Gemini (qua /api/chat) hiện dần từng đoạn.
 type Msg = { role: 'user' | 'model'; text: string; err?: boolean }
 const KEY = 'tinhtao:chat'
 const open = ref(false)
@@ -11,7 +9,6 @@ const busy = ref(false)
 const mood = ref<Mood>('wave')
 const list = ref<HTMLElement | null>(null)
 const field = ref<HTMLTextAreaElement | null>(null)
-// Nhiều người không để ý chiếc đuôi ở góc: thỉnh thoảng (lần đầu sau 6 giây, rồi mỗi 30 giây) ló chữ "Hỏi Ớt" ra khoảng 2 giây.
 const shout = ref(false)
 let t: ReturnType<typeof setTimeout> | undefined
 const cycle = (wait: number) => { t = setTimeout(() => { if (!open.value && !matchMedia('(prefers-reduced-motion: reduce)').matches) { shout.value = true; setTimeout(() => (shout.value = false), 2000) } cycle(30_000) }, wait) }
@@ -19,8 +16,8 @@ onMounted(() => cycle(6000))
 onBeforeUnmount(() => clearTimeout(t))
 const SUGGEST = ['Tin nhắn này có phải lừa đảo không?', 'Lỡ bấm vào link lạ thì làm gì?', 'Cách nhận ra cuộc gọi giả công an?']
 
-onMounted(() => { try { msgs.value = JSON.parse(sessionStorage.getItem(KEY) || '[]') } catch { /* bỏ qua */ } })
-watch(msgs, m => { try { sessionStorage.setItem(KEY, JSON.stringify(m.slice(-30))) } catch { /* Safari riêng tư hoặc đầy: bỏ lưu */ } }, { deep: true })
+onMounted(() => { try { msgs.value = JSON.parse(sessionStorage.getItem(KEY) || '[]') } catch {  } })
+watch(msgs, m => { try { sessionStorage.setItem(KEY, JSON.stringify(m.slice(-30))) } catch {  } }, { deep: true })
 
 let moodTimer: ReturnType<typeof setTimeout> | undefined
 const setMood = (m: Mood, back?: number) => { mood.value = m; clearTimeout(moodTimer); if (back) moodTimer = setTimeout(() => (mood.value = 'idle'), back) }
@@ -65,9 +62,7 @@ async function send(text = input.value) {
 }
 function onEnter(e: KeyboardEvent) { if (!e.shiftKey && !e.isComposing) { e.preventDefault(); send() } }
 
-// Hiển thị an toàn: thoát HTML trước, rồi mới thêm **đậm** và gạch đầu dòng.
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!))
-// Dòng "Mức cảnh báo: …" (Thấp, Cần kiểm chứng, Cao, Khẩn cấp) hiện thành nhãn màu.
 const LEVEL: Record<string, string> = { 'thấp': 'lv1', 'cần kiểm chứng': 'lv2', 'cao': 'lv3', 'khẩn cấp': 'lv4' }
 function render(t: string) {
   return esc(t).replace(/^\s*\**Mức cảnh báo:?\**\s*\**(Thấp|Cần kiểm chứng|Cao|Khẩn cấp)\**\.?\s*$/im, (_, l: string) => `<span class="lvl ${LEVEL[l.toLowerCase()]}">Mức cảnh báo: ${l}</span>`).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').split('\n').map(l => /^\s*[-*•]\s+/.test(l) ? `<span class="li">${l.replace(/^\s*[-*•]\s+/, '')}</span>` : l).join('<br>')
@@ -76,7 +71,6 @@ function render(t: string) {
 
 <template>
   <div class="vchat" :class="{ open }">
-    <!-- Chóp đuôi vẹt ló ra ở mép màn hình -->
     <button class="tail" :class="{ shout }" type="button" aria-label="Hỏi vẹt Ớt" :tabindex="open ? -1 : 0" :aria-hidden="open" @click="toggle(true)">
       <span class="hint">Hỏi Ớt</span>
       <svg viewBox="0 0 64 64" width="92" height="92" aria-hidden="true">
@@ -90,7 +84,6 @@ function render(t: string) {
 
     <Transition name="vc">
       <section v-if="open" class="panel" role="dialog" aria-modal="false" aria-label="Hỏi vẹt Ớt">
-        <!-- Ớt đậu trên mép khung: vào trước, khung chạy theo sau -->
         <div class="perch"><Vet :size="70" :mood="mood" no-tap /></div>
         <header class="head">
           <div><b>Hỏi Ớt</b><small>{{ busy ? 'Ớt đang suy nghĩ…' : 'Hỏi về tin nhắn, cuộc gọi đáng ngờ' }}</small></div>
@@ -124,10 +117,7 @@ function render(t: string) {
 <style scoped>
 .vchat { --e: var(--ease); position: fixed; right: 0; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 20; pointer-events: none; }
 .vchat > * { pointer-events: auto; }
-
-/* Đuôi: ló 38px khỏi mép, ngoe nguẩy định kỳ; rê/chạm thì ló thêm */
 .tail { position: absolute; right: 0; bottom: 0; display: flex; align-items: center; border: 0; padding: 0; background: none; cursor: pointer; transform: translateX(26px); transition: transform 260ms var(--e), opacity 200ms var(--e); -webkit-tap-highlight-color: transparent; animation: peek 7s var(--e) 2s infinite; }
-/* cứ vài giây đuôi thò ra thêm một chút rồi rụt lại, để người chơi để ý */
 @keyframes peek { 0%, 78%, 100% { translate: 0; } 84%, 90% { translate: -16px 0; } }
 .tail:hover, .tail:focus-visible { transform: translateX(8px); outline: none; animation-play-state: paused; }
 .tail svg { filter: drop-shadow(-2px 3px 4px rgba(0, 0, 0, 0.18)); }
@@ -137,14 +127,11 @@ function render(t: string) {
 .hint { margin-right: -6px; padding: 5px 10px; border-radius: 12px; background: var(--card); border: 2px solid var(--border); color: var(--heading); font-weight: 900; font-size: calc(13px * var(--k)); white-space: nowrap; opacity: 0; transform: translateX(8px); transition: opacity 200ms var(--e), transform 260ms var(--e); }
 .tail:hover .hint, .tail:focus-visible .hint, .tail.shout .hint { opacity: 1; transform: none; }
 .tail.shout { transform: translateX(8px); animation-play-state: paused; }
-/* Máy tính màn rộng: lúc tự hiện thì chữ to hẳn để kéo sự chú ý; rê chuột vẫn là cỡ nhỏ */
 @media (min-width: 900px) and (pointer: fine) {
   .tail.shout .hint { font-size: calc(22px * var(--k)); padding: 12px 22px; border-radius: 18px; border-width: 3px; margin-right: 0; box-shadow: 0 6px 0 var(--border), 0 12px 28px rgba(1, 30, 45, 0.16); animation: hint-pop 520ms var(--spring, cubic-bezier(0.34, 1.56, 0.64, 1)); }
   @keyframes hint-pop { 0% { transform: translateX(16px) scale(0.6); } 100% { transform: none; } }
 }
 .open .tail { transform: translateX(100px); opacity: 0; pointer-events: none; animation: none; }
-
-/* Khung chat */
 .panel { position: fixed; right: 10px; left: 10px; bottom: calc(92px + env(safe-area-inset-bottom)); height: min(68vh, 540px); display: flex; flex-direction: column; background: var(--card); border: 2px solid var(--border); border-radius: 24px; box-shadow: 0 4px 0 var(--border), 0 24px 60px -24px rgba(0, 0, 0, 0.45); transform-origin: 100% 85%; }
 @media (min-width: 640px) { .panel { left: auto; width: 380px; right: 20px; } }
 .perch { position: absolute; top: -52px; right: 26px; z-index: 2; pointer-events: auto; }
@@ -175,8 +162,6 @@ function render(t: string) {
 .send:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
 .send:disabled { opacity: 0.45; cursor: default; }
 .fine { margin: 0; padding: 2px 14px 10px; color: var(--faint); font-size: 11px; font-weight: 600; }
-
-/* Mở: vẹt ngó vào trước (nghiêng rồi đứng thẳng), khung trượt theo sau, nội dung hiện sau cùng. Đóng: ngược lại, nhanh hơn. */
 .vc-enter-active { transition: transform 540ms var(--e) 60ms, opacity 260ms var(--e) 60ms; }
 .vc-enter-active .perch { transition: transform 480ms var(--e); }
 .vc-enter-active .head, .vc-enter-active .msgs, .vc-enter-active .compose { transition: opacity 300ms var(--e) 320ms, transform 360ms var(--e) 320ms; }

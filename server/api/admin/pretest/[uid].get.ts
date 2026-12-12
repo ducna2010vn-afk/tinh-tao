@@ -1,4 +1,3 @@
-// Chi tiết một tài khoản: toàn bộ câu trả lời, đáp án chuẩn, chấm từng câu, số liệu chơi hai tuần.
 export default defineEventHandler(async event => {
   await requireAdmin(event)
   const uid = getRouterParam(event, 'uid') ?? ''

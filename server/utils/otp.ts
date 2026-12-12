@@ -1,5 +1,3 @@
-// Mã xác minh 6 số gửi qua email: chỉ lưu băm có salt, sống 10 phút, sai 5 lần thì hủy. Redis tự xóa bản ghi sau 1 giờ (TTL).
-// Nhập đúng thì nhận vé dùng một lần (15 phút) để tạo tài khoản hoặc đặt lại mật khẩu.
 import { createHash, randomBytes, randomInt, timingSafeEqual } from 'node:crypto'
 import { takeKey } from './runs.ts'
 const TTL = 10 * 60_000, RESEND = 60_000, MAX_TRIES = 5, PER_HOUR = 5, TICKET_TTL = 15 * 60_000
@@ -13,7 +11,6 @@ export function normalizeEmail(raw: unknown) {
 }
 export const emailUid = (email: string) => 'e_' + sha('u:' + email).toString('hex').slice(0, 20)
 
-// Trả về số giây phải chờ nếu chưa được gửi lại, hoặc mã mới.
 export async function issueCode(email: string): Promise<{ wait: number } | { code: string }> {
   const s = useStorage('data'), now = Date.now()
   const sends = ((await s.getItem<Rec>(key(email)))?.sends ?? []).filter(t => now - t < 3600_000)
@@ -30,7 +27,7 @@ export async function checkCode(email: string, code: string): Promise<{ ticket: 
   if (!r || r.exp < Date.now() || r.tries >= MAX_TRIES) return { left: 0 }
   if (!/^\d{6}$/.test(code) || !timingSafeEqual(sha(r.salt + code), Buffer.from(r.hash, 'hex'))) {
     r.tries++
-    await s.setItem(key(email), r, { ttl: 3600 }) // giữ lại để vẫn tính giới hạn gửi theo giờ
+    await s.setItem(key(email), r, { ttl: 3600 })
     return { left: MAX_TRIES - r.tries }
   }
   await s.setItem(key(email), { ...r, exp: 0 }, { ttl: 3600 })
@@ -39,11 +36,10 @@ export async function checkCode(email: string, code: string): Promise<{ ticket: 
   return { ticket }
 }
 
-// Vé chỉ dùng được một lần.
 export async function takeTicket(ticket: unknown) {
   const t = String(ticket ?? '')
   if (!/^[\w-]{24}$/.test(t)) return null
-  const v = await takeKey<{ email: string; exp: number }>('ticket:' + t) // lấy-và-xoá một lệnh: hai yêu cầu cùng lúc không dùng chung một vé
+  const v = await takeKey<{ email: string; exp: number }>('ticket:' + t)
   return v && v.exp > Date.now() ? v.email : null
 }
 
@@ -60,4 +56,3 @@ export async function sendCode(email: string, code: string, reset = false) {
   }).catch(() => null)
   return !!r?.ok
 }
-// shortcut: chưa có gửi mã qua số điện thoại; thêm sendSms khi chọn xong Firebase Phone Auth hoặc Zalo ZNS (docs/_archive/dot-3/plan.md mục 3).

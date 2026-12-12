@@ -1,7 +1,4 @@
 <script setup lang="ts">
-// Cảnh trang trí lộ trình vẽ bằng Rive (public/scenes/<tên>.riv, dựng bởi scripts/make-scenes-riv.mjs).
-// Chỉ dựng Rive khi cảnh sắp vào màn hình, huỷ khi đã ra xa (lộ trình có tới 24 cảnh). Chạm: nảy kiểu thạch + âm riêng.
-// Ảnh SVG cùng hình hiện trong lúc tải và khi bật giảm chuyển động.
 import { Rive, RuntimeLoader, Layout, Fit, Alignment } from '@rive-app/canvas-lite'
 import wasmUrl from '@rive-app/canvas-lite/rive.wasm?url'
 const props = defineProps<{ name: string; size?: number }>()

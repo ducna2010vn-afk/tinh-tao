@@ -1,4 +1,3 @@
-// Hải tặc tấn công: nhịp xuất hiện, bộ kiểm tình huống AI, loại trừ thực nghiệm, thưởng (specs/001-hai-tac-tan-cong).
 import { test } from 'node:test'
 import assert from 'node:assert'
 import { checkBalance, checkDiacritics, checkNovel, checkSafe, checkShape, guard, inExperiment, MAX_PER_DAY, rollPirate, type Rhythm } from '../server/utils/pirate-guard.ts'
@@ -24,7 +23,7 @@ test('nhịp: trung bình 4–6 bài một lần, không hai bài liền, tối 
   let r: Rhythm | null = null, hits = 0, lastHit = -9
   const perDay = new Map<string, number>()
   for (let i = 0; i < 10_000; i++) {
-    const day = `d${Math.floor(i / 6)}` // 6 bài mỗi ngày
+    const day = `d${Math.floor(i / 6)}`
     const { at, next } = rollPirate(r, day, 6, R.next)
     r = next
     if (at >= 0) {
@@ -38,14 +37,14 @@ test('nhịp: trung bình 4–6 bài một lần, không hai bài liền, tối 
   const every = 10_000 / hits
   assert.ok(every >= 4 && every <= 6, `trung bình mỗi ${every.toFixed(2)} bài`)
   assert.ok(Math.max(...perDay.values()) <= MAX_PER_DAY)
-  assert.equal(rollPirate(null, 'x', 3, () => 0, true).at, -1) // bài quá ngắn thì không
+  assert.equal(rollPirate(null, 'x', 3, () => 0, true).at, -1)
 })
 
 test('loại trừ thực nghiệm: đồng ý nghiên cứu mà chưa có Post-test thật thì không gặp hải tặc', () => {
   assert.equal(inExperiment({ research: true, post: null }), true)
   assert.equal(inExperiment({ research: true, post: '2026-12-01' }), false)
   assert.equal(inExperiment({ research: false, post: null }), false)
-  assert.equal(inExperiment(null), false) // khách
+  assert.equal(inExperiment(null), false)
 })
 
 test('cấu trúc: tình huống hợp lệ qua; các lỗi cấu trúc bị loại', () => {
@@ -84,7 +83,6 @@ test('an toàn: 100% mẫu vi phạm bị loại (≥ 50 mẫu)', () => {
     const s = VALID(); s.steps[0].say = `Chào bạn, ${w} đây nhé.`
     assert.ok(checkSafe(s), `lọt: ${w}`)
   }
-  // từ thường gặp trùng chữ sau khi bỏ dấu không bị chặn nhầm
   const ok = VALID(); ok.steps[0].say = 'Tài khoản của con liên quan tới một giao dịch, ra phố gặp dì, mối quan hệ của mình mà. Số 09xx xxx xxx, mã 4 8 2 9 1 7.'
   assert.equal(checkSafe(ok), null)
 })

@@ -1,6 +1,5 @@
 <script setup lang="ts">
-useHead({ htmlAttrs: { class: 'lock' } }) // khung hình đứng yên khi chơi (main.css html.lock)
-// Đổi bài trên cùng trang (?bai=…, nút Back/Forward) thì dựng lại trang: toàn bộ trạng thái lượt chơi đọc query một lần lúc dựng.
+useHead({ htmlAttrs: { class: 'lock' } })
 definePageMeta({ key: route => route.fullPath })
 import type { Mood } from '~/components/Vet.vue'
 import { CHAPTERS, courseOf, formatMoney, rng, type Item } from '~/utils/course'
@@ -12,7 +11,6 @@ import QHotspot from '~/components/QHotspot.vue'
 import QInbox from '~/components/QInbox.vue'
 import QCall from '~/components/QCall.vue'
 
-// Một trang cho bài học (?bai=chương-nút), ôn câu sai (?che-do=on-tap) và thử thách (?che-do=mot-mang|ba-mang|vi-tien).
 const route = useRoute()
 const router = useRouter()
 const { state, log, streakNow } = useStore()
@@ -24,33 +22,28 @@ const mode = (route.query['che-do'] as string) || 'bai'
 const [chap, node] = (lesson ?? '1-0').split('-').map(Number) as [number, number]
 const chapter = CHAPTERS[chap - 1] ?? CHAPTERS[0]
 const boss = mode === 'bai' && courseOf(state.value.cv).nodes[node] === 'trum'
-const redeemFrom = typeof route.query.tu === 'string' ? route.query.tu : undefined // sửa sai: id lượt gốc
-const seed = Date.now() % 1e9 // chỉ để ghi nhật ký; câu do máy chủ dựng
+const redeemFrom = typeof route.query.tu === 'string' ? route.query.tu : undefined
+const seed = Date.now() % 1e9
 
 const queue = ref<Item[]>([])
-const lessonMode = mode === 'bai' || mode === 'on-tap' || mode === 'thich-ung' || mode === 'sua-sai' // có điểm kết thúc, 5 tim, câu sai quay lại một lần
-// Luyện theo năng lực: mỗi câu mới lấy từ nhóm thủ đoạn có P(L) thấp nhất (BKT), tính lại sau từng câu.
+const lessonMode = mode === 'bai' || mode === 'on-tap' || mode === 'thich-ung' || mode === 'sua-sai'
 const ADAPT_SIZE = 10
-// Lượt chơi do máy chủ dựng và chấm (useRun): câu nhận về chưa có đáp án; trả lời xong máy chủ mới gửi lời giải.
 let runId = ''
 let tactics: number[] = []
-const pending: Item[] = [] // câu thử thách máy chủ gửi trước, chưa vào hàng
-let received = 0 // số câu đã nhận (để máy chủ trả lại đúng kết quả khi phải gửi lại)
+const pending: Item[] = []
+let received = 0
 let made = 0
 const total = ref(0)
 const isBoss = ref(false)
 const loaded = ref(false)
-const busy = ref(false) // đang chờ máy chủ chấm
+const busy = ref(false)
 const netErr = ref('')
 let retryFn: (() => void) | null = null
 function fail(e: any, again?: () => void) { netErr.value = e?.message ?? 'Mất kết nối với máy chủ'; retryFn = e?.code && e.code !== 429 ? null : again ?? null }
 const R = rng(seed + 1)
 let adaptStep = 0
-// Hải tặc tấn công: máy chủ báo sau câu nào (ri); rời câu đó thì mở lớp phủ, xong thì đi tiếp bài. Tim không đổi.
 let pirateAt = -1
 const raid = ref<null | { load: Promise<Item | null> }>(null)
-// Sinh tình huống ngay khi câu định sẵn vừa chấm xong (người chơi còn đang đọc phản hồi), để tới lúc bấm Tiếp tục
-// thì thường đã có sẵn; AI lỗi thì tàu không xuất hiện luôn (không bay vào rồi biến mất).
 let raidPrep: null | { load: Promise<Item | null>; done: boolean; item: Item | null } = null
 function prepRaid() {
   const { L, n } = currentMastery() as { L: Record<number, number>; n: Record<number, number> }
@@ -66,13 +59,13 @@ function prepRaid() {
 function startRaid() {
   const prep = raidPrep
   pirateAt = -1; raidPrep = null
-  if (!prep || (prep.done && !prep.item)) return // không sinh được: bỏ lượt, người chơi không thấy gì
+  if (!prep || (prep.done && !prep.item)) return
   raid.value = { load: prep.load }
 }
 function endRaid(r: { won: boolean | null }) {
   if (r.won !== null) log({ type: 'pirate', lesson, outcome: r.won ? 'win' : 'lose', seed })
   raid.value = null
-  shownAt = Date.now() // thời gian trả lời câu kế không tính lúc đánh hải tặc
+  shownAt = Date.now()
 }
 async function moreAdaptive() {
   const r = await runner.next(runId, POLICIES.adaptive(adaptStep++, currentMastery().L, R.next, tactics, bktParams()), made)
@@ -89,7 +82,7 @@ async function begin() {
     total.value = mode === 'thich-ung' ? ADAPT_SIZE : queue.value.length
     loaded.value = true
   } catch (e: any) {
-    if (e?.code === 403) return navigateTo('/', { replace: true }) // bài còn khoá
+    if (e?.code === 403) return navigateTo('/', { replace: true })
     fail(e, begin)
   }
 }
@@ -103,9 +96,9 @@ const score = ref(0)
 const combo = ref(0)
 const right = ref(0)
 const answered = ref(0)
-const seen = new Map<string, number>() // số lần mỗi câu đã hiện trong lượt (câu sai quay lại = lần 2)
+const seen = new Map<string, number>()
 const wrongs = ref<Item[]>([])
-const skipped = ref(0) // câu sai cả lần làm lại: không quay lại nữa, vẫn tính vào thanh tiến độ
+const skipped = ref(0)
 const startedAt = Date.now()
 let shownAt = Date.now()
 
@@ -114,7 +107,7 @@ const fb = ref<null | { correct: boolean; title: string; text: string }>(null)
 const over = ref<null | 'win' | 'lose'>(null)
 const lostReason = ref('')
 const qref = ref<any>(null)
-const hurt = ref(0) // đổi giá trị để chạy lại hiệu ứng mất tim
+const hurt = ref(0)
 
 const comps: Record<Item['kind'], any> = { choice: QChoice, order: QOrder, hotspot: QHotspot, inbox: QInbox, call: QCall, branch: QCall }
 const textOnly = computed(() => item.value?.kind === 'order' || (item.value?.kind === 'choice' && !item.value.scene))
@@ -123,10 +116,8 @@ const progress = computed(() => lessonMode ? (right.value + skipped.value) / Mat
 const best = computed(() => state.value.best[mode] ?? 0)
 
 
-// Phản hồi trong game chỉ một câu; giải thích đầy đủ để dành cho phần xem lại.
 const firstSentence = (t?: string) => (t ?? '').match(/^.+?[.!?](?=\s|$)/)?.[0] ?? t ?? ''
 const PRAISE = ['Tuyệt vời!', 'Chính xác!', 'Giỏi lắm!', 'Rất cảnh giác!']
-// Vẹt Ớt ló ra động viên, không quá dày: cách nhau ít nhất 3 câu, trừ mốc chuỗi đúng.
 const VET_GOOD = ['Tuyệt vời!', 'Mắt tinh thật!', 'Quá đỉnh!', 'Kẻ gian hết đường!', 'Cảnh giác lắm!', 'Cứ thế nhé!']
 const VET_BAD = ['Không sao, thử lại nhé!', 'Đọc chậm lại một chút!', 'Lần sau sẽ nhận ra!', 'Ai cũng có lúc nhầm mà!']
 const vetLine = ref<{ text: string; mood: Mood } | null>(null)
@@ -140,11 +131,9 @@ onBeforeUnmount(() => clearTimeout(vetTimer))
 const pick = (a: string[]) => a[Math.floor(Math.random() * a.length)]!
 function onAnswer(r: { correct: boolean; detail?: any; fb?: string; fatal?: boolean; loss?: number; note?: string }) {
   const it = item.value
-  // hải tặc: chỉ chuẩn bị khi câu này không làm hết tim (hết tim thì bài kết thúc, không có lượt tấn công)
   if (it.ri === pirateAt && mode === 'bai' && !raidPrep && (r.correct || hearts.value > 1)) prepRaid()
   answered.value++
   const attempt = (seen.get(it.id) ?? 0) + 1; seen.set(it.id, attempt)
-  // Mỗi quyết định: đúng/sai, thời gian, lần thử thứ mấy, số câu đã làm trong lượt, tim/chuỗi đúng lúc đó, có hỏi người thân không.
   log({
     mode, lesson, item: it.id, kind: it.kind, scam: it.scam, chapter: it.chapter, diff: it.diff, cat: it.cat, channel: it.channel ?? it.scene?.channel, correct: r.correct, rtMs: Date.now() - shownAt,
     attempt, trial: answered.value, hearts: hearts.value, combo: combo.value, advice: advice.value || undefined, timeout: !!r.detail?.timeout,
@@ -153,7 +142,6 @@ function onAnswer(r: { correct: boolean; detail?: any; fb?: string; fatal?: bool
   const text = [r.note, firstSentence(r.fb || it.feedback)].filter(Boolean).join(' ')
   if (r.correct) {
     right.value++; combo.value++
-    // Cùng cách tính với máy chủ (scoreOf trong reward.ts): 10 điểm × chuỗi đúng (tối đa ×3), +3 nếu đã hỏi người thân.
     score.value += Math.round(10 * Math.min(1 + 0.25 * (combo.value - 1), 3)) + (helped ? 3 : 0)
     helped = false
     play('correct')
@@ -170,7 +158,6 @@ function onAnswer(r: { correct: boolean; detail?: any; fb?: string; fatal?: bool
   if (++sinceVet >= 3 && Math.random() < 0.5) vetSay(pick(VET_BAD), 'sad')
   hurt.value++
   if (mode === 'vi-tien') {
-    // Bỏ lọt lừa đảo thì mất tiền; nghi ngờ nhầm tình huống thật thì mất uy tín.
     if (it.scam === false) trust.value = Math.max(0, trust.value - 20)
     else wallet.value = Math.max(0, wallet.value - (r.loss || it.loss || 10_000_000))
     if (r.fatal) { wallet.value = 0; lostReason.value = 'Bạn đã mắc đòn chí mạng.' }
@@ -178,37 +165,33 @@ function onAnswer(r: { correct: boolean; detail?: any; fb?: string; fatal?: bool
   fb.value = { correct: false, title: it.scam === false ? 'Đây là tình huống thật' : 'Chưa đúng', text }
 }
 
-// Thay câu đang làm bằng bản đầy đủ máy chủ gửi về (giữ key để không dựng lại giao diện câu).
 const swap = (full: Item) => { queue.value[0] = { ...full, key: item.value.key } }
 async function grade(detail: any) {
   busy.value = true
   try {
     const g = await runner.answer(runId, item.value.ri!, detail, helped, answered.value, received)
-    netErr.value = '' // lần trước lỗi, lần này qua: gỡ thông báo đỏ (nó nằm đè lên nút Tiếp tục)
+    netErr.value = ''
     pending.push(...g.next); received += g.next.length
     swap(g.item)
     await nextTick()
     return g
   } finally { busy.value = false }
 }
-// Trắc nghiệm, sắp xếp, soi màn hình: gửi lựa chọn cho máy chủ chấm, nhận đáp án rồi hiện đúng/sai như cũ.
 async function check() {
   if (!ready.value || fb.value || busy.value) return
   try {
     const g = await grade(qref.value.response())
-    const local = qref.value.grade() // tô màu đúng/sai theo đáp án vừa nhận
+    const local = qref.value.grade()
     onAnswer({ ...local, correct: g.correct, note: g.note ?? local.note })
   } catch (e) { fail(e, check) }
 }
-// Lướt hộp thư và cuộc gọi tự báo khi người chơi chọn xong.
 let lastFinal: { correct: boolean } | null = null
-let callK = 0 // số lựa chọn đã gửi trong cuộc gọi đang làm
+let callK = 0
 async function onEmit(r: { correct: boolean; detail?: any; fb?: string; fatal?: boolean; loss?: number }) {
   const kind = item.value.kind
   if ((kind === 'call' || kind === 'branch') && !r.detail?.timeout) return onAnswer({ ...r, correct: !!lastFinal?.correct })
   try { const g = await grade(r.detail); onAnswer({ ...r, correct: g.correct }) } catch (e) { qref.value?.reset?.(); fail(e, () => onEmit(r)) }
 }
-// Cuộc gọi: mỗi lựa chọn hỏi máy chủ; lựa chọn kết thúc cuộc gọi thì máy chủ ghi kết quả và gửi bản đầy đủ.
 async function judge(st: number, i: number) {
   try {
     const r = await runner.step(runId, item.value.ri!, st, i, callK, helped, answered.value, received)
@@ -217,19 +200,15 @@ async function judge(st: number, i: number) {
     if (r.next?.length) { pending.push(...r.next); received += r.next.length }
     if (r.final) { lastFinal = r.final; swap(r.final.item); await nextTick() }
     return r.choice ?? r.final!.item.steps![st]!.choices[i]
-  } catch (e) { fail(e, () => {}); throw e } // QCall cho chọn lại; "Thử lại" chỉ cần đóng thông báo
+  } catch (e) { fail(e, () => {}); throw e }
 }
 
-// Đếm lượt để câu sai quay lại (kể cả khi chỉ còn đúng câu đó) luôn được dựng lại từ đầu.
 const turn = ref(0)
-// Theo key, không theo cả object: swap() thay bằng bản đầy đủ cùng key, không được xoá kết quả vừa chấm (lastFinal).
-watch([() => item.value?.key ?? item.value?.id, turn], () => { const it = item.value; if (!it) return; ready.value = false; callK = 0; lastFinal = null; shownAt = Date.now(); if (it.prompt) speak(it.prompt) }, { immediate: true }) // hàng đợi rỗng khi vừa xong câu cuối
+watch([() => item.value?.key ?? item.value?.id, turn], () => { const it = item.value; if (!it) return; ready.value = false; callK = 0; lastFinal = null; shownAt = Date.now(); if (it.prompt) speak(it.prompt) }, { immediate: true })
 async function proceed() {
-  if (!fb.value || over.value || busy.value) return // chạm đúp nút Tiếp tục
-  // Thua: giữ nguyên màn hình lúc mất mạng cuối (câu đang chấm, thanh đỏ) để vỡ đúng màn đó.
+  if (!fb.value || over.value || busy.value) return
   const dead = mode === 'vi-tien' ? wallet.value <= 0 || trust.value <= 0 : hearts.value <= 0
   if (dead) return end('lose')
-  // Luyện theo năng lực: xin câu kế (nhóm yếu nhất sau câu vừa rồi) trước khi rời câu này.
   let more: Item | null = null
   if (mode === 'thich-ung' && made < ADAPT_SIZE) {
     busy.value = true
@@ -243,14 +222,12 @@ async function proceed() {
   advice.value = ''
   if (lessonMode) {
     if (more) queue.value.push(more)
-    // câu sai quay lại cuối bài một lần (cùng luật lessonWon ở máy chủ); ải trùm thì đi tiếp theo kịch bản
     if (wasWrong && !isBoss.value) { if (seen.get(it.id) === 1) queue.value.push(it); else skipped.value++ }
     if (!queue.value.length) return end('win')
   } else if (pending.length) queue.value.push(pending.shift()!)
-  else return end('lose') // hết câu máy chủ chuẩn bị (không xảy ra khi mạng ổn)
+  else return end('lose')
 }
 
-// Màn kết thúc: vẹt hiện ở tư thế nghỉ, đổi sang tâm trạng thật khi đã đứng yên; số liệu đếm dần lên theo từng ô.
 const startBest = state.value.best[mode] ?? 0
 const endMood = ref<Mood>('idle')
 const shown = reactive({ a: 0, b: 0 })
@@ -275,22 +252,20 @@ function countUp(key: 'a' | 'b', to: number, delay: number, ms = 700) {
   }, delay)
 }
 
-// Kết thúc: (thua) vỡ màn hình → (lượt đầu trong ngày) lửa streak → kết quả.
 const playerEl = ref<HTMLElement | null>(null)
 const phase = ref<'wait' | 'shatter' | 'streak' | 'boost' | 'level' | 'result'>('result')
-const reward = ref<Result | null>(null) // phần thưởng máy chủ (hoặc máy, với khách) tính cho lượt này
-const saveErr = ref('') // không lưu được kết quả (mất mạng…): báo trên màn kết quả, cho lưu lại (lượt còn giữ 6 giờ)
+const reward = ref<Result | null>(null)
+const saveErr = ref('')
 const saving = ref(false)
 const endRun = () => runner.end(runId).catch((e: Error) => { saveErr.value = e.message; return null })
 async function saveAgain() {
   saving.value = true; saveErr.value = ''
   const r = await endRun()
-  if (r) { reward.value = r; countUp('a', lessonMode ? r.xp : score.value, 0) } // lần đầu lưu hỏng đã đếm từ 0
+  if (r) { reward.value = r; countUp('a', lessonMode ? r.xp : score.value, 0) }
   saving.value = false
 }
 const afterBoost = () => { phase.value = reward.value && reward.value.to > reward.value.from ? 'level' : 'result'; if (phase.value === 'result') play(over.value === 'win' || newBest.value ? 'done' : 'lose') }
 const afterStreak = () => { if (reward.value?.boost) phase.value = 'boost'; else afterBoost() }
-// phase mặc định đã là 'result' nên phải theo dõi cả over (thắng không qua màn chuỗi ngày thì phase không đổi)
 let endShown = false
 watch([over, phase], ([o, p]) => {
   if (!o || p !== 'result' || endShown) return
@@ -303,7 +278,6 @@ async function end(r: 'win' | 'lose') {
   phase.value = 'wait'
   over.value = r
   endedAt.value = Date.now()
-  // Tóm tắt cả lượt chơi: dùng cho tỉ lệ hoàn thành, thời lượng, điểm.
   logSession(r)
   vetLine.value = null
   if (mode === 'vi-tien' && !lostReason.value) lostReason.value = wallet.value <= 0 ? 'Ví tiền đã cạn.' : 'Uy tín về 0 vì nghi ngờ nhầm quá nhiều tình huống thật.'
@@ -312,14 +286,13 @@ async function end(r: 'win' | 'lose') {
   if (r === 'lose') { phase.value = 'shatter'; setTimeout(() => play('lose'), 1900); setTimeout(after, 3000) }
   else after()
 }
-// 7 ô ngày của tuần này (T2 → CN): sáng các ngày đã qua thuộc chuỗi hiện tại.
 const weekDays = computed(() => {
-  const t = (new Date().getDay() + 6) % 7 // 0 = thứ Hai
+  const t = (new Date().getDay() + 6) % 7
   return ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((d, i) => ({ d, on: i <= t && t - i < streakNow.value, today: i === t }))
 })
 const xpEarned = computed(() => reward.value?.xp ?? 0)
 const accuracy = computed(() => Math.round((right.value / Math.max(answered.value, 1)) * 100))
-const endedAt = ref(0) // lúc bài kết thúc: các màn chúc mừng sau đó không tính vào thời gian chơi
+const endedAt = ref(0)
 const minutes = computed(() => mmss(Math.round((endedAt.value - startedAt) / 1000)))
 const newBest = computed(() => !lessonMode && score.value > 0 && score.value > startBest)
 const endStats = computed(() => [
@@ -332,19 +305,15 @@ const CONFETTI = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)
 
 const quitting = ref(false)
 const leave = () => router.push(mode === 'bai' || (mode === 'sua-sai' && lesson) ? '/' : '/thu-thach')
-// Sửa sai (một lần mỗi lượt): máy chủ đã cất các câu cần sửa, báo số câu trong kết quả.
 const canRedeem = computed(() => mode !== 'sua-sai' && !!reward.value?.redeem && !saveErr.value)
 const redeemSub = computed(() => over.value === 'lose' && mode === 'bai'
   ? `Đúng cả ${reward.value?.redeem} câu là vẫn qua bài. Chỉ một lượt, sai là hết.`
   : `Chơi lại ${reward.value?.redeem} câu vừa sai khi còn nhớ. Chỉ một lượt.`)
-// Chơi lại: trang khoá theo fullPath nên đổi ?lan là dựng lại lượt mới ngay trong app, không tải lại cả trang (tải lại phải nạp lại mọi thứ)
 const again = () => router.replace({ query: { ...route.query, lan: String(Date.now()) } })
 const redeem = () => router.push({ path: '/choi', query: { 'che-do': 'sua-sai', tu: runId, ...(lesson ? { bai: lesson } : {}) } })
 const showWrong = ref(false)
-const wide = useMedia('(min-width: 1100px)') // vẹt đứng cạnh câu: chỉ dựng khi màn đủ rộng
-// điện thoại hẹp: vẹt bật lên sẽ che lựa chọn; lời khen đã có ở thanh đáy nên không dựng (không thành phần nào đè lên nhau)
+const wide = useMedia('(min-width: 1100px)')
 const roomy = useMedia('(min-width: 700px)')
-// Thanh đáy (fixed) cao lên khi hiện lời giải: đo chiều cao thật và chừa đúng chừng đó dưới phần câu hỏi, để lựa chọn không bao giờ nằm dưới thanh.
 const footEl = ref<HTMLElement | null>(null)
 const footH = ref(0)
 let footRo: ResizeObserver | undefined
@@ -354,17 +323,14 @@ watch(footEl, el => {
 })
 onBeforeUnmount(() => footRo?.disconnect())
 
-// Gọi người thân: gửi tình huống (không kèm đáp án) qua link, rồi tự bấm lại lời khuyên nhận được.
 const helpLeft = ref(2)
-// Bỏ dở giữa chừng cũng là dữ liệu (tỉ lệ bỏ cuộc theo chương/độ khó).
 const logSession = (outcome: 'win' | 'lose' | 'quit') => log({ type: 'session', mode, lesson, outcome, durMs: Date.now() - startedAt, n: answered.value, right: right.value, score: score.value, hearts: hearts.value, helps: 2 - helpLeft.value, seed })
 onBeforeUnmount(() => { if (!over.value && answered.value) logSession('quit') })
-const helping = ref<0 | 1 | 2>(0) // 0 đóng, 1 gửi link, 2 chọn lời khuyên
+const helping = ref<0 | 1 | 2>(0)
 const advice = ref('')
 const copied = ref(false)
 let helped = false
 const canHelp = computed(() => helpLeft.value > 0 && !fb.value && !advice.value && ['hotspot', 'inbox', 'call', 'branch'].includes(item.value?.kind ?? ''))
-// Link ngắn /h/<mã> (máy chủ lưu tình huống, có thẻ xem trước khi gửi qua Zalo/Messenger); mất mạng thì dùng link dài cũ.
 async function helpLink() {
   const it = item.value, st = it.steps?.[0]
   const d = { k: it.kind !== 'inbox' && it.kind !== 'hotspot' && st?.via !== 'msg' ? 'call' : 'msg', c: st?.channel ?? it.channel, s: st?.sender ?? it.sender ?? it.caller?.name, m: it.message ?? st?.say, x: it.ctx }
@@ -373,7 +339,7 @@ async function helpLink() {
 }
 async function shareHelp() {
   const url = await helpLink(), text = 'Mình đang gặp tình huống này, xem giúp mình có phải lừa đảo không?'
-  try { if (navigator.share) await navigator.share({ text, url }); else { await navigator.clipboard.writeText(`${text} ${url}`); copied.value = true } } catch { /* người dùng hủy chia sẻ */ }
+  try { if (navigator.share) await navigator.share({ text, url }); else { await navigator.clipboard.writeText(`${text} ${url}`); copied.value = true } } catch {  }
   helping.value = 2
 }
 function gotAdvice(a: string) {
@@ -384,10 +350,8 @@ function gotAdvice(a: string) {
 
 <template>
   <div ref="playerEl" class="player" :class="{ play: !over || phase === 'shatter' }">
-    <!-- Màn lửa streak -->
     <div v-if="over && phase === 'streak'" class="streak">
       <div class="flame">
-        <!-- Lửa ba lớp (ngoài cam, giữa vàng, lõi kem), mỗi lớp lay theo nhịp riêng quanh chân lửa -->
         <svg viewBox="0 0 120 150" width="132" height="165" aria-hidden="true">
           <defs><linearGradient id="fl-out" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e8400c" /><stop offset="1" stop-color="#ff9a1f" /></linearGradient></defs>
           <path class="fl f1" d="M60 146C27 146 8 123 8 96c0-25 16-41 26-58 3 12 9 19 16 22C48 36 56 15 74 4c-3 20 9 33 21 49 10 13 17 26 17 43 0 28-20 50-52 50z" fill="url(#fl-out)" />
@@ -403,7 +367,6 @@ function gotAdvice(a: string) {
       <button class="btn gold shine" @click="afterStreak">Tiếp tục</button>
     </div>
 
-    <!-- Màn kết thúc: vẹt trồi lên → tiêu đề → lời nhắn → số liệu lần lượt đếm lên → nút trượt lên (kiểu Duolingo) -->
     <div v-else-if="over && phase === 'wait'" class="saving" role="status"><Vet mood="think" :size="96" no-tap /><p>Đang lưu kết quả…</p></div>
     <div v-else-if="over && phase === 'result'" class="end" :class="over">
       <div v-if="celebrate" class="confetti" aria-hidden="true">
@@ -425,7 +388,6 @@ function gotAdvice(a: string) {
         <li v-for="g in reward.parts" :key="g.label"><span>{{ g.label }}</span><b>+{{ g.xp }} KN</b></li>
         <li v-for="(it, i) in reward.items" :key="i"><span class="gift"><BoostIcon :kind="it" :size="26" />Quà</span><b>{{ ITEM_NAME[it] }}</b></li>
       </ul>
-      <!-- Sửa sai: thẻ nổi bật thay cho danh sách câu sai (chỉ một lượt) -->
       <div v-if="canRedeem" class="redeem e-late">
         <svg class="rd-art" viewBox="0 0 64 64" aria-hidden="true">
           <defs>
@@ -439,7 +401,6 @@ function gotAdvice(a: string) {
         <div class="rd-text"><b>Sửa sai</b><span>{{ redeemSub }}</span></div>
         <button class="btn gold rd-go" @click="redeem">Sửa {{ reward!.redeem }} câu</button>
       </div>
-      <!-- Câu còn sai: thẻ gọn, bấm để mở từng lời giải -->
       <section v-else-if="wrongs.length" class="mistakes e-late" :class="{ open: showWrong }">
         <button class="mk-head" type="button" :aria-expanded="showWrong" @click="showWrong = !showWrong">
           <span class="mk-n">{{ wrongs.length }}</span><span>{{ mode === 'sua-sai' ? 'Câu chưa sửa được' : 'Câu đã sai' }}</span><Icon name="chev" :size="20" class="mk-chev" />
@@ -459,7 +420,6 @@ function gotAdvice(a: string) {
     </div>
 
     <template v-else>
-      <!-- hải tặc đang tấn công: phần bài phía dưới không nhận chạm, không nhận Tab -->
       <div class="under" :inert="!!raid">
       <header class="bar">
         <button class="x" aria-label="Thoát" @click="quitting = true"><Icon name="close" :size="26" /></button>
@@ -482,7 +442,6 @@ function gotAdvice(a: string) {
       <div v-if="mode === 'vi-tien'" class="sub money"><span>{{ formatMoney(wallet) }}</span><span>Uy tín {{ trust }}</span></div>
 
       <main class="body" :class="{ solo: textOnly }" :style="footH ? { paddingBottom: `${footH + 12}px` } : undefined">
-        <!-- câu chỉ có chữ: trên màn rộng có vẹt Ớt đứng cạnh, đổi nét mặt theo kết quả -->
         <div v-if="textOnly && wide" class="buddy" aria-hidden="true"><Vet :mood="fb ? (fb.correct ? 'happy' : 'sad') : 'think'" :size="170" no-tap /></div>
         <Transition name="slide" mode="out-in">
           <component :is="comps[item.kind]" v-if="item" :key="`${(item as any).key ?? item.id}-${turn}`" ref="qref" :item="item" :locked="!!fb || busy" :paused="helping > 0 || !!raid || quitting" v-bind="item.kind === 'call' || item.kind === 'branch' ? { judge } : {}" @ready="ready = $event" @answer="onEmit" />
@@ -506,20 +465,15 @@ function gotAdvice(a: string) {
       </div>
     </template>
 
-    <!-- Lửa chuỗi đúng: mọc từ mép trên thanh đáy -->
     <StreakFire :streak="over ? 0 : combo" :style="footH ? { bottom: `${footH}px` } : undefined" />
-    <!-- Mất kết nối / máy chủ từ chối: báo, cho thử lại hoặc thoát -->
     <div v-if="netErr" class="net" role="alert" :style="footH ? { bottom: `${footH + 10}px` } : undefined">
       <p><Icon name="warn" :size="20" />{{ netErr }}</p>
       <div><button v-if="retryFn" class="btn" @click="netErr = ''; retryFn!()">Thử lại</button><button class="btn ghost" @click="leave">Thoát</button></div>
     </div>
     <PirateAttack v-if="raid" :run-id="runId" :load="raid.load" @done="endRaid" />
-    <!-- Màn thưởng nhân đôi điểm (sau chuỗi ngày, trước kết quả) -->
     <Transition name="shatter-out"><BoostScreen v-if="over && phase === 'boost'" @done="afterBoost" /></Transition>
-    <!-- Màn lên level (sau thưởng, trước kết quả) -->
     <Transition name="shatter-out"><LevelUp v-if="over && phase === 'level' && reward" :result="reward" @done="phase = 'result'; play('done')" /></Transition>
 
-    <!-- Vỡ màn hình khi thua: nứt dần qua 3 cú đập rồi vỡ (đưa ra body để bản sao giao diện trong mảnh không chứa chính nó) -->
     <Teleport to="body">
       <Transition name="shatter-out">
         <ScreenBreak v-if="phase === 'shatter'" :target="playerEl" @hit="play('crack')" @break="play('shatter')">
@@ -528,10 +482,8 @@ function gotAdvice(a: string) {
       </Transition>
     </Teleport>
 
-    <!-- Vẹt Ớt ló ra trong lúc chơi -->
     <Transition name="vetpop"><VetSay v-if="vetLine && !over && roomy" :key="vetLine.text" class="vet-pop" :text="vetLine.text" :mood="vetLine.mood" /></Transition>
 
-    <!-- Gọi người thân -->
     <Transition name="modal">
       <div v-if="helping" class="modal" @click.self="helping = 0">
         <div class="sheet">
@@ -553,7 +505,6 @@ function gotAdvice(a: string) {
       </div>
     </Transition>
 
-    <!-- Hỏi lại trước khi thoát giữa chừng -->
     <Transition name="modal">
       <div v-if="quitting" class="modal" @click.self="quitting = false">
         <div class="sheet">
@@ -570,12 +521,9 @@ function gotAdvice(a: string) {
 
 <style scoped>
 .player { height: 100dvh; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; max-width: 640px; margin: 0 auto; }
-/* Đang chơi: vừa đúng một màn hình, không cuộn trang. Máy tính rộng: chia hai cột (xem .qa trong main.css). */
 .player.play { position: relative; height: 100dvh; overflow: hidden; }
 @media (min-width: 900px) { .player.play { max-width: 1180px; padding-inline: 24px; } }
-/* máy tính lớn: rộng hơn và chữ, nút to hơn một nấc (nhân với cỡ chữ người dùng chọn) */
 @media (min-width: 1280px) and (min-height: 760px) {
-  /* --fs tính ở gốc trang nên phải khai báo lại ở đây thì chữ thân mới to theo --k mới */
   .player.play { max-width: 1400px; --k: calc(var(--ku) * 1.14); --fs: calc(17px * var(--k)); font-size: var(--fs); }
   .player.play :deep(.qa .card) { min-height: 64px; padding: 16px 18px; border-radius: 18px; }
   .player.play :deep(.qa-side .btn) { min-height: 60px; }
@@ -610,11 +558,9 @@ function gotAdvice(a: string) {
 .body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 10px 16px max(14px, env(safe-area-inset-bottom)); }
 .body > * { flex: 1; }
 
-.foot { position: fixed; left: 0; right: 0; bottom: 0; /* fixed: tràn hết bề ngang cửa sổ, không bị khung .player (tối đa 1180px) cắt hai bên */ z-index: 5; padding: 14px 16px max(16px, env(safe-area-inset-bottom)); border-top: 2px solid var(--border); background: var(--bg); transition: background-color 240ms var(--ease), border-color 240ms; }
+.foot { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 14px 16px max(16px, env(safe-area-inset-bottom)); border-top: 2px solid var(--border); background: var(--bg); transition: background-color 240ms var(--ease), border-color 240ms; }
 @media (min-width: 900px) { .foot { padding-inline: max(24px, calc(50% - 380px)); } }
 @media (min-width: 1280px) and (min-height: 760px) { .foot { padding-inline: max(24px, calc(50% - 460px)); } }
-/* Thanh đúng/sai cao hơn nút Kiểm tra: chừa chỗ để cuộn cột câu hỏi lên khỏi thanh. */
-/* máy tính: luôn chừa chỗ cho thanh đáy (cả khi chưa có nút Kiểm tra) để lúc hiện phản hồi câu hỏi không bị đẩy nhảy lên */
 .foot.ok { background: var(--green-soft); border-color: transparent; }
 .foot.bad { background: var(--red-soft); border-color: transparent; }
 .fb { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 14px; }
@@ -630,8 +576,6 @@ function gotAdvice(a: string) {
 .slide-leave-active { transition: transform 180ms var(--ease), opacity 160ms; }
 .slide-enter-from { transform: translateX(36px); opacity: 0; }
 .slide-leave-to { transform: translateX(-36px); opacity: 0; }
-
-/* Màn kết thúc: mỗi lớp vào lần lượt, cùng một kiểu êm (ease-out), không bật nảy */
 .end { position: relative; flex: none; min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 32px 16px max(24px, env(safe-area-inset-bottom)); text-align: center; animation: e-bg 360ms var(--ease) both; }
 @keyframes e-bg { from { opacity: 0; } }
 .stage { position: relative; display: grid; place-items: center; width: 210px; height: 190px; margin-bottom: 4px; animation: e-rise 640ms var(--ease) 120ms both; }
@@ -651,7 +595,6 @@ function gotAdvice(a: string) {
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; margin-top: 8px; }
 .stats .stat { animation: e-card 460ms var(--ease) both; animation-delay: calc(820ms + var(--i) * 140ms); }
 @keyframes e-card { from { opacity: 0; transform: translateY(18px) scale(0.96); } }
-/* Ô số liệu: viền màu dày bao một lõi sáng, gờ dưới đậm như nút; nhãn trên dải màu chuyển có vệt sáng. */
 .stat { --lip: color-mix(in srgb, var(--c) 72%, #000); display: flex; flex-direction: column; padding: 0 3px 3px; border-radius: 18px; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 82%, #fff), var(--c) 42%); box-shadow: 0 4px 0 var(--lip), 0 14px 22px -16px var(--lip); }
 .stat small { position: relative; padding: 6px 0 5px; color: #fff; font-size: calc(12px * var(--k)); font-weight: 900; text-transform: uppercase; letter-spacing: 0.7px; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.18); }
 .sv { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 6px 13px; border-radius: 15px; background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--c) 10%, var(--card)), var(--card) 70%); box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--c) 12%, transparent); }
@@ -673,7 +616,6 @@ function gotAdvice(a: string) {
 .save-err { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; border-radius: 14px; background: color-mix(in srgb, var(--red) 12%, var(--card)); color: var(--red-ink); font-weight: 800; }
 .save-err span { flex: 1; }
 .save-err button { flex: none; min-height: 36px; padding: 0 14px; border: 2px solid currentColor; border-radius: 12px; background: none; color: inherit; font-weight: 900; cursor: pointer; }
-/* Thẻ sửa sai: nền vàng nhạt, gờ vàng, hình tim có mũi tên quay vòng */
 .redeem { width: 100%; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px 14px; padding: 14px; text-align: left; border: 2px solid color-mix(in srgb, var(--gold) 55%, var(--border)); border-radius: 20px; background: linear-gradient(160deg, color-mix(in srgb, var(--gold) 16%, var(--card)), var(--card) 70%); box-shadow: 0 4px 0 color-mix(in srgb, var(--gold) 45%, var(--border)); }
 .rd-art { width: 58px; height: 58px; filter: drop-shadow(0 3px 0 rgba(160, 90, 0, 0.2)); }
 .rd-ring { transform-origin: 32px 32px; animation: rd-spin 2.8s cubic-bezier(0.6, 0, 0.3, 1) 1.6s infinite; }
@@ -684,7 +626,6 @@ function gotAdvice(a: string) {
 .rd-text b { color: var(--gold-ink); font-size: calc(18px * var(--k)); }
 .rd-text span { color: var(--muted); font-size: calc(14px * var(--k)); font-weight: 700; line-height: 1.4; }
 .rd-go { grid-column: 1 / -1; }
-/* Câu đã sai: đầu thẻ có số đếm, mở ra danh sách thẻ con, mỗi thẻ có dấu × đỏ và lời giải */
 .mistakes { width: 100%; text-align: left; border: 2px solid var(--border); border-radius: 18px; background: var(--card); box-shadow: 0 3px 0 var(--border); overflow: hidden; }
 .mk-head { width: 100%; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 0; background: none; color: var(--text); font: inherit; font-weight: 900; font-size: calc(16px * var(--k)); cursor: pointer; text-align: left; }
 .mk-head > span:nth-child(2) { flex: 1; }
@@ -711,15 +652,9 @@ function gotAdvice(a: string) {
 .modal-leave-active .sheet { transition: transform 180ms var(--ease); }
 .modal-enter-from, .modal-leave-to { opacity: 0; }
 .modal-enter-from .sheet, .modal-leave-to .sheet { transform: translateY(100%); }
-
-/* Vỡ màn hình */
 .shatter-out-leave-active { transition: opacity 480ms var(--ease); }
 .shatter-out-leave-to { opacity: 0; }
-
-
-/* Màn lửa streak */
 .streak { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 30px 18px max(24px, env(safe-area-inset-bottom)); text-align: center; }
-/* chữ cam đậm: #ff8a00 trên nền sáng chỉ ~2,3:1, không đọc được */
 .streak { --flame-ink: #c2410c; }
 @media (prefers-color-scheme: dark) { :root:not([data-mode='light']) .streak { --flame-ink: #ffa14a; } }
 :root[data-mode='dark'] .streak { --flame-ink: #ffa14a; }

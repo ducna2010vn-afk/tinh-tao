@@ -1,4 +1,3 @@
-// Sửa sai: câu cất lại đúng, chỉ hồi sinh bài học thua, phải đúng mọi câu.
 import { test } from 'node:test'
 import assert from 'node:assert'
 import { endRun, freshProgress, type Ctx } from '../app/utils/reward.ts'
@@ -31,7 +30,7 @@ test('sửa đúng hết bài thua → bài tính xong, +3 KN, gỡ khỏi sổ 
   assert.ok(ok.win && ok.revived)
   assert.strictEqual(p.done['1-2'], 1)
   assert.deepStrictEqual(p.wrong, [])
-  assert.strictEqual(ok.parts.find(x => x.label === 'Lượt chơi')?.xp, 3 + 2) // 3 thưởng sửa sai + 1 KN mỗi câu cũ đúng
+  assert.strictEqual(ok.parts.find(x => x.label === 'Lượt chơi')?.xp, 3 + 2)
   const q = freshProgress(); q.did = ['b', 'c']
   const bad = endRun(q, { mode: 'sua-sai', lesson: '1-2', spec: ['b', 'c'], answers: [{ id: 'b', ok: true }, { id: 'c', ok: false }], from: { mode: 'bai', won: false } }, ctx)
   assert.ok(!bad.win && !bad.revived && !q.done['1-2'])
@@ -41,7 +40,7 @@ test('sửa sai sau bài thắng / thử thách: không đổi tiến độ bài
   const p = freshProgress(); p.did = ['b']
   const r = endRun(p, { mode: 'sua-sai', lesson: '1-2', spec: ['b'], answers: [{ id: 'b', ok: true }], from: { mode: 'bai', won: true } }, ctx)
   assert.ok(r.win && !r.revived && !p.done['1-2'])
-  assert.strictEqual(r.parts.find(x => x.label === 'Lượt chơi')?.xp, 1) // không có +3: cố sai rồi sửa không cày được KN
+  assert.strictEqual(r.parts.find(x => x.label === 'Lượt chơi')?.xp, 1)
   const q = freshProgress()
   assert.ok(!endRun(q, { mode: 'sua-sai', lesson: '1-11', spec: ['boss-1'], answers: [{ id: 'boss-1', ok: false }], from: { mode: 'bai', won: false } }, ctx).win)
 })

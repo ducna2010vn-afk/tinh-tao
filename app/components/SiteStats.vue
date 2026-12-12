@@ -1,11 +1,9 @@
 <script setup lang="ts">
-// Dải số liệu ở trang giới thiệu: số người chơi (tài khoản) và số lượt truy cập. Hỏi lại mỗi 30 giây khi đang xem;
-// số chạy từ giá trị cũ tới giá trị mới, tăng thì nảy nhẹ. Giảm chuyển động: hiện thẳng số.
 const shown = reactive({ players: 0, visitors: 0 })
 const bump = reactive({ players: 0, visitors: 0 })
 const ok = ref(false)
 const el = ref<HTMLElement | null>(null)
-let timer: ReturnType<typeof setInterval> | undefined, raf = 0, seen = false, busy = false, alive = true
+let raf = 0, seen = false, busy = false, alive = true
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
 
 function tween(to: { players: number; visitors: number }) {
@@ -22,16 +20,14 @@ function tween(to: { players: number; visitors: number }) {
   raf = requestAnimationFrame(step)
 }
 async function load() {
-  if (document.hidden || !seen || busy) return
-  busy = true // một yêu cầu một lúc: hai lượt trả về lệch thứ tự sẽ làm số tụt rồi tăng
+  if (document.hidden || !seen || busy || ok.value) return
+  busy = true
   try { const v = await $fetch<{ players: number; visitors: number }>('/api/stats'); if (alive) { tween(v); ok.value = true } } catch {} finally { busy = false }
 }
 onMounted(() => {
-  // chỉ hỏi khi dải số đang trong màn hình (lần đầu cuộn tới thì số chạy từ 0)
   const io = new IntersectionObserver(([e]) => { seen = e!.isIntersecting; if (seen) load() }, { threshold: 0.2 })
   io.observe(el.value!)
-  timer = setInterval(load, 30_000)
-  onBeforeUnmount(() => { alive = false; io.disconnect(); clearInterval(timer); cancelAnimationFrame(raf) })
+  onBeforeUnmount(() => { alive = false; io.disconnect(); cancelAnimationFrame(raf) })
 })
 const fmt = (n: number) => n.toLocaleString('vi-VN')
 </script>
@@ -68,7 +64,6 @@ const fmt = (n: number) => n.toLocaleString('vi-VN')
 .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 .tile { --c: var(--brand); position: relative; overflow: hidden; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 18px; align-items: center; padding: 26px 28px; border-radius: 24px; background: color-mix(in srgb, var(--c) 9%, var(--card)); border: 2px solid color-mix(in srgb, var(--c) 45%, var(--border)); box-shadow: 0 6px 0 color-mix(in srgb, var(--c) 45%, var(--border)); }
 .tile.gold { --c: var(--gold); }
-/* vệt sáng chéo trang trí */
 .tile::after { content: ''; position: absolute; right: -40px; top: -40px; width: 140px; height: 140px; border-radius: 50%; background: color-mix(in srgb, var(--c) 14%, transparent); pointer-events: none; }
 .ic { grid-row: span 2; width: 60px; height: 60px; border-radius: 18px; display: grid; place-items: center; background: var(--c); color: #fff; box-shadow: 0 4px 0 color-mix(in srgb, var(--c) 70%, #000); }
 .num { font-size: 46px; line-height: 1; font-weight: 900; color: var(--heading); font-variant-numeric: tabular-nums; letter-spacing: -1px; animation: pop 420ms var(--spring); }

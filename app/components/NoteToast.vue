@@ -1,5 +1,4 @@
 <script setup lang="ts">
-// Báo quà mới (thưởng xếp hạng do máy chủ trao) một lần, rồi tự ẩn.
 const { state } = useStore()
 const text = ref('')
 watch(() => state.value.notes, notes => {

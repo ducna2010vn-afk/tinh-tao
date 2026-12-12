@@ -1,8 +1,3 @@
-// Dựng 24 cảnh trang trí lộ trình (4 cảnh/chương) thành file Rive: node scripts/make-scenes-riv.mjs → public/scenes/<tên>.riv|svg
-// Phong cách: phẳng nhưng không dẹt. Phần lớn nhìn chính diện; chiều sâu đến từ màu chuyển (sáng trên trái, tối dưới phải),
-// viền sáng ở mép, dải tối ở chân, bóng tiếp đất mềm và các lớp đè lên nhau. Chỉ vật vốn có góc nhìn (xe, xe đẩy, laptop,
-// thỏi vàng) mới vẽ nghiêng. Cùng họ màu với vẹt Ớt và tàu hải tặc. Mỗi cảnh 160×160.
-// Máy trạng thái "Scene": lớp idle (hoạt ảnh nghỉ lặp) + trigger "poke" (nảy kiểu thạch khi chạm). specs/002-lo-trinh-12-nut.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { kit, P, deg } from './rive-kit.mjs'
 
@@ -14,13 +9,12 @@ const C = {
   pink: '#ff8fa3', pinkD: '#d9607a', pinkL: '#ffc4cf', orange: '#fb923c', orangeD: '#d46a17', orangeL: '#ffc08f',
   wood: '#c07f45', woodD: '#8a5426', woodL: '#e0a66d', white: '#ffffff', glass: '#cdeeff', glassD: '#86c6ec', skin: '#f5c8a0',
 }
-const HL = '#ffffff70', HL2 = '#ffffffb0', SH = '#0000001f' // viền sáng, sáng mạnh, dải tối (#RRGGBBAA)
-const G = 142 // mặt đất
+const HL = '#ffffff70', HL2 = '#ffffffb0', SH = '#0000001f'
+const G = 142
 const dedupe = ks => ks.filter((x, i) => i === 0 || x[0] !== ks[i - 1][0])
 const pulse = (dur, a, b, at = 0, w = 20) => dedupe([[0, a], [at, a], [at + w / 2, b], [at + w, a], [dur, a]])
 
 const SCENES = {
-  // ---------- Chương 1: Ở nhà ----------
   house(k, r) {
     const V = k.lg
     k.ell('bushB', r, 128, 130, 15, 12, V(118, 142, C.green, C.greenD))
@@ -102,7 +96,6 @@ const SCENES = {
       ...leds.map((l, i) => [l, P.opacity, [[0, 1], [i * 13 + 5, 0.3], [i * 13 + 15, 1], [120, 1]]]),
     ] }
   },
-  // ---------- Chương 2: Ngân hàng ----------
   bank(k, r) {
     const V = k.lg
     k.rect('step3', r, 18, 134, 124, 8, 2, V(134, 142, C.grey, C.greyD)); k.rect('step2', r, 26, 127, 108, 8, 2, V(127, 135, C.greyL, C.grey)); k.rect('step1', r, 34, 120, 92, 8, 2, V(120, 128, C.white, C.greyL))
@@ -175,7 +168,6 @@ const SCENES = {
       [coin, P.opacity, [[0, 0], [8, 1], [38, 1], [42, 0], [120, 0]]],
     ] }
   },
-  // ---------- Chương 3: Mua sắm ----------
   scooter(k, r) {
     const V = k.lg, ride = k.node('ride', r, [80, 120])
     const lines = [0, 1, 2].map(i => k.path(`speed${i}`, r, [20, 92 + i * 12], `M${10 + i * 4} ${92 + i * 12} H${28 + i * 4}`, { stroke: C.grey, width: 3 }))
@@ -245,7 +237,6 @@ const SCENES = {
       ...sparks.map((s, i) => [s, P.opacity, pulse(150, 0, 1, 80 + i * 8, 36)]),
     ] }
   },
-  // ---------- Chương 4: Gia đình ----------
   family(k, r) {
     const V = k.lg
     k.path('stand', r, [80, 130], 'M72 116 L64 142 M88 116 L96 142', { stroke: C.woodD, width: 5 })
@@ -266,7 +257,7 @@ const SCENES = {
     const V = k.lg
     k.rect('body', r, 22, 82, 116, 60, 3, k.lgd(22, 82, 138, 142, C.redL, C.redD))
     k.rect('roofBand', r, 18, 76, 124, 8, 3, C.cream)
-    for (const [i, x] of [28, 48, 96, 116].entries()) { k.rect(`winF${i}`, r, x - 2, 94, 20, 22, 3, C.creamL); k.rect(`win${i}`, r, x, 96, 16, 18, 2, k.lgd(x, 96, x + 16, 114, C.glass, C.glassD)) } // cửa sổ hai bên, chừa giữa cho cửa ra vào
+    for (const [i, x] of [28, 48, 96, 116].entries()) { k.rect(`winF${i}`, r, x - 2, 94, 20, 22, 3, C.creamL); k.rect(`win${i}`, r, x, 96, 16, 18, 2, k.lgd(x, 96, x + 16, 114, C.glass, C.glassD)) }
     k.rect('door', r, 70, 110, 20, 32, 8, V(110, 142, C.creamL, C.creamD))
     k.rect('tower', r, 64, 48, 32, 34, 2, V(48, 82, C.creamL, C.creamD))
     k.path('towerRoof', r, [80, 34], 'M58 50 L80 24 L102 50 Z', { fill: k.lgd(60, 24, 100, 50, C.tealL, C.tealD) })
@@ -306,7 +297,6 @@ const SCENES = {
     const flames = [64, 80, 96].map((x, i) => { k.rect(`candle${i}`, r, x - 2.5, 56, 5, 22, 2, k.lgx(x - 2.5, x + 2.5, [C.blueL, C.redL, C.tealL][i], [C.blueD, C.redD, C.tealD][i])); k.ell(`glow${i}`, r, x, 48, 8, 9, '#ffd35b33'); return k.path(`flame${i}`, r, [x, 50], `M${x} 42 C${x + 6} 50 ${x + 4} 56 ${x} 56 C${x - 4} 56 ${x - 6} 50 ${x} 42 Z`, { fill: V(42, 56, C.yellow, C.orange) }) })
     return { dur: 60, tracks: flames.flatMap((f, i) => [[f, P.sy, [[0, 1], [10 + i * 4, 1.2], [25 + i * 3, 0.9], [60, 1]]], [f, P.rot, [[0, 0], [15 + i * 5, deg(8)], [40, deg(-6)], [60, 0]]]]) }
   },
-  // ---------- Chương 5: Mạng xã hội ----------
   laptop(k, r) {
     const V = k.lg
     k.path('base', r, [80, 130], 'M20 124 H140 L150 138 C150 140 148 142 146 142 H14 C12 142 10 140 10 138 Z', { fill: V(124, 142, C.greyL, C.greyD) })
@@ -361,7 +351,6 @@ const SCENES = {
     k.ell('heartBg', heart, 118, 36, 13, 13, V(23, 49, C.redL, C.red)); k.path('heart', heart, [118, 36], 'M118 42 C110 36 112 28 118 32 C124 28 126 36 118 42 Z', { fill: C.white })
     return { dur: 90, tracks: [[heart, P.sx, [[0, 1], [10, 1.25], [20, 0.95], [30, 1.1], [40, 1], [90, 1]]], [heart, P.sy, [[0, 1], [10, 1.25], [20, 0.95], [30, 1.1], [40, 1], [90, 1]]]] }
   },
-  // ---------- Chương 6: Kiếm tiền ----------
   chart(k, r) {
     const V = k.lg
     k.rect('legL', r, 42, 116, 5, 26, 2, C.woodD); k.rect('legR', r, 112, 116, 5, 26, 2, C.woodD)
@@ -429,11 +418,9 @@ let total = 0
 for (const [name, draw] of Object.entries(SCENES)) {
   const k = kit('Scene', 160, 160)
   const root = k.node('root', null, [80, G])
-  // bóng tiếp đất hai lớp: quầng rộng mờ + lõi đậm sát chân
   k.ell('shadowWide', root, 80, G, 62, 9, '#0b3b4014'); k.ell('shadowCore', root, 80, G, 44, 5, '#0b3b4024')
   const { dur, tracks } = draw(k, root)
   k.R.anim('idle', dur, 1, tracks)
-  // chạm: nhún xuống, bật lên, rung về chỗ cũ (kiểu thạch), tâm ở chân cảnh
   k.R.anim('poke', 42, 0, [
     [root, P.sy, [[0, 1], [6, 0.82], [16, 1.12], [26, 0.95], [34, 1.03], [42, 1]]],
     [root, P.sx, [[0, 1], [6, 1.14], [16, 0.92], [26, 1.04], [34, 0.98], [42, 1]]],

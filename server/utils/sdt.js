@@ -1,5 +1,3 @@
-// Lý thuyết phát hiện tín hiệu: d′ (khả năng phân biệt) và c (xu hướng nghi ngờ; âm = đa nghi, dương = dễ tin).
-// Nghịch đảo phân phối chuẩn theo xấp xỉ Acklam (sai số < 1.2e-9).
 export function zscore(p) {
   const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239]
   const b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572]
@@ -11,7 +9,6 @@ export function zscore(p) {
   const q = p - 0.5, r = q * q
   return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1)
 }
-// hits: lừa đảo nhận đúng / nScam; fa: tình huống thật bị báo nhầm / nReal. Hiệu chỉnh log-linear để tránh tỉ lệ 0 hoặc 1.
 export function sdt(hits, nScam, fa, nReal) {
   if (!nScam || !nReal) return { hitRate: nScam ? hits / nScam : null, faRate: nReal ? fa / nReal : null, d: null, c: null }
   const H = (hits + 0.5) / (nScam + 1), F = (fa + 0.5) / (nReal + 1)

@@ -1,5 +1,3 @@
-// Sinh N tình huống hải tặc qua Gemini + toàn bộ bộ kiểm, ghi docs/mo-phong/hai-tac-mau.md để người duyệt đọc (SC-006).
-// Chạy bản dev có khoá Gemini và PIRATE_FORCE=1 (xem quickstart), rồi: node scripts/pirate-sample.mjs 30. Gọi /api/run/pirate-sample (chỉ dev) để dùng đúng prompt và bộ kiểm của máy chủ.
 import { writeFileSync, mkdirSync } from 'node:fs'
 const n = Number(process.argv[2] ?? 30), base = process.env.BASE ?? 'http://localhost:3000'
 const rows = []

@@ -1,11 +1,8 @@
-// Thống kê cho Pre-test / Mid-test / Post-test (một nhóm, ba lần đo): mô tả, t cặp, Wilcoxon, ANOVA đo lặp, độ tin cậy.
-// Công thức theo SPSS để số trên trang admin khớp khi chạy lại bằng file xuất.
 
 const fin = a => a.filter(Number.isFinite)
 export const mean = a => { const s = fin(a); return s.length ? s.reduce((x, y) => x + y, 0) / s.length : null }
 export const sd = a => { const s = fin(a); if (s.length < 2) return null; const m = mean(s); return Math.sqrt(s.reduce((x, y) => x + (y - m) ** 2, 0) / (s.length - 1)) }
 
-// Hàm beta không đầy đủ chuẩn hóa (liên phân số, Numerical Recipes) → giá trị p hai phía của phân phối t.
 function lgamma(x) {
   const c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5]
   let y = x, tmp = x + 5.5, ser = 1.000000000190015
@@ -34,15 +31,13 @@ function ibeta(a, b, x) {
   const bt = Math.exp(lgamma(a + b) - lgamma(a) - lgamma(b) + a * Math.log(x) + b * Math.log(1 - x))
   return x < (a + 1) / (a + b + 2) ? bt * betacf(a, b, x) / a : 1 - bt * betacf(b, a, 1 - x) / b
 }
-export const tP = (t, df) => ibeta(df / 2, 0.5, df / (df + t * t)) // p hai phía
-export const fP = (F, d1, d2) => (F > 0 ? ibeta(d2 / 2, d1 / 2, d2 / (d2 + d1 * F)) : 1) // p của phân phối F
-// Giá trị t tới hạn hai phía (tìm nhị phân trên tP), dùng cho khoảng tin cậy 95%.
+export const tP = (t, df) => ibeta(df / 2, 0.5, df / (df + t * t))
+export const fP = (F, d1, d2) => (F > 0 ? ibeta(d2 / 2, d1 / 2, d2 / (d2 + d1 * F)) : 1)
 export function tCrit(df, alpha = 0.05) {
   let lo = 0, hi = 1000
   for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (tP(m, df) > alpha) lo = m; else hi = m }
   return (lo + hi) / 2
 }
-// p hai phía của phân phối chuẩn (xấp xỉ erf Abramowitz–Stegun 7.1.26, sai số < 1,5e-7).
 export function zP(z) {
   const x = Math.abs(z) / Math.SQRT2, t = 1 / (1 + 0.3275911 * x)
   const erf = 1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x)
@@ -59,14 +54,12 @@ export function corr(x, y) {
   for (let i = 0; i < x.length; i++) { sxy += (x[i] - mx) * (y[i] - my); sxx += (x[i] - mx) ** 2; syy += (y[i] - my) ** 2 }
   return sxx && syy ? sxy / Math.sqrt(sxx * syy) : null
 }
-// t-test cặp (cùng người, hai lần đo): hiệu b − a, khoảng tin cậy 95% của hiệu, d của Cohen (dz = hiệu TB / SD hiệu).
 export function paired(a, b) {
   const diff = a.map((x, i) => b[i] - x).filter(Number.isFinite)
   if (diff.length < 2 || !sd(diff)) return null
   const n = diff.length, se = sd(diff) / Math.sqrt(n), gain = mean(diff), df = n - 1, t = gain / se, h = tCrit(df) * se
   return { t, df, p: tP(t, df), d: gain / sd(diff), n, gain, sdDiff: sd(diff), ci: [gain - h, gain + h] }
 }
-// Wilcoxon có dấu (xấp xỉ chuẩn, hiệu chỉnh hạng trùng, không hiệu chỉnh liên tục; bỏ cặp hiệu 0) như SPSS 2 Related Samples. r = z / √n.
 export function wilcoxon(a, b) {
   const d = a.map((x, i) => b[i] - x).filter(x => Number.isFinite(x) && x !== 0), n = d.length
   if (n < 2) return null
@@ -84,7 +77,6 @@ export function wilcoxon(a, b) {
   const z = (W - mu) / sig
   return { W, z, p: zP(z), r: z / Math.sqrt(n), n }
 }
-// ANOVA một nhân tố đo lặp trên Y (n người × k lần đo, đủ dữ liệu), kèm hiệu chỉnh Greenhouse–Geisser và η² riêng phần.
 export function rmAnova(Y) {
   const n = Y.length, k = Y[0]?.length ?? 0
   if (n < 3 || k < 2) return null
@@ -94,7 +86,6 @@ export function rmAnova(Y) {
   const df1 = k - 1, df2 = (k - 1) * (n - 1)
   if (!(ssE > 1e-12)) return null
   const F = ssT / df1 / (ssE / df2)
-  // Ma trận hiệp phương sai giữa các lần đo, trừ trung bình hàng và cột → ε của Greenhouse–Geisser.
   const S = cm.map((mi, i) => cm.map((mj, j) => Y.reduce((s, r) => s + (r[i] - mi) * (r[j] - mj), 0) / (n - 1)))
   const rowM = S.map(r => mean(r)), all = mean(rowM)
   const C = S.map((r, i) => r.map((v, j) => v - rowM[i] - rowM[j] + all))
@@ -102,7 +93,6 @@ export function rmAnova(Y) {
   const eps = sq ? Math.min(1, Math.max(1 / df1, tr * tr / (df1 * sq))) : 1
   return { n, k, means: cm, F, df1, df2, p: fP(F, df1, df2), eps, pGG: fP(F, df1 * eps, df2 * eps), eta: ssT / (ssT + ssE) }
 }
-// Cronbach α trên bảng n người × k câu (câu 0/1 thì chính là KR-20).
 export function alpha(rows) {
   const n = rows.length, k = rows[0]?.length ?? 0
   if (n < 3 || k < 2) return null

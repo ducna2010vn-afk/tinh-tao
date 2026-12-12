@@ -1,4 +1,3 @@
-// Nội dung trang Giới thiệu, rút từ noi-dung-landing.md (bản nháp 12/11/2026). Số liệu dự án là sơ bộ trên 4.084 bản án.
 export const STEPS = ['Tiếp cận', 'Tạo lòng tin', 'Dựng cớ', 'Gây áp lực', 'Yêu cầu hành động', 'Chiếm đoạt']
 
 type Group = { tab: string; title: string; note: string; who: string; script: string[]; variants: [string, string][]; signs: string[]; stop: string }

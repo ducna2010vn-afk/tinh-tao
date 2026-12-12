@@ -1,7 +1,3 @@
-// 6 ải trùm cuối chương: một vụ lừa đảo diễn ra qua nhiều bước, nhiều kênh.
-// Mỗi bước là một điểm quyết định; game chấm từng bước theo thứ tự.
-// via: 'call' | 'video' | 'msg' (kèm channel). min: nhóm tuổi được gặp (bỏ trống = mọi tuổi).
-// Trong choices: good true = dừng lại/xác minh; fatal = đòn chí mạng.
 const s = (via, sender, say, right, wrong1, wrong2, channel) => ({
   via, sender, channel, say,
   choices: [

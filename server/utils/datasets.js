@@ -1,5 +1,3 @@
-// Các bộ dữ liệu xuất cho nghiên cứu. Mỗi bộ = danh sách biến (tên, nhãn, kiểu, thang đo, nhãn giá trị) + các dòng.
-// Cùng một định nghĩa sinh ra cả CSV và SPSS .sav, nên hai định dạng luôn khớp nhau.
 import writeExcelFile from 'write-excel-file/node'
 import { sectionsOf, isKt, LIKERT, CAP_GROUPS } from '../../app/data/pretest.ts'
 import { playStats, eventsByUid, inResearch } from './pretest.ts'
@@ -17,8 +15,6 @@ const str = (name, label, width) => ({ name, label, type: 'str', width })
 const PLAYER = str('player', 'Mã người chơi (ẩn danh)', 16)
 const AGE = { name: 'age', label: 'Nhóm tuổi', type: 'num', measure: 'ordinal', values: AGE_LABEL }
 
-// Biến của một lần đo. Pre-test giữ nguyên mã (NT1, KT5…); Mid-test thêm hậu tố _mid, Post-test thêm _post.
-// Câu nhiều lựa chọn (TX2) tách thành một cột 0/1 cho mỗi phương án; KT có cột điểm 0/1 và cột phương án đã chọn.
 const PLAY = [['luot', 'Số lượt chơi', 0], ['phut', 'Số phút chơi', 1], ['n', 'Số quyết định', 0], ['acc', 'Tỉ lệ đúng', 3], ['H', 'H: nhận ra lừa đảo', 3], ['F', 'F: nghi nhầm tin thật', 3], ['d', 'd′', 3], ['c', 'c', 3]]
 function testVars(phase) {
   const sfx = phase === 'pre' ? '' : '_' + phase, ph = { pre: 'Pre', mid: 'Mid', post: 'Post' }[phase], vars = [], get = []
@@ -42,7 +38,6 @@ function testVars(phase) {
   add(str('nop' + sfx, `${ph} – Nộp bài`, 24), r => r.submittedAt)
   return { vars, get }
 }
-// Excel: trang DuLieu (dòng đầu là mã biến) và trang BienSo (nhãn biến, nhãn giá trị).
 export const toXlsx = ({ vars, rows }) => writeExcelFile([
   { sheet: 'DuLieu', data: [vars.map(v => v.name), ...rows.map(r => r.map(v => v ?? null))], stickyRowsCount: 1 },
   { sheet: 'BienSo', data: [['Biến', 'Nhãn', 'Giá trị'], ...vars.map(v => [v.name, v.label, v.values ? Object.entries(v.values).map(([k, t]) => `${k} = ${t}`).join('; ') : ''])], columns: [{ width: 16 }, { width: 70 }, { width: 80 }], stickyRowsCount: 1 },
@@ -132,7 +127,7 @@ export const DATASETS = {
         ...A.vars, ...M.vars, ...B.vars, ...PLAY.map(([k, l, d]) => num(`choi_${k}`, `Chơi trong 14 ngày sau Pre-test – ${l}`, { decimals: d }))]
       const rows = users.filter(u => pre.has(u.uid)).map(u => {
         const a = pre.get(u.uid), m = mid?.get(u.uid), b = post.get(u.uid), pf = prefs.get(u.uid)?.profile, on = inResearch(pf)
-        const play = on ? playStats(ev.get(u.uid) ?? [], a) : null // tắt "Góp dữ liệu nghiên cứu" thì không thu số liệu chơi
+        const play = on ? playStats(ev.get(u.uid) ?? [], a) : null
         return [u.uid, on ? 1 : 0, AGE_CODE[pf?.age] ?? null, ...A.get.map(f => f(a)), ...M.get.map(f => (m ? f(m) : null)), ...B.get.map(f => (b ? f(b) : null)), ...PLAY.map(([k]) => play?.[k] ?? null)]
       })
       return { vars, rows }
@@ -140,7 +135,6 @@ export const DATASETS = {
   },
 }
 
-// Chuỗi bắt đầu bằng = + - @ (hoặc tab/CR) bị Excel coi là công thức: thêm dấu ' phía trước (chống chèn công thức CSV).
 const cell = v => {
   let s = v == null ? '' : String(v)
   if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = "'" + s

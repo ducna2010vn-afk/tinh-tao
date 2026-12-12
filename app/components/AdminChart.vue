@@ -1,19 +1,17 @@
 <script setup lang="ts">
-// Biểu đồ SVG gọn cho trang admin: cột (1–2 chuỗi), đường, chấm. Một trục y, lưới mờ, chú thích khi ≥2 chuỗi, tooltip khi rê/chạm.
 type Series = { name: string; values: (number | null)[] }
 const props = defineProps<{
   type: 'bar' | 'line' | 'scatter'
-  labels?: string[] // nhãn trục x (bar/line)
+  labels?: string[]
   series?: Series[]
-  points?: { x: number; y: number; label: string }[] // scatter
+  points?: { x: number; y: number; label: string }[]
   yMin?: number; yMax?: number; xMin?: number; xMax?: number
   fmt?: (v: number) => string; xfmt?: (v: number) => string
   xTitle?: string; yTitle?: string; height?: number
-  ref0?: number // vạch tham chiếu ngang (vd. d′ = 0, mức đoán mò 50%)
+  ref0?: number
 }>()
 const W = 640, H = computed(() => props.height ?? 220), M = { l: 44, r: 12, t: 12, b: 36 }
 const iw = W - M.l - M.r, ih = computed(() => H.value - M.t - M.b)
-// mặc định: dữ liệu đếm (số nguyên) thì nhãn cũng là số nguyên
 const f = (v: number) => (props.fmt ? props.fmt(v) : vals.value.every(Number.isInteger) ? Math.round(v).toLocaleString('vi-VN') : String(Math.round(v * 100) / 100))
 const vals = computed(() => props.type === 'scatter' ? (props.points ?? []).map(p => p.y) : (props.series ?? []).flatMap(s => s.values).filter((v): v is number => v != null))
 const lo = computed(() => props.yMin ?? Math.min(0, ...vals.value))
@@ -25,13 +23,11 @@ const band = computed(() => iw / Math.max(1, n.value))
 const cx = (i: number) => M.l + band.value * (i + 0.5)
 const xlo = computed(() => props.xMin ?? Math.min(...(props.points ?? []).map(p => p.x))), xhi = computed(() => props.xMax ?? Math.max(...(props.points ?? []).map(p => p.x), xlo.value + 1e-9))
 const sx = (v: number) => M.l + ((v - xlo.value) / (xhi.value - xlo.value || 1)) * iw
-// chỉ hiện bớt nhãn x khi quá dày
 const showLabel = (i: number) => n.value <= 12 || i % Math.ceil(n.value / 12) === 0
 const COLORS = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)', 'var(--series-4)']
 const ns = computed(() => props.series?.length ?? 0)
 const bw = computed(() => Math.min(36, (band.value - 8) / Math.max(1, ns.value) - 2))
 const tip = ref<{ x: number; y: number; html: string } | null>(null)
-// Nhãn có thể đến từ dữ liệu người chơi gửi lên (mã câu, chế độ): luôn thoát HTML trước khi ghép vào tooltip.
 const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!))
 function hover(i: number) {
   const lines = (props.series ?? []).map(s => `${ns.value > 1 ? esc(s.name) + ': ' : ''}<b>${s.values[i] == null ? '–' : esc(f(s.values[i]!))}</b>`)

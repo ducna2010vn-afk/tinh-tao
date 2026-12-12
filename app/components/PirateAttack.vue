@@ -1,6 +1,4 @@
 <script setup lang="ts">
-// Hải tặc tấn công (specs/001-hai-tac-tan-cong): tàu lướt sóng vào → tình huống rẽ nhánh (dùng lại QCall) → kết quả.
-// load: lời hứa trả về câu đã giấu đáp án, hoặc null khi máy chủ không sinh được: khi đó tàu lặng lẽ rút, bài đi tiếp.
 import type { Item } from '~/utils/course'
 import type { PirateEnd } from '~/composables/useRun'
 const props = defineProps<{ runId: string; load: Promise<Item | null> }>()
@@ -32,13 +30,12 @@ onMounted(() => {
   })
 })
 
-// Mỗi lựa chọn hỏi máy chủ (như cuộc gọi trong bài); lựa chọn kết thúc thì máy chủ ghi thắng/thua.
 const netErr = ref('')
 let errTimer: ReturnType<typeof setTimeout> | undefined
 async function judge(st: number, i: number) {
   const r = await runner.pirateStep(props.runId, st, i, k).catch((e: Error) => {
     netErr.value = e.message; clearTimeout(errTimer); errTimer = setTimeout(() => (netErr.value = ''), 3500)
-    throw e // QCall thả lựa chọn ra để chọn lại
+    throw e
   })
   netErr.value = ''
   k++
@@ -47,7 +44,6 @@ async function judge(st: number, i: number) {
   return r.choice
 }
 async function onAnswer(r: { correct: boolean; detail?: any }) {
-  // hết giờ: báo máy chủ (tính thua) để lấy lời giải; mất mạng thì vẫn kết thúc, chỉ không có lời giải
   if (r.detail?.timeout && !result.value) result.value = (await runner.pirateStep(props.runId, 0, 0, k, true).catch(() => null))?.final ?? { won: false, sign: '', safe: '' }
   const won = !!result.value?.won
   if (won) { ship.value?.hit(); mood.value = 3; play('done') } else { mood.value = 4; play('lose') }
@@ -88,19 +84,16 @@ const finish = () => emit('done', { won: !!result.value?.won })
   background: linear-gradient(#061a2b, #0b2f4a 55%, #14507a); animation: dusk 420ms var(--ease) both; }
 @keyframes dusk { from { opacity: 0; } }
 .is-leave { animation: dusk 420ms var(--ease) reverse both; }
-/* sao lấp lánh nền đêm */
 .sky i { position: absolute; left: var(--x); top: var(--y); width: 3px; height: 3px; border-radius: 50%; background: #fff; opacity: 0.6; animation: twinkle 2.4s ease-in-out var(--d) infinite; }
 @keyframes twinkle { 50% { opacity: 0.15; } }
 
 .stage { position: relative; width: min(760px, 100%); flex: none; display: grid; place-items: center; padding-top: max(24px, env(safe-area-inset-top)); transition: width 600ms var(--ease); }
-/* biển trải hết bề ngang phía sau tàu; mép canvas mờ dần để sóng Rive hoà vào dải biển này */
 .stage::before, .stage::after { content: ''; position: absolute; left: -50vw; right: -50vw; bottom: 0; pointer-events: none; }
-/* biển trải hết bề ngang sau tàu: hai lớp sóng sin rộng trôi lệch tốc độ, mép canvas mờ dần để hoà vào */
 .stage::before { height: 30%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 40'%3E%3Cpath d='M0 5 C40 5 80 15 120 15 C160 15 200 5 240 5 V40 H0 Z' fill='%231d6fa5'/%3E%3C/svg%3E") repeat-x 0 0 / 240px 40px, linear-gradient(transparent 20px, #1d6fa5 20px, rgba(29, 111, 165, 0)); animation: tide-b 6s linear infinite; }
 .stage::after { height: 19%; z-index: 2; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 40'%3E%3Cpath d='M0 14 C40 14 80 26 120 26 C160 26 200 14 240 14 V40 H0 Z' fill='%232b8fd0'/%3E%3C/svg%3E") repeat-x 0 0 / 240px 40px, linear-gradient(transparent 30px, #2377b0 30px, rgba(35, 119, 176, 0)); animation: tide-f 4s linear infinite; }
 @keyframes tide-b { to { background-position: 240px 0, 0 0; } }
 @keyframes tide-f { to { background-position: -240px 0, 0 0; } }
-.ship-wrap { position: relative; z-index: 1; /* chỉ dùng một biển chung (dải CSS trải hết bề ngang): làm mờ sóng riêng của Rive dưới mạn tàu */ mask-image: linear-gradient(#000 70%, transparent 77%); width: 100%; animation: sail-in 2.3s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.ship-wrap { position: relative; z-index: 1; mask-image: linear-gradient(#000 70%, transparent 77%); width: 100%; animation: sail-in 2.3s cubic-bezier(0.16, 1, 0.3, 1) both; }
 @keyframes sail-in { from { transform: translateX(110vw) rotate(-4deg); } 70% { transform: translateX(-2%) rotate(1.5deg); } to { transform: none; } }
 .is-play .stage, .is-end .stage { width: min(380px, 70vw); }
 .title { position: absolute; z-index: 3; left: 0; right: 0; top: calc(100% + 14px); margin: 0; text-align: center; color: #ffd866; font-size: clamp(34px, 7vw, 64px); letter-spacing: -0.02em;
@@ -109,8 +102,6 @@ const finish = () => emit('done', { won: !!result.value?.won })
 .title-enter-from { transform: scale(0.95) translateY(16px); opacity: 0; }
 .title-leave-active { transition: opacity 200ms; }
 .title-leave-to { opacity: 0; }
-
-/* khung gỗ: nền sáng bên trong để dùng lại giao diện câu hỏi có sẵn, đủ tương phản */
 .panel { position: relative; width: min(1100px, calc(100% - 24px)); margin: -8px auto max(16px, env(safe-area-inset-bottom)); padding: 18px; border-radius: 24px;
   background: var(--bg); border: 6px solid var(--wood); box-shadow: 0 6px 0 var(--wood-d), 0 24px 60px rgba(0, 0, 0, 0.45); }
 .panel-enter-active { transition: transform 460ms var(--ease), opacity 300ms; }
@@ -123,12 +114,10 @@ const finish = () => emit('done', { won: !!result.value?.won })
 .bonus { display: inline-flex; align-items: center; gap: 6px; margin: 10px 0 0; padding: 6px 14px; border-radius: 999px; background: color-mix(in srgb, var(--gold) 22%, var(--card)); color: var(--gold-ink); font-weight: 900; }
 .line { margin: 12px 0 0; text-align: left; color: var(--text); }
 .result .btn { margin-top: 18px; }
-/* điện thoại: trong bài, khung tin nhắn/cuộc gọi giãn theo chiều cao màn; ở đây khung gỗ cao theo nội dung nên phải đặt chiều cao */
 @media (max-width: 899px) {
   .panel { padding: 12px; border-width: 5px; }
   .panel :deep(.qa) { display: flex; flex-direction: column; gap: 10px; }
-  /* khung điện thoại cao theo màn (đủ thấy tin nhắn), phần còn lại cho tàu nhỏ + 4 lựa chọn: vừa một màn, không phải cuộn khi đồng hồ chạy */
-  .panel :deep(.qa-scene) { height: max(260px, calc(100dvh - 470px)); min-height: 0; flex: none; } /* 375×667: còn chỗ cho 4 lựa chọn dưới tàu */
+  .panel :deep(.qa-scene) { height: max(260px, calc(100dvh - 470px)); min-height: 0; flex: none; }
   .is-play .stage { width: min(120px, 32vw); padding-top: 6px; }
 }
 @media (prefers-reduced-motion: reduce) { .ship-wrap, .stage::before, .stage::after { animation: none; } .sky i { animation: none; } }

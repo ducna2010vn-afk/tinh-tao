@@ -6,13 +6,13 @@ import { board, canAnswer, record, shownName, TOO_FAST, type RunRec } from '../s
 import { callStep, gradeItem, prep, redact, regionsOf } from '../app/utils/grade.ts'
 import { rng } from '../app/utils/course.ts'
 
-const T0 = Date.parse('2026-11-02T03:00:00Z') // 10 giờ sáng thứ Hai, giờ Việt Nam
+const T0 = Date.parse('2026-11-02T03:00:00Z')
 const ctx = (now = T0, rand = () => 0.99): Ctx => ({ now, rand, who: 'u', pool: new Set(['a', 'b', 'c', 'd']), meta: () => ({ tactic: 2, scam: true }), badges: () => [] })
 
 test('ngày tính theo giờ Việt Nam: sang ngày lúc 0 giờ (17 giờ UTC), không phải 7 giờ sáng', () => {
   assert.equal(today(Date.parse('2026-12-10T16:59:59Z')), '2026-12-10')
   assert.equal(today(Date.parse('2026-12-10T17:00:00Z')), '2026-12-11')
-  assert.equal(today(Date.parse('2026-12-10T23:30:00Z')), '2026-12-11') // 6:30 sáng ở Việt Nam, UTC vẫn là hôm trước
+  assert.equal(today(Date.parse('2026-12-10T23:30:00Z')), '2026-12-11')
 })
 
 test('level tăng dần, càng lên càng cần nhiều KN, tối đa 50', () => {
@@ -38,7 +38,7 @@ test('câu cũ chỉ được 1 KN; thử thách quy đổi điểm, tối đa 2
   const r1 = endRun(p, { mode: 'bai', lesson: '1-0', spec: ['a', 'b'], answers: [{ id: 'a', ok: true }, { id: 'b', ok: true }] }, ctx())
   const r2 = endRun(p, { mode: 'bai', lesson: '1-0', spec: ['a', 'b'], answers: [{ id: 'a', ok: true }, { id: 'b', ok: true }] }, ctx(T0 + 60_000))
   assert.ok(r1.parts[0]!.xp > 50)
-  assert.equal(r2.parts[0]!.xp, 2 + 5 + 5) // 2 câu cũ + xong bài + không sai
+  assert.equal(r2.parts[0]!.xp, 2 + 5 + 5)
   const ans = Array.from({ length: 40 }, (_, i) => ({ id: 'x' + i, ok: true }))
   const r3 = endRun(p, { mode: 'ba-mang', spec: null, answers: ans }, ctx(T0 + 120_000))
   assert.ok(r3.score > 900 && r3.score < 1200, String(r3.score))
@@ -61,7 +61,6 @@ test('đóng băng: cứu chuỗi trước khi chơi và ngay sau lượt làm �
   const day = 864e5, p = freshProgress()
   for (let d = 0; d < 5; d++) endRun(p, { mode: 'ba-mang', spec: null, answers: [] }, ctx(T0 + d * day))
   assert.equal(p.streak, 5)
-  // bỏ 2 ngày, chưa chơi hôm nay: cần 2 đóng băng
   assert.equal(freezeNeed(p, T0 + 7 * day), 2)
   p.inv.freeze = 1
   assert.ok(useItem(p, 'freeze', T0 + 7 * day))
@@ -71,7 +70,6 @@ test('đóng băng: cứu chuỗi trước khi chơi và ngay sau lượt làm �
   assert.equal(streakNow(p, T0 + 7 * day), 5)
   endRun(p, { mode: 'ba-mang', spec: null, answers: [] }, ctx(T0 + 7 * day))
   assert.equal(p.streak, 6)
-  // bỏ 1 ngày rồi chơi luôn: chuỗi về 1, vẫn cứu được trong ngày
   const r = endRun(p, { mode: 'ba-mang', spec: null, answers: [] }, ctx(T0 + 9 * day))
   assert.equal(r.first, true)
   assert.equal(p.broke?.prev, 6)
@@ -86,7 +84,7 @@ test('nhiệm vụ ngày: 5 nhiệm vụ, rút giống nhau cho cùng người c
   const a = questsOf(freshProgress(), '2026-11-02', 'u'), b = questsOf(freshProgress(), '2026-11-02', 'u')
   assert.equal(a.ids.length, 5)
   assert.deepEqual(a.ids, b.ids)
-  assert.ok(!a.ids.includes('on3')) // chưa có câu sai thì không rút nhiệm vụ ôn
+  assert.ok(!a.ids.includes('on3'))
   const p = freshProgress()
   p.quests = { day: '2026-11-02', ids: ['bai1', 'dung20', 'moi10', 'chuoi8', 'thach'], prog: {}, done: [] }
   const r = endRun(p, { mode: 'bai', lesson: '1-0', spec: ['a', 'b'], answers: [{ id: 'a', ok: true }, { id: 'b', ok: true }] }, ctx())
@@ -129,20 +127,20 @@ test('câu gửi xuống không lộ đáp án; máy chủ chấm đúng từng 
 test('máy chủ từ chối câu trả lời không khớp lượt hoặc nhanh bất thường', () => {
   const it = (id: string) => ({ id, kind: 'inbox', chapter: 1, diff: 1 }) as any
   const run: RunRec = { id: 'x', mode: 'ba-mang', seed: 1, t0: T0, lastAt: T0, items: [it('a'), it('b'), it('c'), it('d')], answers: [], last: {}, lost: 0 }
-  assert.ok(canAnswer(run, 1, T0 + 60_000)) // thử thách: phải đúng thứ tự
-  assert.equal(canAnswer(run, 0, T0 + 500), TOO_FAST) // nhanh quá: máy chủ trả 429, trình duyệt chờ rồi gửi lại
+  assert.ok(canAnswer(run, 1, T0 + 60_000))
+  assert.equal(canAnswer(run, 0, T0 + 500), TOO_FAST)
   assert.equal(canAnswer(run, 0, T0 + 5000), null)
   for (const [k, t] of [[0, 5000], [1, 10000], [2, 15000]] as const) record(run, k, false, false, T0 + t)
-  assert.ok(canAnswer(run, 3, T0 + 60_000)) // ba mạng: sai 3 lần là hết lượt
+  assert.ok(canAnswer(run, 3, T0 + 60_000))
   const lesson: RunRec = { ...run, mode: 'bai', items: [it('a'), it('b')], answers: [], last: {}, lost: 0, lastAt: T0 }
   assert.ok(canAnswer(lesson, 5, T0 + 60_000))
   record(lesson, 0, false, false, T0 + 5000)
-  assert.equal(canAnswer(lesson, 0, T0 + 10_000), null) // câu sai được làm lại
+  assert.equal(canAnswer(lesson, 0, T0 + 10_000), null)
   record(lesson, 0, true, false, T0 + 10_000)
-  assert.ok(canAnswer(lesson, 0, T0 + 20_000)) // đúng rồi thì thôi
+  assert.ok(canAnswer(lesson, 0, T0 + 20_000))
   const boss: RunRec = { ...lesson, items: [it('boss1-0'), it('boss1-1')], answers: [], last: {}, lost: 0, lastAt: T0 }
   record(boss, 0, false, false, T0 + 5000)
-  assert.ok(canAnswer(boss, 0, T0 + 20_000)) // ải trùm: không làm lại
+  assert.ok(canAnswer(boss, 0, T0 + 20_000))
 })
 
 test('bài và thử thách ưu tiên câu chưa làm', () => {
@@ -165,7 +163,7 @@ test('tên viết tắt trên bảng xếp hạng', () => {
 test('bảng xếp hạng: đúng kỳ (tuần từ thứ Hai, giờ Việt Nam), bằng KN thì theo tên', () => {
   const u = (uid: string, name: string, xpDay: Record<string, number>, short = false) => ({ uid, name, short, progress: { ...freshProgress(), xpDay } })
   const users = [
-    u('a', 'Lê Văn An', { '2026-11-09': 50, '2026-11-08': 500 }), // 08/11 là Chủ nhật tuần trước
+    u('a', 'Lê Văn An', { '2026-11-09': 50, '2026-11-08': 500 }),
     u('b', 'Bùi Hà', { '2026-11-14': 50 }),
     u('c', 'Cao Minh', { '2026-11-15': 80 }, true),
     u('d', 'Đỗ Không', {}),

@@ -1,11 +1,9 @@
 <script setup lang="ts">
-// Thanh điều hướng đứng yên, trang trượt trái/phải theo thứ tự tab; vào màn chơi thì trượt lên.
 const TABS = NAV.map(i => i.to)
 const route = useRoute()
 const { state } = useStore()
-const tab = computed(() => TABS.includes(route.path) && !!state.value.profile) // người mới ở trang chủ thấy landing, chưa có thanh điều hướng
+const tab = computed(() => TABS.includes(route.path) && !!state.value.profile)
 const name = ref('fade')
-// Tiếng chạm chung cho mọi nút, thẻ, vùng bấm được.
 const { play } = useSound()
 onMounted(() => document.addEventListener('pointerdown', e => {
   if ((e.target as HTMLElement).closest('button:not(:disabled), a, [role="button"]')) play('tap')
@@ -18,21 +16,17 @@ useRouter().beforeEach((to, from) => {
 
 <template>
   <NuxtRouteAnnouncer />
-  <!-- Bọc trang: các tab chính lùi vào giữa hai cột (sidebar trái, rail phải) trên desktop -->
   <div class="shell" :class="{ tab }">
     <NuxtPage :transition="{ name, mode: 'out-in' }" />
   </div>
   <SideNav v-show="tab" />
   <RightRail v-show="tab" />
-  <!-- v-show (không dùng v-if): nút giữ chỗ của v-if bị thay thế làm trang mới không chèn được (lỗi insertBefore) -->
   <Transition name="nav"><BottomNav v-show="tab" /></Transition>
-  <!-- Hỏi Ớt (chatbot) chỉ ở các tab chính, không hiện trong lúc làm bài -->
   <VetChat v-show="tab" />
   <NoteToast />
 </template>
 
 <style>
-/* Nội dung lùi vào giữa hai cột cố định; chỉ các tab chính mới cần chỗ. */
 @media (min-width: 1024px) { .shell.tab { padding-left: 248px; } }
 @media (min-width: 1200px) { .shell.tab { padding-right: 340px; } }
 .left-enter-active, .right-enter-active, .up-enter-active, .down-enter-active, .fade-enter-active { transition: transform 280ms var(--ease), opacity 220ms var(--ease); }

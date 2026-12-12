@@ -1,10 +1,7 @@
 <script setup lang="ts">
-useHead({ htmlAttrs: { class: 'lock' } }) // khung hình đứng yên khi chơi (main.css html.lock)
+useHead({ htmlAttrs: { class: 'lock' } })
 import { sectionsOf, LIKERT, type Phase, type Q, type Section } from '~/data/pretest'
 import type { Mood } from '~/components/Vet.vue'
-// Làm Pre-test (lần đầu), Mid-test (sau 7 ngày) hoặc Post-test (sau 14 ngày). Mỗi màn một câu (như bài học),
-// đầu mỗi phần có màn chuyển cảnh ngắn, cuối có màn rà soát. Lưu tạm trên máy, nộp một lần. Không báo đúng/sai.
-// Chữ câu hỏi giữ nguyên văn phiếu đo của đề tài.
 const { user, ready } = useAccount()
 const { status, refresh } = usePretest()
 const { play } = useSound()
@@ -16,7 +13,6 @@ const all = computed(() => sections.value.flatMap(s => s.items))
 const has = (code: string) => { const v = answers.value[code]; return Array.isArray(v) ? v.length > 0 : v != null }
 const answered = computed(() => all.value.filter(q => has(q.code)).length)
 
-// Các màn theo thứ tự: mở đầu, rồi mỗi phần (màn chuyển cảnh + từng câu), cuối là rà soát.
 type Screen = { t: 'intro' } | { t: 'sec'; s: Section; n: number } | { t: 'q'; q: Q; s: Section; n: number; k: number } | { t: 'review' }
 const screens = computed<Screen[]>(() => [
   { t: 'intro' },
@@ -28,7 +24,6 @@ const cur = computed(() => screens.value[idx.value]!)
 const ICON: Record<string, string> = { TT: 'user', TX: 'phone', NT: 'eye', AWA: 'book', DET: 'target', RES: 'shield', PRE: 'lock', 'KT-A': 'star', 'KT-B': 'check', 'KT-C': 'trophy' }
 const sectionName = (s: Section) => s.title.replace(/^[A-Z]\.\s*/, '')
 
-// Post-test thêm hậu tố đề 2: bản nháp làm trên đề giữ chỗ cũ không được điền sang đề thật.
 const draftKey = () => `tinhtao:pt:${user.value?.uid}:${phase.value}${phase.value === 'post' ? '-2' : ''}`
 onMounted(async () => {
   if (!ready.value) await new Promise<void>(r => { const stop = watch(ready, v => { if (v) { stop(); r() } }) })
@@ -36,35 +31,31 @@ onMounted(async () => {
   const s = status.value?.need ? status.value : await refresh()
   if (!s?.need) return navigateTo('/', { replace: true })
   phase.value = s.need
-  try { answers.value = JSON.parse(localStorage.getItem(draftKey()) || '{}') } catch { /* bản lưu hỏng thì làm lại */ }
+  try { answers.value = JSON.parse(localStorage.getItem(draftKey()) || '{}') } catch {  }
   $fetch('/api/pretest/start', { method: 'POST' }).catch(() => {})
   addEventListener('keydown', onKey)
 })
 onBeforeUnmount(() => removeEventListener('keydown', onKey))
-// Lưu tạm mỗi lần chọn: tải lại trang không mất câu đã làm, cũng không tự nộp.
 watch(answers, v => { if (phase.value) localStorage.setItem(draftKey(), JSON.stringify(v)) }, { deep: true })
 
 function go(i: number) {
-  clearTimeout(timer) // bấm Quay lại ngay sau khi chọn: không để bước tự sang câu kế kéo đi tiếp
+  clearTimeout(timer)
   i = Math.max(0, Math.min(screens.value.length - 1, i))
   dir.value = i >= idx.value ? 1 : -1; idx.value = i; err.value = ''
   vetMood.value = cur.value.t === 'sec' ? 'wave' : cur.value.t === 'review' ? 'happy' : 'think'
 }
 const next = () => go(idx.value + 1)
 const back = () => go(idx.value - 1)
-// Đang điền câu còn thiếu (vào từ màn rà soát / nút Nộp): xong câu nào thì nhảy thẳng tới câu thiếu kế tiếp, hết thì về màn nộp,
-// không bắt bấm Tiếp qua từng câu đã làm.
 const fixing = ref(false)
 const missing = (x: Screen) => x.t === 'q' && !has(x.q.code)
 const firstMissing = () => screens.value.findIndex(missing)
 function advance() {
   if (!fixing.value) return next()
-  const after = screens.value.findIndex((x, i) => i > idx.value && missing(x)) // câu thiếu kế sau câu vừa làm, hết thì vòng lại từ đầu
+  const after = screens.value.findIndex((x, i) => i > idx.value && missing(x))
   const i = after >= 0 ? after : firstMissing()
   go(i < 0 ? screens.value.length - 1 : i)
 }
 function fix(i: number) { fixing.value = true; go(i) }
-// Làm tiếp: tới câu đầu tiên chưa trả lời (hoặc màn rà soát nếu đã xong hết).
 function resume() {
   fixing.value = false
   const i = firstMissing()
@@ -72,7 +63,6 @@ function resume() {
 }
 const vetMood = ref<Mood>('wave')
 let timer: ReturnType<typeof setTimeout> | undefined
-// Chọn một đáp án: ghi rồi tự sang câu kế sau một nhịp ngắn (thấy được lựa chọn của mình). Chọn nhiều thì bấm Tiếp.
 function pick(q: Q, v: any) {
   answers.value[q.code] = v
   play('tap'); vetMood.value = 'happy'
@@ -120,7 +110,6 @@ async function submit() {
 }
 const TITLE: Record<Phase, string> = { pre: 'Khảo sát đầu vào', mid: 'Kiểm tra giữa kỳ', post: 'Kiểm tra cuối kỳ' }
 const secDone = (s: Section) => s.items.filter(q => has(q.code)).length
-// Likert: vòng to ở hai đầu, nhỏ ở giữa (thang đồng ý quen thuộc), nhãn đầy đủ hiện khi chọn.
 const LSIZE = [58, 48, 40, 48, 58]
 </script>
 
@@ -139,7 +128,6 @@ const LSIZE = [58, 48, 40, 48, 58]
 
     <main class="stage">
       <Transition :name="dir > 0 ? 'fwd' : 'bwd'" mode="out-in">
-        <!-- Nộp xong -->
         <section v-if="done" key="done" class="pane center finish">
           <div class="confetti" aria-hidden="true"><i v-for="k in 30" :key="k" :style="{ '--x': `${(k * 37) % 100}%`, '--d': `${(k % 7) * 90}ms`, '--r': `${k * 47}deg`, '--c': ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--gold)', 'var(--c5)'][k % 5] }" /></div>
           <Vet mood="happy" :size="140" />
@@ -147,7 +135,6 @@ const LSIZE = [58, 48, 40, 48, 58]
           <p class="sub">Cảm ơn bạn. Vào chơi thôi.</p>
         </section>
 
-        <!-- Mở đầu -->
         <section v-else-if="cur.t === 'intro'" key="intro" class="pane center intro">
           <Vet :mood="vetMood" :size="132" />
           <h1>{{ TITLE[phase] }}</h1>
@@ -161,7 +148,6 @@ const LSIZE = [58, 48, 40, 48, 58]
           <button class="btn shine big" @click="resume">{{ answered ? `Làm tiếp (${answered}/${all.length})` : 'Bắt đầu' }}</button>
         </section>
 
-        <!-- Đầu phần -->
         <section v-else-if="cur.t === 'sec'" :key="'s' + cur.n" class="pane center secard" @click="next">
           <div class="medal" :style="{ '--hue': `var(--c${(cur.n % 6) + 1})` }"><Icon :name="ICON[cur.s.id] ?? 'star'" :size="54" /></div>
           <p class="partno">Phần {{ cur.n + 1 }}<span>/{{ sections.length }}</span></p>
@@ -172,7 +158,6 @@ const LSIZE = [58, 48, 40, 48, 58]
           <button class="btn big" @click.stop="next">{{ secDone(cur.s) ? 'Làm tiếp' : 'Vào phần này' }}</button>
         </section>
 
-        <!-- Một câu -->
         <section v-else-if="cur.t === 'q'" :key="cur.q.code" class="pane qcard">
           <div class="buddy" aria-hidden="true"><Vet :mood="vetMood" :size="120" no-tap /></div>
           <p class="crumb"><Icon :name="ICON[cur.s.id] ?? 'star'" :size="16" />{{ sectionName(cur.s) }} · {{ cur.k + 1 }}/{{ cur.s.items.length }}</p>
@@ -200,7 +185,6 @@ const LSIZE = [58, 48, 40, 48, 58]
           <button v-if="fixing" class="linkbtn" type="button" @click="go(screens.length - 1)"><Icon name="back" :size="16" />Về trang nộp bài · còn {{ all.length - answered }} câu</button>
         </section>
 
-        <!-- Rà soát -->
         <section v-else key="review" class="pane review">
           <div class="center"><Vet :mood="vetMood" :size="96" /><h1>{{ answered === all.length ? 'Xong hết rồi!' : 'Gần xong rồi' }}</h1>
             <p class="sub">{{ answered === all.length ? 'Xem lại nếu muốn, rồi nộp bài.' : `Còn ${all.length - answered} câu chưa trả lời.` }}</p></div>
@@ -216,7 +200,6 @@ const LSIZE = [58, 48, 40, 48, 58]
       </Transition>
     </main>
 
-    <!-- Hỏi lại trước khi nộp (thay hộp thoại của trình duyệt) -->
     <Transition name="sheet">
       <div v-if="asking" class="modal" @click.self="asking = false">
         <div class="sheet" role="dialog" aria-label="Nộp bài">
@@ -233,13 +216,10 @@ const LSIZE = [58, 48, 40, 48, 58]
 <style scoped>
 .pt { --e: var(--ease); --spr: cubic-bezier(0.34, 1.5, 0.64, 1); position: relative; height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
   background: radial-gradient(120% 60% at 50% 0%, var(--brand-soft), var(--bg) 60%); }
-/* sóng mờ trôi chậm ở đáy: nền sống động mà không giành chú ý */
 .sea { position: fixed; inset: auto 0 0; height: 30vh; pointer-events: none; z-index: 0; }
 .sea i { position: absolute; left: -10%; right: -10%; bottom: calc(var(--n) * -18px); height: 120px; border-radius: 50% 50% 0 0 / 60% 60% 0 0;
   background: color-mix(in srgb, var(--brand) calc(4% + var(--n) * 1.5%), transparent); animation: drift calc(9s + var(--n) * 2s) ease-in-out infinite alternate; }
 @keyframes drift { from { transform: translateX(-4%) scaleY(0.9); } to { transform: translateX(4%) scaleY(1.1); } }
-
-/* đầu trang đứng yên (không sticky trên nền trong suốt: nội dung từng trượt xuống dưới thanh tiến độ); chỉ .stage cuộn */
 .top { flex: none; position: relative; z-index: 5; display: flex; align-items: center; gap: 14px; width: min(880px, 100%); margin: 0 auto; padding: max(14px, env(safe-area-inset-top)) 18px 10px; }
 .iconbtn { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 14px; background: none; color: var(--muted); cursor: pointer; transition: background-color 140ms, transform 140ms var(--e); }
 .iconbtn:hover { background: var(--surface); } .iconbtn:active { transform: scale(0.92); }
@@ -253,22 +233,18 @@ const LSIZE = [58, 48, 40, 48, 58]
 .count span { color: var(--faint); font-size: 0.8em; }
 
 .stage { position: relative; z-index: 1; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; align-items: center; width: min(880px, 100%); margin: 0 auto; padding: 8px 18px var(--pad-b); }
-.stage > .pane { margin-block: auto; } /* ngắn thì nằm giữa, dài thì cuộn từ đầu (không bị cắt mất phần trên như place-items: center) */
+.stage > .pane { margin-block: auto; }
 .pane { width: 100%; display: flex; flex-direction: column; gap: 14px; }
 .center { align-items: center; text-align: center; }
 h1 { margin: 6px 0 0; font-size: clamp(26px, 4vw, 38px); letter-spacing: -0.02em; }
 .sub { margin: 0; font-size: calc(18px * var(--k)); color: var(--text); max-width: 46ch; }
 .muted { color: var(--muted); font-size: calc(15px * var(--k)); }
 .big { max-width: 420px; margin-top: 8px; }
-
-/* màn mở đầu */
 .facts { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 8px 0 0; padding: 0; }
 .facts li { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 16px; background: var(--card); border: 2px solid var(--border); box-shadow: 0 3px 0 var(--border); font-size: calc(16px * var(--k)); color: var(--brand); animation: pop 460ms var(--spr) calc(300ms + var(--i) * 110ms) both; }
 .facts b { color: var(--heading); }
 .hint { margin: 4px 0 0; color: var(--muted); font-size: calc(15px * var(--k)); }
 @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(0.95); } }
-
-/* đầu phần: huy hiệu nảy vào, số phần, tên phần */
 .secard { cursor: pointer; }
 .medal { width: 120px; height: 120px; border-radius: 34px; display: grid; place-items: center; color: #fff; background: var(--hue); box-shadow: 0 8px 0 color-mix(in srgb, var(--hue) 65%, #000), 0 18px 36px -12px color-mix(in srgb, var(--hue) 70%, transparent);
   animation: medal 640ms var(--spr) 80ms both; }
@@ -278,10 +254,7 @@ h1 { margin: 6px 0 0; font-size: clamp(26px, 4vw, 38px); letter-spacing: -0.02em
 .secard h1 { animation: pop 440ms var(--e) 340ms both; }
 .secard .sub { animation: pop 440ms var(--e) 420ms both; }
 .secard .btn { animation: pop 440ms var(--e) 520ms both; }
-
-/* một câu */
 .qcard { max-width: 760px; position: relative; }
-/* máy tính: vẹt Ớt đứng cạnh câu hỏi, nghĩ khi đọc, cười khi chọn */
 .buddy { display: none; }
 @media (min-width: 1100px) { .buddy { display: block; position: absolute; right: calc(100% + 28px); top: 0; animation: pop 500ms var(--spr) both; } }
 .crumb { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--brand); font-weight: 900; font-size: calc(14px * var(--k)); }
@@ -310,8 +283,6 @@ h1 { margin: 6px 0 0; font-size: clamp(26px, 4vw, 38px); letter-spacing: -0.02em
 .linkbtn { align-self: center; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border: 0; border-radius: 12px; background: none; color: var(--brand); font: inherit; font-weight: 800; font-size: calc(15px * var(--k)); cursor: pointer; }
 .linkbtn:hover { background: var(--surface); }
 .err { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--red-soft); color: var(--red-ink); font-weight: 800; }
-
-/* rà soát */
 .review { max-width: 760px; align-items: stretch; }
 .review > .center { display: flex; flex-direction: column; gap: 6px; }
 .map { display: grid; gap: 8px 28px; margin-top: 4px; }
@@ -322,15 +293,11 @@ h1 { margin: 6px 0 0; font-size: clamp(26px, 4vw, 38px); letter-spacing: -0.02em
 .cell.on { border: 2px solid var(--green); background: var(--green-soft); color: var(--green-ink); }
 .cell:hover { transform: translateY(-2px); }
 .review > .btn { align-self: center; }
-
-/* nộp xong */
 .finish { position: relative; }
 .finish h1 { color: var(--green-ink); }
 .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
 .confetti i { position: absolute; top: -20px; left: var(--x); width: 10px; height: 16px; border-radius: 3px; background: var(--c); animation: fall 2.4s cubic-bezier(0.3, 0.6, 0.6, 1) var(--d) both; }
 @keyframes fall { to { transform: translateY(105vh) rotate(var(--r)); } }
-
-/* chuyển màn: đi tới thì trượt sang trái, quay lại thì ngược lại */
 .fwd-enter-active, .fwd-leave-active, .bwd-enter-active, .bwd-leave-active { transition: transform 300ms var(--e), opacity 220ms; }
 .fwd-enter-from, .bwd-leave-to { transform: translateX(40px); opacity: 0; }
 .fwd-leave-to, .bwd-enter-from { transform: translateX(-40px); opacity: 0; }

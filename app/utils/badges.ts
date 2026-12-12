@@ -1,15 +1,13 @@
 import { tacticOf } from './bkt.js'
 import { levelOf, MILESTONES, type Tier } from './reward.ts'
 import { courseOf } from './course.ts'
-// Huy hiệu: 12 cái theo thành tích + 5 cái theo mốc level, 4 bậc khó (đồng, bạc, vàng, huyền thoại).
-// Tính từ tiến độ (máy chủ tính cho tài khoản để trao KN); đạt rồi thì giữ (lưu trong badges).
 
 export type Bar = { label: string; cur: number; need: number; pct?: boolean }
 export type Badge = { id: string; icon: string; tier: Tier; name: string; how: string; on: boolean; bars: Bar[] }
 
-export const MASTER_SHARE = 2 / 3 // phải gặp ít nhất 2/3 số câu của nhóm (trong các câu nhóm tuổi được xem)
-export const MASTER_ACC = 0.8 // và trả lời đúng ít nhất 80% các câu của nhóm
-export const EYE = { n: 100, hit: 0.9, cr: 0.9 } // Mắt tinh: 100 câu "lừa hay thật" gần nhất
+export const MASTER_SHARE = 2 / 3
+export const MASTER_ACC = 0.8
+export const EYE = { n: 100, hit: 0.9, cr: 0.9 }
 const TACTIC_BADGES = [
   { t: 2, icon: 'verified', name: 'Giả danh' },
   { t: 3, icon: 'wallet', name: 'Lợi nhuận ảo' },
@@ -20,7 +18,6 @@ const TACTIC_BADGES = [
 
 type Bank = { item: string; kind: string; cat?: string; aud?: string[] }[]
 export function computeBadges(o: { cv?: number; done: Record<string, number>; streak: number; tac: Record<string, [number, number]>; eye: number[]; did: string[]; xp: number; age?: string; bank: Bank; totalLessons: number }): Badge[] {
-  // ải trùm là nút cuối chương theo lộ trình của người chơi (6 nút: -5, 12 nút: -11); trước đây cứng '-5' nên lộ trình mới đếm nhầm
   const last = courseOf(o.cv).nodes.length - 1
   const done = Object.keys(o.done), bosses = done.filter(id => Number(id.split('-')[1]) === last).length
   const did = new Set(o.did)
@@ -36,7 +33,6 @@ export function computeBadges(o: { cv?: number; done: Record<string, number>; st
     ] as Bar[] }
   })
 
-  // eye: 2 = tin lừa, +1 = trả lời đúng
   const lab = o.eye.slice(-EYE.n)
   const sc = lab.filter(e => e >= 2), real = lab.filter(e => e < 2)
   const hit = sc.length ? sc.filter(e => e % 2).length / sc.length : 0, cr = real.length ? real.filter(e => e % 2).length / real.length : 0

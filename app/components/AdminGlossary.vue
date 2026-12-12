@@ -1,5 +1,4 @@
 <script setup lang="ts">
-// Tab "Giải thích" ở /admin: ý nghĩa từng số liệu, cách đọc và cách báo cáo. Chỉ là chữ tĩnh.
 type Term = { t: string; d: string; read?: string }
 const SECTIONS: { id: string; h: string; intro?: string; terms: Term[] }[] = [
   {

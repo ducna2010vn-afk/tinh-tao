@@ -1,4 +1,3 @@
-// Ghi lúc bắt đầu làm bài (lần đầu mở trang khảo sát). Chỉ ghi cho lần đo đang tới lượt.
 export default defineEventHandler(async event => {
   await rateLimit(event, 'pretest-start', 30, 60_000)
   const u = await requireUser(event)

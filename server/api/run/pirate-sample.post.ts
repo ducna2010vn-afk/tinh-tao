@@ -1,4 +1,3 @@
-// Chỉ dev (PIRATE_FORCE=1): sinh một tình huống để scripts/pirate-sample.mjs gom mẫu cho người duyệt. Bản thật trả 404.
 export default defineEventHandler(async event => {
   if (!import.meta.dev || process.env.PIRATE_FORCE !== '1') throw createError({ statusCode: 404 })
   const b = await readBody(event).catch(() => null)

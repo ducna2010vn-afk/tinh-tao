@@ -1,19 +1,5 @@
 import { BANKS, SHOP, tld, fakeDomain } from './links.js'
 import { formatMoney as money } from './course.ts'
-/* =========================================================================
- * NỘI DUNG KỊCH BẢN – "khuôn" sinh tình huống ngẫu nhiên
- * Mọi tên ngân hàng, cửa hàng, tên miền, số điện thoại, số tài khoản đều là
- * HƯ CẤU (số điện thoại bị che giữa). Thủ đoạn và quy định dựa trên Cẩm nang
- * của Cục ATTT (2023), cảnh báo của Bộ Công an và báo chí 2023–2026.
- * Các chi tiết quy định (vd. bỏ công an cấp huyện, xác thực sinh trắc học)
- * cần kiểm tra lại trước khi phát hành chính thức.
- *
- * Mỗi khuôn tin nhắn (kind "msg") sinh ra:
- *   { ch, sender, senderDecoy?, ctx?, parts[], explain, loss, facts[] }
- *   parts: chuỗi thường | {cue, why} (chi tiết đáng ngờ) | {decoy, why} (chi tiết gây nhiễu)
- * Mỗi khuôn cuộc gọi (kind "call") sinh ra:
- *   { caller:{name,num}, steps:[{say, choices:[{t, good, to?, loss?, fatal?, trust?, fb}]}], explain, facts }
- * ========================================================================= */
 
   const ELDERS = [
     { n: "Bình", g: "ông" }, { n: "Hoa", g: "bà" }, { n: "Tâm", g: "ông" },
@@ -32,9 +18,7 @@ import { formatMoney as money } from './course.ts'
 
   const domainWhy = (b) => `Không phải tên miền chính thức (${b.domain}). Đọc phần trước dấu "/" từ PHẢI sang TRÁI: tên miền thật là phần cuối cùng.`;
 
-  /* ----------------------------- TIN NHẮN ------------------------------ */
   const MSG = [
-    /* ===== Ngân hàng ===== */
     {
       id: "bank_lock", cat: "Giả mạo ngân hàng", scam: true, w: 3, diff: 1,
       gen(R) {
@@ -92,7 +76,6 @@ import { formatMoney as money } from './course.ts'
         };
       },
     },
-    /* ===== Công an, VNeID ===== */
     {
       id: "vneid_apk", cat: "Giả danh cơ quan nhà nước", scam: true, w: 3, diff: 2,
       gen(R) {
@@ -124,7 +107,6 @@ import { formatMoney as money } from './course.ts'
         loss: 0, facts: [{ tool: "Kiểm tra nguồn", q: "VNeID", a: "✅ Thông báo hiển thị trong ứng dụng chính thức đã cài từ kho ứng dụng.", bad: false }],
       }),
     },
-    /* ===== Mua bán, shipper ===== */
     {
       id: "shipper_fake", cat: "Mua bán trực tuyến", scam: true, w: 3, diff: 2,
       gen(R) {
@@ -157,7 +139,6 @@ import { formatMoney as money } from './course.ts'
         };
       },
     },
-    /* ===== Trúng thưởng ===== */
     {
       id: "prize_tv", cat: "Trúng thưởng, quà tặng", scam: true, w: 2, diff: 1,
       gen(R) {
@@ -185,7 +166,6 @@ import { formatMoney as money } from './course.ts'
         };
       },
     },
-    /* ===== Việc làm, đầu tư ===== */
     {
       id: "job_task", cat: "Tuyển dụng, việc làm", scam: true, w: 2, diff: 1,
       gen(R) {
@@ -213,7 +193,6 @@ import { formatMoney as money } from './course.ts'
         };
       },
     },
-    /* ===== Người thân, nhà trường ===== */
     {
       id: "relative_borrow", cat: "Giả danh người thân", scam: true, w: 3, diff: 2,
       gen(R) {
@@ -273,7 +252,6 @@ import { formatMoney as money } from './course.ts'
         };
       },
     },
-    /* ===== Khác ===== */
     {
       id: "sim_lock", cat: "Giả danh cơ quan nhà nước", scam: true, w: 1, diff: 2,
       gen: (R) => ({
@@ -297,7 +275,6 @@ import { formatMoney as money } from './course.ts'
         };
       },
     },
-    /* ===== Email ===== */
     {
       id: "email_delivery_fake", cat: "Mua bán trực tuyến", scam: true, w: 2, diff: 2,
       gen(R) {
@@ -330,8 +307,6 @@ import { formatMoney as money } from './course.ts'
     },
   ];
 
-  /* ----------------------------- CUỘC GỌI ------------------------------ */
-  // Cuộc gọi thật một bước, ba lựa chọn theo thứ tự: đúng (ok), báo "Lừa đảo!" nhầm nên mất uy tín (no), trung tính (meh).
   const realCall = (id, cat, diff, scene) => ({
     id, cat, scam: false, w: 1, diff, kind: "call",
     gen(R) {
@@ -341,7 +316,6 @@ import { formatMoney as money } from './course.ts'
     },
   });
   const CALL = [
-    // Cuộc gọi thật (thêm để bài cuộc gọi có đủ tình huống hợp pháp, đề cương: ~50% lừa / 50% thật).
     realCall("call_shipper_real", "Mua bán trực tuyến", 2, (R) => {
       const cod = R.pick([189, 245, 320]) * 1000;
       return {
@@ -357,7 +331,7 @@ import { formatMoney as money } from './course.ts'
     realCall("call_relative_real", "Giả danh người thân", 2, (R) => {
       const kid = R.pick(KIDS);
       return {
-        caller: { name: `${kid} (con)`, num: "" }, // số đã lưu: màn gọi hiện tên như danh bạ
+        caller: { name: `${kid} (con)`, num: "" },
         say: `Bố mẹ ơi, con ${kid} đây. Chiều nay con ở lại trường học nhóm, khoảng 6 giờ con về. Bố mẹ không cần đón đâu ạ.`,
         ok: { t: "Ừ, con về cẩn thận nhé.", fb: "Hợp lý: gọi từ số đã lưu, giọng quen, không xin tiền, không giục giã." },
         no: { t: "Lừa đảo! Tôi chặn số này.", trust: 20, fb: "Cuộc gọi đến từ số của con đã lưu, chỉ báo lịch về, không đòi gì. Nghi ngờ mọi cuộc gọi của người thân khiến bạn bỏ lỡ tin thật." },
@@ -486,8 +460,6 @@ import { formatMoney as money } from './course.ts'
 
 
 
-  /* ============ 23 khuôn bổ sung (thiet-ke/Kich-ban-man-choi.md) ============
-   * chap: chương (ghi đè cách suy ra từ cat). aud: nhóm tuổi được gặp (bỏ trống = mọi tuổi). */
   const ADULT = ["18-59", "60+"];
   MSG.push(
     {
@@ -799,9 +771,6 @@ import { formatMoney as money } from './course.ts'
     },
   );
 
-  /* ============ 17 khuôn tin thật chỉ dùng trong bài đo thực nghiệm (test: true) ============
-   * Không xuất hiện khi luyện tập, để nhóm trò chơi không luyện trước đúng các tin thật sẽ đo; cùng các khuôn tin thật khác,
-   * mỗi nhóm tuổi có ít nhất 30 khuôn để ba lần đo không lặp câu. Mọi tin đều không đòi tiền, mã, cài đặt hay bấm link lạ. */
   const realMsg = (id, cat, diff, g) => ({ id, cat, scam: false, test: true, w: 1, diff, gen: (R) => ({ loss: 0, ...g(R) }) });
   const inApp = (q) => [{ tool: "Kiểm tra nguồn", q, a: "✅ Thông báo hiển thị trong ứng dụng chính thức đã cài từ kho ứng dụng.", bad: false }];
   MSG.push(

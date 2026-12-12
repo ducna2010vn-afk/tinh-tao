@@ -1,5 +1,3 @@
-// Thư mã xác minh: tạo tài khoản (email chưa có) hoặc đặt lại mật khẩu (email đã có).
-// HTML dạng bảng, style viết thẳng vào thẻ để Gmail/Outlook hiển thị đúng; ảnh PNG đặt trên tên miền thật (thư không hiện SVG).
 const INK = '#013c58', MUTED = '#3f6a80', BRAND = '#00537a', BG = '#f3fbfe', LINE = '#cbe8f2'
 
 export function codeMail(code: string, reset: boolean, site: string) {

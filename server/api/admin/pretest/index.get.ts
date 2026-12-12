@@ -1,5 +1,3 @@
-// Danh sách mọi tài khoản kèm trạng thái và kết quả Pre / Mid / Post (không kèm từng câu trả lời),
-// và thống kê nghiên cứu ba lần đo (xem server/utils/pretest-stats.ts).
 export default defineEventHandler(async event => {
   await requireAdmin(event)
   const { users, pre, mid, post, prefs } = await loadTests()

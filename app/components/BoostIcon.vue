@@ -1,6 +1,4 @@
 <script setup lang="ts">
-// Biểu tượng vật phẩm: đồng xu có gờ nổi. ×2 vàng, ×3 hồng tím (hiếm hơn), đóng băng xanh băng.
-// Số ×2/×3 viền đậm màu gờ nên đọc rõ trên nền sáng.
 import type { ItemKind } from '~/utils/reward'
 const props = withDefaults(defineProps<{ kind: ItemKind; size?: number }>(), { size: 40 })
 const id = useId()

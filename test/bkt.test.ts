@@ -28,5 +28,5 @@ test('ước lượng tham số BKT tìm lại gần đúng bộ đã sinh dữ 
   const p = fitBkt(seqs)
   assert.ok(p.fitted)
   for (const k of ['L0', 'T', 'S', 'G'] as const) assert.ok(Math.abs(p[k] - truth[k]) < 0.1, `${k}: ${p[k]} so với ${truth[k]}`)
-  assert.equal(fitBkt([[true, false]]).fitted, false) // ít dữ liệu: giữ bộ khởi đầu
+  assert.equal(fitBkt([[true, false]]).fitted, false)
 })

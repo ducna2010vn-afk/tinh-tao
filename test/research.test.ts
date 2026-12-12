@@ -13,7 +13,6 @@ test('t cặp', () => {
   assert.ok(paired([1, 2, 3, 4], [2, 3, 5, 5])!.gain === 1.25)
 })
 
-// Số đối chiếu tính bằng scipy 1.x / pingouin 0.7 trên cùng dữ liệu.
 const Y = [[5, 7, 9], [6, 6, 8], [4, 8, 8], [7, 9, 12], [5, 5, 9], [6, 8, 7], [3, 6, 10], [8, 9, 11]]
 const near = (a: number, b: number, e = 1e-4) => assert.ok(Math.abs(a - b) < e, `${a} ≠ ${b}`)
 test('t cặp khớp scipy: t, p, khoảng tin cậy 95%', () => {

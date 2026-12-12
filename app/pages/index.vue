@@ -1,31 +1,23 @@
 <script setup lang="ts">
 import type { Mood } from '~/components/Vet.vue'
 import { CHAPTERS, courseOf, lessonId, lessonStatus } from '~/utils/course'
-// Màn hình chính = lộ trình bài học.
 const { state, streakNow } = useStore()
 const { play } = useSound()
 const router = useRouter()
 
-// Mở khóa tuần tự: nút hiện tại là nút đầu tiên chưa xong.
-// Lộ trình theo phiên bản của người chơi (tài khoản đang thực nghiệm: 6 nút cũ; còn lại 12 nút).
 const course = computed(() => courseOf(state.value.cv))
 const NODES = computed(() => course.value.nodes)
 const LESSON_KINDS = computed(() => course.value.kinds)
-// Các nút của từng chương, theo thứ tự trên lộ trình.
 const path = computed(() => CHAPTERS.map(c => NODES.value.map((type, i) => ({ id: lessonId(c.n, i), chapter: c.n, i, type }))))
 type PathNode = (typeof path.value)[number][number]
 const { user } = useAccount()
 const status = (id: string) => lessonStatus(id, state.value.done, !!user.value, state.value.cv)
-// đường zig-zag theo hình sin, dùng cho mọi độ dài chương (6 nút: 0 −55 −78 −55 0 55; 12 nút: thêm nửa vòng)
 const offset = (i: number) => Math.round(-78 * Math.sin((i * Math.PI) / 4))
 const ICON = { bai: 'star', ruong: 'chest', trum: 'crown' } as const
-// Mỗi chương có bộ cảnh riêng (Rive, public/scenes/). Cảnh đứng cạnh các nút trong DECO_AT; vẹt Ớt đứng ở một chỗ khác, chọn ngẫu nhiên.
 const SCENES = [
   ['house', 'mailbox', 'tv', 'router'], ['bank', 'atm', 'vault', 'piggy'], ['scooter', 'cart', 'shop', 'gift'],
   ['family', 'school', 'videocall', 'cake'], ['laptop', 'padlock', 'chat', 'profile'], ['chart', 'gold', 'briefcase', 'register'],
 ]
-// Hai thứ đứng cùng phía lộ trình phải cách nhau ít nhất một ô, không thì cảnh và bong bóng lời vẹt đè nhau.
-// Phía theo side(): 12 nút l = 0,4–8, r = 1–3,9–11; 6 nút l = 0,4,5, r = 1–3. Lộ trình 6 nút chật nên vẹt đứng thay một cảnh.
 const DECO_AT = computed(() => (NODES.value.length > 6 ? [1, 4, 8, 11] : [0, 1, 3, 5]))
 const VET_AT = computed(() => (NODES.value.length > 6 ? [3, 6, 9] : [1, 3, 5]))
 const vetPick = CHAPTERS.map(() => Math.random())
@@ -37,7 +29,6 @@ const open = ref<string | null>(null)
 const tipsFor = ref<number | null>(null)
 const activeChapter = ref(1)
 const vetTalk = ref('')
-// Ớt nhìn về phía lộ trình; lâu không chơi (mất chuỗi) thì ngủ gật cho tới khi được chạm.
 const vetMood = ref<Mood | null>(null)
 const restMood = (i: number): Mood => (state.value.xp > 0 && !streakNow.value ? 'sleep' : side(i) === 'l' ? 'lookRight' : 'lookLeft')
 
@@ -45,7 +36,7 @@ function tap(id: string) {
   open.value = open.value === id ? null : id
 }
 function start(n: PathNode) {
-  if (n.type === 'ruong') return router.push({ path: '/giai-lao', query: { nut: n.id } }) // rương mở bằng mini game
+  if (n.type === 'ruong') return router.push({ path: '/giai-lao', query: { nut: n.id } })
   router.push({ path: '/choi', query: { bai: n.id } })
 }
 function cheer(text?: string) {
@@ -53,21 +44,19 @@ function cheer(text?: string) {
   vetTalk.value = text ?? tips[Math.floor(Math.random() * tips.length)]!
   vetMood.value = 'wave'
   play('chirp')
-  clearTimeout(cheerTimer) // chạm liên tục: giữ vẫy, không giật về tư thế nghỉ giữa chừng
+  clearTimeout(cheerTimer)
   cheerTimer = setTimeout(() => { vetMood.value = null; vetTalk.value = '' }, 3200)
 }
 let cheerTimer: ReturnType<typeof setTimeout> | undefined
 
 const sections = ref<HTMLElement[]>([])
 onMounted(() => {
-  if (!state.value.profile) return // đang hiện landing
-  // Mỗi phiên, vẹt Ớt chào một câu khi mở trang Học.
+  if (!state.value.profile) return
   if (!sessionStorage.getItem('tt-hi')) { sessionStorage.setItem('tt-hi', '1'); setTimeout(() => cheer(streakNow.value ? `Chuỗi ${streakNow.value} ngày, giữ lửa nhé!` : 'Chào bạn! Học một bài nhé!'), 600) }
   const io = new IntersectionObserver(es => {
     for (const e of es) if (e.isIntersecting) activeChapter.value = Number((e.target as HTMLElement).dataset.ch)
   }, { rootMargin: '-140px 0px -60% 0px' })
   sections.value.forEach(s => io.observe(s))
-  // Cuộn tới nút đang học nếu nó nằm dưới màn hình đầu tiên.
   const cur = document.querySelector<HTMLElement>('.node.current')
   if (cur && cur.getBoundingClientRect().top > innerHeight * 0.6) window.scrollTo({ top: cur.getBoundingClientRect().top - innerHeight * 0.45 })
   onBeforeUnmount(() => io.disconnect())
@@ -149,8 +138,6 @@ const nodeLabel = (n: PathNode) => n.type === 'trum' ? 'Ải trùm cuối chươ
 .home { min-height: 100dvh; max-width: 640px; margin: 0 auto; padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
 .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; padding: max(8px, env(safe-area-inset-top)) 16px 8px; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 2px solid var(--border); }
 .brand { text-decoration: none; display: flex; align-items: center; gap: 6px; margin-right: auto; color: var(--brand); font-size: calc(20px * var(--k)); font-weight: 900; }
-
-/* Dải tiêu đề chương: màu chuyển sáng trên trái, viền sáng mép trên, hai vòng sáng mờ phía phải cho có lớp. */
 .unit { position: sticky; top: 58px; z-index: 4; margin: 12px 12px 0; padding: 12px 12px 14px 16px; border-radius: 18px; background: linear-gradient(135deg, color-mix(in srgb, var(--c) 78%, #fff) 0%, var(--c) 45%, color-mix(in srgb, var(--c) 88%, #000) 100%); color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.28), 0 5px 0 var(--lip), 0 14px 24px -16px var(--lip); overflow: hidden; }
 .unit::before, .unit::after { content: ''; position: absolute; border-radius: 50%; pointer-events: none; }
 .unit::before { inset: -60% -6% auto auto; width: 170px; height: 170px; background: radial-gradient(circle, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04) 70%); }
@@ -176,10 +163,8 @@ const nodeLabel = (n: PathNode) => n.type === 'trum' ? 'Ải trùm cuối chươ
 .divider b { color: var(--c); font-size: calc(12px * var(--k)); letter-spacing: 0.8px; text-transform: uppercase; }
 .slot { position: relative; display: flex; flex-direction: column; align-items: center; margin-bottom: 24px; transform: translateX(var(--x)); animation: nodeIn 480ms var(--spring) both; animation-delay: calc(var(--i) * 60ms); }
 .slot.open { z-index: 5; }
-.slot.cur:not(:first-of-type) { margin-top: 46px; } /* chừa chỗ cho nhãn BẮT ĐẦU */
+.slot.cur:not(:first-of-type) { margin-top: 46px; }
 @keyframes nodeIn { from { opacity: 0; transform: translateX(var(--x)) translateY(20px) scale(0.9); } }
-
-/* Nút bài học: tròn, gờ dưới, vệt bóng trên. */
 .node { position: relative; width: 74px; height: 68px; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--locked) 60%, #fff), var(--locked) 62%); color: var(--locked-ink); box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.06), 0 7px 0 var(--locked-lip); transition: transform 120ms var(--ease), box-shadow 120ms var(--ease); touch-action: manipulation; }
 .node::before { content: ''; position: absolute; top: 7px; left: 14px; width: 26px; height: 12px; border-radius: 50%; background: rgba(255, 255, 255, 0.35); transform: rotate(-20deg); }
 .node:active { transform: translateY(7px); box-shadow: 0 0 0 var(--locked-lip); }
@@ -214,9 +199,7 @@ const nodeLabel = (n: PathNode) => n.type === 'trum' ? 'Ải trùm cuối chươ
 .deco { position: absolute; top: -14px; animation: rise 500ms var(--ease) both; animation-delay: calc(var(--i) * 80ms + 200ms); }
 .deco.r { left: calc(100% + 36px); } .deco.l { right: calc(100% + 36px); }
 .say { position: absolute; bottom: calc(100% - 6px); right: 0; width: max-content; max-width: 170px; padding: 8px 12px; pointer-events: none; z-index: 2; border: 2px solid var(--border); border-radius: 16px; background: var(--card); color: var(--text); font-size: calc(14px * var(--k)); text-align: left; box-shadow: 0 3px 0 var(--border); transform-origin: bottom right; }
-/* bong bóng mở ra phía ngoài lộ trình, không trùm lên nút bài */
 .mascot.r .say { right: auto; left: 0; transform-origin: bottom left; }
-/* màn rộng: đặt ngang cạnh vẹt, phía ngoài lộ trình (lộ trình zíc zắc nên đặt phía trên vẫn đè nút hàng trên) */
 @media (min-width: 700px) {
   .say { bottom: 55%; right: calc(100% - 8px); }
   .mascot.r .say { left: calc(100% - 8px); right: auto; }
@@ -236,9 +219,7 @@ const nodeLabel = (n: PathNode) => n.type === 'trum' ? 'Ải trùm cuối chươ
 .sheet-leave-active .sheet { transition: transform 200ms var(--ease); }
 .sheet-enter-from, .sheet-leave-to { opacity: 0; }
 .sheet-enter-from .sheet, .sheet-leave-to .sheet { transform: translateY(100%); }
-/* desktop: thanh bên đã có logo; từ 1200px cột phải đã có chuỗi ngày, KN nên ẩn luôn thanh trên */
 @media (min-width: 1024px) { .brand { visibility: hidden; } }
 @media (min-width: 1200px) { .top { display: none; } }
-/* bài chưa mở: khối xám đặc có gờ như nút thường (không làm mờ, mờ trông như lỗi tải), ổ khóa khắc chìm */
 .node.locked .icon { filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.7)); }
 </style>

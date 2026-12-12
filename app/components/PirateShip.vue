@@ -1,6 +1,4 @@
 <script setup lang="ts">
-// Tàu và vẹt hải tặc vẽ bằng Rive (public/pirate.riv, dựng bởi scripts/make-pirate-riv.mjs). Cách tải giống Vet.vue.
-// mood: 0 lướt vào, 1 chờ, 2 đắc ý, 3 tức tối, 4 khoái chí. hit(): tàu rung. Giảm chuyển động: chỉ hiện ảnh tĩnh pirate.svg.
 import { Rive, RuntimeLoader, Layout, Fit, Alignment } from '@rive-app/canvas-lite'
 import wasmUrl from '@rive-app/canvas-lite/rive.wasm?url'
 const props = defineProps<{ mood: number }>()

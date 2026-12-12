@@ -1,4 +1,3 @@
-// Âm thanh tổng hợp bằng Web Audio: không cần file, không vướng bản quyền.
 let ctx: AudioContext | null = null
 
 function tone(freq: number, at: number, dur: number, type: OscillatorType = 'sine', vol = 0.18, to?: number) {
@@ -6,7 +5,7 @@ function tone(freq: number, at: number, dur: number, type: OscillatorType = 'sin
   const o = c.createOscillator(), g = c.createGain()
   o.type = type
   o.frequency.setValueAtTime(freq, t)
-  if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur) // trượt cao độ
+  if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur)
   g.gain.setValueAtTime(0.0001, t)
   g.gain.exponentialRampToValueAtTime(vol, t + 0.012)
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
@@ -14,7 +13,6 @@ function tone(freq: number, at: number, dur: number, type: OscillatorType = 'sin
   o.start(t)
   o.stop(t + dur + 0.05)
 }
-// Tiếng ồn trắng có lọc: dùng cho kính vỡ và lửa.
 function noise(at: number, dur: number, vol: number, from: number, to: number) {
   const c = ctx!, t = c.currentTime + at
   const buf = c.createBuffer(1, c.sampleRate * dur, c.sampleRate)
@@ -38,12 +36,10 @@ const SOUNDS = {
   done: () => { [523, 659, 784].forEach((f, i) => bell(f, i * 0.12, 0.13)); bell(1047, 0.38, 0.16); bell(1319, 0.38, 0.1) },
   lose: () => [392, 349, 311, 262].forEach((f, i) => tone(f, i * 0.18, 0.34, 'triangle', 0.13, f * 0.97)),
   ring: () => { for (let i = 0; i < 4; i++) { tone(880, i * 0.18, 0.08, 'sine', 0.1); tone(988, i * 0.18 + 0.08, 0.08, 'sine', 0.1) } },
-  // tiếng vẹt: hai tiếng ríu rít vút lên
   chirp: () => { tone(1250, 0, 0.07, 'triangle', 0.12, 1900); tone(1500, 0.09, 0.06, 'triangle', 0.1, 2300); tone(1350, 0.17, 0.09, 'triangle', 0.11, 1700) },
   coin: () => { bell(1976, 0, 0.1); bell(2637, 0.08, 0.1) },
   shatter: () => { noise(0, 0.6, 0.5, 6000, 1500); [3520, 4186, 2960, 3951, 4699].forEach((f, i) => tone(f, 0.05 + i * 0.06 + Math.random() * 0.04, 0.18, 'triangle', 0.05)) },
-  crack: () => { tone(85, 0, 0.22, 'sine', 0.4, 38); noise(0, 0.09, 0.4, 5200, 2200) }, // cú đập: tiếng thịch trầm + tiếng kính nứt
-  // xe: máy nổ trầm tăng dần khi chạy tới, rú ga khi đi qua cổng, còi khi bị chặn, cần chắn kêu lách cách
+  crack: () => { tone(85, 0, 0.22, 'sine', 0.4, 38); noise(0, 0.09, 0.4, 5200, 2200) },
   engine: () => { tone(55, 0, 1.1, 'sawtooth', 0.05, 38); tone(110, 0, 1.1, 'square', 0.015, 70); noise(0, 1.0, 0.12, 180, 90) },
   rev: () => { tone(60, 0, 0.9, 'sawtooth', 0.06, 150); tone(120, 0.05, 0.8, 'square', 0.02, 260); noise(0, 0.9, 0.16, 200, 900) },
   horn: () => { tone(392, 0, 0.32, 'square', 0.05); tone(494, 0, 0.32, 'square', 0.04); tone(392, 0.38, 0.22, 'square', 0.05); tone(494, 0.38, 0.22, 'square', 0.04) },
@@ -59,7 +55,6 @@ export function useSound() {
     if (ctx.state === 'suspended') ctx.resume()
     SOUNDS[name]()
   }
-  // Đọc to bằng giọng tiếng Việt có sẵn trên máy (nếu có).
   const speak = (text: string, force = false) => {
     if ((!state.value.settings.speak && !force) || !('speechSynthesis' in window)) return
     speechSynthesis.cancel()

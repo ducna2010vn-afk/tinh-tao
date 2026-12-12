@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import type { Age } from '~/composables/useStore'
-// Màn chào lần đầu: chọn nhóm tuổi (để lọc nội dung, bật chế độ Thong thả) và hỏi đồng ý nghiên cứu.
-// Đăng nhập mà chưa làm Pre-test thì quay lại đây (?dong-y=1) hỏi lại đồng ý; đã biết tuổi nên vào thẳng bước hỏi.
 const { state } = useStore()
 const { user, push } = useAccount()
 const route = useRoute()
@@ -12,8 +10,6 @@ const AGES: { v: Age; t: string; d: string }[] = [
   { v: '60+', t: 'Từ 55 tuổi', d: 'Chữ to hơn, đọc to, chơi thong thả' },
 ]
 const age = ref<Age | null>(route.query['dong-y'] && state.value.profile ? state.value.profile.age : null)
-// Mã nhóm tuổi giữ tên cũ (đã dùng trong dữ liệu kịch bản) nhưng khoảng tuổi theo đề cương: <12, 12–17, 18–54, ≥55.
-// Đối tượng nghiên cứu từ 12 tuổi; nhóm 12–17 tham gia khi đã có giấy đồng ý của phụ huynh.
 const adult = computed(() => age.value === '18-59' || age.value === '60+')
 const canConsent = computed(() => !!age.value && age.value !== '<13')
 
@@ -21,7 +17,6 @@ async function start(consent: boolean) {
   const old = age.value === '60+'
   state.value.profile = { age: age.value!, consent, slow: old, asked: !!user.value }
   if (old) Object.assign(state.value.settings, { size: 'lg', speak: true })
-  // Tài khoản: lưu ngay lên máy chủ để biết có phải làm Pre-test không trước khi vào trang chủ.
   if (user.value) await push()
   navigateTo('/')
 }

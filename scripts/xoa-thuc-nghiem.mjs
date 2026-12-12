@@ -1,9 +1,3 @@
-// Xóa dữ liệu thực nghiệm cũ (mã TN-, buổi, nhóm, bài đo pre/post1/post2) trên Redis của trang thật.
-//   KV_REST_API_URL=… KV_REST_API_TOKEN=… node scripts/xoa-thuc-nghiem.mjs        chỉ đếm, không xóa
-//   KV_REST_API_URL=… KV_REST_API_TOKEN=… node scripts/xoa-thuc-nghiem.mjs --xoa  xóa thật
-// Xóa khóa exp:*, exp-code:*, exp-session:*, exp-block:*; trong nhật ký events:* bỏ các dòng của bài đo (có phase/xcode/xgroup)
-// và dòng đọc tài liệu (type exp). Lô nhật ký nào hết dòng thì xóa luôn khóa đó. Nhật ký chơi game thường giữ nguyên.
-// Bản chạy trên máy (.data) thì dùng scripts/xoa-du-lieu-thu.sh.
 import { Redis } from '@upstash/redis'
 const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL
 const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN
@@ -19,7 +13,7 @@ async function keys(pattern) {
 const isExp = e => e && (e.phase != null || e.xcode != null || e.xgroup != null || e.type === 'exp')
 const expKeys = (await Promise.all(['exp:*', 'exp-code:*', 'exp-session:*', 'exp-block:*'].map(keys))).flat()
 const evKeys = await keys('events:*')
-const edit = [] // [khóa, dòng còn lại]
+const edit = []
 let rowsGone = 0
 for (let i = 0; i < evKeys.length; i += 100) {
   const part = evKeys.slice(i, i + 100), vals = await r.mget(...part)

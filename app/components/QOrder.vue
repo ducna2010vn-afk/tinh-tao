@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { Item } from '~/utils/course'
-// Sắp xếp kiểu "ngân hàng từ" của Duolingo: chạm bước ở dưới để đưa lên, chạm lần nữa để bỏ ra.
 const props = defineProps<{ item: Item; locked: boolean }>()
 const emit = defineEmits<{ ready: [boolean] }>()
 
@@ -39,7 +38,6 @@ defineExpose({ grade, response: () => ({ order: chosen.value }) })
       </TransitionGroup>
       <li v-if="!chosen.length" class="hint">Chạm các bước bên dưới theo đúng thứ tự</li>
     </ol>
-    <!-- bước đã chọn rút hẳn khỏi danh sách (để trống chỗ thì các bước còn lại bị đẩy khuất dưới màn điện thoại) -->
     <TransitionGroup tag="div" name="chip" class="pool stagger">
       <button v-for="(i, n) in pool.filter(x => !chosen.includes(x))" :key="i" class="card" :style="{ '--i': n }" @click="take(i)">
         {{ item.steps![i] }}
@@ -59,6 +57,6 @@ defineExpose({ grade, response: () => ({ order: chosen.value }) })
 .pool .card { padding: 10px 14px; font-size: calc(var(--fs) - 1px); }
 .chip-enter-active, .chip-leave-active { transition: transform 200ms var(--ease), opacity 200ms; }
 .chip-move { transition: transform 240ms var(--ease); }
-.pool .chip-leave-active { position: absolute; width: 100%; pointer-events: none; } /* thẻ rời đi không giữ chỗ, các thẻ khác trượt lên */
+.pool .chip-leave-active { position: absolute; width: 100%; pointer-events: none; }
 .chip-enter-from, .chip-leave-to { opacity: 0; transform: translateY(16px) scale(0.96); }
 </style>

@@ -1,10 +1,8 @@
 <script setup lang="ts">
-useHead({ htmlAttrs: { class: 'lock' } }) // khung hình đứng yên khi chơi (main.css html.lock)
-// Chơi lại đổi ?lan: trang khoá theo fullPath nên dựng lại trò mới (lượt rương mới) mà không tải lại cả trang
+useHead({ htmlAttrs: { class: 'lock' } })
 definePageMeta({ key: route => route.fullPath })
 import GameGate from '~/components/games/GameGate.vue'
 import GameNotify from '~/components/games/GameNotify.vue'
-// Rương giải lao: mỗi chương một mini game (luân phiên), cùng một màn kết thúc. ?nut=<chương>-2 là rương trên lộ trình.
 const GAMES = [
   { id: 'gac-cong', comp: GameGate, title: 'Gác cổng giỏi lắm!', tip: 'Đọc tên miền từ PHẢI sang TRÁI, bỏ qua phần sau dấu “/”.' },
   { id: 'mini-thongbao', comp: GameNotify, title: 'Lướt thông báo cừ lắm!', tip: 'Thông báo kèm link, đòi tiền hay giục gấp là dấu hiệu lừa. Thông báo thật không bắt bạn bấm link.' },
@@ -15,27 +13,23 @@ const { log } = useStore()
 const { play } = useSound()
 const nut = route.query.nut as string | undefined
 const chapter = Number(nut?.split('-')[0]) || 1
-// hai rương trong một chương (lộ trình 12 nút: nút 3 và 8) chơi hai trò khác nhau
 const second = Number(nut?.split('-')[1]) > 4
 const game = GAMES[(chapter - 1 + (second ? 1 : 0)) % GAMES.length]!
 
 const result = ref<null | { right: number; total: number; hearts: number }>(null)
 const stars = computed(() => { const r = result.value; if (!r || r.hearts <= 0) return 0; const p = r.right / r.total; return p >= 1 ? 3 : p >= 0.8 ? 2 : p >= 0.6 ? 1 : 0 })
-// Rương trên lộ trình: thắng (từ 2 sao) thì mở bài kế; KN chỉ ở lần mở đầu tiên (máy chủ tính với tài khoản).
 const runner = useRun()
-// Lỗi lưu (mất mạng…) phải hiện ra: không thì người chơi thấy "đã mở" mà bài kế vẫn khoá.
 const saveErr = ref('')
 const saving = ref(false)
-const started = ref(false) // không bắt đầu được lượt thì nút Lưu lại vô nghĩa, chỉ còn Chơi lại
+const started = ref(false)
 const run = nut ? runner.start('ruong', nut).then(x => { started.value = true; return x }, (e: Error) => { saveErr.value = e.message; return null }) : Promise.resolve(null)
 async function save() {
   const x = await run
-  if (!x) return // không bắt đầu được lượt: chỉ chơi lại được
+  if (!x) return
   saving.value = true; saveErr.value = ''
   await runner.end(x.id, stars.value >= 2).catch((e: Error) => { saveErr.value = e.message })
   saving.value = false
 }
-// Mini game kết thúc qua setTimeout: người chơi đã rời trang thì không được nộp kết quả (máy chủ sẽ chốt lượt, trao sao khi không ai xem).
 let gone = false
 onBeforeUnmount(() => { gone = true })
 function finish(r: { right: number; total: number; hearts: number }) {

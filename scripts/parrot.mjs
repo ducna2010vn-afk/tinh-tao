@@ -1,5 +1,3 @@
-// Vẹt mũm mĩm 2D phẳng: ghép từ bộ phận, dựng tư thế bằng tham số.
-// node scripts/parrot.mjs → ../thiet-ke/vet-tu-the.svg (bảng tư thế để duyệt)
 import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
@@ -11,12 +9,10 @@ export const C = {
 const P = (d, fill, extra = '') => `<path d="${d}" fill="${fill}"${extra}/>`
 const rot = (deg, x, y) => `rotate(${deg} ${x} ${y})`
 
-// ---- bộ phận (khung 200×300, tâm thân x=100) ----
 const tail = (dx = 0) => `<g transform="translate(${dx} 0)">${P('M88 232 C82 246 85 258 92 263 C96 254 98 244 98 232 Z', C.teal)}${P('M102 232 C106 246 104 258 98 263 C110 258 114 246 110 232 Z', C.redDark)}</g>`
 const wingShape = side => side === 'L'
   ? P('M44 156 C26 172 25 208 40 230 C56 224 64 202 62 176 Z', C.wing) + P('M31 204 C32 218 35 225 40 230 C50 226 56 218 58 208 C48 210 38 209 31 204 Z', C.teal)
   : P('M156 156 C174 172 175 208 160 230 C144 224 136 202 138 176 Z', C.wing) + P('M169 204 C168 218 165 225 160 230 C150 226 144 218 142 208 C152 210 162 209 169 204 Z', C.teal)
-// góc dương = giơ cánh lên (tính sẵn chiều cho từng bên)
 const wing = (side, up = 0, dx = 0, scale = 1) => {
   const [px, py] = side === 'L' ? [46, 170] : [154, 170]
   const deg = side === 'L' ? up : -up
@@ -26,7 +22,6 @@ const crest = (lean = 0, dx = 0) => `<g transform="translate(${dx} 0) ${rot(lean
 const body = (sx = 1) => `<g transform="translate(100 0) scale(${sx} 1) translate(-100 0)">${P('M100 90 C140 90 164 120 164 162 L164 196 C164 236 138 258 100 258 C62 258 36 236 36 196 L36 162 C36 120 60 90 100 90 Z', C.red)}${P('M36 190 L36 196 C36 236 62 258 100 258 C138 258 164 236 164 196 L164 190 C156 224 132 240 100 240 C68 240 44 224 36 190 Z', C.redDark)}</g>`
 const belly = (dx = 0) => `<ellipse cx="${100 + dx}" cy="210" rx="${40 - Math.abs(dx) / 3}" ry="34" fill="${C.belly}"/>`
 const feet = (dx = 0) => `<rect x="${70 + dx}" y="252" width="24" height="10" rx="5" fill="${C.feet}"/><rect x="${106 + dx}" y="252" width="24" height="10" rx="5" fill="${C.feet}"/>`
-// mắt: kiểu open | happy (^^) | closed | wide; look = [dx, dy] của con ngươi; r = bán kính tròng trắng
 function eye(cx, cy, { kind = 'open', look = [2, 2], r = 17, sx = 1 } = {}) {
   const t = `translate(${cx} ${cy}) scale(${sx} 1)`
   if (kind === 'happy') return `<g transform="${t}"><path d="M-12 4 Q0 -10 12 4" stroke="${C.pupil}" stroke-width="5.5" fill="none" stroke-linecap="round"/></g>`
@@ -34,14 +29,12 @@ function eye(cx, cy, { kind = 'open', look = [2, 2], r = 17, sx = 1 } = {}) {
   const pr = kind === 'wide' ? 6.5 : 9
   return `<g transform="${t}"><circle r="${kind === 'wide' ? r + 2 : r}" fill="${C.eye}"/><circle cx="${look[0]}" cy="${look[1]}" r="${pr}" fill="${C.pupil}"/><circle cx="${look[0] + 3}" cy="${look[1] - 4}" r="3.5" fill="#fff"/></g>`
 }
-// mày: mood normal | sad | up (ngạc nhiên) | determined
 function brows(lx, rx, y, mood = 'normal') {
   const a = { normal: [-6, 6], sad: [14, -14], up: [-10, 10], determined: [12, -12] }[mood]
   const dy = mood === 'up' ? -8 : mood === 'sad' ? 2 : 0
   const br = (x, deg) => `<path d="M${x - 13} ${y + dy} q13 -9 26 0" stroke="${C.brow}" stroke-width="5" fill="none" stroke-linecap="round" transform="${rot(deg, x, y + dy)}"/>`
   return br(lx, a[0]) + br(rx, a[1])
 }
-// mỏ chính diện: open = há miệng
 function beak(dx = 0, open = false, y = 146) {
   const up = `<path d="M${100 + dx} ${y} C${110 + dx} ${y} ${116 + dx} ${y + 8} ${116 + dx} ${y + 18} C${116 + dx} ${y + 30} ${108 + dx} ${y + 40} ${100 + dx} ${y + 48} C${92 + dx} ${y + 40} ${84 + dx} ${y + 30} ${84 + dx} ${y + 18} C${84 + dx} ${y + 8} ${90 + dx} ${y} ${100 + dx} ${y} Z" fill="${C.beak}"/><path d="M${92 + dx} ${y + 10} q8 -5 16 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.8"/>`
   if (!open) return `<ellipse cx="${100 + dx}" cy="${y + 26}" rx="10" ry="9" fill="${C.beakDark}"/>` + up
@@ -50,10 +43,8 @@ function beak(dx = 0, open = false, y = 146) {
 const cheeks = (dx = 0, far = 1) => `<ellipse cx="${62 + dx}" cy="160" rx="${11 * (dx > 0 ? far : 1)}" ry="7" fill="${C.cheek}"/><ellipse cx="${138 + dx}" cy="160" rx="${11 * (dx < 0 ? far : 1)}" ry="7" fill="${C.cheek}"/>`
 const shadow = (rx = 48) => `<ellipse cx="100" cy="266" rx="${rx}" ry="7" fill="${C.shadow}" opacity="0.12"/>`
 
-// ---- dựng tư thế chính diện / 3/4 ----
 export function parrot(o = {}) {
   const { turn = 0, wingL = 0, wingR = 0, eyes = 'open', look, browMood = 'normal', open = false, lift = 0, squash = 1, tilt = 0 } = o
-  // turn: -1 (quay sang trái người xem) … 0 … 1; các bộ phận mặt trượt theo hướng quay, mắt phía xa hẹp lại
   const fx = turn * 16, far = 1 - Math.abs(turn) * 0.25
   const lk = look ?? [2 + turn * 5, 2]
   const eL = eye(78 + fx * 1.2, 138, { kind: eyes, look: lk, sx: turn > 0 ? far : 1 })
@@ -64,7 +55,6 @@ export function parrot(o = {}) {
     ${tail(-turn * 10)}${backWing}${crest(turn * 10, fx * 0.5)}${body()}${belly(fx * 0.5)}${frontWings}
     ${cheeks(fx, far)}${eL}${eR}${brows(78 + fx * 1.2, 122 + fx * 0.8, 112, browMood)}${beak(fx * 1.1, open)}${feet(fx * 0.3)}</g>`
 }
-// ---- nhìn nghiêng (quay phải) ----
 export function profile({ wingUp = 0, open = false } = {}) {
   return `${P('M70 226 C52 238 44 254 46 264 C58 258 70 248 78 236 Z', C.teal)}${P('M76 230 C62 244 58 258 62 266 C72 258 82 246 86 236 Z', C.redDark)}
     <g transform="${rot(-12, 100, 96)}">${P('M74 100 C62 88 58 74 64 64 C72 74 80 86 84 98 Z', C.redDark)}${P('M84 96 C76 74 82 56 98 50 C108 48 114 56 108 62 C102 66 96 62 98 58 C90 64 90 80 94 94 Z', C.red)}</g>
@@ -82,7 +72,6 @@ export function profile({ wingUp = 0, open = false } = {}) {
 const peek = () => `<clipPath id="pk"><rect x="-40" y="0" width="280" height="236"/></clipPath><g clip-path="url(#pk)"><g transform="translate(0 66)">${parrot({ wingR: 100, eyes: 'happy', open: true, tilt: -8 })}</g></g>
   <rect x="4" y="232" width="192" height="40" rx="14" fill="#e8f6fb" stroke="#bfe3ef" stroke-width="3"/><text x="100" y="258" text-anchor="middle" font-size="15" font-weight="800" fill="#0b3b55">Giỏi lắm!</text>`
 
-// ---- bảng tư thế ----
 const POSES = [
   ['Đứng nghỉ', 'thở, chớp mắt, đảo mắt', parrot()],
   ['Vẫy cánh chào', 'xuất hiện / chào đầu bài', parrot({ wingR: 115, eyes: 'happy', open: true, tilt: 4 })],

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-// Bộ icon SVG riêng thay cho emoji (đồng nhất trên mọi máy).
 const P: Record<string, string> = {
   flame: 'M12 2c1 3.5 5.5 6 5.5 11a5.5 5.5 0 0 1-11 0c0-2.4 1.2-4.1 2.6-5.3.2 1.6.9 2.8 2.1 3.3C10.6 8 11 5 12 2z',
   bolt: 'M13.5 2 4 13.5h6.5L9.5 22 20 9.5h-6.5z',

@@ -1,7 +1,3 @@
-// Chatbot vẹt Ớt: chuyển câu hỏi tới Gemini (khóa API chỉ nằm ở máy chủ) và truyền câu trả lời về từng đoạn.
-// Body: { messages: [{ role: 'user' | 'model', text }] } (tối đa 12 lượt gần nhất).
-// Theo đề cương (thuyết Giàn giáo): Ớt không phán thẳng "lừa" hay "thật" mà gợi ý dấu hiệu để người dùng tự suy luận,
-// kèm một trong bốn mức cảnh báo (dòng đầu, giao diện hiện thành nhãn màu) và các bước xác minh. Khẩn cấp thì nói thẳng việc cần làm.
 const SYSTEM = `Bạn là Ớt, chú vẹt đỏ mũm mĩm, linh vật của "CyberSafe" – trò chơi giúp người Việt nhận ra lừa đảo trực tuyến.
 Vai trò: người hướng dẫn giúp người dùng TỰ phân tích tin nhắn, cuộc gọi, đường link, lời mời đáng ngờ. Bạn là giàn giáo, không làm thay.
 Khi người dùng đưa một tình huống cụ thể (dán tin nhắn, kể cuộc gọi, gửi link):
@@ -20,37 +16,32 @@ Quy tắc chung:
 const MINUTE = 60_000, DAY = 24 * 60 * MINUTE
 
 export default defineEventHandler(async event => {
-  const { geminiApiKey, geminiModel } = useRuntimeConfig()
-  if (!geminiApiKey) throw createError({ statusCode: 503, message: 'Chatbot chưa được cấu hình' })
+  const { geminiModel, geminiChatModel, geminiFallbackModel } = useRuntimeConfig()
+  if (!geminiKeys().length) throw createError({ statusCode: 503, message: 'Chatbot chưa được cấu hình' })
 
-  // Mỗi IP (cả lớp có thể chung một Wi-Fi): 40 câu/phút, 300 câu/ngày. Cả trang: 1.000 câu/ngày để không vượt hạn mức khóa API miễn phí.
-  await rateLimit(event, 'chat-min', 40, MINUTE, 'Bạn hỏi nhanh quá, đợi một chút nhé')
+  localLimit(event, 'chat-min', 40, MINUTE, 'Bạn hỏi nhanh quá, đợi một chút nhé')
   await rateLimit(event, 'chat-day', 300, DAY, 'Hôm nay bạn đã hỏi nhiều rồi, mai hỏi tiếp nhé')
   await rateLimit(event, 'chat-all', 1000, DAY, 'Hôm nay Ớt đã trả lời quá nhiều, mai hỏi tiếp nhé', 'all')
 
   const body = await readBody(event).catch(() => null)
-  const msgs = Array.isArray(body?.messages) ? body.messages.slice(-12) : []
+  const msgs = Array.isArray(body?.messages) ? body.messages.slice(-6) : []
   const contents = msgs
     .filter((m: any) => (m?.role === 'user' || m?.role === 'model') && typeof m.text === 'string' && m.text.trim())
     .map((m: any) => ({ role: m.role, parts: [{ text: m.text.slice(0, 1500) }] }))
+  while (contents[0]?.role === 'model') contents.shift()
   if (!contents.length || contents.at(-1).role !== 'user') throw createError({ statusCode: 400, message: 'Thiếu câu hỏi' })
 
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(geminiModel)}:streamGenerateContent?alt=sse`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-goog-api-key': geminiApiKey },
-    signal: AbortSignal.timeout(25_000), // Google chậm hoặc treo thì báo lỗi thay vì để người dùng chờ mãi
-    body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM }] }, contents, generationConfig: { temperature: 0.6, maxOutputTokens: 600 } }),
-  }).catch(() => null)
+  const { res } = await gemini([geminiChatModel || geminiModel, geminiFallbackModel], 'streamGenerateContent',
+    { systemInstruction: { parts: [{ text: SYSTEM }] }, contents, generationConfig: { temperature: 0.6, maxOutputTokens: 600, thinkingConfig: { thinkingLevel: 'low' } } },
+    { deadlineMs: 25_000, tryMs: 8000 })
   if (!res || !res.ok || !res.body) {
     const code = res?.status === 429 ? 429 : 502
     throw createError({ statusCode: code, message: code === 429 ? 'Ớt đang bận trả lời nhiều người, thử lại sau ít phút nhé' : 'Ớt chưa kết nối được, thử lại sau nhé' })
   }
 
-  // Đọc luồng SSE của Gemini ("data: {json}"), chỉ chuyển phần chữ về trình duyệt.
   const reader = res.body.getReader(), dec = new TextDecoder(), enc = new TextEncoder()
   let buf = ''
   const stream = new ReadableStream<Uint8Array>({
-    // pull() phải gửi được chữ hoặc đóng luồng mới được trả về: trả về tay không thì trình duyệt không xin đọc tiếp, luồng treo.
     async pull(ctrl) {
       for (;;) {
         const { done, value } = await reader.read()
@@ -64,7 +55,7 @@ export default defineEventHandler(async event => {
             const j = JSON.parse(line.slice(5))
             const text = (j.candidates?.[0]?.content?.parts ?? []).map((p: any) => (p.thought ? '' : p.text ?? '')).join('')
             if (text) { ctrl.enqueue(enc.encode(text)); sent = true }
-          } catch { /* dòng chưa trọn vẹn: bỏ qua */ }
+          } catch {  }
         }
         if (sent) return
       }

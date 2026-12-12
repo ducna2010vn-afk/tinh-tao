@@ -1,4 +1,3 @@
-// Các tab chính (thanh đáy trên mobile, sidebar trên máy tính).
 export const NAV = [
   { to: '/', label: 'Học', icon: 'home' },
   { to: '/thu-thach', label: 'Thử thách', icon: 'bolt' },

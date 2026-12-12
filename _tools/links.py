@@ -1,24 +1,4 @@
 #!/usr/bin/env python3
-"""List every relative link and input path that does not resolve. Exit 1 if there are any.
-
-Copy to _tools/ in a workspace and run from anywhere:
-    python -I _tools/links.py [ROOT] [--skip FOLDER ...] [--graph FILE]
-ROOT defaults to the folder that holds _tools/. Standard library only.
-
-Checks every .md file outside dot-folders, node_modules/, _archive/, _templates/, raw/ and any
-folder named with --skip:
-  - markdown links [text](path), .md paths in consumes: / produces: frontmatter, and import
-    lines such as @AGENTS.md (the one-line pointers CLAUDE.md and GEMINI.md hold).
-    Web links, #anchors, {placeholders} and [[wikilinks]] are not checked.
-  - backticked paths in list items under an Inputs heading, relative to the file or to ROOT.
-    A reference (every-run) input must exist; any other input passes if its folder exists,
-    since this run's output may not be made yet.
-Fenced code blocks are skipped.
-
---graph FILE also writes the graph it walked, one JSON object per line: first the root (relative
-to FILE), then each file (path, type, title, description, tags) and each link between .md files.
-viz.py draws it.
-"""
 import json
 import os
 import re
@@ -53,10 +33,10 @@ def field(front, name):
         return ""
     v = m.group(1).strip()
     if v[:1] not in "\"'":
-        v = re.split(r"\s+#", v, maxsplit=1)[0]  # drop a YAML comment
+        v = re.split(r"\s+#", v, maxsplit=1)[0]
     if len(v) > 1 and v[0] == v[-1] == '"':
         try:
-            return json.loads(v)  # YAML double quotes allow \u escapes
+            return json.loads(v)
         except ValueError:
             return v[1:-1]
     return v[1:-1] if len(v) > 1 and v[0] == v[-1] == "'" else v
@@ -99,7 +79,7 @@ def main():
     def link(f, rel, target):
         nonlocal checked
         if re.match(r"^[a-z]+:", target) or target.startswith("#") or "{" in target:
-            return  # web link, anchor, or a template's {placeholder}
+            return
         checked += 1
         path = (f.parent / urllib.parse.unquote(target.split("#")[0])).resolve()
         if not path.exists():
@@ -107,7 +87,7 @@ def main():
         elif path.suffix == ".md" and path != f.resolve():
             try:
                 edges.append((rel, Path(os.path.relpath(path, root)).as_posix()))
-            except ValueError:  # another drive
+            except ValueError:
                 pass
 
     for f in files:
@@ -125,12 +105,12 @@ def main():
                 title = title or (h.group(2) if h.group(1) == "#" else "")
                 continue
             imp = IMPORT.match(line.strip())
-            if imp and not re.match(r"^(~|/|[A-Za-z]:)", imp.group(1)):  # home or absolute paths aren't the tree's
+            if imp and not re.match(r"^(~|/|[A-Za-z]:)", imp.group(1)):
                 link(f, rel, imp.group(1))
             for m in LINK.finditer(line):
                 link(f, rel, m.group(1)[1:-1] if m.group(1).startswith("<") else m.group(1))
             if in_inputs and re.match(r"\s*[-*]\s", line):
-                strict = "reference" in line.lower()  # every-run inputs must already exist
+                strict = "reference" in line.lower()
                 for m in TICK.finditer(line):
                     p = m.group(1)
                     if not looks_like_path(p):
@@ -145,7 +125,7 @@ def main():
     if graph_out:
         try:
             where = Path(os.path.relpath(root, graph_out.parent)).as_posix()
-        except ValueError:  # another drive
+        except ValueError:
             where = root.as_posix()
         with graph_out.open("w", encoding="utf-8", newline="\n") as out:
             out.write(json.dumps({"root": where}) + "\n")

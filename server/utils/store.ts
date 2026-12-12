@@ -1,21 +1,25 @@
-import { allItems } from '../../app/utils/lessons'
+import { allItems } from '../../app/utils/lessons.ts'
 import { tacticOf, channelOf } from '../../app/utils/bkt.js'
-// Nhật ký lưu qua kho "data" của Nitro: mặc định là file trong .data/kv của dự án.
-// Trên Vercel kho "data" là Redis (server/plugins/storage.ts).
-// shortcut: mỗi lô gửi lên là một khóa, đọc lại toàn bộ khi thống kê; đủ cho vài nghìn người chơi, nhiều hơn thì gộp lô theo ngày.
+import { today } from '../../app/utils/reward.ts'
+import { kv } from './guard.ts'
 export async function appendEvents(rows: object[]) {
+  if (kv) return void (await kv.rpush(`ev:${today(Date.now())}`, ...rows))
   await useStorage('data').setItem(`events:${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, rows)
 }
 export async function readEvents(): Promise<any[]> {
-  // Đọc 100 khóa mỗi lệnh: đọc từng khóa thì tốn cả trăm nghìn lệnh Upstash mỗi lần mở trang admin,
-  // còn gom nhiều hơn thì một lô đầy (200 sự kiện, khoảng 100 KB) nhân lên có thể vượt giới hạn dung lượng trả về.
-  const vals = await getMany((await useStorage('data').getKeys('events')).sort(), 100)
-  return vals.flatMap(v => Array.isArray(v) ? v : [])
-    // dữ liệu cũ: câu soi màn hình chưa ghi scam, mà dạng này luôn là tin lừa
+  const st = useStorage('data')
+  const old = (await getMany((await st.getKeys('events')).sort(), 100)).flatMap(v => Array.isArray(v) ? v : [])
+  const days = kv ? (await st.getKeys('ev')).sort() : []
+  const fresh: any[] = []
+  for (const k of days) for (let i = 0; ; i += 1000) {
+    const part = await kv!.lrange<any>(k, i, i + 999)
+    fresh.push(...part)
+    if (part.length < 1000) break
+  }
+  return [...old, ...fresh]
     .map(r => (r.kind === 'hotspot' && r.scam == null ? { ...r, scam: true } : r))
     .map(enrich)
 }
-// Nhóm thủ đoạn và kênh: dòng mới đã ghi cat/channel; dòng cũ thì tra theo mã câu trong ngân hàng câu.
 let BANK: Map<string, { cat?: string; channel?: string }> | undefined
 function enrich(r: any) {
   if (!r.item) return r

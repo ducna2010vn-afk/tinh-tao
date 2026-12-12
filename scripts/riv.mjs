@@ -1,22 +1,17 @@
-// Thư viện nhỏ ghi file Rive (.riv, định dạng 7.x) từ mã, không cần Rive Editor.
-// Khóa đối tượng/thuộc tính lấy từ rive-runtime/include/rive/generated/*_base.hpp.
-// Lưu ý đã kiểm chứng: Rive vẽ phần tử đứng TRƯỚC trong file lên TRÊN; builder tự đảo thứ tự nên khai báo hình theo thứ tự SVG (dưới → trên).
 
 const T = { linGrad: 22, stop: 19, backboard: 23, artboard: 1, node: 2, shape: 3, ellipse: 4, rect: 7, points: 16, straight: 5, cubic: 6, fill: 20, stroke: 24, solid: 18, ease: 28, anim: 31, kobj: 25, kprop: 26, kfd: 30, sm: 53, smNum: 56, smTrig: 58, layer: 57, animState: 61, entry: 63, any: 62, exit: 64, trans: 65, condTrig: 68, condNum: 70 }
 export const P = { x: 13, y: 14, rot: 15, sx: 16, sy: 17, opacity: 18 }
-// u = varuint/id, d = float32, c = màu ARGB, s = chuỗi, b = bool 1 byte
 const FIELD = {
   4: 's', 5: 'u', 7: 'd', 8: 'd', 11: 'd', 12: 'd', 13: 'd', 14: 'd', 15: 'd', 16: 'd', 17: 'd', 18: 'd', 196: 'b',
   20: 'd', 21: 'd', 31: 'd', 32: 'b', 24: 'd', 25: 'd', 84: 'd', 85: 'd', 86: 'd', 87: 'd',
   37: 'c', 47: 'd', 48: 'u', 49: 'u',
-  42: 'd', 33: 'd', 34: 'd', 35: 'd', 46: 'd', 38: 'c', 39: 'd', // màu chuyển: start/end x,y, độ mờ; điểm dừng: màu, vị trí
+  42: 'd', 33: 'd', 34: 'd', 35: 'd', 46: 'd', 38: 'c', 39: 'd',
   55: 's', 56: 'u', 57: 'u', 59: 'u', 51: 'u', 53: 'u', 67: 'u', 68: 'u', 69: 'u', 70: 'd', 63: 'd', 64: 'd', 65: 'd', 66: 'd',
   138: 's', 140: 'd', 149: 'u', 151: 'u', 152: 'u', 158: 'u', 160: 'u', 155: 'u', 156: 'u', 157: 'd',
 }
 export const deg = d => (d * Math.PI) / 180
-export const col = hex => (hex.length === 9 ? parseInt(hex.slice(1), 16) : 0xff000000 | parseInt(hex.slice(1), 16)) >>> 0 // #AARRGGBB hoặc #RRGGBB
+export const col = hex => (hex.length === 9 ? parseInt(hex.slice(1), 16) : 0xff000000 | parseInt(hex.slice(1), 16)) >>> 0
 
-// ---------- đường SVG → các đoạn cubic tuyệt đối ----------
 export function parsePath(d) {
   const tok = d.match(/[a-zA-Z]|-?(?:\d*\.\d+|\d+)(?:e-?\d+)?/g)
   const subs = []; let i = 0, cmd = '', cx = 0, cy = 0, sx = 0, sy = 0, lastC = null, cur = null
@@ -39,7 +34,6 @@ export function parsePath(d) {
   }
   return subs
 }
-// Mỗi đỉnh nhận tay cầm vào (từ đoạn trước) và ra (đoạn sau).
 function vertices(sub) {
   const n = sub.segs.length, out = []
   for (let k = 0; k < (sub.closed ? n : n + 1); k++) {
@@ -53,14 +47,11 @@ function vertices(sub) {
 export function createRiv({ name = 'Artboard', width, height, offset = [0, 0] }) {
   const nodes = [], drawables = [], anims = [], machines = []
   const A = (x, y) => [x + offset[0], y + offset[1]]
-  // nút khung (để xoay/co giãn/ẩn hiện cả nhóm). parent = handle hoặc null (artboard)
   function node(nm, parent, pivot, { opacity = 1 } = {}) { const h = { kind: 'node', name: nm, parent, abs: A(...pivot), opacity }; nodes.push(h); return h }
-  // hình: geom = { d } | { ellipse: [rx, ry] } | { rect: [w, h, r] } (tâm tại pivot); style = { fill, stroke, width, cap }
   function shape(nm, parent, pivot, geom, style, { opacity = 1 } = {}) { const h = { kind: 'shape', name: nm, parent, abs: A(...pivot), geom, style, opacity }; drawables.push(h); return h }
   const ellipse = (nm, parent, cx, cy, rx, ry, fill, o) => shape(nm, parent, [cx, cy], { ellipse: [rx, ry] }, { fill }, o)
   const path = (nm, parent, pivot, d, style, o) => shape(nm, parent, pivot, { d }, style, o)
   const rect = (nm, parent, x, y, w, h, r, fill, o) => shape(nm, parent, [x + w / 2, y + h / 2], { rect: [w, h, r] }, { fill }, o)
-  // tracks: [handle, P.x|…, [[frame, value], …], 'ease'|'spring'|'hold'|'linear']; x/y là độ lệch so với vị trí nghỉ, còn lại là giá trị tuyệt đối
   function anim(nm, dur, loop, tracks) { anims.push({ name: nm, dur, loop, tracks }); return anims.length - 1 }
   function machine(nm, inputs, layers) { machines.push({ name: nm, inputs, layers }) }
 
@@ -80,7 +71,6 @@ export function createRiv({ name = 'Artboard', width, height, offset = [0, 0] })
       }
       varuint(0)
     }
-    // gán chỉ số: artboard = 0, rồi các nút, rồi hình (đảo ngược để hình khai báo sau nằm trên)
     const out = []
     let id = 1
     const local = (h, abs = h.abs) => { const pa = h.parent ? h.parent.abs : [0, 0]; return [abs[0] - pa[0], abs[1] - pa[1]] }
@@ -107,7 +97,6 @@ export function createRiv({ name = 'Artboard', width, height, offset = [0, 0] })
       }
       const st = h.style
       if (st.fill && typeof st.fill === 'object') {
-        // màu chuyển tuyến tính: { lin: [x1, y1, x2, y2] toạ độ tuyệt đối như hình, stops: [[vị trí 0..1, màu], …] }
         const f = id++; out.push([T.fill, { 5: h.id }])
         const [x1, y1, x2, y2] = st.fill.lin, L = (x, y) => [x + offset[0] - h.abs[0], y + offset[1] - h.abs[1]]
         const [sx, sy] = L(x1, y1), [ex, ey] = L(x2, y2)
@@ -136,7 +125,6 @@ export function createRiv({ name = 'Artboard', width, height, offset = [0, 0] })
         }
       }
     }
-    // máy trạng thái: layers = [{ name, entry: tên trạng thái, any: [{ to, trigger }], states: [{ name, anim, go: [{ to, when?: [số, giá trị], exitPct?, ms? }] }] }]
     for (const m of machines) {
       obj(T.sm, { 55: m.name })
       const inputIdx = {}

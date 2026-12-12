@@ -1,26 +1,18 @@
-// Thực nghiệm mô phỏng người học ảo (đề cương RQ4, pha 2): so sánh ba cách chọn tình huống (cố định, ngẫu nhiên, thích ứng BKT).
-// Mỗi người học ảo có trạng thái "đã nắm / chưa nắm" thật cho từng nhóm thủ đoạn, khác nhau về mức biết ban đầu, tốc độ học,
-// xác suất lỡ tay, đoán mò, và xu hướng nghi nhầm tin thật khi chưa nắm. Hệ thống không thấy trạng thái thật, chỉ thấy đúng/sai
-// và ước lượng bằng BKT như trong game. Cả ba cách chọn dùng chung một nhóm người học ảo (cùng seed) để so sánh công bằng.
 import { BKT, POLICIES, bktStep } from './bkt.js'
 import { sdt } from '../../server/utils/sdt.js'
 import { rng } from './course.ts'
 
-const POOL = [2, 3, 4, 5, 6] // các nhóm thủ đoạn đang có câu trong game
+const POOL = [2, 3, 4, 5, 6]
 const between = (r, [lo, hi]) => lo + r() * (hi - lo)
 
-// Khoảng tham số của người học ảo (mặc định) — phân tích độ nhạy thay đổi các khoảng này.
 export const LEARNER = { L0: [0.05, 0.5], T: [0.05, 0.3], S: [0.03, 0.15], G: [0.15, 0.35], fa: [0, 0.4] }
 function makeLearner(r, range) {
   return Object.fromEntries(POOL.map(t => [t, { known: r() < between(r, range.L0), T: between(r, range.T), S: between(r, range.S), G: between(r, range.G), fa: between(r, range.fa) }]))
 }
-// Trả lời một tình huống: đã nắm thì đúng với xác suất 1 − S; chưa nắm thì tin lừa đoán đúng với xác suất G,
-// tin thật thì bị nghi nhầm với xác suất fa. Sau mỗi lượt luyện, nhóm chưa nắm chuyển sang đã nắm với xác suất T.
 function answer(r, k, scam) {
   if (k.known) return r() >= k.S
   return scam ? r() < k.G : r() >= k.fa
 }
-// Bài kiểm tra cuối: 20 tin (10 lừa, 10 thật) rải đều các nhóm, không học trong lúc làm.
 function finalTest(r, learner) {
   let hits = 0, fas = 0
   for (let i = 0; i < 20; i++) {
@@ -31,7 +23,6 @@ function finalTest(r, learner) {
   return sdt(hits, 10, fas, 10)
 }
 
-// opts: n người học ảo, budget số câu luyện, maxSteps trần khi đếm số câu tới thành thạo, range khoảng tham số, sys tham số BKT của hệ thống.
 export function simulate({ n = 500, budget = 30, maxSteps = 300, seed = 2026, range = LEARNER, sys = BKT } = {}) {
   const out = {}
   for (const [name, policy] of Object.entries(POLICIES)) {
@@ -62,7 +53,6 @@ export function simulate({ n = 500, budget = 30, maxSteps = 300, seed = 2026, ra
 }
 export const POLICY_LABEL = { fixed: 'Cố định', random: 'Ngẫu nhiên', adaptive: 'Thích ứng (BKT)' }
 
-// Phân tích độ nhạy: chạy lại với các kịch bản người học và tham số hệ thống khác nhau.
 export const SCENARIOS = [
   { id: 'base', t: 'Mặc định', range: LEARNER },
   { id: 'novice', t: 'Người học biết ít từ đầu (L0 0–0,2)', range: { ...LEARNER, L0: [0, 0.2] } },

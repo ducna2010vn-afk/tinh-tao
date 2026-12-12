@@ -1,33 +1,27 @@
-// Hải tặc tấn công: phần có I/O (nhịp lưu theo người, loại trừ thực nghiệm, gọi Gemini). Kiểm nội dung ở pirate-guard.ts.
-// specs/001-hai-tac-tan-cong (plan.md, research.md R1–R5, R8).
 import { createHash } from 'node:crypto'
 import questions from '../../app/data/questions.json' with { type: 'json' }
 import scenarios from '../../app/data/scenarios.json' with { type: 'json' }
 import cases from '../../app/data/cases.json' with { type: 'json' }
 import { TACTIC_LABEL } from '../../app/utils/bkt.js'
 import { today } from '../../app/utils/reward.ts'
+import { gemini, geminiKeys } from './gemini.ts'
 import type { Item } from '../../app/utils/course.ts'
 import { guard, rollPirate, type Rhythm } from './pirate-guard.ts'
 import type { PirateScenario, RunRec } from './runs.ts'
 
 const st = () => useStorage('data')
-// Khách: theo mã người chơi trên máy (cả lớp thường chung một IP); thiếu mã thì theo IP.
 const PLAYER = /^[a-z0-9_]{4,24}$/i
 export const pirateWho = (event: any, uid?: string, player?: unknown) => uid ?? (typeof player === 'string' && PLAYER.test(player) ? `g:${player}` : `ip:${createHash('sha256').update(clientIp(event)).digest('hex').slice(0, 16)}`)
 
-// Chỉ dev: ép hải tặc xuất hiện ở mọi bài để thử (vẫn giữ loại trừ thực nghiệm).
 export const pirateForced = () => import.meta.dev && process.env.PIRATE_FORCE === '1'
 
-// Gọi lúc tạo lượt bài thường (không phải ải trùm), chỉ khi người chơi không đang thực nghiệm (nơi gọi đã kiểm).
-// Ghi run.pirate nếu tấn công; luôn cập nhật nhịp.
-export async function schedulePirate(event: any, run: RunRec, player?: unknown) {
+export async function schedulePirate(event: any, run: RunRec, player?: unknown, prev?: Rhythm | null) {
   const who = pirateWho(event, run.uid, player), key = `pirate:${who}`
-  const { at, next } = rollPirate(await st().getItem<Rhythm>(key), today(Date.now()), run.items.length, Math.random, pirateForced())
+  const { at, next } = rollPirate(prev !== undefined ? prev : await st().getItem<Rhythm>(key), today(Date.now()), run.items.length, Math.random, pirateForced())
   await st().setItem(key, next, { ttl: 30 * 86400 })
   if (at >= 0) run.pirate = { at, route: [], at2: 0, who }
 }
 
-// Câu trong kho, để loại tình huống AI chép lại (R3). Dựng một lần mỗi instance.
 let bank: string[] | null = null
 function bankTexts() {
   if (bank) return bank
@@ -73,11 +67,8 @@ const SCHEMA = {
   },
   required: ['channel', 'sender', 'intro', 'steps', 'sign', 'safe'],
 }
-// Tình huống lừa đảo tự nó hay bị Gemini xếp "nguy hiểm"/"quấy rối" ở mức thấp (đo trên production: finish SAFETY) nên hai nhóm đó chỉ chặn mức cao;
-// tình dục và thù ghét chặn từ mức trung bình (mức thấp chặn nhầm cả tin nhắn quà tặng thường). Lớp kiểm của mình (pirate-guard.ts) vẫn chạy sau cùng.
 const SAFETY = [['HARM_CATEGORY_HARASSMENT', 'BLOCK_ONLY_HIGH'], ['HARM_CATEGORY_DANGEROUS_CONTENT', 'BLOCK_ONLY_HIGH'], ['HARM_CATEGORY_HATE_SPEECH', 'BLOCK_MEDIUM_AND_ABOVE'], ['HARM_CATEGORY_SEXUALLY_EXPLICIT', 'BLOCK_MEDIUM_AND_ABOVE']].map(([category, threshold]) => ({ category, threshold }))
 
-// Chỉ để thử giao diện khi chạy dev bằng PIRATE_FORCE=1 mà máy không có khoá Gemini.
 const ch = (t: string, good: boolean | null, fb: string) => ({ t, good, fb })
 const DEV_SAMPLE: PirateScenario = {
   tactic: 4, channel: 'msg', sender: 'Dì Hạnh (số mới)', intro: 'Một người tự nhận là dì của bạn nhắn từ số lạ.',
@@ -109,8 +100,6 @@ const DEV_CALL: PirateScenario = {
   ],
 }
 
-// Sinh và kiểm một tình huống. Trả null khi lỗi, quá giờ, bị chặn hay không qua guard (người chơi không thấy gì).
-// Thử tối đa 2 lần trong hạn chót (lần đầu hỏng sớm thì còn thời gian thử lại). Tình huống được xin từ lúc người chơi còn đọc phản hồi câu trước.
 export async function generatePirate(tactic: number, age?: string, deadlineMs = 10_000): Promise<{ sc: PirateScenario | null; why?: string }> {
   const end = Date.now() + deadlineMs, whys: string[] = []
   for (let k = 0; k < 2 && end - Date.now() > 3000; k++) {
@@ -121,28 +110,24 @@ export async function generatePirate(tactic: number, age?: string, deadlineMs = 
   return { sc: null, why: whys.join(' | ') }
 }
 async function generateOnce(tactic: number, age: string | undefined, timeoutMs: number): Promise<{ sc: PirateScenario | null; why?: string }> {
-  const { geminiApiKey, geminiModel } = useRuntimeConfig()
-  if (!geminiApiKey) return pirateForced() ? { sc: { ...(devN++ % 2 ? DEV_CALL : DEV_SAMPLE), tactic } } : { sc: null, why: 'chưa có khoá' }
+  const { geminiModel, geminiFallbackModel } = useRuntimeConfig()
+  if (!geminiKeys().length) return pirateForced() ? { sc: { ...(devN++ % 2 ? DEV_CALL : DEV_SAMPLE), tactic } } : { sc: null, why: 'chưa có khoá' }
   const user = `Nhóm thủ đoạn: ${(TACTIC_LABEL as any)[tactic]}.\nNgười chơi: ${AGE_TEXT[age ?? ''] ?? AGE_TEXT['18-59']}.\nKênh: tự chọn tin nhắn hoặc cuộc gọi cho hợp tình huống.\nViết một tình huống chưa từng thấy, khác các kịch bản quen thuộc.`
   try {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(geminiModel)}:generateContent`, {
-      method: 'POST', signal: AbortSignal.timeout(timeoutMs),
-      headers: { 'content-type': 'application/json', 'x-goog-api-key': geminiApiKey },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM }] },
-        contents: [{ role: 'user', parts: [{ text: user }] }],
-        safetySettings: SAFETY,
-        generationConfig: { temperature: 1, responseMimeType: 'application/json', responseJsonSchema: SCHEMA },
-      }),
-    })
-    if (!res.ok) return { sc: null, why: `gemini ${res.status}` }
+    const { res } = await gemini([geminiModel, geminiFallbackModel], 'generateContent', {
+      systemInstruction: { parts: [{ text: SYSTEM }] },
+      contents: [{ role: 'user', parts: [{ text: user }] }],
+      safetySettings: SAFETY,
+      generationConfig: { temperature: 1, responseMimeType: 'application/json', responseJsonSchema: SCHEMA, thinkingConfig: { thinkingLevel: 'low' } },
+    }, { deadlineMs: timeoutMs, tryMs: 8000 })
+    if (!res?.ok) return { sc: null, why: `gemini ${res?.status ?? 'mạng'}` }
     const data: any = await res.json()
     if (data?.promptFeedback?.blockReason) return { sc: null, why: 'bị chặn' }
     const cand = data?.candidates?.[0]
     if (!cand || (cand.finishReason && cand.finishReason !== 'STOP')) return { sc: null, why: `finish ${cand?.finishReason} ${JSON.stringify((cand?.safetyRatings ?? []).filter((r: any) => r.probability !== 'NEGLIGIBLE').map((r: any) => `${r.category}:${r.probability}`))}` }
     const text = cand.content?.parts?.map((p: any) => p.text ?? '').join('') ?? ''
     const sc = { ...JSON.parse(text), tactic }
-    for (const s of sc.steps ?? []) for (const c of s.choices ?? []) { delete c.to; if (typeof c.t === 'string') c.t = c.t.trim().replace(/\.$/, '') } // nút không có dấu chấm cuối, đều nhau  // luôn sang bước kế: mô hình hay đánh số bước lệch (đo trên production)
+    for (const s of sc.steps ?? []) for (const c of s.choices ?? []) { delete c.to; if (typeof c.t === 'string') c.t = c.t.trim().replace(/\.$/, '') }
     const err = guard(sc, bankTexts())
     return err ? { sc: null, why: `${err} :: ${text.slice(0, 240)}` } : { sc }
   } catch (e: any) {
@@ -150,7 +135,6 @@ async function generateOnce(tactic: number, age: string | undefined, timeoutMs: 
   }
 }
 
-// Ánh xạ sang dạng câu rẽ nhánh có sẵn để dùng lại redact / callStep / QCall.
 export function toItem(sc: PirateScenario): Item {
   return {
     id: 'pirate', kind: 'branch', chapter: 0, diff: 3, scam: true, intro: sc.intro, feedback: sc.sign,
@@ -158,7 +142,6 @@ export function toItem(sc: PirateScenario): Item {
   } as any
 }
 
-// Nhóm thủ đoạn cho người không gửi kèm (hoặc gửi sai): tỉ lệ đúng làm mịn thấp nhất; người mới theo chương.
 const CHAPTER_TACTIC: Record<number, number> = { 1: 2, 2: 5, 3: 6, 4: 4, 5: 5, 6: 3 }
 export function pickTactic(sent: unknown, tac: Record<string, [number, number]> | undefined, lesson?: string) {
   const n = Number(sent)
@@ -167,3 +150,4 @@ export function pickTactic(sent: unknown, tac: Record<string, [number, number]> 
   if (rows.length) return Number(rows.sort((a, b) => (a[1][1] + 1) / (a[1][0] + 2) - (b[1][1] + 1) / (b[1][0] + 2))[0]![0])
   return CHAPTER_TACTIC[Number(lesson?.split('-')[0])] ?? 2
 }
+

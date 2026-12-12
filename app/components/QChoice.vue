@@ -3,8 +3,6 @@ import type { Item } from '~/utils/course'
 const props = defineProps<{ item: Item; locked: boolean }>()
 const emit = defineEmits<{ ready: [boolean] }>()
 
-// Đảo thứ tự phương án mỗi lần gặp để không học thuộc vị trí; câu Đúng/Sai giữ nguyên.
-// Xáo một lần lúc dựng câu: không dùng computed, vì máy chủ trả bản đầy đủ (item mới) lúc chấm sẽ làm xáo lại trước mắt người chơi.
 const order = props.item.options!.map((_, i) => i)
 if (order.length > 2) order.sort(() => Math.random() - 0.5)
 const picked = ref<number | null>(null)

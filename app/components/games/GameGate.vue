@@ -2,8 +2,6 @@
 import type { Mood } from '../Vet.vue'
 import { linkPool } from '~/utils/links.js'
 import { rng } from '~/utils/course'
-// Gác cổng tên miền: mỗi xe mang biển số là một đường link. Xe chủ nhà thật thì mở cổng, xe giả thì chặn.
-// Xe chạy vào (nổ máy, nhả khói), dừng chờ; mở cổng thì rú ga chạy qua, chặn thì bấm còi rồi lùi ra.
 const emit = defineEmits<{ finish: [{ right: number; total: number; hearts: number }] }>()
 const { log } = useStore()
 const { play } = useSound()
@@ -18,12 +16,11 @@ const i = ref(0)
 const hearts = ref(3)
 const right = ref(0)
 const phase = ref<'in' | 'wait' | 'pass' | 'back'>('in')
-const verdict = ref<null | boolean>(null) // đúng/sai của lượt vừa chấm
-const opened = ref(false) // cần chắn đang nâng
+const verdict = ref<null | boolean>(null)
+const opened = ref(false)
 const car = computed(() => cars[i.value]!)
 const mood = computed<Mood>(() => (verdict.value === null ? (phase.value === 'wait' ? 'think' : 'idle') : verdict.value ? 'happy' : 'surprised'))
 let shownAt = Date.now()
-// Tên miền thật = 2–3 khúc cuối trước dấu "/": tô đậm khi chấm để dạy cách đọc từ phải sang trái.
 const host = (t: string) => t.split('/')[0]!
 const real = (t: string) => { const h = host(t).split('.'); return h.slice(/\.(com|gov)\.vn$/.test(host(t)) ? -3 : -2).join('.') }
 const parts = computed(() => { const t = car.value.text, r = real(t), k = host(t).lastIndexOf(r); return [t.slice(0, k), r, t.slice(k + r.length)] })
@@ -36,11 +33,10 @@ function judge(open: boolean) {
   const ok = open === !car.value.bad
   verdict.value = ok
   log({ mode: 'gac-cong', item: 'domain:' + car.value.text.slice(0, 30), kind: 'domain', scam: !!car.value.bad, correct: ok, rtMs: Date.now() - shownAt, trial: i.value + 1, hearts: hearts.value })
-  if (ok) { right.value++; play('correct') } else { play('wrong'); if (open) hearts.value-- } // chặn nhầm xe thật không mất tim
+  if (ok) { right.value++; play('correct') } else { play('wrong'); if (open) hearts.value-- }
   if (open) { opened.value = true; play('gate'); setTimeout(() => { phase.value = 'pass'; play('rev') }, 380) }
   else { play('horn'); setTimeout(() => (phase.value = 'back'), 420) }
 }
-// Xe đã ra khỏi khung: sang xe kế (hoặc kết thúc).
 function gone() {
   if (phase.value !== 'pass' && phase.value !== 'back') return
   setTimeout(() => {
@@ -68,7 +64,6 @@ function gone() {
       <div class="walk" />
       <div class="road"><i class="dash" /></div>
 
-      <!-- trạm gác: vẹt Ớt ngồi trong cửa sổ -->
       <div class="booth"><div class="roof" /><div class="win"><Vet :size="58" :mood="mood" no-tap /></div><div class="base" /></div>
       <div class="barrier" :class="{ up: opened }"><i class="post" /><i class="arm" /></div>
 
@@ -100,7 +95,6 @@ function gone() {
             <text x="58" y="34" text-anchor="middle" font-size="13" font-weight="900" fill="var(--body)" font-family="Nunito, Arial">GiaoNhanh</text>
           </template>
           <template v-else-if="car.model === 'scooter'">
-            <!-- xe máy có người lái đội mũ bảo hiểm -->
             <path d="M44 60 C44 50 54 44 66 44 L98 44 L108 30 L114 30 L106 46 C118 46 126 52 128 60 Z" fill="var(--body)" />
             <path d="M70 44 C70 34 76 28 86 28 L92 28 L92 44 Z" fill="#334155" />
             <circle cx="88" cy="16" r="10" fill="#f5a201" /><path d="M80 16 L96 16 L96 22 L82 22 Z" fill="#1e293b" opacity="0.7" />
@@ -118,7 +112,6 @@ function gone() {
       </div>
     </div>
 
-    <!-- biển số = đường link cần soi -->
     <div class="plate-row">
       <small class="lbl">Biển số xe</small>
       <span class="plate" :class="{ ok: verdict === true, bad: verdict === false }">
@@ -143,8 +136,6 @@ h2 { font-size: calc(22px * var(--k)); } .sub { margin: 2px 0 0; color: var(--mu
 .book { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px; border-radius: 14px; background: var(--card); border: 2px solid var(--border); }
 .book small { width: 100%; color: var(--muted); font-size: calc(12px * var(--k)); }
 .book span { padding: 2px 8px; border-radius: 8px; background: var(--surface); font: 700 calc(12px * var(--k)) ui-monospace, Menlo, monospace; }
-
-/* Cảnh đường phố: trời, nhà, vỉa hè, mặt đường có vạch chạy khi xe di chuyển */
 .scene { position: relative; height: 230px; border-radius: 20px; overflow: hidden; border: 2px solid var(--border); background: var(--card); }
 .sky { position: absolute; inset: 0 0 46%; background: linear-gradient(color-mix(in srgb, var(--brand) 22%, var(--card)), color-mix(in srgb, var(--brand) 8%, var(--card))); }
 .cloud { position: absolute; width: 70px; height: 22px; border-radius: 20px; background: color-mix(in srgb, #fff 80%, transparent); animation: drift 26s linear infinite; }
@@ -167,8 +158,6 @@ h2 { font-size: calc(22px * var(--k)); } .sub { margin: 2px 0 0; color: var(--mu
 .post { position: absolute; inset: 0; border-radius: 6px; background: #334155; }
 .arm { position: absolute; right: 6px; top: 6px; width: 150px; height: 10px; border-radius: 5px; background: repeating-linear-gradient(90deg, #e5484d 0 16px, #fff 16px 32px); transform-origin: right center; transition: transform 420ms var(--e); }
 .barrier.up .arm { transform: rotate(82deg); }
-
-/* Xe: chạy vào (giảm tốc), chờ (rung máy, nhả khói), qua cổng (tăng tốc), lùi ra */
 .car { position: absolute; left: 50%; bottom: 8%; width: 170px; margin-left: -150px; z-index: 2; }
 .body { display: block; width: 100%; overflow: visible; filter: drop-shadow(0 6px 4px rgba(0, 0, 0, 0.25)); }
 .car.in { animation: in 1.1s cubic-bezier(0.16, 0.84, 0.3, 1) both; }

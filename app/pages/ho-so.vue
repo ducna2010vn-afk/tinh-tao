@@ -5,40 +5,33 @@ import type { Badge } from '~/utils/badges'
 import { levelInfo, titleOf, MILESTONES } from '~/utils/reward'
 const { state, streakNow } = useStore()
 const { speak } = useSound()
-const s = computed(() => state.value.settings) // state được thay khi đăng nhập: luôn đọc bản hiện tại
+const s = computed(() => state.value.settings)
 
 const lessons = computed(() => Object.keys(state.value.done).length)
 const totalLessons = computed(() => lessonsIn(state.value.cv))
-// Độ chính xác theo chương, lấy từ nhật ký quyết định trên máy.
 const byChapter = computed(() => CHAPTERS.map(c => {
   const ev = state.value.events.filter(e => e.chapter === c.n)
   return { ...c, n: c.n, count: ev.length, acc: ev.length ? Math.round(100 * ev.filter(e => e.correct).length / ev.length) : null }
 }))
-// Năng lực theo từng nhóm thủ đoạn (BKT, đề cương): P(L) và gợi ý nhóm cần luyện thêm.
 const TACTIC_POOL = [2, 3, 4, 5, 6]
-const mastery = computed(() => { void state.value.xp; return currentMastery() }) // xp đổi sau mỗi bài: tính lại khi quay về hồ sơ
+const mastery = computed(() => { void state.value.xp; return currentMastery() })
 const skills = computed(() => TACTIC_POOL.map(t => ({ t, name: TACTIC_LABEL[t as 1], L: mastery.value.L[t]!, n: mastery.value.n[t]! })))
-// Chỉ xét nhóm đã có dữ liệu: nhóm chưa gặp câu nào thì L là xác suất ban đầu của mô hình, không phải năng lực thật.
 const weakest = computed(() => [...skills.value].filter(k => k.n > 0 && k.L < bktParams().mastered).sort((a, b) => a.L - b.L)[0])
 const TACTIC_ICON: Record<number, string> = { 2: 'verified', 3: 'wallet', 4: 'heart', 5: 'lock', 6: 'attach' }
 const MASTER = computed(() => bktParams().mastered)
 const skillState = (k: { t: number; L: number; n: number }) => !k.n ? 'none' : k.L >= MASTER.value ? 'ok' : k.t === weakest.value?.t ? 'weak' : 'go'
 const SKILL_TAG = { none: 'Chưa gặp', ok: 'Thành thạo', weak: 'Nên luyện', go: 'Đang luyện' } as const
 const lvTier = (l: number) => (l >= 50 ? 'legend' : l >= 30 ? 'gold' : l >= 10 ? 'silver' : 'bronze') as const
-// Huy hiệu: tính từ dữ liệu trên máy (utils/badges.ts). Đạt rồi thì ghi vào state.badges để giữ lại.
-// Huy hiệu chỉ trao khi đã đăng nhập: máy chủ trao (kèm KN) sau mỗi lượt chơi, lưu theo tài khoản.
 const { user } = useAccount()
-// Máy chủ tính (cần kho câu hỏi); tải lại sau mỗi lượt chơi (KN đổi).
 const { data: badgeList } = useFetch<Badge[]>('/api/badges', { server: false, watch: [() => state.value.xp, user] })
 const badges = computed(() => {
   const kept = new Set(state.value.badges)
   return (badgeList.value ?? []).map(b => ({ ...b, on: !!user.value && (b.on || kept.has(b.id)) }))
 })
 const login = () => document.getElementById('tai-khoan')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-// Level: thẻ level và đường mốc 1 → 50 (vẹt đứng ở level hiện tại).
 const info = computed(() => levelInfo(state.value.xp))
 const MAP = [1, ...MILESTONES]
-const at = (l: number) => (l < 10 ? ((l - 1) / 9) * 20 : 20 + ((l - 10) / 40) * 80) // vị trí trên đường (%)
+const at = (l: number) => (l < 10 ? ((l - 1) / 9) * 20 : 20 + ((l - 10) / 40) * 80)
 const open = ref<Badge | null>(null)
 const TIER: Record<string, string> = { bronze: 'Đồng', silver: 'Bạc', gold: 'Vàng', legend: 'Huyền thoại' }
 const barText = (b: { cur: number; need: number; pct?: boolean }) => b.pct ? `${Math.round(b.cur * 100)}% / ${Math.round(b.need * 100)}%` : `${Math.min(b.cur, b.need)} / ${b.need}`
@@ -186,7 +179,6 @@ h2 { font-size: calc(20px * var(--k)); margin: 26px 0 12px; }
 .lvtext small { color: #fff; opacity: 0.9; font-weight: 900; text-transform: uppercase; letter-spacing: 1.2px; font-size: calc(12px * var(--k)); }
 .lvtext h2 { margin: 0; color: #fff; font-size: calc(28px * var(--k)); line-height: 1.1; }
 .lvtext p { margin: 4px 0 0; color: #fff; font-weight: 700; font-size: calc(14px * var(--k)); }
-/* thanh KN: rãnh lõm, phần đầy vàng có vệt sáng trên và ánh sáng lướt qua */
 .xpbar { position: relative; display: block; height: 18px; margin-top: 18px; border-radius: 99px; background: rgba(0, 0, 0, 0.22); box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.25); overflow: hidden; }
 .xpbar .fill { position: relative; display: block; height: 100%; border-radius: 99px; overflow: hidden; background: linear-gradient(180deg, #ffe37a, #f5a201); box-shadow: inset 0 -3px 0 rgba(160, 90, 0, 0.35); transition: width 700ms var(--spring); }
 .xpbar .fill::before { content: ''; position: absolute; left: 8px; right: 8px; top: 4px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.55); }
@@ -195,8 +187,6 @@ h2 { font-size: calc(20px * var(--k)); margin: 26px 0 12px; }
 .xpline { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 8px 0 0; color: #fff; font-weight: 700; font-size: calc(13px * var(--k)); }
 .xpchip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px 3px 7px; border-radius: 99px; background: rgba(0, 0, 0, 0.22); color: #ffe37a; }
 .xpchip b { color: #fff; font-size: calc(15px * var(--k)); }
-/* đường mốc trên một khay sáng lõm vào thẻ */
-/* mốc đặt theo % của .map (không đệm), khay sáng là lớp ::before tràn ra hai bên nên mốc 1 và 50 không bị cắt */
 .map { position: relative; height: 112px; margin: 14px 26px 0; }
 .map::before { content: ''; position: absolute; inset: 0 -24px; border-radius: 18px; background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12); }
 .map .line { position: absolute; left: 0; right: 0; top: 58px; height: 6px; border-radius: 99px; background: rgba(0, 0, 0, 0.25); }
@@ -204,7 +194,7 @@ h2 { font-size: calc(20px * var(--k)); margin: 26px 0 12px; }
 .map .me { position: absolute; top: 4px; translate: -50% 0; transition: left 700ms var(--ease); filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.3)); }
 .stop { position: absolute; top: 42px; translate: -50% 0; display: flex; flex-direction: column; align-items: center; }
 .stop .medal { margin: -9px 0 -6px; }
-.stop .medal.dim { filter: grayscale(0.85) brightness(1.15); opacity: 0.55; } /* chưa tới: mờ, không ổ khoá (nhỏ quá thì ổ khoá chỉ thành vết rối) */
+.stop .medal.dim { filter: grayscale(0.85) brightness(1.15); opacity: 0.55; }
 .stop i { width: 26px; height: 26px; margin: 2px 0 4px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(180deg, #ffe37a, #f5a201); color: #fff; box-shadow: 0 2px 0 rgba(160, 90, 0, 0.5); }
 .stop.next .medal { animation: ping 1.8s ease-in-out infinite; }
 @keyframes ping { 50% { transform: scale(1.12); } }
@@ -212,7 +202,6 @@ h2 { font-size: calc(20px * var(--k)); margin: 26px 0 12px; }
 .stop small { font-size: 10px; font-weight: 800; color: #fff; opacity: 0.85; white-space: nowrap; }
 .stop:not(.passed) b { opacity: 0.75; }
 @media (max-width: 479px) { .stop small { display: none; } .map { height: 98px; margin-inline: 22px; } .map::before { inset: 0 -18px; } }
-/* ba ô thống kê: đĩa biểu tượng màu chuyển, số to, nền ánh màu riêng */
 .mini { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
 .tile { --c1: #ffb057; --c2: #f0590e; --ink: #c2410c; position: relative; overflow: hidden; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; padding: 12px; border-radius: 18px; cursor: pointer;
   border: 2px solid color-mix(in srgb, var(--c2) 20%, var(--border)); box-shadow: 0 4px 0 color-mix(in srgb, var(--c2) 20%, var(--border));
@@ -223,7 +212,6 @@ h2 { font-size: calc(20px * var(--k)); margin: 26px 0 12px; }
 .tile b span { font-size: 0.62em; color: var(--muted); }
 .tile small { color: var(--muted); font-weight: 700; font-size: calc(12px * var(--k)); line-height: 1.25; }
 .tile.book { --c1: #4fb7e6; --c2: var(--brand); --ink: var(--brand); }
-/* nền tối: chữ xanh thương hiệu chìm, dùng bản sáng */
 @media (prefers-color-scheme: dark) { :root:not([data-mode='light']) .tile.book { --ink: color-mix(in srgb, var(--brand) 45%, #fff); } :root:not([data-mode='light']) .tile.fire.lit { --ink: #ffa14a; } }
 :root[data-mode='dark'] .tile.book { --ink: color-mix(in srgb, var(--brand) 45%, #fff); }
 :root[data-mode='dark'] .tile.fire.lit { --ink: #ffa14a; }
@@ -233,7 +221,6 @@ h2 { font-size: calc(20px * var(--k)); margin: 26px 0 12px; }
 @keyframes tflick { 50% { transform: scale(1.06, 1.14) rotate(-3deg); } }
 @media (max-width: 420px) { .tile { grid-template-columns: 1fr; text-align: center; justify-items: center; row-gap: 4px; } .tico { grid-row: auto; } }
 .hint { margin: -6px 0 12px; color: var(--muted); font-size: calc(14px * var(--k)); }
-/* năng lực: mỗi nhóm một thẻ, vạch đứt là ngưỡng thành thạo */
 .skills { display: flex; flex-direction: column; gap: 10px; }
 .sk { --c: var(--brand); --ink: var(--brand); display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: var(--card); border: 2px solid var(--border); box-shadow: 0 3px 0 var(--border); }
 .sk.ok { --c: var(--green); --ink: var(--green-ink); } .sk.weak { --c: var(--red); --ink: var(--red-ink); border-color: color-mix(in srgb, var(--red) 40%, var(--border)); } .sk.none { --c: var(--faint); --ink: var(--muted); }
@@ -309,7 +296,7 @@ h2 { font-size: calc(20px * var(--k)); margin: 26px 0 12px; }
 .set + .set { border-top: 2px solid var(--border); }
 .seg { display: flex; gap: 6px; }
 .seg button { transition: background-color 160ms, border-color 160ms, color 160ms; border: 2px solid var(--border); background: var(--card); border-radius: 12px; padding: 6px 9px; cursor: pointer; font-weight: 800; white-space: nowrap; color: var(--text); }
-.seg button.on { border-color: var(--brand); background: var(--brand-soft); color: var(--heading); } /* chữ màu tiêu đề: đọc rõ cả nền sáng lẫn tối */
+.seg button.on { border-color: var(--brand); background: var(--brand-soft); color: var(--heading); }
 .sw { appearance: none; width: 52px; height: 32px; border-radius: 16px; background: var(--locked); position: relative; cursor: pointer; transition: background-color 160ms; flex: none; }
 .sw::after { content: ''; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform 160ms var(--ease); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); }
 .sw:checked { background: var(--brand); }

@@ -1,11 +1,9 @@
 <script lang="ts">
 const HINT_GAP = 5 * 60_000
-const hintAt = { t: 0 } // lần nhắc gần nhất, chung mọi chỗ đặt StatChips
+const hintAt = { t: 0 }
 </script>
 
 <script setup lang="ts">
-// Lửa chuỗi ngày và KN ở thanh trên. Bấm vào thì hiện bong bóng ngay dưới:
-// lửa → số đóng băng, nút khôi phục chuỗi khi lỡ ngày; KN → level, số ×2 / ×3 kèm nút dùng.
 import { freezeNeed, levelInfo, today, type ItemKind } from '~/utils/reward'
 const { state, streakNow, boostLeft, boostX, boostLabel: left, now } = useStore()
 const { use } = useRun()
@@ -14,9 +12,7 @@ const err = ref('')
 const busy = ref(false)
 const info = computed(() => levelInfo(state.value.xp))
 const need = computed(() => freezeNeed(state.value, now.value))
-// chuỗi đang chờ cứu: vừa đứt hôm nay (broke) hoặc chưa chơi từ hôm lỡ ngày
 const lost = computed(() => (state.value.broke?.day === today(now.value) ? state.value.broke.prev : state.value.streak))
-// Bong bóng đặt ngay dưới nút vừa bấm, giữ trong màn hình; mũi nhọn chỉ đúng vào nút.
 const pos = ref({ top: 0, left: 0, ax: 0 })
 const fireBtn = ref<HTMLElement | null>(null), xpBtn = ref<HTMLElement | null>(null)
 function place(el: HTMLElement, w: number) {
@@ -29,8 +25,6 @@ function toggle(k: 'fire' | 'xp') {
   place((k === 'fire' ? fireBtn : xpBtn).value!, Math.min(300, innerWidth - 32))
 }
 
-// Lời nhắc: có vật phẩm dùng được (đóng băng khi chuỗi đang chờ cứu; ×2/×3 khi chưa tăng KN) thì thỉnh thoảng
-// hiện hộp nhỏ dưới biểu tượng vài giây. Chung cho cả trang (thanh trên và cột phải không nhắc cùng lúc), cách nhau 5 phút.
 const hint = ref<'' | 'fire' | 'xp'>('')
 const hintText = computed(() => {
   if (hint.value === 'fire') return `Chuỗi ${lost.value} ngày đang chờ cứu. Bấm để dùng đóng băng.`
@@ -42,7 +36,7 @@ function tryHint() {
   const inv = state.value.inv
   const k = need.value && inv.freeze >= need.value ? 'fire' : boostLeft.value <= 0 && inv.x2 + inv.x3 > 0 ? 'xp' : ''
   const el = k === 'fire' ? fireBtn.value : xpBtn.value
-  if (!k || !el?.getBoundingClientRect().width) return // không có gì để nhắc, hoặc thanh này đang ẩn
+  if (!k || !el?.getBoundingClientRect().width) return
   hintAt.t = Date.now()
   place(el, Math.min(240, innerWidth - 32))
   hint.value = k
@@ -54,7 +48,6 @@ async function act(what: ItemKind) {
   try { await use(what); if (what === 'freeze') open.value = '' } catch (e: any) { err.value = e.message } finally { busy.value = false }
 }
 const root = ref<HTMLElement | null>(null)
-// bong bóng nằm ở body (thoát khỏi thanh có làm mờ nền), nên chạm trong bong bóng cũng không đóng
 const away = (e: Event) => { const t = e.target as Element; if (open.value && !root.value?.contains(t) && !t.closest?.('.bubble')) open.value = '' }
 const close = () => { open.value = ''; hint.value = '' }
 onMounted(() => { document.addEventListener('pointerdown', away); addEventListener('scroll', close, true); addEventListener('resize', close); setTimeout(tryHint, 2500); hintTimer = setInterval(tryHint, 30_000) })
@@ -106,7 +99,6 @@ onBeforeUnmount(() => { document.removeEventListener('pointerdown', away); remov
 
 <style scoped>
 .chips { display: inline-flex; align-items: center; gap: 10px; }
-/* Viên số: đĩa biểu tượng màu chuyển (sáng trên trái) + số đậm, viền và gờ dưới như nút; bấm thì lún xuống */
 .stat { --c1: #ffb057; --c2: #f0590e; --ink: #c2410c; --tint: #fff1e6;
   display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 12px 0 4px; font: inherit; cursor: pointer;
   border: 2px solid color-mix(in srgb, var(--c2) 22%, var(--border)); border-radius: 999px;
@@ -127,7 +119,6 @@ onBeforeUnmount(() => { document.removeEventListener('pointerdown', away); remov
 @media (prefers-color-scheme: dark) { :root:not([data-mode='light']) .stat { --tint: var(--surface); } :root:not([data-mode='light']) .fire:not(.off) { --ink: #ffa14a; } }
 :root[data-mode='dark'] .stat { --tint: var(--surface); }
 :root[data-mode='dark'] .fire:not(.off) { --ink: #ffa14a; }
-/* bong bóng như tin nhắn: mũi nhọn chỉ lên đúng biểu tượng vừa bấm */
 .bubble { position: fixed; z-index: 30; width: min(300px, calc(100vw - 32px)); padding: 14px; border-radius: 18px; background: var(--card); border: 2px solid var(--border); box-shadow: 0 4px 0 var(--border), 0 16px 32px -14px rgba(0, 0, 0, 0.35); color: var(--ink); font-size: calc(15px * var(--k)); text-align: left; }
 .bubble::before { content: ''; position: absolute; top: -9px; left: var(--ax); width: 14px; height: 14px; background: var(--card); border-left: 2px solid var(--border); border-top: 2px solid var(--border); rotate: 45deg; }
 .head { display: flex; align-items: baseline; gap: 8px; margin: 0 0 10px; }
@@ -146,7 +137,6 @@ onBeforeUnmount(() => { document.removeEventListener('pointerdown', away); remov
 .btn.small { padding: 6px 10px; font-size: calc(13px * var(--k)); min-height: 0; }
 .use { width: 100%; margin-top: 4px; }
 .err { margin: 8px 0 0; color: var(--red-ink); font-weight: 700; }
-/* hộp nhắc: nhỏ, cùng kiểu bong bóng, bấm vào thì mở bong bóng đầy đủ */
 .remind { position: fixed; z-index: 30; width: min(240px, calc(100vw - 32px)); display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; border: 2px solid var(--gold); background: var(--card); box-shadow: 0 4px 0 var(--gold), 0 12px 24px -12px rgba(0, 0, 0, 0.35); color: var(--ink); font: inherit; font-weight: 800; font-size: calc(14px * var(--k)); text-align: left; cursor: pointer; }
 .remind::before { content: ''; position: absolute; top: -9px; left: var(--ax); width: 14px; height: 14px; background: var(--card); border-left: 2px solid var(--gold); border-top: 2px solid var(--gold); rotate: 45deg; }
 .stat.nudge { animation: nudge 900ms ease-in-out 3; border-color: var(--gold); background: var(--card); }

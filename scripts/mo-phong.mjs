@@ -1,5 +1,3 @@
-// Thực nghiệm mô phỏng chính thức và phân tích độ nhạy (đề cương, kế hoạch bước 8). Chạy: node scripts/mo-phong.mjs [số người học ảo]
-// Ghi docs/mo-phong/ket-qua.csv (một dòng mỗi kịch bản × cách chọn) và in bảng tóm tắt.
 import fs from 'node:fs'
 import { simulate, sensitivity, POLICY_LABEL } from '../app/utils/simulate.js'
 

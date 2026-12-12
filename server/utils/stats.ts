@@ -1,21 +1,15 @@
-// Số liệu công khai ở trang giới thiệu: số tài khoản và số lượt truy cập (đếm từ 2026-12-09).
-// Mỗi lần mở web (mỗi phiên tab, cờ trong sessionStorage) gửi /api/visit một lần.
 import { kv as redis } from './guard'
 
 const KEY = 'stat:visitors'
 export async function addVisitor() {
-  if (redis) return void (await redis.incr(KEY)) // nguyên tử: nhiều instance cùng cộng không mất lượt
-  const st = useStorage('data') // chạy trên máy (chỉ để thử): hai lượt cùng lúc có thể mất một, chấp nhận
+  if (redis) return void (await redis.incr(KEY))
+  const st = useStorage('data')
   await st.setItem(KEY, Number(await st.getItem(KEY) ?? 0) + 1)
   cache = undefined
 }
 
-// Số tài khoản: Redis SET stat:players (SADD khi tạo tài khoản, SCARD để đếm) nên không phải quét cả kho.
-// Lần đầu (chưa có cờ stat:players:init) thì quét kho một lần để nạp các tài khoản có từ trước; cờ riêng chứ không dựa vào
-// SET rỗng, vì tài khoản mới tạo trước lần đếm đầu đã làm SET khác rỗng. Chạy trên máy (kho file) thì đếm thẳng.
-// Mỗi lần làm mới chỉ 2 lệnh (SCARD + GET), giữ 20 giây; trang hỏi lại mỗi 30 giây. Gói miễn phí 500.000 lệnh/tháng.
 const PLAYERS = 'stat:players', INIT = 'stat:players:init'
-let seeded = false // instance này đã thấy cờ init
+let seeded = false
 let cache: { t: number; v: { players: number; visitors: number } } | undefined
 
 export async function addPlayer(uid: string) {
@@ -38,7 +32,6 @@ async function countPlayers() {
 export async function siteStats() {
   if (cache && Date.now() - cache.t < 20_000) return cache.v
   const [players, seen] = await Promise.all([countPlayers(), useStorage('data').getItem(KEY)])
-  // mỗi tài khoản ít nhất một lượt vào; bộ đếm lượt có sau tài khoản nên lấy số lớn hơn
   const v = { players, visitors: Math.max(players, Number(seen) || 0) }
   cache = { t: Date.now(), v }
   return v

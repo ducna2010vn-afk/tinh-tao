@@ -1,5 +1,4 @@
 <script setup lang="ts">
-// Thanh điều hướng đứng cho màn hình máy tính (>= 1024px); trên mobile thì ẩn hẳn.
 const items = NAV
 const route = useRoute()
 const { user } = useAccount()
@@ -27,7 +26,6 @@ const { user } = useAccount()
 </template>
 
 <style scoped>
-/* Dưới 1024px: không tồn tại (mobile dùng BottomNav). */
 .side { display: none; }
 @media (min-width: 1024px) {
   .side {

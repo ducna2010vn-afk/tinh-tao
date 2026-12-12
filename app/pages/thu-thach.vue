@@ -1,5 +1,4 @@
 <script setup lang="ts">
-// Chơi liên tục tới khi thua, lấy điểm cao nhất (như chế độ vô tận của Duolingo / Candy Crush).
 const { state } = useStore()
 const modes = [
   { id: 'mot-mang', icon: 'target', title: 'Một mạng', desc: 'Sai một lần là hết lượt.', color: 'var(--red)', lip: 'var(--red-lip)' },

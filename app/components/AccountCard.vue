@@ -1,6 +1,5 @@
 <script setup lang="ts">
-// Thẻ tài khoản ở trang Hồ sơ. Tạo tài khoản và quên mật khẩu: email → mã 6 số (tự kiểm khi đủ) → mật khẩu.
-const { user, login, signedIn, logout } = useAccount()
+const { user, login, register, signedIn, logout } = useAccount()
 const mode = ref<'login' | 'register' | 'reset'>('login')
 const step = ref<'email' | 'code' | 'pass'>('email')
 const form = reactive({ email: '', password: '', name: '', code: '' })
@@ -8,8 +7,7 @@ const error = ref('')
 const busy = ref(false)
 const shake = ref(0)
 const show = ref(false)
-const ticket = ref(''), exists = ref(false), wait = ref(0)
-// Ô mã tự nhận con trỏ mỗi khi hiện ra (kể cả sau khi nhập sai, ô được dựng lại để rung).
+const ticket = ref(''), wait = ref(0)
 const vFocus = { mounted: (el: HTMLElement) => el.focus() }
 let timer: ReturnType<typeof setInterval> | undefined
 onBeforeUnmount(() => clearInterval(timer))
@@ -35,18 +33,24 @@ function onCode(e: Event) {
 const verify = () => run(async () => {
   try {
     const r = await $fetch<{ ticket: string; exists: boolean }>('/api/auth/verify', { method: 'POST', body: { ident: form.email, code: form.code } })
-    ticket.value = r.ticket; exists.value = r.exists; step.value = 'pass'
+    ticket.value = r.ticket; step.value = 'pass'
   } catch (e) { form.code = ''; shake.value++; throw e }
 })
 const finish = () => run(async () => {
-  const r = await $fetch<{ user: any }>('/api/auth/complete', { method: 'POST', body: { ticket: ticket.value, password: form.password, name: form.name } })
-  await signedIn(r.user); form.password = ''; go('login')
+  await signedIn(await $fetch<any>('/api/auth/complete', { method: 'POST', body: { ticket: ticket.value, password: form.password } }))
+  form.password = ''; go('login')
 })
 const doLogin = () => run(async () => { await login(form.email, form.password); form.password = '' })
+const doRegister = () => run(async () => { await register(form.name, form.password); form.password = ''; go('login') })
 
 const masked = computed(() => form.email.trim().replace(/^(.)[^@]*(@.*)$/, '$1•••$2'))
-// Độ mạnh mật khẩu 0-3: độ dài, có cả chữ và số, có ký tự đặc biệt.
 const strength = computed(() => { const p = form.password; return !p ? 0 : (p.length >= 8 ? 1 : 0) + (/[a-zA-Z]/.test(p) && /\d/.test(p) ? 1 : 0) + (/[^a-zA-Z\d]/.test(p) || p.length >= 14 ? 1 : 0) })
+const pwHint = computed(() => {
+  const p = form.password
+  if (!p) return 'Ít nhất 8 ký tự, nên có cả chữ và số.'
+  if (p.length < 8) return `Còn thiếu ${8 - p.length} ký tự.`
+  return ['', 'Yếu: nên có cả chữ và số.', 'Trung bình: thêm ký hiệu hoặc dùng từ 14 ký tự.', 'Mạnh.'][strength.value]
+})
 const initial = computed(() => (user.value?.name || '?').trim().charAt(0).toUpperCase())
 </script>
 
@@ -55,7 +59,7 @@ const initial = computed(() => (user.value?.name || '?').trim().charAt(0).toUppe
     <Transition name="swap" mode="out-in">
       <div v-if="user" key="in" class="me">
         <span class="avatar">{{ initial }}</span>
-        <div class="who"><b>{{ user.name }}</b><small>{{ user.email }}</small></div>
+        <div class="who"><b>{{ user.name }}</b><small v-if="user.email">{{ user.email }}</small></div>
         <button class="btn ghost small" type="button" @click="logout">Đăng xuất</button>
       </div>
 
@@ -66,11 +70,21 @@ const initial = computed(() => (user.value?.name || '?').trim().charAt(0).toUppe
           <button type="button" role="tab" :aria-selected="mode === 'register'" :class="{ on: mode === 'register' }" @click="go('register')">Tạo tài khoản</button>
           <span class="slider" :class="mode" aria-hidden="true" />
         </div>
-        <form class="form" @submit.prevent="mode === 'login' ? doLogin() : sendCode()">
-          <label>Email<input v-model="form.email" :readonly="busy" type="email" required maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false"></label>
+        <form class="form" @submit.prevent="mode === 'login' ? doLogin() : mode === 'register' ? doRegister() : sendCode()">
+          <label v-if="mode === 'login'">Email hoặc tên<input v-model="form.email" :readonly="busy" type="text" required maxlength="254" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+          <label v-else-if="mode === 'reset'">Email<input v-model="form.email" :readonly="busy" type="email" required maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false"></label>
+          <label v-else>Tên đăng nhập<input v-model="form.name" :readonly="busy" required minlength="3" maxlength="20" pattern="[A-Za-z0-9._]{3,20}" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+          <p v-if="mode === 'register'" class="hint">3–20 ký tự: chữ không dấu, số, dấu chấm hoặc gạch dưới. Mỗi tên chỉ một người dùng.</p>
           <label v-if="mode === 'login'">Mật khẩu<input v-model="form.password" type="password" required maxlength="128" autocomplete="current-password"></label>
+          <template v-if="mode === 'register'">
+            <label>Mật khẩu
+              <span class="pw"><input v-model="form.password" :type="show ? 'text' : 'password'" required minlength="8" maxlength="128" autocomplete="new-password"><button type="button" class="eye" :aria-label="show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'" @click="show = !show"><Icon :name="show ? 'eyeoff' : 'eye'" :size="20" /></button></span>
+            </label>
+            <span class="meter" :data-s="strength" aria-hidden="true"><i /><i /><i /></span>
+            <p class="hint" :data-s="strength" aria-live="polite">{{ pwHint }}</p>
+          </template>
           <p v-if="error" class="err" role="alert">{{ error }}</p>
-          <button class="btn shine" :disabled="busy">{{ busy ? 'Đang xử lý…' : mode === 'login' ? 'Đăng nhập' : 'Tiếp tục' }}</button>
+          <button class="btn shine" :disabled="busy || (mode === 'register' && form.password.length < 8)">{{ busy ? 'Đang xử lý…' : mode === 'login' ? 'Đăng nhập' : mode === 'register' ? 'Tạo tài khoản' : 'Gửi mã' }}</button>
           <button v-if="mode === 'login'" type="button" class="link" @click="go('reset')">Quên mật khẩu?</button>
           <button v-else-if="mode === 'reset'" type="button" class="link" @click="go('login')">Đăng nhập</button>
         </form>
@@ -89,12 +103,12 @@ const initial = computed(() => (user.value?.name || '?').trim().charAt(0).toUppe
       </div>
 
       <form v-else key="pass" class="out form" @submit.prevent="finish">
-        <h2>{{ exists ? 'Mật khẩu mới' : 'Tạo tài khoản' }}</h2>
-        <label v-if="!exists">Tên<input v-model="form.name" maxlength="40" autocomplete="nickname"></label>
+        <h2>Mật khẩu mới</h2>
         <label>Mật khẩu
           <span class="pw"><input v-model="form.password" :type="show ? 'text' : 'password'" required minlength="8" maxlength="128" autocomplete="new-password"><button type="button" class="eye" :aria-label="show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'" @click="show = !show"><Icon :name="show ? 'eyeoff' : 'eye'" :size="20" /></button></span>
         </label>
         <span class="meter" :data-s="strength" aria-hidden="true"><i /><i /><i /></span>
+        <p class="hint" :data-s="strength" aria-live="polite">{{ pwHint }}</p>
         <p v-if="error" class="err" role="alert">{{ error }}</p>
         <button class="btn shine" :disabled="busy || form.password.length < 8">{{ busy ? 'Đang xử lý…' : 'Xong' }}</button>
       </form>
@@ -144,4 +158,7 @@ const initial = computed(() => (user.value?.name || '?').trim().charAt(0).toUppe
 .meter[data-s="1"] i:nth-child(-n+1) { background: var(--red-ink); }
 .meter[data-s="2"] i:nth-child(-n+2) { background: #f59e0b; }
 .meter[data-s="3"] i { background: var(--brand); }
+.hint { margin: -6px 0 0; color: var(--muted); font-size: calc(13px * var(--k)); font-weight: 600; }
+.hint[data-s="1"] { color: var(--red-ink); }
+.hint[data-s="3"] { color: var(--brand); }
 </style>

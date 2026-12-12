@@ -1,7 +1,5 @@
-import { DATASETS, toCsv, toXlsx } from '../../utils/datasets.js' // import tay: Nitro không tự gắn DATASETS (bản build để thành biến toàn cục)
+import { DATASETS, toCsv, toXlsx } from '../../utils/datasets.js'
 import { writeSav } from '../../utils/sav.js'
-// Xuất dữ liệu: ?dang=quyet-dinh|nguoi-choi|cau-hoi|ma-tran|pre-test &dinh-dang=csv|sav|xlsx (sav = SPSS, mở thẳng bằng SPSS 27).
-// Lọc thêm (dùng cho pre-test): &nhom=TT|TX|NT|AWA|DET|RES|PRE|KT|choi giữ cột cùng tiền tố mã biến; &uid=… chỉ một tài khoản.
 export default defineEventHandler(async event => {
   await requireAdmin(event)
   const q = getQuery(event)
@@ -14,7 +12,7 @@ export default defineEventHandler(async event => {
   const uid = typeof q.uid === 'string' && /^[\w-]{1,80}$/.test(q.uid) ? q.uid : ''
   if (uid) { const i = data.vars.findIndex((v: any) => v.name === 'uid'); data = { ...data, rows: data.rows.filter((r: any[]) => r[i] === uid) } }
   if (nhom) {
-    const keep = data.vars.map((v: any, i: number) => (i === 0 || v.name.startsWith(nhom) ? i : -1)).filter((i: number) => i >= 0) // cột đầu là mã người
+    const keep = data.vars.map((v: any, i: number) => (i === 0 || v.name.startsWith(nhom) ? i : -1)).filter((i: number) => i >= 0)
     data = { vars: keep.map((i: number) => data.vars[i]), rows: data.rows.map((r: any[]) => keep.map((i: number) => r[i])) }
   }
   const file = `tinh-tao-${name}${nhom ? '-' + nhom : ''}${uid ? '-' + uid : ''}-${new Date().toISOString().slice(0, 10)}.${fmt}`

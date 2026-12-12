@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import type { Mood } from '~/components/Vet.vue'
-// Trang giới thiệu cho người mới (chưa qua màn chào). Bố cục theo landing Duolingo: hero, bốn phần tính năng, dải kêu gọi cuối.
-// Mỗi cảnh là một vòng lặp vài nhịp, chỉ chạy khi cảnh nằm trong màn hình; giảm chuyển động thì đứng ở khung kết quả.
 
 function useBeats(durs: number[], poster: number) {
   const el = ref<HTMLElement | null>(null)
@@ -22,9 +20,8 @@ function useBeats(durs: number[], poster: number) {
   return { el, beat }
 }
 
-// Hero: Ớt nhìn lần lượt từng chiêu lừa bay quanh mình rồi đóng dấu. Mỗi chiêu 2 nhịp: nhìn, đóng dấu.
 const BAITS = ['sms', 'call', 'link', 'otp', 'gift'] as const
-const LEFT = new Set(['sms', 'otp', 'gift']) // các thẻ nằm bên trái vẹt
+const LEFT = new Set(['sms', 'otp', 'gift'])
 const hero = useBeats(Array.from({ length: 10 }, (_, i) => (i % 2 ? 1300 : 700)), 1)
 const heroTarget = computed(() => BAITS[Math.floor(hero.beat.value / 2)]!)
 const baitState = (b: (typeof BAITS)[number]) => {
@@ -35,20 +32,15 @@ const baitState = (b: (typeof BAITS)[number]) => {
 }
 const heroMood = computed<Mood>(() => hero.beat.value % 2 ? 'happy' : LEFT.has(heroTarget.value) ? 'lookLeft' : 'lookRight')
 
-// Cảnh 1: tin nhắn lừa tới, hai lựa chọn hiện lên, chọn đúng, Ớt nhảy lên khen.
 const quiz = useBeats([700, 900, 1100, 1000, 500, 2800, 600], 5)
-// Cảnh 2: kính lúp lướt dọc đường link, dừng ở phần giả và gắn nhãn.
 const link = useBeats([700, 1000, 1000, 2600, 600], 3)
 const linkMood = computed<Mood>(() => (['idle', 'think', 'surprised', 'determined', 'idle'] as Mood[])[link.beat.value]!)
-// Cảnh 3: Ớt nhảy qua từng nút bài học, nút sáng lên, chuỗi ngày tăng.
 const path = useBeats([900, 800, 800, 2600, 900], 3)
 const NODES = [{ x: 8, y: 62 }, { x: 34, y: 38 }, { x: 60, y: 58 }, { x: 86, y: 30 }]
 const perch = computed(() => NODES[path.beat.value === 4 ? 0 : path.beat.value]!)
-// Cảnh 4: câu hỏi gửi đi, Ớt suy nghĩ, câu trả lời hiện ra.
 const chat = useBeats([600, 1300, 1300, 3400, 600], 3)
 const chatMood = computed<Mood>(() => (['idle', 'idle', 'think', 'determined', 'idle'] as Mood[])[chat.beat.value]!)
 
-// Thanh trên cùng hiện nút Bắt đầu khi nút ở hero đã cuộn khỏi màn hình (như Duolingo).
 const heroCta = ref<HTMLElement | null>(null)
 const ctaGone = ref(false)
 onMounted(() => {
@@ -57,10 +49,9 @@ onMounted(() => {
   onBeforeUnmount(() => io.disconnect())
 })
 const login = ref<HTMLDialogElement | null>(null)
-// Đăng nhập xong có hồ sơ: tải lại để trang chủ dựng lộ trình từ đầu.
 const { state } = useStore()
 watch(() => state.value.profile, p => p && reloadNuxtApp(), { flush: 'sync' })
-const start = () => navigateTo(state.value.profile ? '/' : '/chao') // chưa có hồ sơ thì qua màn chào
+const start = () => navigateTo(state.value.profile ? '/' : '/chao')
 const MAIL = 'aducult1212@gmail.com'
 const REPORT = 'https://docs.google.com/forms/d/e/1FAIpQLSfvwhZM_uO65RXVCXMcqWhIqNSWpttR8vQFop6e41NGfTz-nA/viewform'
 const small = useMedia('(max-width: 760px)')
@@ -230,9 +221,6 @@ const small = useMedia('(max-width: 760px)')
 <style scoped>
 .land { --w: 1040px; background: var(--card); color: var(--text); overflow-x: clip; padding-bottom: env(safe-area-inset-bottom); }
 .wrap { max-width: var(--w); margin: 0 auto; padding: 0 24px; }
-
-/* Thanh trên: logo, nút Bắt đầu hiện khi cuộn qua hero */
-/* Thanh trên: dải màu đậm riêng, tách hẳn khỏi phần dưới ở cả chế độ sáng và tối */
 .top { --bar: color-mix(in srgb, var(--brand) 62%, #04121a); position: sticky; top: 0; z-index: 20; background: var(--bar); color: #fff; box-shadow: 0 4px 0 color-mix(in srgb, var(--bar) 70%, #000); padding-top: env(safe-area-inset-top); }
 .top .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; }
 .logo { text-decoration: none; display: flex; align-items: center; gap: 8px; font-size: 28px; font-weight: 900; color: #fff; letter-spacing: -0.5px; }
@@ -243,8 +231,6 @@ const small = useMedia('(max-width: 760px)')
 .enter:hover { background: rgba(255, 255, 255, 0.12); border-color: #fff; }
 .top .btn.small { order: 9; }
 #ve-chung-toi { scroll-margin-top: 80px; }
-
-/* Về chúng tôi: chữ một bên, thẻ thông tin đề tài một bên */
 .us .meta { margin-top: 18px; font-size: 14px; font-weight: 800; color: var(--brand); }
 .team { position: relative; padding: 28px 28px 20px; border-radius: 24px; background: var(--surface); border: 2px solid var(--border); box-shadow: 0 6px 0 var(--border); }
 .peek { position: absolute; right: 18px; top: -70px; }
@@ -255,8 +241,6 @@ const small = useMedia('(max-width: 760px)')
 .team div + div { padding-top: 18px; border-top: 2px dashed var(--border); }
 .btn.small { width: auto; min-height: 42px; font-size: 13px; padding: 0 18px; opacity: 0; transform: translateY(-6px); pointer-events: none; transition: opacity 200ms, transform 260ms var(--ease); }
 .top.cta .btn.small { opacity: 1; transform: none; pointer-events: auto; }
-
-/* Hero */
 .hero { min-height: calc(100svh - 68px); display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 40px; padding-block: 24px 56px; }
 .pitch { display: flex; flex-direction: column; align-items: center; gap: 32px; text-align: center; }
 h1 { font-size: 34px; line-height: 1.3; color: var(--heading); max-width: 15em; }
@@ -292,14 +276,10 @@ h1 { font-size: 34px; line-height: 1.3; color: var(--heading); max-width: 15em; 
 .caught .float { animation: shake 400ms 160ms ease-in-out; }
 @keyframes bob { 50% { translate: 0 -8px; } }
 @keyframes shake { 25% { translate: -4px 0; } 75% { translate: 4px 0; } }
-
-/* Phần tính năng: chữ một bên, cảnh một bên, đổi bên xen kẽ */
 .feat { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 48px; padding-block: 72px; }
 .feat.flip .copy { order: 2; }
 h2 { font-size: 42px; line-height: 1.1; color: var(--brand); margin: 0 0 18px; letter-spacing: -0.5px; }
 .copy p { color: var(--muted); font-size: 18px; line-height: 1.55; max-width: 26em; }
-
-/* Cảnh 1: điện thoại */
 .quiz { aspect-ratio: 46 / 44; }
 .phone { position: absolute; left: 50%; top: 0; bottom: 0; transform: translateX(-50%); width: 62%; border-radius: 36px; background: #eef2f6; border: 8px solid #1d2733; overflow: hidden; display: flex; flex-direction: column; z-index: 1; color: #081c2d; --card: #fff; --border: #d6dfe3; }
 .phone .bar { display: flex; align-items: center; gap: 8px; padding: 22px 12px 10px; background: #0068ff; color: #fff; font-size: 13px; }
@@ -320,8 +300,6 @@ h2 { font-size: 42px; line-height: 1.1; color: var(--brand); margin: 0 0 18px; l
 .b5 .win { opacity: 1; transform: none; }
 .pop-vet { position: absolute; right: 2%; bottom: 8%; z-index: 0; transform: translate(-40%, 30%) rotate(-10deg); transition: transform 520ms var(--spring); }
 .b5 .pop-vet { z-index: 2; transform: translate(0, 0) rotate(8deg); }
-
-/* Cảnh 2: kính lúp soi link */
 .lens { aspect-ratio: 46 / 38; }
 .url { position: absolute; left: -3%; right: -3%; top: 14%; display: flex; align-items: center; gap: 0; padding: 14px 16px; border-radius: 999px; background: var(--card); border: 2px solid var(--border); box-shadow: 0 4px 0 var(--border); font-size: 17px; font-weight: 800; color: var(--muted); white-space: nowrap; }
 .url .icon { margin-right: 8px; color: var(--faint); }
@@ -337,8 +315,6 @@ h2 { font-size: 42px; line-height: 1.1; color: var(--brand); margin: 0 0 18px; l
 .b2 .glass, .b3 .glass { left: calc(50% - var(--c)); }
 .b2 .glass { transform: scale(1.08); }
 .lens-vet { position: absolute; right: 6%; bottom: 0; }
-
-/* Cảnh 3: lộ trình */
 .trail { aspect-ratio: 46 / 32; }
 .road { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .road path { fill: none; stroke: var(--border); stroke-width: 10; stroke-linecap: round; stroke-dasharray: 0.1 18; vector-effect: non-scaling-stroke; }
@@ -350,8 +326,6 @@ h2 { font-size: 42px; line-height: 1.1; color: var(--brand); margin: 0 0 18px; l
 @keyframes jumpA { 45% { transform: translateY(-48px) rotate(-6deg); } 80% { transform: translateY(2px) scaleY(0.92); } }
 @keyframes jumpB { 45% { transform: translateY(-48px) rotate(6deg); } 80% { transform: translateY(2px) scaleY(0.92); } }
 .streak { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 4px; padding: 6px 14px; border-radius: 999px; background: #fff3e0; color: #f08a00; font-size: 22px; font-weight: 900; }
-
-/* Cảnh 4: hỏi Ớt */
 .ask { aspect-ratio: 46 / 36; }
 .box { position: absolute; right: 0; top: 4%; width: 74%; display: flex; flex-direction: column; gap: 10px; }
 .box p { margin: 0; padding: 12px 14px; border-radius: 18px; font-size: 15px; line-height: 1.45; opacity: 0; transform: translateY(14px); transition: opacity 260ms var(--ease), transform 380ms var(--spring); }
@@ -365,13 +339,9 @@ h2 { font-size: 42px; line-height: 1.1; color: var(--brand); margin: 0 0 18px; l
 .b1 .q, .b2 .q, .b3 .q, .b2 .dots, .b3 .a { opacity: 1; transform: none; }
 .b3 .dots { display: none; }
 .ask-vet { position: absolute; left: 0; bottom: 0; }
-
-/* Dải cuối */
 .end { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 72px 24px calc(72px + env(safe-area-inset-bottom)); background: var(--brand); text-align: center; }
 .end h2 { color: #fff; margin: 0; }
 .end .btn { width: min(100%, 330px); }
-
-/* Chân trang: cùng màu đậm với thanh trên, đóng khung cả trang */
 .foot { --bar: color-mix(in srgb, var(--brand) 62%, #04121a); background: color-mix(in srgb, var(--bar) 80%, #000); color: rgba(255, 255, 255, 0.72); padding: 56px 0 calc(24px + env(safe-area-inset-bottom)); font-size: 15px; }
 .cols { display: grid; grid-template-columns: 1.4fr 1fr 1.2fr; gap: 40px; }
 .foot .logo { margin-bottom: 12px; }
@@ -385,13 +355,9 @@ h2 { font-size: 42px; line-height: 1.1; color: var(--brand); margin: 0 0 18px; l
 .foot .report:hover { color: #3d2a00; transform: translateY(2px); box-shadow: 0 2px 0 var(--gold-lip); }
 .foot small { font-size: 13px; opacity: 0.8; }
 .legal { margin-top: 40px !important; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.14); font-size: 13px; max-width: var(--w) !important; }
-
-/* Hộp đăng nhập */
 .login { width: min(100% - 32px, 440px); padding: 0; border: 0; background: none; overflow: visible; }
 .login::backdrop { background: rgba(1, 30, 45, 0.5); }
 .x { position: absolute; z-index: 1; right: 10px; top: 12px; border: 0; background: none; color: var(--muted); cursor: pointer; padding: 6px; }
-
-/* Điện thoại: một cột, cảnh nằm dưới chữ */
 @media (max-width: 760px) {
   .hero { grid-template-columns: 1fr; gap: 12px; min-height: auto; padding-block: 8px 48px; }
   h1 { font-size: 24px; }

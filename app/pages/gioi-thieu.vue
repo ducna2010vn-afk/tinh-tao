@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { STEPS, GROUPS, HOOKS } from '~/data/gioi-thieu'
-// Trang Giới thiệu: bốn chương theo noi-dung-landing.md. Mở được khi chưa có hồ sơ (xem middleware chao).
 useSeoMeta({ title: 'Giới thiệu · CyberSafe', description: 'Trò chơi luyện mắt nhìn ra lừa đảo, kịch bản lấy từ bản án thật.' })
 const { state } = useStore()
 const play = computed(() => (state.value.profile ? '/' : '/chao'))
@@ -9,8 +8,6 @@ const CHAPTERS = [['ban-an', 'Bản án thật'], ['sau-nhom', 'Sáu nhóm lừa
 const CHANNEL = [['Gặp mặt', 55], ['Kết hợp', 24], ['Qua mạng', 19], ['Chưa rõ', 2]] as const
 const PSYCH = [['Quan hệ, thiện cảm', 39], ['Lợi lộc', 28], ['Uy quyền', 24]] as const
 
-// Hiện dần khi cuộn: phần tử có data-r được gắn lớp .in khi vào màn hình; CSS lo kiểu hiện (up, scale, side, wipe, stagger).
-// Giảm chuyển động hoặc chưa chạy JS thì không ẩn gì cả.
 const root = ref<HTMLElement | null>(null)
 const small = useMedia('(max-width: 760px)')
 let motion = false
@@ -29,7 +26,6 @@ onMounted(() => {
   onBeforeUnmount(() => io.disconnect())
 })
 
-// Mở/đóng mục chi tiết có trượt chiều cao; bấm lại giữa chừng thì đổi chiều từ đúng chỗ đang dừng.
 function toggle(e: MouseEvent) {
   if (!motion) return
   e.preventDefault()
@@ -42,7 +38,7 @@ function toggle(e: MouseEvent) {
   d.open = true
   const to = opening ? body.scrollHeight : 0
   if (!opening) d.dataset.closing = '1'
-  const n = String(Number(d.dataset.n ?? 0) + 1) // lần bấm mới nhất; lệnh đóng của lần bấm cũ không được đóng mục vừa mở lại
+  const n = String(Number(d.dataset.n ?? 0) + 1)
   d.dataset.n = n
   const a = body.animate({ height: [`${from}px`, `${to}px`], opacity: opening ? [0, 1] : [1, 0] }, { duration: opening ? 380 : 260, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' })
   a.onfinish = () => { if (!opening && d.dataset.n === n) { d.open = false; delete d.dataset.closing } }
@@ -75,7 +71,6 @@ function toggle(e: MouseEvent) {
       </nav>
     </section>
 
-    <!-- Chương 1 -->
     <section id="ban-an" class="act a1">
       <div class="wrap">
         <h2 data-r="wipe"><b>1</b>Kịch bản lấy từ bản án thật</h2>
@@ -131,7 +126,6 @@ function toggle(e: MouseEvent) {
       </div>
     </section>
 
-    <!-- Chương 2: chọn nhóm nào thì kịch bản 6 bước chạy lại và con dấu "Dừng" đập xuống -->
     <section id="sau-nhom" class="act a2">
       <div class="wrap">
         <h2 data-r="wipe"><b>2</b>Sáu nhóm lừa đảo hay gặp</h2>
@@ -141,7 +135,6 @@ function toggle(e: MouseEvent) {
         <div class="tabs" role="group" aria-label="Chọn nhóm lừa đảo" data-r="stagger">
           <button v-for="(x, i) in GROUPS" :key="x.tab" type="button" :aria-pressed="g === i" @click="g = i">{{ x.tab }}</button>
         </div>
-        <!-- Hai thẻ chồng lên nhau trong lúc chuyển để chiều cao không sụt, trang không bị giật -->
         <div class="case-wrap" aria-live="polite" data-r="up">
           <Transition name="swap">
             <article :key="g" class="case">
@@ -179,7 +172,6 @@ function toggle(e: MouseEvent) {
       </div>
     </section>
 
-    <!-- Chương 3 -->
     <section id="trach-nhiem" class="act a3">
       <div class="wrap">
         <h2 data-r="wipe"><b>3</b>Nâng cao nhận thức và trách nhiệm</h2>
@@ -269,7 +261,6 @@ function toggle(e: MouseEvent) {
       </div>
     </section>
 
-    <!-- Chương 4 -->
     <section id="vi-sao" class="act a4">
       <div class="wrap">
         <h2 data-r="wipe"><b>4</b>Vì sao người ta bị lừa?</h2>
@@ -346,8 +337,6 @@ h1 { font-size: clamp(30px, 5vw, 48px); line-height: 1.15; color: var(--heading)
 .ticks { padding: 0; list-style: none; display: grid; gap: 8px; }
 .ticks li { position: relative; padding-left: 26px; }
 .ticks li::before { content: ''; position: absolute; left: 4px; top: 0.6em; width: 10px; height: 10px; border-radius: 3px; background: var(--brand); rotate: 45deg; }
-
-/* Các chương cắt màu nền dứt khoát */
 .act { padding-block: clamp(48px, 8vw, 96px); scroll-margin-top: 68px; }
 .a1 { background: var(--bg); }
 .a2 { background: var(--brand); color: #fff; }
@@ -364,8 +353,6 @@ h4 { font-size: 17px; margin: 20px 0 8px; color: inherit; }
 .cols { display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; align-items: start; }
 .cols h3 { margin-top: 32px; }
 blockquote { margin: 24px 0 0; padding: 20px 24px; border-radius: 20px; background: var(--card); border: 2px solid var(--border); box-shadow: 0 4px 0 var(--border); font-size: 20px; font-weight: 800; line-height: 1.4; color: var(--heading); }
-
-/* Số liệu */
 .data { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .big, .bar-wrap { margin: 0; padding: 20px; border-radius: 20px; background: var(--card); border: 2px solid var(--border); }
 .big b { display: block; font-size: clamp(32px, 5vw, 44px); line-height: 1.1; color: var(--accent); letter-spacing: -0.02em; }
@@ -384,8 +371,6 @@ figcaption { font-weight: 900; color: var(--heading); margin-bottom: 12px; }
 .rules li { counter-increment: r; display: flex; gap: 12px; }
 .rules li::before { content: counter(r); flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--gold); color: #3a2600; font-weight: 900; }
 .honest { font-weight: 800; color: var(--heading); }
-
-/* Chương 2: chuỗi 6 bước và kịch bản từng nhóm */
 .a2 p, .a2 li, .a2 dd { color: #fff; }
 .chain { list-style: none; padding: 0; margin: 24px 0 32px; display: flex; flex-wrap: wrap; gap: 8px; counter-reset: c; }
 .chain li { counter-increment: c; display: flex; align-items: center; gap: 8px; padding: 8px 14px 8px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); font-weight: 800; }
@@ -423,8 +408,6 @@ figcaption { font-weight: 900; color: var(--heading); margin-bottom: 12px; }
 .aside { margin-top: 16px; padding: 14px 18px; border-radius: 16px; background: var(--brand-soft); color: var(--heading); font-weight: 700; }
 .a2 .aside { color: var(--heading); }
 .again { margin-top: 48px; }
-
-/* Chương 3 */
 .three { list-style: none; padding: 0; margin: 24px 0 32px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .three li { padding: 18px; border-radius: 18px; background: var(--brand-soft); color: var(--heading); }
 .three b { display: block; font-size: 19px; color: var(--accent); }
@@ -440,8 +423,6 @@ details[open]:not([data-closing]) summary::after { rotate: 135deg; background: v
 .body > :first-child { margin-top: 0; }
 details ol, details ul { display: grid; gap: 8px; padding-left: 1.3em; }
 .warn { padding: 12px 16px; border-radius: 14px; background: color-mix(in srgb, var(--gold) 18%, var(--card)); color: var(--gold-ink); font-weight: 800; }
-
-/* Chương 4 */
 .hooks { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 18px; overflow: hidden; }
 .hooks th, .hooks td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--border); vertical-align: top; }
 .hooks thead th { background: var(--brand); color: #fff; font-size: 14px; text-transform: uppercase; letter-spacing: 0.04em; }
@@ -455,15 +436,10 @@ details ol, details ul { display: grid; gap: 8px; padding-left: 1.3em; }
 .end-in { display: flex; flex-direction: column; align-items: center; gap: 18px; }
 .end .btn { width: min(100%, 330px); }
 footer { padding-block: 24px calc(24px + env(safe-area-inset-bottom)); font-size: 14px; color: var(--muted); text-align: center; }
-
-/* Thẻ nhích lên khi rê chuột (chỉ máy có chuột) */
 @media (hover: hover) {
   .big, .bar-wrap, .three li, blockquote { transition: transform 180ms var(--ease), box-shadow 180ms; }
   .big:hover, .bar-wrap:hover, .three li:hover, blockquote:hover { transform: translateY(-4px); box-shadow: 0 8px 0 var(--border); }
 }
-
-/* Hiện dần khi cuộn. Dùng animation (không dùng transition) với fill backwards: chạy xong là trả lại style gốc,
-   nên hiệu ứng rê chuột phía sau không bị trễ. Chỉ ẩn khi JS đã gắn .anim. */
 .anim [data-r]:not([data-r='stagger']):not(.in), .anim [data-r='stagger']:not(.in) > * { opacity: 0; }
 .anim [data-r='up'].in { animation: r-up 700ms var(--ease) backwards; }
 .anim [data-r='scale'].in { animation: r-scale 700ms var(--ease) backwards; }
@@ -479,19 +455,15 @@ footer { padding-block: 24px calc(24px + env(safe-area-inset-bottom)); font-size
 @keyframes r-up { from { opacity: 0; transform: translateY(28px); } }
 @keyframes r-scale { from { opacity: 0; transform: scale(0.95); } }
 @keyframes r-side { from { opacity: 0; transform: translateX(40px) rotate(2deg); } }
-/* Khung cắt nới rộng trên dưới để dấu tiếng Việt không bị cắt */
 @keyframes r-wipe { from { clip-path: inset(-30% 100% -30% 0); } to { clip-path: inset(-30% -5% -30% 0); } }
 @keyframes r-grow { from { transform: scaleX(0); } }
 
 @media (prefers-reduced-motion: no-preference) {
   :global(html:has(.gt)) { scroll-behavior: smooth; }
 }
-
-/* Máy tính bảng: kịch bản và dấu hiệu xếp một cột */
 @media (max-width: 900px) {
   .case .cols { grid-template-columns: 1fr; gap: 0; }
 }
-/* Điện thoại */
 @media (max-width: 760px) {
   .gt { font-size: 16px; }
   .wrap { padding: 0 18px; }
@@ -505,7 +477,6 @@ footer { padding-block: 24px calc(24px + env(safe-area-inset-bottom)); font-size
   .logo { font-size: 24px; }
   .chain { display: grid; grid-template-columns: 1fr 1fr; }
   .chain li { font-size: 14px; }
-  /* Sáu tab thành dải cuộn ngang, kéo sát mép màn hình */
   .tabs { flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x proximity; margin-inline: -18px; padding: 4px 18px 8px; scroll-padding-inline: 18px; scrollbar-width: none; }
   .tabs::-webkit-scrollbar { display: none; }
   .tabs button { flex: none; scroll-snap-align: start; }

@@ -1,18 +1,13 @@
 import { fileURLToPath } from 'node:url'
-// https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: false },
-  // Game chạy hoàn toàn trên trình duyệt; tiến độ lưu localStorage cho tới khi có máy chủ.
   ssr: false,
   css: ['~/assets/main.css'],
-  // Header bảo mật cho mọi trang: chống nhúng vào iframe lạ, chống đoán kiểu MIME, giới hạn quyền trình duyệt.
-  // CSP chỉ bật ở bản build (máy chủ dev của Vite cần eval/websocket). 'wasm-unsafe-eval' cho Rive.
   routeRules: {
     '/**': {
       headers: {
         'X-Content-Type-Options': 'nosniff',
-        // TEST_FRAME=1 (chỉ dev): cho nhúng cùng nguồn để xem khổ điện thoại trong iframe 390px khi thử
         'X-Frame-Options': process.env.NODE_ENV !== 'production' && process.env.TEST_FRAME === '1' ? 'SAMEORIGIN' : 'DENY',
         'Referrer-Policy': 'strict-origin-when-cross-origin',
         'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
@@ -32,14 +27,15 @@ export default defineNuxtConfig({
       },
     },
     '/api/**': { headers: { 'Cache-Control': 'no-store' } },
-    '/sw.js': { headers: { 'Cache-Control': 'no-cache' } }, // trình duyệt luôn kiểm bản service worker mới
+    '/sw.js': { headers: { 'Cache-Control': 'no-cache' } },
+    '/scenes/**': { headers: { 'Cache-Control': 'public, max-age=86400, stale-while-revalidate=604800' } },
+    '/avatars/**': { headers: { 'Cache-Control': 'public, max-age=86400, stale-while-revalidate=604800' } },
+    '/email/**': { headers: { 'Cache-Control': 'public, max-age=86400, stale-while-revalidate=604800' } },
+    '/vet.riv': { headers: { 'Cache-Control': 'public, max-age=86400, stale-while-revalidate=604800' } },
+    '/pirate.riv': { headers: { 'Cache-Control': 'public, max-age=86400, stale-while-revalidate=604800' } },
   },
-  // Đặt qua biến môi trường NUXT_ADMIN_PASSWORD và NUXT_SESSION_PASSWORD (ít nhất 32 ký tự), xem .env.example.
-  // NUXT_GEMINI_API_KEY (chỉ máy chủ, không lộ ra trình duyệt); NUXT_RESEND_KEY + NUXT_MAIL_FROM để gửi mã xác minh qua email.
-  // Máy chủ đặt ở Singapore, gần người dùng Việt Nam nhất.
-  // Máy chủ dùng chung ngân hàng câu với game (gắn nhóm thủ đoạn cho nhật ký): gói thẳng app/utils thay vì để ngoài bản dựng.
   nitro: { vercel: { regions: ['sin1'] }, externals: { inline: [fileURLToPath(new URL('./app/utils', import.meta.url))] } },
-  runtimeConfig: { adminPassword: '', sessionPassword: '', geminiApiKey: '', geminiModel: 'gemini-3.5-flash-lite', trustProxy: '', resendKey: '', mailFrom: 'CyberSafe <ma@example.com>', siteUrl: 'https://cybersafe.ai4education.tech' },
+  runtimeConfig: { adminPassword: '', sessionPassword: '', geminiApiKey: '', geminiModel: 'gemini-3.5-flash-lite', geminiChatModel: '', geminiFallbackModel: 'gemini-3.1-flash-lite', trustProxy: '', resendKey: '', mailFrom: 'CyberSafe <ma@example.com>', siteUrl: 'https://cybersafe.ai4education.tech' },
   app: {
     head: {
       htmlAttrs: { lang: 'vi', 'data-mode': 'light' },
@@ -47,7 +43,6 @@ export default defineNuxtConfig({
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
         { name: 'theme-color', content: '#00537a' },
-        // PWA: thêm vào màn hình chính iPhone, mở toàn màn hình như app
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
         { name: 'mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-title', content: 'CyberSafe' },

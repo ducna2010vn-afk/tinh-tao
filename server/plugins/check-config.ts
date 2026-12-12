@@ -1,4 +1,3 @@
-// Kiểm cấu hình bảo mật khi máy chủ khởi động: thiếu khóa phiên hoặc mật khẩu admin yếu thì báo ngay trong log.
 export default defineNitroPlugin(() => {
   const { sessionPassword, adminPassword } = useRuntimeConfig()
   if (!sessionPassword || sessionPassword.length < 32) console.error('[bảo mật] NUXT_SESSION_PASSWORD phải dài ít nhất 32 ký tự ngẫu nhiên; đăng nhập sẽ không chạy.')

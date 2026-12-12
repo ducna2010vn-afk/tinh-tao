@@ -1,0 +1,17 @@
+export default defineEventHandler(async event => {
+  await rateLimit(event, 'register', 20, 60 * 60_000, 'Tạo nhiều tài khoản quá, thử lại sau nhé')
+  const body = await readBody(event).catch(() => null)
+  const name = String(body?.name ?? '').trim()
+  const pw = String(body?.password ?? '')
+  if (!validName(name)) throw createError({ statusCode: 400, message: 'Tên đăng nhập dài 3–20 ký tự, chỉ gồm chữ không dấu, số, dấu chấm hoặc gạch dưới' })
+  if (pw.length < 8 || pw.length > 128) throw createError({ statusCode: 400, message: 'Mật khẩu cần ít nhất 8 ký tự' })
+  if (!(await ensureNameIndex())) throw createError({ statusCode: 503, message: 'Máy chủ đang bận, thử lại sau vài giây' })
+  const key = loginKey(name), uid = nameUid(key)
+  const pass = await hashPassword(pw)
+  if (!(await claimName(key, uid))) throw createError({ statusCode: 409, message: 'Tên đăng nhập này đã có người dùng' })
+  const u: User = { uid, login: key, name, pass, created: Date.now() }
+  await saveUser(u)
+  await addPlayer(uid)
+  await (await userSession(event)).update({ uid, v: 0 })
+  return accountPayload({ u, prefs: {}, ts: statusOf({}, null, null, null), extra: [] })
+})

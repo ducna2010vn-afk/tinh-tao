@@ -1,6 +1,4 @@
 <script setup lang="ts">
-// Máy người thân: mở từ link do người chơi gửi. Xem tình huống (không có đáp án), tra cứu, rồi gửi lời khuyên lại.
-// Link ngắn ?id=<mã> (lấy tình huống từ máy chủ); link dài kiểu cũ đọc từ #… để không hỏng các link đã gửi.
 type Case = { k?: string; c?: string; s?: string; m?: string; x?: string }
 const route = useRoute()
 const d = ref<Case>({})
@@ -16,7 +14,7 @@ const verdict = ref<'' | 'LỪA ĐẢO' | 'AN TOÀN'>('')
 const reply = computed(() => verdict.value === 'LỪA ĐẢO' ? 'Cái này LỪA ĐẢO đấy! Đừng bấm link, đừng chuyển tiền, đừng đọc mã cho ai nhé.' : 'Mình xem rồi, cái này AN TOÀN, cứ yên tâm nhé.')
 const sent = ref(false)
 async function send() {
-  try { if (navigator.share) await navigator.share({ text: reply.value }); else await navigator.clipboard.writeText(reply.value) } catch { /* hủy chia sẻ */ }
+  try { if (navigator.share) await navigator.share({ text: reply.value }); else await navigator.clipboard.writeText(reply.value) } catch {  }
   sent.value = true
 }
 </script>

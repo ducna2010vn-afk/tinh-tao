@@ -1,5 +1,4 @@
 <script setup lang="ts">
-// Chip "×2 9:41" ở thanh trên cùng khi đang tăng KN (×2 hoặc ×3).
 const { boostLeft, boostX, boostLabel: label } = useStore()
 </script>
 
@@ -16,6 +15,5 @@ const { boostLeft, boostX, boostLabel: label } = useStore()
 .chip-enter-active { transition: opacity 260ms var(--ease), transform 360ms cubic-bezier(0.34, 1.4, 0.64, 1); }
 .chip-leave-active { transition: opacity 200ms, transform 200ms var(--ease); }
 .chip-enter-from, .chip-leave-to { opacity: 0; transform: scale(0.9); }
-/* điện thoại hẹp: chỉ giữ ×2, để thanh tiến độ của bài còn đủ dài (giờ còn lại vẫn có trong title) */
 @media (max-width: 440px) { .time { display: none; } .boost-chip { padding: 4px 8px; } }
 </style>

@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import type { Mood } from '~/components/Vet.vue'
-// Đầu trang chung của Hồ sơ, Thử thách, Hàng ngày, Xếp hạng: vẹt, tiêu đề, một dòng mô tả (slot).
-// hi: vẹt Ớt ló ra chào khi mở trang, tự ẩn sau 2,5 giây; điện thoại không hiện vì bong bóng đè lên nội dung.
 const props = defineProps<{ title: string; mood?: Mood; size?: number; hi?: string }>()
 const show = ref(false)
 const roomy = useMedia('(min-width: 700px)')
