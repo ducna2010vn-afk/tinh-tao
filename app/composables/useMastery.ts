@@ -1,7 +1,7 @@
 import { BKT, masteryOf, tacticOf, isDecision } from '~/utils/bkt.js'
 const decisionsOf = (events: any[]) => events
   .filter(isDecision)
-  .map(e => ({ tactic: tacticOf(e.cat, e.kind), correct: e.correct as boolean }))
+  .map(e => ({ tactic: tacticOf(e.cat, e.kind), correct: e.correct as boolean, scam: e.scam }))
 
 const PKEY = 'tinhtao:bkt'
 const params = ref<typeof BKT>(BKT)

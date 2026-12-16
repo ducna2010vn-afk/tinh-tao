@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert'
 import { tP, paired, rmAnova, alpha, wilcoxon, describe } from '../server/utils/research.js'
-import { POLICIES, masteryOf } from '../app/utils/bkt.js'
+import { BKT, POLICIES, masteryOf } from '../app/utils/bkt.js'
 
 test('giá trị p của phân phối t khớp bảng tra', () => {
   assert.ok(Math.abs(tP(2.0, 10) - 0.0734) < 1e-3)
@@ -35,4 +35,5 @@ test('chọn câu thích ứng ưu tiên nhóm yếu nhất', () => {
   const { L } = masteryOf([{ tactic: 2, correct: true }, { tactic: 2, correct: true }, { tactic: 3, correct: false }])
   assert.equal(POLICIES.adaptive(0, L, () => 0, [2, 3, 4]), 3)
   assert.equal(POLICIES.fixed(5, L, () => 0, [2, 3]), 3)
+  assert.equal(masteryOf([{ tactic: 2, correct: false, scam: false }]).L[2], BKT.L0)
 })

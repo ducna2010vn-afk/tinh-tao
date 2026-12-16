@@ -2,6 +2,19 @@
 
 Lối vào cho agent: [AGENTS.md](AGENTS.md). Lệnh: [docs/_shared/van-hanh.md](docs/_shared/van-hanh.md). Hải tặc: đã chạy trên production với Gemini thật (8/10 sinh được, ~4 giây). Đọc log: `vercel logs -n 100 --non-interactive | grep 'hải tặc'` (gói hobby chỉ giữ 30 phút). Khoá Gemini là biến Sensitive, không kéo về máy được. Còn mở: T035 trong [tasks](specs/001-hai-tac-tan-cong/tasks.md) (duyệt 30 mẫu nội dung).
 
+## Báo cáo toàn văn KHKT (2026-12-16, ngoài repo)
+- File: `~/Downloads/Báo cáo toàn văn_CyberSafe.docx` (93 trang; thân bài khoảng 57 trang, phụ lục 24 trang). Dựng trên mẫu trường "Mau Bao cao toan van.docx", bố cục theo báo cáo mẫu của thầy, số liệu từ bài báo N = 940 và đề cương Ver7.
+- Chỗ còn trống ghi `[CẦN BỔ SUNG]` (tô vàng): số liệu Pha 2 (SUS, Hỏi Ớt, người học ảo, thực nghiệm đối chứng), phần đánh giá của chuyên gia, κ gán nhóm thủ đoạn, mã hóa câu hỏi mở OP1-OP3, tên tạp chí của bài báo, trường/lớp thực nghiệm.
+- "Người học ảo" giữ đúng câu chữ đề cương (người dùng chốt); không dùng kết quả `docs/mo-phong`.
+- Bộ dựng nằm ở scratchpad phiên này `bc/` (`src/*.txt` dạng markup, `build.py`, `gen_pl.py`, `word.sh` cập nhật mục lục qua Word trong thư mục container của Word). Scratchpad có thể mất khi khởi động lại.
+
+## Hồ sơ dự thi KHKT phần học sinh (2026-12-14, ngoài repo)
+- File Word ở `~/Dữ liệu/Nghiên cứu KHKT năm 2026/Hồ sơ học sinh (bản điền)/`: IIIa báo cáo (10/15 trang, ẩn danh, không link), IIIb tóm tắt (283/300 chữ), IVb cam kết, V nhật ký (dựng từ thư Gmail gửi hai thầy + Google Form 940 phiếu).
+- Thiết kế ghi theo đề cương (hai nhóm can thiệp/đối chứng, Pre/Post1/Post2 sau 2 tuần). Nhóm đối chứng không dùng web nên web chỉ thấy một nhóm.
+- Người dùng chốt: không có mô phỏng. "Người học ảo" = người chơi thật vào web tự do, không kiểm soát danh tính; `scripts/mo-phong.mjs` không thuộc nghiên cứu gốc, không đưa vào báo cáo. Đề cương ghi AWA4/DET4/RES4/PRE4 là lỗi gõ, đúng là số 3.
+- Còn trống: số liệu RQ4 (Bảng 7) và thực nghiệm (Bảng 8 IIIa, câu "Thực nghiệm trên người" IIIb, dòng 10–13 nhật ký), SĐT, chuyên môn thầy Đức Anh, hỗ trợ trả phí, mục V.1 ý kiến chuyên gia. Kế hoạch nghiên cứu: trường không có mẫu, bỏ qua. Phụ lục VI người dùng tự làm.
+- Script dựng lại: scratchpad phiên này `bc/gen.js` (docx-js), không lưu repo.
+
 ## Tối ưu cho gói miễn phí + tài khoản bằng tên (2026-12-12, spec 004). Việc: [tasks](specs/004-toi-uu-goi-may-chu/tasks.md)
 - Chưa commit, chưa deploy. Cùng đợt đã xoá toàn bộ comment trong mã nguồn.
 - Tạo tài khoản: chỉ Tên đăng nhập (username, không trùng, 3–20 ký tự `a-z 0-9 . _`, không phân biệt hoa thường) + Mật khẩu (`/api/auth/register`), có dòng mô tả độ mạnh mật khẩu. Đăng nhập nhận email hoặc tên (tài khoản email cũ đăng nhập được bằng tên hiển thị nếu tên đó không trùng). Tài khoản tạo bằng tên không có email nên không tự đặt lại mật khẩu được. Mã email chỉ còn dùng để quên mật khẩu (tài khoản email cũ). Tên trùng giữa hai tài khoản email cũ thì phải đăng nhập bằng email.
@@ -107,3 +120,8 @@ Lối vào cho agent: [AGENTS.md](AGENTS.md). Lệnh: [docs/_shared/van-hanh.md]
 ## Lưu ý
 - Repo private của tài khoản gh `ducna2010vn-afk`; remote có credential helper lấy token bằng `gh auth token -u ducna2010vn-afk`.
 - Chưa có nhóm đối chứng: ghi giới hạn này khi báo cáo (tab Giải thích có mục "Nên báo cáo thế nào").
+
+## Soát đề cương KHKT Ver5 (15/12/2026)
+- Đề cương (~/Downloads/Đề cương nghiên cứu_Ver5.docx) mô tả khác mã: BKT ước lượng bằng grid-search MLE (app/utils/bkt.js `fitBkt`, chặn S<0,3, G<0,4), không phải EM với G≤0,35; mô phỏng có 3 chiến lược (fixed/random/adaptive), không phải 4; kịch bản mô phỏng (simulate.js SCENARIOS) không có mô hình quên/bước nhảy; câu hợp pháp vẫn cập nhật P(L) (tacticOf theo cat); bài đo Pre/Mid/Post là trắc nghiệm kiến thức nên không tính được d′, c; đề đo thứ tự cố định; tính năng Hải tặc (AI đóng vai kẻ gian) chưa có trong đề cương. BFS có thật (scripts/check-data.mjs). Bản nhận xét: ~/Downloads/Phản biện đề cương Ver5.docx.
+- 2026-12-16: đã sửa theo các mục tô vàng của bản phản biện → ~/Downloads/Đề cương nghiên cứu_Ver5 (đã sửa).docx. Mã sửa theo đề cương: fitBkt trần S ≤ 0,3, G ≤ 0,35; câu hợp pháp (scam === false) không cập nhật P(L) (masteryOf, bktSequences, useMastery). Phần còn lại sửa đề cương theo mã (dò lưới thay EM, 3 chiến lược, 9 kịch bản mô phỏng, luật từ khóa thay nhãn chuyên gia, Pre/Mid/Post ngày 0/7/14 thứ tự đề cố định, d′ c tính trong game, nhóm đối chứng không dùng web, bảng ánh xạ 5 nhóm với Bộ Công an, tiêu chí đánh giá Hỏi Ớt, nhắc Hải tặc). Đã commit, deploy 2026-12-16.
+- Nguồn sai trong đề cương: Ho et al. 2025 (DOI đúng 10.1109/SP61157.2025.00076, tác giả Ho, Mirian, Luo...), Reinheimer 2022 (thực ra SOUPS 2020; bài USEC 2022 là Berens et al.).

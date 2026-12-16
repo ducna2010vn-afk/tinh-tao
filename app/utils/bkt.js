@@ -50,7 +50,7 @@ export function fitBkt(seqs) {
   const range = (a, b, step) => Array.from({ length: Math.round((b - a) / step) + 1 }, (_, i) => +(a + i * step).toFixed(3))
   const grid = (L0s, Ts, Ss, Gs, best) => {
     for (const L0 of L0s) for (const T of Ts) for (const S of Ss) for (const G of Gs) {
-      if (S >= 0.3 || G >= 0.4 || S <= 0 || G <= 0 || L0 <= 0 || L0 >= 1 || T <= 0 || T >= 1) continue
+      if (S > 0.3 || G > 0.35 || S <= 0 || G <= 0 || L0 <= 0 || L0 >= 1 || T <= 0 || T >= 1) continue
       const ll = bktLogLik(seqs, { L0, T, S, G })
       if (ll > best.ll) best = { L0, T, S, G, ll }
     }
@@ -65,7 +65,7 @@ export function fitBkt(seqs) {
 export function bktSequences(decisions) {
   const m = new Map()
   for (const r of [...decisions].sort((a, b) => String(a.t ?? a.recv).localeCompare(String(b.t ?? b.recv)))) {
-    if (!TACTICS.includes(r.tactic)) continue
+    if (!TACTICS.includes(r.tactic) || r.scam === false) continue
     const k = r.player + '|' + r.tactic
     if (!m.has(k)) m.set(k, [])
     m.get(k).push(r.correct)
@@ -83,7 +83,7 @@ export function bktTrace(answers, p = BKT) {
 }
 export function masteryOf(decisions, p = BKT) {
   const L = Object.fromEntries(TACTICS.map(t => [t, p.L0])), n = Object.fromEntries(TACTICS.map(t => [t, 0]))
-  for (const d of decisions) if (L[d.tactic] != null) { L[d.tactic] = bktStep(L[d.tactic], d.correct, p); n[d.tactic]++ }
+  for (const d of decisions) if (L[d.tactic] != null && d.scam !== false) { L[d.tactic] = bktStep(L[d.tactic], d.correct, p); n[d.tactic]++ }
   return { L, n }
 }
 
