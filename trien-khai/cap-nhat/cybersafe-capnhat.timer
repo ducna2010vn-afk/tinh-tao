@@ -1,0 +1,9 @@
+[Unit]
+Description=Kiem tra tag moi cua CyberSafe moi 5 phut
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=5min
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,9 @@
+[Unit]
+Description=Tu cap nhat CyberSafe khi GitHub co tag moi
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/cybersafe-capnhat
+TimeoutStartSec=30min

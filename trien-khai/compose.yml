@@ -1,0 +1,48 @@
+# /srv/cybersafe/compose.yml — chạy: docker compose -p cybersafe up -d
+# Ba container: app (Nuxt), srh (cổng REST kiểu Upstash), redis (dữ liệu, lưu đĩa AOF).
+# Không publish cổng nào ra Internet: app chỉ nghe 127.0.0.1:3300; edge-caddy (mạng host) chuyển tiếp vào cổng này.
+name: cybersafe
+# Nhật ký container xoay vòng: tối đa 3 tệp × 10 MB mỗi container (không đụng /etc/docker/daemon.json).
+x-log: &log
+  driver: json-file
+  options: { max-size: 10m, max-file: "3" }
+services:
+  app:
+    logging: *log
+    image: cybersafe-app:${APP_TAG:-latest}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # Giai đoạn song song: đặt KV_URL/KV_TOKEN (Upstash) trong .env để cùng ghi một kho với Vercel.
+      # Sau khi chép xong: xoá hai dòng đó khỏi .env, app dùng Redis trên máy qua srh.
+      KV_REST_API_URL: ${KV_URL:-http://srh:80}
+      KV_REST_API_TOKEN: ${KV_TOKEN:-${SRH_TOKEN}}
+      NUXT_TRUST_PROXY: "1"
+    ports: ["127.0.0.1:3300:3000"]
+    depends_on: [srh]
+    mem_limit: 1g
+    cpus: 2
+    security_opt: ["no-new-privileges:true"]
+  srh:
+    logging: *log
+    image: hiett/serverless-redis-http:0.0.10
+    restart: unless-stopped
+    environment:
+      SRH_MODE: env
+      SRH_TOKEN: ${SRH_TOKEN}
+      SRH_CONNECTION_STRING: redis://redis:6379
+    depends_on: [redis]
+    mem_limit: 256m
+    security_opt: ["no-new-privileges:true"]
+  redis:
+    logging: *log
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    # maxmemory 400mb < trần container 512m; volatile-lru chỉ đẩy khoá CÓ hạn (lượt chơi, rate-limit),
+    # không bao giờ đụng users:*, pt:*, ev:* (không hạn). Hết chỗ cho khoá có hạn thì lệnh ghi báo lỗi, không sập.
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec", "--save", "300", "1",
+              "--maxmemory", "400mb", "--maxmemory-policy", "volatile-lru"]
+    volumes: ["./redis:/data"]
+    ports: ["127.0.0.1:6390:6379"]
+    mem_limit: 512m
+    security_opt: ["no-new-privileges:true"]

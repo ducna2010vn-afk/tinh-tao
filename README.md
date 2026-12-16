@@ -2,7 +2,7 @@
 
 Trò chơi luyện nhận diện lừa đảo trực tuyến cho mọi lứa tuổi, giao diện theo kiểu app Duolingo. Đề tài KHKT 2026, THPT chuyên Ngoại ngữ.
 
-Trang thật: https://cybersafe.ai4education.tech (Vercel). DNS ở Hostinger (domain `ai4education.tech` được chia sẻ từ tài khoản khác, nên API DNS của Hostinger không sửa được, phải sửa trong hPanel). Thư gửi từ `no-reply@cybersafe.ai4education.tech` qua Resend.
+Trang thật: https://cybersafe.ai4education.tech, chạy trên máy chủ QCV từ 16/12/2026 (Docker + Redis; xem [trien-khai/README.md](trien-khai/README.md)). Cập nhật bằng cách gắn tag `v…`. DNS ở Hostinger (domain `ai4education.tech` được chia sẻ từ tài khoản khác, nên API DNS của Hostinger không sửa được, phải sửa trong hPanel). Thư gửi từ `no-reply@cybersafe.ai4education.tech` qua Resend.
 
 ## Chạy trên máy
 
@@ -52,15 +52,15 @@ npm run check      # kiểm tra dữ liệu câu hỏi và khuôn sinh ngẫu nh
 ## Đưa lên môi trường thật (bảo mật)
 
 - `NUXT_SESSION_PASSWORD`: chuỗi ngẫu nhiên ≥ 32 ký tự (thiếu thì đăng nhập không chạy).
-- `NUXT_TRUST_PROXY=1`: chỉ đặt khi chạy sau proxy ghi đè `x-forwarded-for` (Vercel, Nginx). Để trống thì giới hạn tần suất tính theo địa chỉ kết nối, không ai giả IP được.
+- `NUXT_TRUST_PROXY=1`: chỉ đặt khi chạy sau proxy ghi đè `x-forwarded-for` (Caddy, Nginx). Để trống thì giới hạn tần suất tính theo địa chỉ kết nối, không ai giả IP được.
 - `NUXT_ADMIN_PASSWORD`: ≥ 10 ký tự. Mật khẩu ngắn như `admin` chỉ dùng được khi chạy thử (`npm run dev`); bản build sẽ từ chối đăng nhập admin.
 - Đã có: header bảo mật (CSP, chống nhúng iframe, HSTS…), giới hạn số lần gọi cho mọi API ghi dữ liệu, chặn thân yêu cầu > 400 KB, cookie phiên httpOnly + SameSite, thoát HTML ở mọi chỗ hiển thị dữ liệu người dùng, chống chèn công thức khi xuất CSV.
-- Bộ đếm giới hạn và kho dữ liệu `.data` nằm trên một máy; chạy nhiều máy/serverless thì đặt kho `data` của Nitro sang Redis/KV.
+- Bộ đếm `localLimit` nằm trong RAM của tiến trình. Bản thật chạy một tiến trình, kho `data` là Redis trên máy chủ (qua cổng REST kiểu Upstash). Muốn chạy nhiều tiến trình thì phải chuyển hết bộ đếm sang Redis trước.
 - Link nhờ người thân (`/h/<mã>`) hết hạn sau 30 ngày; ảnh xem trước ở `public/og-hoi.png`.
 
 ## Dữ liệu
 
-Tiến độ lưu trong `localStorage`. Người chơi từ 18 tuổi đồng ý thì nhật ký quyết định được gửi lô về `POST /api/events`, lưu ở `.data/` (Nitro storage).
+Tiến độ lưu trong `localStorage`. Người chơi từ 18 tuổi đồng ý thì nhật ký quyết định được gửi lô về `POST /api/events`, lưu ở kho `data` của Nitro: Redis trên máy chủ ở bản thật, `.data/kv` khi chạy máy.
 
 Đặt mật khẩu admin: chép `.env.example` thành `.env`, điền `NUXT_ADMIN_PASSWORD` và `NUXT_SESSION_PASSWORD` (ít nhất 32 ký tự).
 

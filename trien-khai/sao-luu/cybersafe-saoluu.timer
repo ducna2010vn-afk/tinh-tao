@@ -1,0 +1,10 @@
+[Unit]
+Description=Sao luu CyberSafe moi 6 gio
+
+[Timer]
+OnCalendar=*-*-* 00/6:20:00
+RandomizedDelaySec=5min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,30 @@
+#!/bin/bash
+# /usr/local/sbin/cybersafe-saoluu — sao lưu CyberSafe vào kho restic trên máy (mã hoá), giữ 30 ngày.
+# Chạy bởi cybersafe-saoluu.timer mỗi 6 giờ. Chạy tay: sudo /usr/local/sbin/cybersafe-saoluu
+# Sao lưu: ảnh chụp Redis mới nhất (dump.rdb + appendonlydir) và cấu hình (.env, compose, Caddyfile).
+# ⚠ Kho nằm CÙNG đĩa với máy: chống xoá nhầm/hỏng dữ liệu, KHÔNG chống mất máy. Bản ngoài máy: còn nợ.
+set -euo pipefail
+export RESTIC_REPOSITORY=/srv/backup/restic-cybersafe
+export RESTIC_PASSWORD_FILE=/etc/cybersafe/restic.pass
+R="docker exec cybersafe-redis-1 redis-cli"
+
+# 1. Bắt Redis ghi ảnh chụp mới, chờ xong (tối đa 120 giây).
+truoc=$($R LASTSAVE)
+$R BGSAVE >/dev/null
+for _ in $(seq 1 120); do
+  [ "$($R LASTSAVE)" != "$truoc" ] && break
+  sleep 1
+done
+[ "$($R LASTSAVE)" != "$truoc" ] || { echo "BGSAVE không xong sau 120 giây" >&2; exit 1; }
+so_khoa=$($R DBSIZE)
+
+# 2. Đưa vào restic.
+restic backup --quiet --tag cybersafe --tag "khoa=$so_khoa" \
+  /srv/cybersafe/redis/dump.rdb /srv/cybersafe/redis/appendonlydir \
+  /srv/cybersafe/.env /srv/cybersafe/compose.yml /srv/cybersafe/Dockerfile \
+  /srv/edge/caddy /srv/edge/compose.yml
+
+# 3. Giữ 30 ngày; mỗi tuần kiểm toàn vẹn kho một lần (Chủ nhật).
+restic forget --quiet --tag cybersafe --keep-within 30d --prune
+[ "$(date +%u)" = 7 ] && restic check --quiet
+echo "sao lưu xong: $so_khoa khoá, $(date -Is)"

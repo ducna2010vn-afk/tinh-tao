@@ -175,9 +175,9 @@ const small = useMedia('(max-width: 760px)')
       <div class="team">
         <div class="peek"><Vet mood="happy" :size="96" no-tap /></div>
         <dl>
-          <div><dt>Học sinh thực hiện</dt><dd><b>Nguyễn Anh Đức</b>Lớp 11E2, Trường THPT chuyên Ngoại ngữ</dd></div>
-          <div><dt>Giáo viên hướng dẫn</dt><dd><b>Phạm Phúc Đức Anh</b>Giáo viên Trường THPT chuyên Ngoại ngữ</dd></div>
-          <div><dt>Giáo viên hướng dẫn</dt><dd><b>TS. Đinh Tuấn Long</b>Trưởng khoa Công nghệ thông tin, Trường Đại học Mở Hà Nội</dd></div>
+          <div><dt>Học sinh thực hiện</dt><dd><b>Nguyễn Anh Đức</b>Lớp 11E2, Trường THPT Chuyên Ngoại ngữ, Trường Đại học Ngoại ngữ, Đại học Quốc gia Hà Nội</dd></div>
+          <div><dt>Người hướng dẫn</dt><dd><b>CN. Phạm Phúc Đức Anh</b>Trường THPT Chuyên Ngoại ngữ - Trường Đại học Ngoại ngữ, Đại học Quốc gia Hà Nội</dd></div>
+          <div><dt>Hướng dẫn khoa học</dt><dd><b>TS. Đinh Tuấn Long</b>Trường Đại học Mở Hà Nội</dd></div>
         </dl>
       </div>
     </section>

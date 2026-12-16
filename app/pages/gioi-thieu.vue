@@ -308,7 +308,11 @@ function toggle(e: MouseEvent) {
         <NuxtLink :to="play" class="btn gold">Chơi ngay</NuxtLink>
       </div>
     </section>
-    <footer class="wrap">Đề tài KHKT 2026. Học sinh thực hiện: Nguyễn Anh Đức. Người hướng dẫn: TS. Đinh Tuấn Long. Dữ liệu bản án dùng với sự đồng ý của Tòa án nhân dân tối cao, không công bố công khai.</footer>
+    <footer class="wrap">
+      <p>Đề tài dự thi Khoa học Kỹ thuật 2026. Học sinh thực hiện: Nguyễn Anh Đức, Trường THPT Chuyên Ngoại ngữ, Trường Đại học Ngoại ngữ, Đại học Quốc gia Hà Nội</p>
+      <p>Người hướng dẫn: CN. Phạm Phúc Đức Anh, Trường THPT Chuyên Ngoại ngữ - Trường Đại học Ngoại ngữ, Đại học Quốc gia Hà Nội.</p>
+      <p>Hướng dẫn khoa học: TS. Đinh Tuấn Long, Trường Đại học Mở Hà Nội.</p>
+    </footer>
   </div>
 </template>
 
@@ -436,6 +440,8 @@ details ol, details ul { display: grid; gap: 8px; padding-left: 1.3em; }
 .end-in { display: flex; flex-direction: column; align-items: center; gap: 18px; }
 .end .btn { width: min(100%, 330px); }
 footer { padding-block: 24px calc(24px + env(safe-area-inset-bottom)); font-size: 14px; color: var(--muted); text-align: center; }
+footer p { margin: 0 0 6px; }
+footer p:last-child { margin-bottom: 0; }
 @media (hover: hover) {
   .big, .bar-wrap, .three li, blockquote { transition: transform 180ms var(--ease), box-shadow 180ms; }
   .big:hover, .bar-wrap:hover, .three li:hover, blockquote:hover { transform: translateY(-4px); box-shadow: 0 8px 0 var(--border); }

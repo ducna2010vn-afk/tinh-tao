@@ -1,0 +1,10 @@
+[Unit]
+Description=Sao luu CyberSafe (Redis + cau hinh) vao restic
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/cybersafe-saoluu
+Nice=10
+IOSchedulingClass=idle

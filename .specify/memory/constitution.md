@@ -45,7 +45,7 @@ Lý do: đây là sản phẩm giáo dục cho học sinh, thi khoa học kỹ t
 
 ## Ràng buộc kỹ thuật
 
-- Nuxt 4 SPA + Nitro, triển khai Vercel (push `main` là deploy). Lưu trữ: unstorage (Upstash Redis trên Vercel, `.data/kv` khi chạy máy).
+- Nuxt 4 SPA + Nitro, triển khai trên máy chủ QCV bằng Docker từ 16/12/2026 (gắn tag `v…` là deploy, xem `trien-khai/README.md`). Lưu trữ: unstorage driver Upstash, trỏ vào Redis trên máy chủ qua cổng REST `srh`; `.data/kv` khi chạy máy.
 - Linh vật và hoạt ảnh nhân vật dùng Rive (`@rive-app/canvas-lite`), file `.riv` dựng bằng script trong `scripts/` (như `make-vet-riv.mjs`), có ảnh SVG dự phòng.
 - AI: Gemini qua `runtimeConfig.geminiApiKey` / `geminiModel`, gọi từ `server/`.
 - Không commit `.env`, `.data/`, file báo cáo lỗi có thông tin cá nhân; không sửa file docx báo cáo.

@@ -1,0 +1,19 @@
+# Mẫu khối site CyberSafe trong Caddyfile của reverse proxy dùng chung trên máy chủ (/srv/edge/caddy/Caddyfile).
+# Bản thật do quản trị máy chủ giữ; tệp này chỉ để tham khảo. Caddy tự lấy và gia hạn HTTPS.
+{
+	email <email-quan-tri>
+}
+
+cybersafe.ai4education.tech {
+	encode zstd gzip
+	# Trang trạng thái cập nhật tự động (cybersafe-capnhat ghi vào /srv/edge/caddy/trang-thai/).
+	handle /trien-khai.txt {
+		root * /etc/caddy/trang-thai
+		header Content-Type "text/plain; charset=utf-8"
+		header Cache-Control "no-store"
+		file_server
+	}
+	handle {
+		reverse_proxy 127.0.0.1:3300
+	}
+}

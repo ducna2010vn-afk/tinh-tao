@@ -1,6 +1,6 @@
 # CyberSafe (tinh-tao)
 
-Game web (Nuxt 4 SPA + Nitro) dạy nhận biết lừa đảo trực tuyến; đề tài nghiên cứu KHKT có thực nghiệm Pre/Mid/Post-test. Ra khỏi repo: bản web trên Vercel (push `main`).
+Game web (Nuxt 4 SPA + Nitro) dạy nhận biết lừa đảo trực tuyến; đề tài nghiên cứu KHKT có thực nghiệm Pre/Mid/Post-test. Ra khỏi repo: bản web trên máy chủ QCV (gắn tag `v…`; xem [trien-khai/README.md](trien-khai/README.md)).
 
 ## Ở đâu có gì
 
@@ -26,7 +26,7 @@ Game web (Nuxt 4 SPA + Nitro) dạy nhận biết lừa đảo trực tuyến; �
 | làm tính năng mới hoặc bảo trì lớn | [specs/CONTEXT.md](specs/CONTEXT.md) | điểm kiểm của bước đang làm |
 | sửa lỗi nhỏ | constitution + file liên quan | `npm test` qua |
 | viết hoặc sửa câu hỏi | [quy-tac-noi-dung](docs/_shared/quy-tac-noi-dung.md) | `npm run check` qua |
-| chạy thử, commit, deploy | [van-hanh](docs/_shared/van-hanh.md) | Vercel báo success |
+| chạy thử, commit, deploy | [van-hanh](docs/_shared/van-hanh.md) | `/trien-khai.txt` báo THÀNH CÔNG đúng tag |
 | sửa tài liệu | file đó | `python3 -I _tools/links.py` qua |
 
 ## Một quy tắc

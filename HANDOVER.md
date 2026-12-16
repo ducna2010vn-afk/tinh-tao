@@ -1,5 +1,12 @@
 # HANDOVER – CyberSafe (tinh-tao)
 
+## Chuyển sang máy chủ QCV (2026-12-16)
+- Bản thật chạy trên máy chủ QCV (Docker: app + srh + Redis, Caddy lo HTTPS), không còn chạy trên Vercel/Upstash. Dữ liệu đã chép hết từ Upstash (11.863 khóa, khớp từng khóa). Upstash giữ làm dự phòng tới ít nhất 15/01/2027.
+- Deploy: gắn tag `v…` (push `main` chưa đổi game). Trạng thái ở `https://cybersafe.ai4education.tech/trien-khai.txt`. Chi tiết: [trien-khai/README.md](trien-khai/README.md).
+- Các ghi chú về Vercel (`vercel logs`, biến Sensitive, hạn mức Upstash/Vercel) bên dưới là lịch sử, không còn áp dụng.
+- Đã sửa footer trang giới thiệu và khối tên người ở trang chủ theo vai trò mới: Người hướng dẫn CN. Phạm Phúc Đức Anh; Hướng dẫn khoa học TS. Đinh Tuấn Long.
+- Rà soát hệ thống 16/12 (bảo mật, tài khoản, nhật ký nghiên cứu) có danh sách việc cần sửa trong mã; thầy giữ bản báo cáo.
+
 Lối vào cho agent: [AGENTS.md](AGENTS.md). Lệnh: [docs/_shared/van-hanh.md](docs/_shared/van-hanh.md). Hải tặc: đã chạy trên production với Gemini thật (8/10 sinh được, ~4 giây). Đọc log: `vercel logs -n 100 --non-interactive | grep 'hải tặc'` (gói hobby chỉ giữ 30 phút). Khoá Gemini là biến Sensitive, không kéo về máy được. Còn mở: T035 trong [tasks](specs/001-hai-tac-tan-cong/tasks.md) (duyệt 30 mẫu nội dung).
 
 ## Báo cáo toàn văn KHKT (2026-12-16, ngoài repo)
