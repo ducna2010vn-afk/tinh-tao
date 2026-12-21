@@ -1,4 +1,5 @@
 import writeExcelFile from 'write-excel-file/node'
+import { SUS_ITEMS, SUS_SCALE } from '../../app/data/sus.ts'
 import { sectionsOf, isKt, LIKERT, CAP_GROUPS } from '../../app/data/pretest.ts'
 import { playStats, eventsByUid, inResearch } from './pretest.ts'
 import { AGE_CODE, AGE_LABEL, KINDS, KIND_LABEL, MODES, MODE_LABEL, CHAPTER_LABEL, isDecision, players, items, matrix, TACTIC_LABEL } from './analysis.js'
@@ -116,6 +117,15 @@ export const DATASETS = {
       const vars = [PLAYER, AGE,
         ...cols.map((c, i) => nominal(`q${String(i + 1).padStart(3, '0')}`, c, { 0: 'Sai', 1: 'Đúng' }))]
       return { vars, rows }
+    },
+  },
+  sus: {
+    title: 'Khảo sát SUS (Brooke, 1996): mỗi người chơi một dòng',
+    build(_all, { sus = [] } = {}) {
+      const vars = [PLAYER, str('time', 'Thời điểm nộp (ISO, giờ máy chủ)', 24), str('lang', 'Ngôn ngữ giao diện', 2),
+        ...SUS_ITEMS.map((t, i) => num(`SUS${i + 1}`, `SUS${i + 1}: ${t}`, { measure: 'ordinal', values: Object.fromEntries(SUS_SCALE.map((l, k) => [k + 1, l])) })),
+        num('sus_score', 'Điểm SUS (0–100)', { decimals: 1 })]
+      return { vars, rows: sus.map(r => [r.player, r.t, r.lang, ...r.answers, r.score]) }
     },
   },
   'pre-test': {

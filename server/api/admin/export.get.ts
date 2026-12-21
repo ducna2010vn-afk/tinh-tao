@@ -6,8 +6,8 @@ export default defineEventHandler(async event => {
   const name = String(q.dang ?? 'quyet-dinh'), fmt = ['sav', 'xlsx'].includes(q['dinh-dang'] as string) ? q['dinh-dang'] as string : 'csv'
   const ds = (DATASETS as Record<string, any>)[name]
   if (!ds) throw createError({ statusCode: 400, message: 'Bộ dữ liệu không có' })
-  const [all, tests] = await Promise.all([readEvents(), name === 'pre-test' ? loadTests() : null])
-  let data = ds.build(all, { tests, bkt: await getBktParams() })
+  const [all, tests, sus] = await Promise.all([readEvents(), name === 'pre-test' ? loadTests() : null, name === 'sus' ? loadSus() : null])
+  let data = ds.build(all, { tests, sus, bkt: await getBktParams() })
   const nhom = typeof q.nhom === 'string' && /^[A-Za-z]{2,5}$/.test(q.nhom) ? q.nhom : ''
   const uid = typeof q.uid === 'string' && /^[\w-]{1,80}$/.test(q.uid) ? q.uid : ''
   if (uid) { const i = data.vars.findIndex((v: any) => v.name === 'uid'); data = { ...data, rows: data.rows.filter((r: any[]) => r[i] === uid) } }

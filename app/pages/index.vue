@@ -129,6 +129,7 @@ const nodeLabel = (n: PathNode) => n.type === 'trum' ? 'Ải trùm cuối chươ
     </main>
 
     <InstallPrompt v-if="features.cai" />
+    <SusPrompt />
     <Transition name="sheet">
       <div v-if="tipsFor" class="modal" @click="tipsFor = null">
         <div class="sheet" @click.stop>

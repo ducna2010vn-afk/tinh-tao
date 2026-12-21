@@ -43,6 +43,8 @@ export function useRun() {
     if (r?.ev && ev) ev.done()
     if (!r) return null
     take(r.progress)
+    const sus = (state.value.settings.sus ??= { plays: 0, asks: 0, next: 0 })
+    sus.plays++
     return r.result
   }
 

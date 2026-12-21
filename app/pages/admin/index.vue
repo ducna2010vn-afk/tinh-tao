@@ -24,7 +24,7 @@ const dec = (v: number | null | undefined, k = 2) => v == null ? '–' : v.toFix
 const sec = (ms: number | null | undefined) => ms == null ? '–' : (ms / 1000).toFixed(1) + ' s'
 const ageName = (a: any): string | undefined => (AGE_LABEL as any)[(AGE_CODE as any)[a] ?? a]
 
-const TABS = [{ id: 'tong', t: 'Tổng quan' }, { id: 'nhom', t: 'So sánh nhóm' }, { id: 'cau', t: 'Câu hỏi' }, { id: 'nguoi', t: 'Người chơi' }, { id: 'pt', t: 'Pre / Mid / Post' }, { id: 'mp', t: 'Mô phỏng' }, { id: 'xuat', t: 'Xuất dữ liệu' }, { id: 'gt', t: 'Giải thích' }]
+const TABS = [{ id: 'tong', t: 'Tổng quan' }, { id: 'nhom', t: 'So sánh nhóm' }, { id: 'cau', t: 'Câu hỏi' }, { id: 'nguoi', t: 'Người chơi' }, { id: 'pt', t: 'Pre / Mid / Post' }, { id: 'sus', t: 'SUS' }, { id: 'mp', t: 'Mô phỏng' }, { id: 'xuat', t: 'Xuất dữ liệu' }, { id: 'gt', t: 'Giải thích' }]
 const tab = ref('tong')
 
 const tiles = computed(() => s.value && [
@@ -79,6 +79,10 @@ async function runSim() {
 const pt = ref<{ rows: any[]; stats: any } | null>(null)
 async function loadPt() { pt.value = await $fetch<any>('/api/admin/pretest').catch(() => null) }
 watch(tab, t => { if (t === 'pt' && !pt.value) loadPt() })
+const sus = ref<any>(null)
+async function loadSus() { sus.value = await $fetch<any>('/api/admin/sus').catch(() => null) }
+watch(tab, t => { if (t === 'sus' && !sus.value) loadSus() })
+const SUS_SHORT = ['Muốn dùng thường xuyên', 'Phức tạp không cần thiết (nghịch)', 'Dễ sử dụng', 'Cần người hỗ trợ (nghịch)', 'Chức năng gắn kết', 'Không nhất quán (nghịch)', 'Mọi người học nhanh', 'Rườm rà (nghịch)', 'Tự tin khi dùng', 'Cần học nhiều trước (nghịch)']
 const ptQ = ref(''), ptStatus = ref<'all' | 'done' | 'todo' | 'mid' | 'post'>('all'), ptDir = ref(-1), ptPage = ref(0)
 const PT_PER = 50
 const ptDone = computed(() => (pt.value?.rows ?? []).filter(r => r.pre))
@@ -128,6 +132,7 @@ const EXPORTS = [
   { id: 'nguoi-choi', t: 'Theo người chơi', d: 'Mỗi dòng một người: tỉ lệ đúng, H, F, d′, c, tiến bộ đầu–cuối, thời gian, số lượt, số ngày, độ chính xác theo chương và dạng câu. Dùng cho t-test, ANOVA theo tuổi, tương quan.' },
   { id: 'cau-hoi', t: 'Phân tích câu', d: 'Mỗi dòng một câu: độ khó p, độ phân biệt (tương quan câu–tổng), thời gian, cảnh báo câu quá dễ/khó.' },
   { id: 'pre-test', t: 'Pre-test và Post-test', d: 'Mỗi tài khoản một dòng: TT, TX, NT, AWA, DET, RES, PRE, KT1–KT15 (điểm 0/1 và phương án chọn), điểm kiến thức, điểm trung bình bốn nhóm năng lực; cột _mid cho Mid-test, _post cho Post-test; cột choi_ là số liệu chơi 14 ngày sau Pre-test. Dùng cho t-test cặp trước–sau. Lọc theo nhóm biến ở trang Pre-test.' },
+  { id: 'sus', t: 'Khảo sát SUS', d: 'Mỗi người chơi một dòng: SUS1–SUS10 (1–5, có nhãn giá trị), ngôn ngữ, thời điểm nộp và điểm SUS 0–100. Câu chẵn là câu nghịch, điểm đã tính đảo sẵn.' },
   { id: 'ma-tran', t: 'Ma trận đáp án', d: 'Người × câu, 1 = đúng, 0 = sai, trống = chưa gặp (lần thử đầu). Dùng cho Cronbach α / KR-20 (Analyze › Scale › Reliability) và IRT.' },
 ]
 </script>
@@ -151,7 +156,7 @@ const EXPORTS = [
       <nav class="tabs" role="tablist">
         <button v-for="t in TABS" :key="t.id" role="tab" :aria-selected="tab === t.id" :class="{ on: tab === t.id }" @click="tab = t.id">{{ t.t }}</button>
       </nav>
-      <p v-if="!s.decisions && !['mp', 'pt', 'gt'].includes(tab)" class="empty">Chưa có dữ liệu chơi game. Chỉ người chơi từ 12 tuổi đã đồng ý ở màn chào mới gửi dữ liệu về.</p>
+      <p v-if="!s.decisions && !['mp', 'pt', 'gt', 'sus'].includes(tab)" class="empty">Chưa có dữ liệu chơi game. Chỉ người chơi từ 12 tuổi đã đồng ý ở màn chào mới gửi dữ liệu về.</p>
 
       <section v-show="tab === 'tong'">
         <div class="tiles">
@@ -303,6 +308,20 @@ const EXPORTS = [
           <thead><tr><th>Kịch bản</th><th>Cách chọn</th><th>Số câu tới khi nắm đủ (TB)</th><th>Trung vị</th><th>BKT báo thành thạo sau</th><th>Đã nắm sau 30 câu</th><th>d′ sau 30 câu</th><th>F sau 30 câu</th></tr></thead>
           <tbody><template v-for="row in sim.rows" :key="row.id"><tr v-for="(v, p) in row.res" :key="row.id + p" :class="{ best: p === 'adaptive' }"><td>{{ p === 'fixed' ? row.t : '' }}</td><td>{{ sim.label[p] }}</td><td>{{ dec(v.toTrueMean, 1) }}</td><td>{{ v.toTrueMedian }}</td><td>{{ dec(v.toEstMean, 1) }}</td><td>{{ pct(v.knownAtBudget) }}</td><td>{{ dec(v.dAtBudget) }}</td><td>{{ pct(v.faAtBudget) }}</td></tr></template></tbody>
         </table></div>
+      </section>
+
+      <section v-show="tab === 'sus'">
+        <div class="top"><div><h1>Khảo sát SUS</h1><small>Thang SUS (Brooke, 1996), 10 câu 1–5. Điểm = (tổng câu lẻ (điểm − 1) + câu chẵn (5 − điểm)) × 2,5, từ 0 đến 100; 68 là mức trung bình thường gặp. Mỗi người chơi làm một lần, không cần đăng nhập. Người chơi không thấy điểm.</small></div><button class="btn ghost small" @click="loadSus">Tải lại</button></div>
+        <p v-if="!sus" class="empty">Đang tải…</p>
+        <p v-else-if="!sus.n" class="empty">Chưa có ai làm khảo sát.</p>
+        <template v-else>
+          <div class="card2"><h2>Điểm SUS</h2><p class="sub">n = {{ sus.n }}; M = {{ dec(sus.mean, 1) }}; SD = {{ sus.sd == null ? '–' : dec(sus.sd, 1) }}</p>
+            <div class="scroll"><table><thead><tr><th>Câu</th><th>Nội dung</th><th>TB (1–5)</th></tr></thead>
+              <tbody><tr v-for="(m, i) in sus.items" :key="i"><td>SUS{{ i + 1 }}</td><td>{{ SUS_SHORT[i] }}</td><td>{{ dec(m, 2) }}</td></tr></tbody></table></div></div>
+          <div class="card2"><h2>Từng phiếu</h2><p class="sub">Tải file ở tab Xuất dữ liệu, mục Khảo sát SUS.</p>
+            <div class="scroll"><table><thead><tr><th>Người chơi</th><th>Thời điểm</th><th>Ngôn ngữ</th><th v-for="i in 10" :key="i">{{ i }}</th><th>Điểm</th></tr></thead>
+              <tbody><tr v-for="r in sus.rows" :key="r.player"><td>{{ r.player }}</td><td>{{ new Date(r.t).toLocaleString('vi-VN') }}</td><td>{{ r.lang }}</td><td v-for="(v, i) in r.answers" :key="i">{{ v }}</td><td><b>{{ dec(r.score, 1) }}</b></td></tr></tbody></table></div></div>
+        </template>
       </section>
 
       <section v-show="tab === 'xuat'">

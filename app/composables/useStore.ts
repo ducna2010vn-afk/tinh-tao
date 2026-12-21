@@ -1,6 +1,6 @@
 import { migrateCourse, mmss } from '~/utils/course'
 import { freshProgress, streakNow as streakOf, type Progress } from '~/utils/reward'
-type Settings = { sound: boolean; speak: boolean; size: 'md' | 'lg' | 'xl'; theme?: string; mode?: 'auto' | 'light' | 'dark'; shortName?: boolean; noteSeen?: number; lang?: 'vi' | 'en' }
+type Settings = { sound: boolean; speak: boolean; size: 'md' | 'lg' | 'xl'; theme?: string; mode?: 'auto' | 'light' | 'dark'; shortName?: boolean; noteSeen?: number; lang?: 'vi' | 'en'; sus?: import('~/data/sus').SusAsk }
 export type Age = '<13' | '13-17' | '18-59' | '60+'
 type Profile = { age: Age; consent: boolean; slow: boolean; asked?: boolean }
 type State = Progress & {

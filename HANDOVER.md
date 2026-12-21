@@ -1,3 +1,7 @@
+## Khảo sát SUS (2026-12-21, nhánh `sus-survey`, chưa push/deploy)
+- Trang `/khao-sat` (10 câu SUS 1–5, nguyên văn bản Việt của tác giả; có bản Anh trong `en.tay.json`), nút ở Hồ sơ, popup `SusPrompt` ở trang chính: sau lượt chơi thứ 3, "Để sau" hỏi lại sau 3 ngày, tối đa 3 lần, làm xong thì thôi. Mỗi người chơi (mã `player`, không cần đăng nhập) làm một lần; người chơi không thấy điểm, chỉ thấy lời cảm ơn.
+- Server: `POST /api/sus` lưu `sus:<player>` (409 nếu làm lại), admin tab SUS (`/api/admin/sus`), xuất `dang=sus` (sav/xlsx/csv). Chấm điểm ở `app/data/sus.ts`, test `test/sus.test.ts`.
+
 # HANDOVER – CyberSafe (tinh-tao)
 
 ## Góp ý A05 (2026-12-20, spec 005: phim + tiếng Anh xong, chưa commit/deploy). Việc: [tasks](specs/005-gop-y-a05/tasks.md)

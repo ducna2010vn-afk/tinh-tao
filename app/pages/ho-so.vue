@@ -139,6 +139,11 @@ const themes = [
       </div>
     </div>
 
+    <NuxtLink to="/khao-sat" class="sus" :class="{ done: s.sus?.done }">
+      <Icon name="heart" :size="26" />
+      <span><b>{{ s.sus?.done ? 'Đã làm khảo sát trải nghiệm' : 'Khảo sát trải nghiệm' }}</b><small>{{ s.sus?.done ? 'Cảm ơn bạn đã góp ý!' : '10 câu, khoảng 2 phút' }}</small></span>
+    </NuxtLink>
+
     <h2>Cài đặt</h2>
     <div class="themes stagger">
       <button v-for="(o, i) in themes" :key="o.v" class="theme" @pointerdown="bump" :class="{ on: (s.theme ?? 'bien') === o.v }" :style="{ '--i': i }" @click="s.theme = o.v">
@@ -301,4 +306,9 @@ h2 { font-size: calc(20px * var(--k)); margin: 26px 0 12px; }
 .sw::after { content: ''; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform 160ms var(--ease); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); }
 .sw:checked { background: var(--brand); }
 .sw:checked::after { transform: translateX(20px); }
+.sus { display: flex; align-items: center; gap: 12px; margin: 18px 0 4px; padding: 14px 16px; border-radius: 18px; background: var(--card); border: 2px solid var(--brand); color: var(--brand); text-decoration: none; }
+.sus span { display: flex; flex-direction: column; }
+.sus b { color: var(--heading); }
+.sus small { color: var(--muted); font-weight: 700; }
+.sus.done { border-color: var(--line, rgba(0, 0, 0, 0.1)); pointer-events: none; }
 </style>
