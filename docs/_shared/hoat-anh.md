@@ -1,6 +1,6 @@
 # Quy tắc hoạt ảnh
 
-Rút từ hai skill `2d-character-rig-animation` và `motion-design`. Áp cho nhân vật Rive (`scripts/make-*-riv.mjs`) và chuyển động trong phim bài học. Khung tính ở 60 fps.
+Rút từ hai skill `2d-character-rig-animation` và `motion-design`. Áp cho nhân vật (`app/utils/*Rig.ts`, xem [OT.md](../redesign/OT.md)) và chuyển động trong phim bài học. Khung tính ở 60 fps.
 
 ## Nhịp một động tác
 

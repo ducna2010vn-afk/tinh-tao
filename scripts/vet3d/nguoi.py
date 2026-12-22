@@ -6,13 +6,13 @@ from stage import mat, part, empty
 from model import sym, surf_y
 
 SKIN, TAN, PALE = '#f6bd95', '#e8a679', '#f7c9a8'
-INK, BROWN, SILVER = '#33211f', '#5a3222', '#dfe1ea'
+BLACK, BROWN, SILVER = '#46302f', '#5a3222', '#dfe1ea'
 # hip: hông, sh: vai, w: bề ngang thân, hs: cỡ đầu, sleeve: phần cánh tay có vải (0..2, 2 là tới cổ tay)
 CAST = {
     'be':           dict(hip=.70, sh=1.50, w=.94, hs=.98, al=.80, skin=SKIN, blush='#f79a7c', hair=BROWN, top='#ff8a2b', trim='#ffd36b', low='#2f7df0', shoe='#e8352b', sleeve=.75, short=1, phone='#22b8a6'),
-    'teen':         dict(hip=.92, sh=1.84, w=.88, hs=.93, skin=PALE, blush='#f9a08c', hair=INK, top='#16b8ad', trim='#e9fbf7', low='#33508c', shoe='#ffffff', sleeve=.8, phone='#ff7aa8', lash=1),
-    'teen-nam':     dict(hip=.95, sh=1.90, w=.96, hs=.93, skin=SKIN, blush='#f79a7c', hair=INK, top='#ffb21f', trim='#fff1cf', low='#3b4a68', shoe='#ff5a3c', sleeve=2, phone='#5b6cff', hood=1),
-    'nguoi-lon':    dict(hip=1.05, sh=2.08, w=1.04, hs=.90, skin=TAN, blush='#dd8560', hair=INK, top='#2f86f6', trim='#e6f1ff', low='#39415a', shoe='#8a4f2c', sleeve=.85, phone='#232b3a', collar=1),
+    'teen':         dict(hip=.92, sh=1.84, w=.88, hs=.93, skin=PALE, blush='#f9a08c', hair=BLACK, top='#16b8ad', trim='#e9fbf7', low='#33508c', shoe='#ffffff', sleeve=.8, phone='#ff7aa8', lash=1),
+    'teen-nam':     dict(hip=.95, sh=1.90, w=.96, hs=.93, skin=SKIN, blush='#f79a7c', hair=BLACK, top='#ffb21f', trim='#fff1cf', low='#3b4a68', shoe='#ff5a3c', sleeve=2, phone='#5b6cff', hood=1),
+    'nguoi-lon':    dict(hip=1.05, sh=2.08, w=1.04, hs=.90, skin=TAN, blush='#dd8560', hair=BLACK, top='#2f86f6', trim='#e6f1ff', low='#39415a', shoe='#8a4f2c', sleeve=.85, phone='#232b3a', collar=1),
     'nguoi-lon-nu': dict(hip=1.02, sh=1.98, w=.92, hs=.91, skin=SKIN, blush='#f79a7c', hair=BROWN, top='#ff6b6b', trim='#fff3e2', low='#6a4bd0', shoe='#fff3e2', sleeve=1.55, phone='#f4b73a', lash=1),
     'ba':           dict(hip=.82, sh=1.78, w=1.08, hs=.94, al=.95, skin=PALE, blush='#f9a08c', hair=SILVER, top='#b5324e', trim='#fff1de', low='#5c5f78', shoe='#7a4630', sleeve=2, phone='#3aa0ff', glasses=1, cardigan=1),
 }

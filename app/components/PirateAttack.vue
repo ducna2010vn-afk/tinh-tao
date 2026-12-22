@@ -99,13 +99,13 @@ const finish = () => emit('done', { won: !!result.value?.won })
 @keyframes sail-in { from { transform: translateX(110vw) rotate(-4deg); } 70% { transform: translateX(-2%) rotate(1.5deg); } to { transform: none; } }
 .is-play .stage, .is-end .stage { width: min(380px, 70vw); }
 .title { position: absolute; z-index: 3; left: 0; right: 0; top: calc(100% + 14px); margin: 0; text-align: center; color: #ffd866; font-size: clamp(34px, 7vw, 64px); letter-spacing: -0.02em;
-  text-shadow: 0 4px 0 #6e3819, 0 10px 30px rgba(0, 0, 0, 0.45); }
+  text-shadow: 0 4px 0 #6e3819; }
 .title-enter-active { transition: transform 520ms var(--spring) 1.5s, opacity 300ms 1.5s; }
 .title-enter-from { transform: scale(0.95) translateY(16px); opacity: 0; }
 .title-leave-active { transition: opacity 200ms; }
 .title-leave-to { opacity: 0; }
 .panel { position: relative; z-index: 3; width: min(1100px, calc(100% - 24px)); margin: -8px auto max(16px, env(safe-area-inset-bottom)); padding: 18px; border-radius: 24px;
-  background: var(--bg); border: 6px solid var(--wood); box-shadow: 0 6px 0 var(--wood-d), 0 24px 60px rgba(0, 0, 0, 0.45); }
+  background: var(--bg); border: 6px solid var(--wood); box-shadow: 0 6px 0 var(--wood-d); }
 .panel-enter-active { transition: transform 460ms var(--ease), opacity 300ms; }
 .panel-enter-from { transform: translateY(40px); opacity: 0; }
 .result { max-width: 520px; text-align: center; }

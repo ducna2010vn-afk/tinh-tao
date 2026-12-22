@@ -12,7 +12,7 @@ Game web (Nuxt 4 SPA + Nitro) dạy nhận biết lừa đảo trực tuyến; �
 | `specs/` | tính năng làm theo spec-kit, quy trình ở [specs/CONTEXT.md](specs/CONTEXT.md) |
 | `app/` | giao diện: `pages/`, `components/` (Q*.vue là dạng câu), `utils/` (chấm, thưởng, chọn câu, BKT), `data/` (kho câu hỏi) |
 | `server/` | API Nitro: `api/run/*` chơi và chấm, `api/pretest/*` thực nghiệm, `api/chat.post.ts` chatbot Gemini, `utils/` |
-| `scripts/` | dựng linh vật Ớt (`vet3d/`, `make-vet-anh.mjs`), kiểm dữ liệu, mô phỏng |
+| `scripts/` | dựng nhân vật (`vet3d/`, `make-vet-anh.mjs`), kiểm dữ liệu, mô phỏng |
 | `test/` | test chạy bằng `npm test` |
 | `docs/mo-phong/` | kết quả mô phỏng (do `scripts/mo-phong.mjs` ghi) |
 | `docs/_archive/` | kế hoạch các đợt đã xong; chỉ đọc khi cần tra nguồn gốc |

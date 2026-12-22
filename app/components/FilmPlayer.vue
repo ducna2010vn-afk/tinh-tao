@@ -313,9 +313,9 @@ const BEAT_NAME: Record<string, string> = { mo: 'Mở đầu', toi: 'Tin tới',
 .b-nho { --ao: 0; --as: 0.9; --so: 0; --ss: 0.9; }
 
 .phone-wrap { --w: min(57.5cqh, 100cqw); position: absolute; bottom: 0; left: calc(var(--phx) - var(--w) / 2); width: var(--w); aspect-ratio: 402 / 699; cursor: default; }
-.phone-wrap::before { content: ''; position: absolute; left: 6%; right: 6%; bottom: -14px; height: 40px; border-radius: 50%; background: radial-gradient(closest-side, oklch(0 0 0 / 0.5), transparent); }
+.phone-wrap::before { content: ''; position: absolute; left: 6%; right: 6%; bottom: -14px; height: 28px; border-radius: 50%; background: rgb(12 24 40 / 0.3); }
 .phone-wrap .base, .phone-wrap :deep(.mag) { position: absolute; inset: 0; }
-.phone-wrap :deep(.phone) { width: 100%; height: 100%; box-shadow: 0 0 0 1px oklch(1 0 0 / 0.06), 0 30px 60px -30px oklch(0 0 0 / 0.7); }
+.phone-wrap :deep(.phone) { width: 100%; height: 100%; box-shadow: 0 0 0 1px oklch(1 0 0 / 0.06); }
 .phone-wrap :deep(.callwrap) { display: block; height: 100%; }
 .phone-wrap :deep(.device) { width: 100%; height: 100%; aspect-ratio: auto; animation: none; }
 .mag-copy { position: absolute; inset: 0; }
