@@ -134,6 +134,7 @@ onBeforeUnmount(() => { document.removeEventListener('pointerdown', away); remov
 .err { margin: 8px 0 0; color: var(--red-ink); font-weight: 700; }
 .remind { position: fixed; z-index: 30; width: min(240px, calc(100vw - 32px)); display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; border: 2px solid var(--gold); background: var(--card); color: var(--text); font: inherit; font-weight: 700; font-size: calc(17px * var(--k)); text-align: left; cursor: pointer; }
 .remind::before { content: ''; position: absolute; top: -9px; left: var(--ax); width: 14px; height: 14px; background: var(--card); border-left: 2px solid var(--gold); border-top: 2px solid var(--gold); rotate: 45deg; }
+@media (max-width: 339px) { .chips { gap: 6px; } .stat { padding-inline: 8px; } }
 .stat.nudge { animation: nudge 900ms ease-in-out 3; background: var(--gold-soft); }
 @keyframes nudge { 20% { transform: rotate(-10deg) scale(1.08); } 40% { transform: rotate(8deg) scale(1.08); } 60% { transform: rotate(-4deg); } }
 .bub-enter-active { transition: opacity 180ms, transform 260ms cubic-bezier(0.34, 1.4, 0.64, 1); }
