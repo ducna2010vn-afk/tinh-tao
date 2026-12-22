@@ -1,57 +1,59 @@
 <script setup lang="ts">
+// Nhân đôi KN: sét đánh xuống, ×2 đập vào giữa trời, Ớt cưỡi lên và cả bầu trời lao vút theo
 const emit = defineEmits<{ done: [] }>()
 const { play } = useSound()
-const SPARKS = Array.from({ length: 14 }, (_, i) => ({ a: (360 / 14) * i + (i % 2) * 9, d: 90 + (i % 3) * 34, s: 6 + (i % 4) * 2 }))
-const mood = ref<'idle' | 'cheer'>('idle')
+const { boostLeft, boostLabel } = useStore()
+const wide = useMedia('(min-width: 900px) and (min-height: 560px)')
+const hero = ref<HTMLElement | null>(null)
+const ts: ReturnType<typeof setTimeout>[] = []
+// [trên %, dài vw, dày px, giây một lượt, trễ]
+const STREAKS = Array.from({ length: 16 }, (_, i) => [(i * 41) % 100, 12 + ((i * 7) % 5) * 7, 4 + (i % 3) * 3, 0.9 + (i % 4) * 0.28, -((i * 13) % 10) / 6])
 onMounted(() => {
-  setTimeout(() => play('combo'), 380)
-  setTimeout(() => { play('done'); mood.value = 'cheer' }, 820)
+  ts.push(setTimeout(() => { play('combo'); if (hero.value) burst(hero.value, ['bolt', '#ffd35b', '#ffffff', '#b39bff'], { n: 20, r: 0.54, spread: 5.6, size: 36 }) }, 420))
+  ts.push(setTimeout(() => play('done'), 900))
 })
+onBeforeUnmount(() => ts.forEach(clearTimeout))
 </script>
 
 <template>
-  <div class="boost" role="dialog" aria-label="Nhân đôi KN trong 10 phút">
-    <div class="center">
-      <div class="badge-wrap">
-        <CelebrateSky />
-        <span v-for="(p, i) in SPARKS" :key="i" class="spark" :style="{ '--a': `${p.a}deg`, '--d': `${p.d}px`, '--s': `${p.s}px`, '--i': i }" aria-hidden="true" />
-        <div class="badge">
-          <Icon name="bolt" :size="78" class="bolt" /><b>×2</b>
-          <i class="shine" aria-hidden="true" />
-        </div>
+  <RewardStage tone="chop" label="Nhân đôi KN trong 10 phút" style="--act: 1300ms">
+    <template #back>
+      <div class="streaks"><i v-for="([y, w, h, s, d], i) in STREAKS" :key="i" :style="{ top: y + '%', width: w + 'vw', height: h + 'px', animationDuration: s + 's', animationDelay: d + 's' }" /></div>
+    </template>
+    <template #hero>
+      <i class="strike" />
+      <div ref="hero" class="ride">
+        <b class="x">×2</b>
+        <Vet mood="cheer" :size="wide ? 300 : 178" no-shadow no-tap />
       </div>
-      <div class="vet-row"><Vet :size="130" :mood="mood" /></div>
-      <h1>Nhân đôi KN!</h1>
-      <p class="timer"><Icon name="clock" :size="18" /> Trong <b>10 phút</b> tới</p>
-    </div>
-    <button class="btn gold shine-btn" @click="emit('done')">Tuyệt vời!</button>
-  </div>
+    </template>
+    <template #front><i class="flash" /></template>
+    <h1>Nhân đôi KN!</h1>
+    <p class="clock"><b>{{ boostLeft > 0 ? boostLabel : '10:00' }}</b><span>Trong 10 phút tới</span></p>
+    <template #act><button class="btn gold" @click="emit('done')">Tuyệt vời!</button></template>
+  </RewardStage>
 </template>
 
 <style scoped>
-.boost { --e: var(--ease); position: fixed; inset: 0; z-index: 35; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: max(40px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom)); overflow: hidden auto; overscroll-behavior: contain; color: #fff; text-align: center;
-  background: color-mix(in srgb, var(--brand) 78%, #0b1c4a); animation: bg 420ms var(--e) both; }
-@keyframes bg { from { opacity: 0; } }
-.center { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; max-width: 380px; }
-.badge-wrap { position: relative; isolation: isolate; width: 190px; height: 190px; display: grid; place-items: center; }
-.badge { position: relative; width: 176px; height: 176px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden;
-  background: linear-gradient(118deg, #ffd043 50%, #ffc21a calc(50% + 1px)); box-shadow: 0 9px 0 #d98f00;
-  animation: drop 760ms cubic-bezier(0.34, 1.4, 0.64, 1) 300ms both; }
-@keyframes drop { 0% { opacity: 0; transform: translateY(-120px) rotate(-18deg) scale(0.85); } 60% { opacity: 1; } 100% { transform: none; } }
-.badge b { font-size: 50px; line-height: 0.9; font-weight: 900; color: #6b3a00; letter-spacing: -1px; }
-.bolt { color: #fff; margin-bottom: -4px; animation: zap 1.6s ease-in-out 1.2s infinite; }
-@keyframes zap { 0%, 80%, 100% { transform: none; } 85% { transform: scale(1.18) rotate(-8deg); } 90% { transform: scale(1.05) rotate(6deg); } }
-.shine { position: absolute; inset: -20%; background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, 0.5) 42.3% 57%, transparent 57.3%); transform: translateX(-120%); animation: shine 1100ms var(--e) 900ms both, shine 1100ms var(--e) 3.4s both; }
-@keyframes shine { to { transform: translateX(120%); } }
-.spark { position: absolute; left: 50%; top: 50%; width: var(--s); height: var(--s); margin: calc(var(--s) / -2); border-radius: 50%; background: #ffd043; opacity: 0;
-  animation: burst 900ms var(--e) calc(820ms + var(--i) * 12ms) both; }
-@keyframes burst { 0% { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(1); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(var(--d) * -1)) scale(0.4); } }
-.vet-row { margin-top: -6px; animation: up 560ms var(--e) 700ms both; }
-h1 { color: #fff; font-size: calc(38px * var(--k)); animation: up 480ms var(--e) 980ms both; }
-p { margin: 0; color: rgba(255, 255, 255, 0.9); font-size: calc(18px * var(--k)); line-height: 1.45; animation: up 480ms var(--e) 1100ms both; }
-p b { color: #ffd65c; }
-.timer { display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; padding: 6px 14px; border-radius: 999px; background: rgba(0, 0, 0, 0.25); font-weight: 800; animation: up 480ms var(--e) 1220ms both; }
-@keyframes up { from { opacity: 0; transform: translateY(16px); } }
-.shine-btn { position: relative; width: 100%; max-width: 420px; animation: up 420ms var(--e) 1450ms both; }
-@media (prefers-reduced-motion: reduce) { .bolt { animation: none; } }
+.streaks { position: absolute; inset: -30% -20%; rotate: -22deg; animation: in 500ms ease-out 420ms both; }
+.streaks i { position: absolute; right: -20%; border-radius: 9px; background: var(--ring); opacity: 0.34; animation: dash 1s linear infinite; }
+.streaks i:nth-child(3n) { background: #ffd866; opacity: 0.6; }
+@keyframes dash { from { transform: translateX(30vw); } to { transform: translateX(-190vw); } }
+@keyframes in { from { opacity: 0; } }
+.ride { position: absolute; inset: 0; animation: slam 520ms cubic-bezier(0.2, 1.3, 0.4, 1) 400ms both, float 3.6s ease-in-out 1200ms infinite alternate; }
+@keyframes slam { from { transform: scale(2.4) rotate(-10deg); opacity: 0; } 35% { opacity: 1; } }
+@keyframes float { to { transform: translate(10px, -14px) rotate(1.5deg); } }
+.x { position: absolute; left: 0; right: 0; top: 29%; text-align: center; rotate: -9deg; font-weight: 900; font-size: calc(var(--S) * 0.66); line-height: 0.8; letter-spacing: -0.05em; color: #ffcb2e;
+  text-shadow: 0 0.012em #e39a00, 0 0.024em #e39a00, 0 0.036em #e39a00, 0 0.048em #c97f00, 0 0.06em #c97f00, 0 0.072em #c97f00, 0 0.084em #c97f00, 0 0.096em #c97f00; }
+.ride :deep(.vet) { position: absolute; left: 50%; top: -2%; translate: -38% 0; rotate: -8deg; animation: hop 620ms cubic-bezier(0.3, 1.3, 0.5, 1) 760ms both; }
+@keyframes hop { from { transform: translate(-130%, 60%) rotate(-40deg) scale(0.6); opacity: 0; } 40% { opacity: 1; } }
+/* tia sét đánh từ góc trên xuống giữa */
+.strike { position: absolute; right: 2%; top: -50%; width: 62%; height: 108%; background: #fff6c9; clip-path: polygon(74% 0, 100% 0, 60% 42%, 84% 42%, 0 100%, 40% 54%, 16% 54%); transform-origin: 80% 0; animation: strike 620ms ease-out 180ms both; }
+@keyframes strike { 0% { transform: scaleY(0); opacity: 1; } 34% { transform: scaleY(1); opacity: 1; } 52% { opacity: 0.25; } 64% { opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
+.flash { position: absolute; inset: 0; background: #fff; opacity: 0; animation: flash 420ms ease-out 380ms; }
+@keyframes flash { 0% { opacity: 0.75; } 100% { opacity: 0; } }
+.clock { display: inline-flex; align-items: center; gap: 14px; }
+.clock b { padding: 4px 16px 6px; border-radius: 16px; background: rgba(0, 0, 0, 0.3); color: #ffd866; font-size: calc(34px * var(--k)); line-height: 1.2; font-weight: 900; font-variant-numeric: tabular-nums; }
+.clock span { max-width: 9em; text-align: left; line-height: 1.25; }
+@media (prefers-reduced-motion: reduce) { .streaks, .strike, .flash { display: none; } .ride, .ride :deep(.vet) { animation: none; } }
 </style>

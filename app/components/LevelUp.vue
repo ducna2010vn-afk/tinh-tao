@@ -1,94 +1,77 @@
 <script setup lang="ts">
-import { ITEM_NAME, MILESTONES, titleOf, type Result } from '~/utils/reward'
+// Lên level: máy quay bay lên qua mây tới đảo cao hơn, số mới mọc sau đảo, Ớt đáp xuống trước số
+import { ITEM_NAME, MILESTONES, levelInfo, titleOf, type Result } from '~/utils/reward'
 const props = defineProps<{ result: Result }>()
 const emit = defineEmits<{ done: [] }>()
 const { play } = useSound()
+const { state } = useStore()
+const wide = useMedia('(min-width: 900px) and (min-height: 560px)')
 const mile = computed(() => MILESTONES.filter(m => props.result.from < m && props.result.to >= m).at(-1))
 const newTitle = computed(() => titleOf(props.result.to) !== titleOf(props.result.from))
-const STAMP = 900
-const SPARKS = Array.from({ length: 16 }, (_, i) => {
-  const a = (i / 16) * Math.PI * 2 + (i % 2) * 0.2, d = 130 + (i % 3) * 34
-  return { x: Math.cos(a) * d, y: Math.sin(a) * d, s: 5 + (i % 4) * 2, gold: i % 3 !== 0 }
-})
-onMounted(() => setTimeout(() => play('combo'), STAMP))
+const info = computed(() => levelInfo(state.value.xp))
+const nexts = computed(() => (mile.value ? [1] : [1, 2]).map(k => props.result.to + k).filter(l => l <= MILESTONES.at(-1)!))
+const hero = ref<HTMLElement | null>(null)
+const LAND = 1150
+let t: ReturnType<typeof setTimeout> | undefined
+onMounted(() => { t = setTimeout(() => { play('combo'); if (hero.value) burst(hero.value, ['sao', '#ffd35b', '#ffffff', '#ff7a59', '#7fd4ff'], { n: 22, r: 0.56, spread: 5.4, size: 34 }) }, LAND) })
+onBeforeUnmount(() => clearTimeout(t))
 </script>
 
 <template>
-  <div class="lvup" role="dialog" :aria-label="`Lên level ${result.to}, ${titleOf(result.to)}`">
-    <div class="center">
-      <div class="hero">
-      <CelebrateSky />
-      <i v-for="(p, i) in SPARKS" :key="i" class="spark" :class="{ gold: p.gold }" :style="{ '--x': `${p.x}px`, '--y': `${p.y}px`, '--s': `${p.s}px`, '--i': i }" aria-hidden="true" />
-      <div class="crest">
-        <svg viewBox="0 0 200 232" width="176" height="204" aria-hidden="true">
-          <defs>
-            <clipPath id="lv-face"><path d="M100 24 170 47v58c0 46-29 83-70 101-41-18-70-55-70-101V47z" /></clipPath>
-          </defs>
-          <path d="M100 14 184 42v64c0 56-36 100-84 120-48-20-84-64-84-120V42z" fill="#a35f00" />
-          <path class="rim" d="M100 6 184 34v64c0 56-36 100-84 120-48-20-84-64-84-120V34z" fill="#ffc21a" />
-          <path class="draw" d="M100 6 184 34v64c0 56-36 100-84 120-48-20-84-64-84-120V34z" pathLength="1" />
-          <path d="M100 24 170 47v58c0 46-29 83-70 101-41-18-70-55-70-101V47z" fill="var(--brand)" />
-          <path d="M100 24 170 47v58c0 46-29 83-70 101z" fill="#0b1c4a" fill-opacity="0.2" />
-          <g clip-path="url(#lv-face)"><rect class="glint" x="-60" y="0" width="60" height="232" fill="#fff" fill-opacity="0.22" /></g>
-        </svg>
-        <span class="num" aria-hidden="true">
-          <b class="old">{{ result.from }}</b>
-          <b class="new">{{ result.to }}</b>
-        </span>
-      </div>
-      </div>
-      <div class="ribbon"><span><em v-if="newTitle">Mới</em>{{ titleOf(result.to) }}</span></div>
-      <h1>Lên level!</h1>
-      <template v-if="mile">
-        <p class="mile"><Icon name="crown" :size="18" /> Quà mốc level {{ mile }}</p>
-        <ul class="gifts">
-          <li v-for="(it, i) in result.items" :key="i" :style="{ '--i': i }"><BoostIcon :kind="it" :size="30" />{{ ITEM_NAME[it] }}</li>
-        </ul>
-      </template>
+  <RewardStage tone="rang" :tall="!!mile" :label="`Lên level ${result.to}, ${titleOf(result.to)}`">
+    <template #back><b class="old" aria-hidden="true">{{ result.from }}</b></template>
+    <template #hero>
+      <div v-for="(l, i) in nexts" :key="l" class="next" :class="`n${i}`"><img src="/art/be/1.webp" alt=""><b>{{ l }}</b></div>
+      <b class="num">{{ result.to }}</b>
+      <div ref="hero" class="top"><img src="/art/be/1.webp" alt=""><Vet mood="cheer" :size="wide ? 330 : mile ? 156 : 196" no-shadow no-tap /></div>
+    </template>
+    <h1>Lên level {{ result.to }}!</h1>
+    <p class="rank"><em v-if="newTitle">Mới</em>{{ titleOf(result.to) }}</p>
+    <div v-if="!info.max" class="xp">
+      <span class="track"><i :style="{ width: Math.max(4, (info.cur / info.need) * 100) + '%' }" /></span>
+      <small>Còn {{ info.toNext }} KN lên level {{ info.level + 1 }}</small>
     </div>
-    <button class="btn gold" @click="emit('done')">Tiếp tục</button>
-  </div>
+    <div v-if="mile" class="gifts">
+      <b>Quà mốc level {{ mile }}</b>
+      <ul><li v-for="(it, i) in result.items" :key="i" :style="{ '--i': i }"><BoostIcon :kind="it" :size="52" />{{ ITEM_NAME[it] }}</li></ul>
+    </div>
+    <template #act><button class="btn gold" @click="emit('done')">Tiếp tục</button></template>
+  </RewardStage>
 </template>
 
 <style scoped>
-.lvup { --e: var(--ease); --spr: cubic-bezier(0.34, 1.5, 0.64, 1);
-  position: fixed; inset: 0; z-index: 35; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-  padding: max(40px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom)); overflow: hidden auto; overscroll-behavior: contain; color: #fff; text-align: center;
-  background: color-mix(in srgb, var(--brand) 78%, #0b1c4a);
-  animation: fade 320ms var(--e) both; }
-@keyframes fade { from { opacity: 0; } }
-.center { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; width: 100%; max-width: 460px; }
-.hero { position: relative; isolation: isolate; }
-.crest { position: relative; width: 176px; height: 204px; animation: drop 640ms var(--spr) 100ms both, stamp 360ms var(--e) calc(var(--stamp, 900ms)) both; }
-@keyframes drop { from { opacity: 0; transform: translateY(-36px) scale(0.95); } }
-@keyframes stamp { 40% { scale: 1.07; } }
-.crest svg { display: block; overflow: visible; }
-.draw { fill: none; stroke: #fff8d6; stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 700ms var(--e) 250ms both; }
-@keyframes draw { 70% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
-.glint { transform: translateX(0); animation: glint 4.5s var(--e) 1.3s infinite; }
-@keyframes glint { 0% { transform: translateX(0) skewX(-18deg); } 22%, 100% { transform: translateX(320px) skewX(-18deg); } }
-.num { position: absolute; left: 0; right: 0; top: 52px; height: 84px; overflow: hidden; display: grid; place-items: center; }
-.num b { grid-area: 1 / 1; font-size: 66px; line-height: 84px; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; color: #fff; text-shadow: 0 4px 0 rgba(11, 28, 74, 0.32); }
-.old { animation: out 380ms var(--e) 560ms both; }
-.new { animation: in 520ms var(--spr) 640ms both; }
-@keyframes out { to { transform: translateY(-100%); opacity: 0; } }
-@keyframes in { from { transform: translateY(100%); opacity: 0; } }
-.spark { position: absolute; left: 50%; top: 46%; width: var(--s); height: var(--s); margin: calc(var(--s) / -2); border-radius: 3px; rotate: 45deg; background: #fff; opacity: 0; animation: burst 820ms var(--e) calc(900ms + var(--i) * 10ms) forwards; }
-.spark.gold { background: #ffd35b; }
-@keyframes burst { 0% { opacity: 1; translate: 0 0; } 100% { opacity: 0; translate: var(--x) var(--y); scale: 0.4; } }
-.ribbon { margin-top: -30px; position: relative; filter: drop-shadow(0 4px 0 #a35f00); animation: unfurl 480ms var(--spr) 1000ms both; }
-.ribbon span { display: inline-flex; align-items: center; gap: 8px; min-width: 190px; justify-content: center; padding: 9px 30px 10px; background: #ffd043;
-  clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 50%, 100% 100%, 0 100%, 16px 50%); color: #3b2200; font-weight: 900; font-size: calc(20px * var(--k)); }
-.ribbon em { font-style: normal; font-size: calc(15px * var(--k)); padding: 2px 10px; border-radius: 999px; background: #3b2200; color: #ffd866; }
-@keyframes unfurl { from { opacity: 0; transform: scaleX(0.3); } }
+.num, .old { font-weight: 900; line-height: 0.8; letter-spacing: -0.06em; font-variant-numeric: tabular-nums; color: #ffcb2e;
+  text-shadow: 0 0.012em #e39a00, 0 0.024em #e39a00, 0 0.036em #e39a00, 0 0.048em #c97f00, 0 0.06em #c97f00, 0 0.072em #c97f00, 0 0.084em #c97f00; }
+.num { position: absolute; left: 0; right: 0; top: 7%; text-align: center; font-size: calc(var(--S) * 0.62); animation: grow 820ms cubic-bezier(0.2, 1.35, 0.4, 1) 620ms both; }
+@keyframes grow { from { transform: translateY(58%) scale(0.72); opacity: 0; } 30% { opacity: 1; } }
+/* số cũ rơi khỏi màn cùng mây */
+.old { position: absolute; left: var(--hx, 50%); top: var(--hy, 36dvh); translate: -50% -50%; font-size: calc(var(--S) * 0.36); animation: fall 780ms cubic-bezier(0.55, 0, 0.8, 0.4) both; }
+@keyframes fall { 0% { transform: none; opacity: 1; } 100% { transform: translateY(80vh) rotate(8deg); opacity: 1; } }
+.top { position: absolute; left: 6%; right: 6%; bottom: 0; display: grid; justify-items: center; align-items: end; animation: arrive 1200ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.top > * { grid-area: 1 / 1; }
+.top img { width: 100%; }
+.top :deep(.vet) { position: relative; margin-bottom: 38%; animation: land 700ms cubic-bezier(0.3, 1.3, 0.5, 1) 560ms both; }
+@keyframes arrive { from { transform: translateY(-120vh); } }
+@keyframes land { from { transform: translate(-70%, -90%) rotate(-24deg); opacity: 0; } 40% { opacity: 1; } }
+.next { position: absolute; display: grid; justify-items: center; animation: arrive 1500ms cubic-bezier(0.16, 1, 0.3, 1) both, bob 5s ease-in-out 1600ms infinite alternate; }
+.next img { width: 100%; }
+.next b { position: absolute; top: -8%; padding: 2px 12px; border-radius: 12px; background: #fff; color: #143a9c; font-size: calc(17px * var(--k)); font-weight: 900; }
+.n0 { right: 9%; top: -7%; width: 21%; } .n1 { right: 40%; top: -15%; width: 13%; animation-delay: 80ms, 1700ms; } .n1 b { font-size: calc(15px * var(--k)); top: -34%; }
+@media (min-width: 900px) and (min-height: 560px) { .n0 { right: -2%; top: 2%; } .n1 { right: 27%; top: -3%; } }
+@keyframes bob { to { transform: translateY(-8px); } }
 
-h1 { margin: 14px 0 0; color: #fff; font-size: calc(38px * var(--k)); letter-spacing: -0.02em; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.25); animation: rise 460ms var(--e) 1180ms both; }
-@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
-.mile { display: inline-flex; align-items: center; gap: 6px; margin: 8px 0 0; font-weight: 800; font-size: calc(16px * var(--k)); color: #ffd866; animation: rise 420ms var(--e) 1320ms both; }
-.gifts { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-.gifts li { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 10px; border-radius: 14px; font-weight: 800; font-size: calc(17px * var(--k));
-  background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18), 0 3px 0 rgba(0, 0, 0, 0.2); animation: pop 460ms var(--spr) calc(1420ms + var(--i) * 120ms) both; }
-@keyframes pop { from { opacity: 0; transform: translateY(10px) scale(0.95); } }
-.btn { position: relative; width: 100%; max-width: 380px; animation: rise 420ms var(--e) 1500ms both; }
-@media (prefers-reduced-motion: reduce) { .glint { animation: none; } .old { display: none; } }
+.rank { display: inline-flex; align-items: center; gap: 10px; font-size: calc(24px * var(--k)) !important; font-weight: 900 !important; color: #ffd866 !important; }
+.rank em { font-style: normal; padding: 1px 12px 2px; border-radius: 10px; background: #ffd866; color: #3b2200; font-size: 0.72em; }
+.xp { width: 100%; max-width: 380px; display: grid; gap: 8px; animation: rise 520ms cubic-bezier(0.16, 1, 0.3, 1) 1240ms both; }
+.xp small { font-size: calc(17px * var(--k)); font-weight: 700; color: rgba(255, 255, 255, 0.88); }
+.track { display: block; height: 16px; border-radius: 9px; background: rgba(0, 0, 0, 0.28); overflow: hidden; }
+.track i { display: block; height: 100%; border-radius: 9px; background: #ffc21a; box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.4); animation: fill 900ms cubic-bezier(0.16, 1, 0.3, 1) 1500ms both; }
+@keyframes fill { from { width: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+.gifts { display: grid; gap: 10px; margin-top: 6px; animation: rise 520ms cubic-bezier(0.16, 1, 0.3, 1) 1340ms both; }
+.gifts > b { font-size: calc(18px * var(--k)); }
+.gifts ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 10px; justify-content: center; }
+.gifts li { flex: 1; display: grid; justify-items: center; gap: 6px; padding: 12px 10px; min-width: 104px; border-radius: 20px; background: rgba(255, 255, 255, 0.13); font-size: calc(16px * var(--k)); font-weight: 800; line-height: 1.2; text-align: center; animation: drop 560ms cubic-bezier(0.2, 1.35, 0.4, 1) calc(1460ms + var(--i) * 110ms) both; }
+@keyframes drop { from { opacity: 0; transform: translateY(-40px) scale(0.8); } }
+@media (prefers-reduced-motion: reduce) { .old { display: none; } .num, .top, .top :deep(.vet), .next, .xp, .gifts, .gifts li, .track i { animation: none; } }
 </style>

@@ -2,6 +2,8 @@
 
 Ai sửa thì ghi thêm dòng dưới mục của mình, không xóa dòng của người kia.
 
+> Người vẽ asset: đọc mục 9 (đơn đặt hình) và mục 8 (cách tô phẳng). Mục 1 đã lỗi thời.
+
 ## 1. Chất liệu chung (a21 đề nghị, 22/12/2026)
 
 Đồ vật trong app (ngân hàng, cây ATM, rương, icon thanh bên, cúp, tim...) sẽ là **mô hình 3D đất nặn mịn**, dựng bằng Blender (gói Python `bpy`, Cycles), render ra WebP nền trong. Không còn tranh phẳng. Ớt nên cùng chất liệu để đứng cạnh không lệch.
@@ -64,3 +66,31 @@ Ai sửa thì ghi thêm dòng dưới mục của mình, không xóa dòng của
 
 - Gộp tới 24e2527. Ớt phẳng đứng trên đất nặn bóng bị lệch chất liệu, nên `scripts/3d/kit.py` đổi cách tô: màu bệt, một bậc tối cắt nét, nắng từ trên trái phía trước `(-.62, -.62, .9)`. Màu lạnh và trắng tối đi `(.80, .83, .94)`, màu ấm `(.91, .74, .66)`.
 - Nhân vật tiếp theo (vẹt cướp biển, người trong phim): dùng đúng công thức đó là khớp. Mỗi nhân vật xong, ghi sha vào mục 9 và nhắn tôi, tôi gộp.
+
+## 9. a21 đặt hình cho màn thưởng và popup (22/12, 23:25), gửi người vẽ asset (`redesign/duo-assets`)
+
+Người dùng chê màn lên cấp và "Nhân đôi KN" là "rất phèn, asset đơn giản, cơ bản". Tôi dựng lại mọi màn loại này thành **cảnh có nơi chốn**: trời, đảo xa, mây, vật chính to, mây tiền cảnh che chân. Vật chính cần giàu chi tiết: nhiều lớp, viền, hoa văn, vật phụ đi kèm; soi ở cỡ 500 px vẫn có cái để xem.
+
+Chung: ảnh webp nền trong, để ở `public/art/thuong/<tên>.webp`, nét và hướng nắng như `scripts/3d/kit.py` (màu bệt, một bậc tối cắt nét, nắng từ trên trái). Không chữ trong ảnh trừ `x2`, `x3`. Cần bản đêm thì thêm `-dem`. Mỗi ảnh dưới 90 KB. Vẽ xong nhóm nào thì ghi tên và sha vào mục 10, tôi nối ngay nhóm đó.
+
+| Ưu tiên | Tên | Vật | Cỡ (px) |
+|---|---|---|---|
+| 1 | `x2`, `x3` | chữ ×2, ×3 khối dày, tia sét xuyên qua giữa, mảnh vàng bay quanh | 1000×900 |
+| 1 | `dinh` | đảo cao, bậc đá dẫn lên bệ tròn trên đỉnh, cột cờ bên phải, đuốc hai bên; chừa chỗ cho Ớt đứng trên bệ | 1200×1100 |
+| 1 | `co` | lá cờ xanh có viền vàng đang bay, mặt vải trống để tôi đặt số level | 520×400 |
+| 1 | `huy-1` … `huy-5` | huy hiệu năm danh hiệu (Tập sự, Cảnh giác, Tinh tường, Chuyên gia, Cao thủ), mỗi cái một dáng riêng, càng cao càng cầu kỳ: khiên trơn, khiên có mắt, kính lúp có cánh, ngôi sao có nguyệt quế, vương miện có cánh; giữa để trống cho số | 640×640 |
+| 1 | `lua-trai` | đảo thấp ban tối: đống lửa có đá xếp vòng, khúc gỗ ngồi, lều nhỏ, ấm nước; lửa tách riêng `lua` để tôi cho lay | 1200×700, `lua` 420×560 |
+| 1 | `den-sang`, `den-tat` | đèn lồng treo dây, móc ở mép trên giữa | 200×280 |
+| 1 | `ruong-dong`, `ruong-mo` | rương gỗ viền vàng, khóa; bản mở có xu và ngọc trào ra, cùng góc nhìn và cùng chân | 900×800 |
+| 1 | `cup-to` | cúp có quai, đế hai tầng, vòng nguyệt quế, ngôi sao | 700×800 |
+| 2 | `xu` | đồng xu tia sét, dải 6 khung quay ngang | 6 × 160×160 |
+| 2 | `sao-day`, `sao-rong` | ngôi sao dày, bản đầy và bản lõm trống | 320×320 |
+| 2 | `tim-trai`, `tim-phai`, `tim-bang` | hai nửa tim vỡ khớp nhau; tim lành dán băng cá nhân | 420×420 |
+| 2 | `may-mua` | đám mây xám có mưa, mặt dưới phẳng | 700×420 |
+| 2 | `may-nen` | dải mây dày làm tiền cảnh, mép trên uốn lượn, mép dưới cắt thẳng | 2400×520 |
+| 3 | `pop-khao-sat` | bảng kẹp giấy có ngôi sao và bút chì | 480×420 |
+| 3 | `pop-cai-dat` | điện thoại có biểu tượng Ớt nổi lên khỏi màn | 480×420 |
+| 3 | `pop-meo` | sách mở, bóng đèn sáng bay lên | 480×420 |
+| 3 | `pop-nguoi-than` | điện thoại đang gọi, khung ảnh ông bà và cháu | 480×420 |
+| 3 | `pop-thoat` | cửa gỗ hé mở trên đảo nhỏ, biển chỉ đường | 480×420 |
+| 3 | `pop-tai-khoan` | két nhỏ mở, bên trong có lửa chuỗi ngày và huy hiệu | 480×420 |

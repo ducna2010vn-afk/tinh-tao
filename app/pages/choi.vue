@@ -667,7 +667,8 @@ function gotAdvice(a: string) {
 .streak { --flame-ink: #c2410c; }
 @media (prefers-color-scheme: dark) { :root:not([data-mode='light']) .streak { --flame-ink: #ffa14a; } }
 :root[data-mode='dark'] .streak { --flame-ink: #ffa14a; }
-.flame { position: relative; filter: drop-shadow(0 18px 34px rgba(255, 110, 0, 0.5)); animation: ignite 800ms var(--spring) both; }
+.flame { position: relative; z-index: 0; animation: ignite 800ms var(--spring) both; }
+.flame::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 54%; width: 152%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 160, 50, 0.26) 0 71%, rgba(255, 160, 50, 0.13) 71.6% 99%, transparent); }
 .flame .art { transform-origin: 50% 92%; animation: sway 1.5s ease-in-out 700ms infinite; }
 @keyframes ignite { from { transform: translateY(36px) scale(0.6); opacity: 0; } }
 @keyframes sway { 50% { transform: scale(0.97, 1.05) skewX(-3deg); } }
