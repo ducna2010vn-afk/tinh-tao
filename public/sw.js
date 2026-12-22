@@ -1,6 +1,6 @@
 const CACHE = 'cybersafe-v4'
 const HASHED = /^\/_nuxt\//
-const STATIC = /^\/(scenes\/|icon|apple-touch-icon|favicon|vet\.|pirate\.|avatars\/|nguoi\/)/
+const STATIC = /^\/(scenes\/|icon|apple-touch-icon|favicon|vet[./]|pirate\.|avatars\/|nguoi\/)/
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k !== CACHE) await caches.delete(k)
