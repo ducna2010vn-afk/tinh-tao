@@ -9,6 +9,9 @@
 - Chạy thử: `NUXT_SESSION_PASSWORD=<chuỗi bất kỳ từ 32 ký tự> npx nuxt dev --port 3021`. Thiếu biến này thì `/api/session` báo 500.
 - Chưa thử: Safari thật, điện thoại thật.
 
+## Chưa phát hành (nhánh `redesign/duo-assets`): icon và asset dựng bằng Blender (2026-12-23)
+- Icon, huy hiệu, khiên cấp, đồ thưởng, cảnh popup và trò Gác cổng vẽ lại bằng Blender (nhánh `redesign/duo-assets`), bảng ảnh ở `docs/redesign/mau/asset.html`, tên và cách đặt ở [COORD.md](docs/redesign/COORD.md) mục 10. Thêm nhiệm vụ hay huy hiệu mới thì phải vẽ ảnh, `test/art.test.ts` nhắc. Nút chức năng nhỏ (đóng, quay lại, dấu tích) và icon trong điện thoại giả vẫn là nét `currentColor`.
+
 ## Chưa phát hành (nhánh `fix/dark-mode`): giữ chế độ tối sau khi tải lại
 - `htmlAttrs` trong `nuxt.config.ts` đặt cứng `data-mode="light"` nên đè lựa chọn đã lưu. Đã bỏ; `useStore.ts` tự đặt theo cài đặt (chưa chọn thì sáng).
 - Hết nháy sai màu lúc tải: script nhỏ trong `nuxt.config.ts` đặt `data-mode` trước khi vẽ.
