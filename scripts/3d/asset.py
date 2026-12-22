@@ -79,10 +79,10 @@ def vuong_mien():
     tam(rr(1.0, .18, .07), 'kvang', .22, .16, .05, 0, .0, res=0)
     for x in (-.3, 0, .3): ngoc_quy(.066, 'xanh' if x else '#f03a2f', x, .0, .23, 6, None)
     for x in (-.55, .55): khong_bong(bi(.078, 'kvang', x, .6, .12))
-def cap(only=()):
+def huy(only=()):
     for b in range(1, 6):
         if only and str(b) not in only: continue
-        reset(); khien_cap(b); khung(3.6, 0, .3); ve(f'{OUT}/thuong/cap-{b}.webp', 880, quality=88)
+        reset(); khien_cap(b); khung(3.6, 0, .3); ve(f'{OUT}/thuong/huy-{b}.webp', 880, quality=88)
 # ---------- băng tên, đặt chữ HTML lên trên ----------
 def bang_ten(m, chi='kvang'):
     b, t, _ = khoi.P[m]; cong = lambda x: -.03 * x * x
@@ -187,7 +187,7 @@ def giay(only=()):
         reset()
         with group('g', rot=(0, 0 if n in ('sao', 'ot') else 24, 0)): f()
         vua(0); ve(f'{OUT}/giay/{n}.webp', 128)
-NHOM = {k: v for k, v in dict(cap=cap, bang=bang, so=so, thuong=thuong, nen=nen, giay=giay).items()}
+NHOM = {k: v for k, v in dict(huy=huy, bang=bang, so=so, thuong=thuong, nen=nen, giay=giay).items()}
 if __name__ == '__main__':
     a = sys.argv[1:]
     if a: NHOM[a[0]](a[1:])
