@@ -1,0 +1,33 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mẫu ghép màn thưởng</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&display=swap">
+<!-- Mẫu ghép đồ thưởng dựng bằng Blender cho hai màn Lên level và Nhân đôi KN. Mở: python3 -m http.server ở gốc repo, rồi /docs/redesign/mau/thuong.html?man=cap&n=18 | ?man=x2 | ?man=x3 -->
+<style>
+:root{--brand:#1a6bee;--gold:#ffc21a;--gold-lip:#dd9500}
+*{box-sizing:border-box}body{margin:0;font-family:'M PLUS Rounded 1c',sans-serif;color:#fff;overflow:hidden}
+.man{--nen:color-mix(in srgb,var(--brand) 72%,#0b1c4a);--u:min(1px,.118vh);position:fixed;inset:0;background:var(--nen);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:24px 18px max(28px,env(safe-area-inset-bottom));isolation:isolate}
+.giua{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;max-width:520px}
+.quang{position:absolute;left:50%;top:var(--tam);width:calc(1080*var(--u));aspect-ratio:1;translate:-50% -50%;z-index:-3;animation:xoay 90s linear infinite}
+@keyframes xoay{to{rotate:360deg}}
+.may{position:absolute;left:50%;bottom:0;width:max(100%,900px);max-height:46vh;aspect-ratio:1600/560;translate:-50% 0;z-index:-2;mask:var(--m) bottom/100% 100% no-repeat;-webkit-mask:var(--m) bottom/100% 100% no-repeat}
+.may.a{background:color-mix(in srgb,var(--nen) 86%,#fff);bottom:-6%}.may.b{background:color-mix(in srgb,var(--nen) 72%,#fff);bottom:-12%}.may.c{background:color-mix(in srgb,var(--nen) 54%,#fff);bottom:-19%}
+.hieu{position:relative;width:calc(400*var(--u));aspect-ratio:1;animation:roi .7s cubic-bezier(.34,1.45,.64,1) both}
+.hieu>img{width:100%;display:block}
+@keyframes roi{from{opacity:0;transform:translateY(-60px) scale(.8) rotate(-6deg)}}
+.so{position:absolute;left:0;right:0;top:40.5%;height:31%;display:flex;justify-content:center}
+.so img{height:100%;margin:0 -4.2%}
+.bang{position:relative;width:calc(340*var(--u));margin-top:calc(-84*var(--u));aspect-ratio:900/270;display:grid;place-items:center;background:var(--b) center/100% 100%;font-weight:900;font-size:calc(25*var(--u));padding-bottom:calc(10*var(--u))}
+h1{font-weight:900;letter-spacing:-.02em;font-size:calc(46*var(--u));line-height:1.1;margin:calc(10*var(--u)) 0 0;text-shadow:0 3px 0 #0003}
+.gio{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:calc(21*var(--u));margin:calc(12*var(--u)) 0 0;padding:6px 18px 6px 8px;border-radius:99px;background:#0b1c4a73}.gio img{width:34px}.gio b{color:#ffd65c}
+.vet{width:calc(190*var(--u));margin-top:calc(-26*var(--u));margin-bottom:calc(-4*var(--u))}
+.btn{width:100%;max-width:400px;border:0;border-radius:16px;background:var(--gold);box-shadow:0 6px 0 var(--gold-lip);color:#4a3000;font:900 20px 'M PLUS Rounded 1c';padding:16px}
+.g{position:absolute;width:var(--s);z-index:-1}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style><body><script>
+const q=new URLSearchParams(location.search),man=q.get('man')||'cap',n=+(q.get('n')||18),A='/public/art/',b=Math.min(5,Math.floor(n/10)+1),TEN=['Tập sự','Cảnh giác','Tinh tường','Chuyên gia','Cao thủ']
+if(q.get('brand'))document.documentElement.style.setProperty('--brand',q.get('brand'))
+const G=[['long-do',-41,16,46,-20],['xoan-vang',-30,6,44,10],['long-vang',34,9,48,30],['xoan-luc',43,26,42,-30],['sao',-38,42,30,-12],['long-xanh',40,48,46,60],['xoan-do',-46,62,40,40],['sao',28,24,24,16],['ot',-26,30,30,-24],['long-vang',-20,60,36,-50],['xoan-vang',36,66,38,70]].map(([f,x,y,s,r])=>`<img class="g" src="${A}giay/${f}.webp" style="left:calc(50% + min(${x}vw,${x*8}px));top:${y}%;--s:${s}px;rotate:${r}deg" alt="">`).join('')
+const nen=`<div class="may a" style="--m:url(${A}thuong/may-1.webp)"></div><div class="may b" style="--m:url(${A}thuong/may-2.webp)"></div><div class="may c" style="--m:url(${A}thuong/may-3.webp)"></div>`
+document.body.innerHTML=`<div class="man">${nen}<div class="giua" style="--tam:${man==='cap'?42:32}%">${G}<img class="quang" src="${A}thuong/hao-quang.webp" alt="">`+(man==='cap'
+?`<div class="hieu" style="width:calc(430*var(--u))"><img src="${A}thuong/huy-${b}.webp" alt=""><div class="so">${[...String(n)].map(d=>`<img src="${A}so/${d}.webp" alt="">`).join('')}</div></div><div class="bang" style="--b:url(${A}thuong/bang-${b}.webp)">${TEN[b-1]}</div><h1>Lên level!</h1></div><button class="btn">Tiếp tục</button>`
+:`<div class="hieu"><img src="${A}thuong/${man}.webp" alt=""></div><img class="vet" src="/public/vet/cheer-640.webp" alt=""><h1>Nhân ${man==='x3'?'ba':'đôi'} KN!</h1><p class="gio"><img src="${A}icon/dongho.webp" alt=""><span>Trong <b>10 phút</b> tới</span></p></div><button class="btn">Tuyệt vời!</button>`)+`</div>`
+</script></body></html>
