@@ -1,4 +1,4 @@
-/* Chất liệu: đất nặn dưới một nguồn sáng trên trái. Có đáy = bấm được; nổi bằng bóng mềm = chỉ để đọc. Xem docs/redesign/DESIGN.md */
+/* Chất liệu: tranh phẳng, màu bệt, một bậc tối cắt nét, nắng từ trên trái. Có đáy = bấm được; nổi bằng bóng mềm = chỉ để đọc. Xem docs/redesign/DESIGN.md */
 @property --sa { syntax: '<color>'; inherits: true; initial-value: #cfe9ff; }
 @property --sb { syntax: '<color>'; inherits: true; initial-value: #f5fbff; }
 :root {

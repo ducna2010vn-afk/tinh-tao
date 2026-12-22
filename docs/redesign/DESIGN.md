@@ -2,7 +2,7 @@
 
 Trạng thái: mẫu vòng 2, chờ duyệt (22/12/2026), nhánh `redesign/duo`. Đã dựng thật: màn Học, màn chơi với đủ năm dạng câu, chuỗi ngày, màn kết quả, thanh điều hướng, khung phải. Phần còn lại ở [PLAN.md](PLAN.md). Ớt có tài liệu riêng: [OT.md](OT.md).
 
-Ý chính: người chơi đi trên con đường giữa trời, mỗi chủ đề lừa đảo là một hòn đảo đất nặn. Chế độ Tối là ban đêm ở cùng chỗ đó: cửa sổ sáng đèn, có trăng sao.
+Ý chính: người chơi đi trên con đường giữa trời, mỗi chủ đề lừa đảo là một hòn đảo. Mọi hình vẽ một kiểu: khối đơn giản, màu bệt, đúng một mảng tối cắt nét, không bóng loáng. Chế độ Tối là ban đêm ở cùng chỗ đó: cửa sổ sáng đèn, có trăng sao.
 
 | | Sáng | Tối |
 |---|---|---|
@@ -22,11 +22,11 @@ Trạng thái: mẫu vòng 2, chờ duyệt (22/12/2026), nhánh `redesign/duo`.
 |---|---|---|
 | Nút chính `.btn` | 6 px | 20 px |
 | Thẻ chọn `.card` | 5 px | 20 px |
-| Nút tròn trên lộ trình | đúc 3D, dày thật | tròn |
+| Nút tròn trên lộ trình | cạnh vẽ liền trong hình | tròn |
 | Khung đọc (khung bên phải, bong bóng lời Ớt, thẻ kết quả) | không có; nổi bằng bóng mềm `--float` | 22 đến 26 px |
 | Nền màu báo tin (Mẹo hôm nay, tấm chấm điểm) | không có | 24 đến 30 px |
 
-Mặt nút có một vệt sáng 1,5 px ở mép trên (`--lit`) như ánh sáng từ trên xuống, cùng hướng đèn của tranh 3D. Bóng mềm chỉ dành cho thứ để đọc và cho đảo. Không dùng kính mờ hay hạt nhiễu.
+Mặt nút là một màu đặc, thêm một vệt sáng 2 px ở mép trên. Không chuyển màu, không quầng sáng, không kính mờ, không hạt nhiễu. Bóng mềm `--float` chỉ dành cho thứ để đọc đang nổi trên trời.
 
 ## 2. Màu
 
@@ -67,15 +67,17 @@ M PLUS Rounded 1c (Google Fonts, giấy phép OFL, đủ dấu tiếng Việt), 
 - Số đổi liên tục dùng `tabular-nums`.
 - Chữ đọc trong màn chơi và màn kết quả từ 16 px. Nhãn thanh dưới của điện thoại là 14 px. Màn 320 px thu nhãn thanh dưới còn 11 px để đủ năm mục. Khung điện thoại giả lập theo cỡ của app thật. Các màn chưa làm còn 10 đến 14 px, đã ghi vào PLAN.
 
-## 4. Tranh 3D và linh vật
+## 4. Tranh và linh vật
 
 Tất cả dựng bằng mã trong `scripts/`, không lấy tài nguyên của Duolingo hay của ai khác. Cách dựng: [scripts/3d/README.md](../../scripts/3d/README.md).
 
+Người dùng muốn hướng 2D (22/12). Tranh dựng bằng khối 3D để hình đúng phối cảnh và sửa nhanh, nhưng tô như tranh phẳng: màu bệt, một mặt trời từ trên trái, một bậc tối cắt nét gồm cả bóng đổ. Ban đêm nhuộm màu trăng, quanh đèn có quầng vàng cũng cắt nét. Ớt và các nhân vật dùng cùng công thức.
+
 - **24 đảo** của lộ trình: nhà, hòm thư, ngân hàng, cây ATM, tiệm tạp hóa, trường học... mỗi đảo có bản ngày và bản đêm.
-- **Nút lộ trình** là đồng xu đất nặn theo màu phần, mang icon dạng bài: phong bì (thật hay lừa), kính lúp (tìm dấu hiệu), bong bóng (nhắn tin), điện thoại (cuộc gọi), vương miện vàng (ải trùm). Hai mốc giữa phần là rương.
-- **Icon màu** `Art.vue` (điều hướng, tim, lửa, tia sét, huy hiệu, cúp) là ảnh 3D. **Icon một nét** `Icon.vue` cho hành động trong nút.
+- **Nút lộ trình** là đồng xu theo màu phần, mang icon dạng bài: phong bì (thật hay lừa), kính lúp (tìm dấu hiệu), bong bóng (nhắn tin), điện thoại (cuộc gọi), vương miện vàng (ải trùm). Hai mốc giữa phần là rương.
+- **Icon màu** `Art.vue` (điều hướng, tim, lửa, tia sét, huy hiệu, cúp) cùng kiểu tranh. **Icon một nét** `Icon.vue` cho hành động trong nút.
 - **Ớt** đứng trên mỏm đất và hỏi câu hỏi trong bong bóng ([AskVet.vue](../../app/components/AskVet.vue)). Mỗi vùng màn hình chỉ có một Ớt.
-- Tranh là ảnh WebP nền trong, cả bộ 2,4 MB; mỗi màn chỉ tải hình đang thấy. Không chạy 3D trên máy người chơi, nên điện thoại cũ vẫn mượt.
+- Tranh là ảnh WebP nền trong, cả bộ 3,4 MB; mỗi màn chỉ tải hình đang thấy. Không chạy 3D trên máy người chơi.
 
 ## 5. Bố cục
 
@@ -123,7 +125,7 @@ Vị trí và kích thước động bằng `transform`, `translate`, `scale`, `
 ## 8. Không làm
 
 - Không lấy con cú, nhân vật, icon, âm thanh, font hay mã màu xanh lá của Duolingo.
-- Không vẽ tay hình 3D mới bằng công cụ khác: thêm vào `scripts/3d/` để cùng đèn, cùng vật liệu.
+- Không thêm hình vẽ bằng công cụ khác: thêm vào `scripts/3d/` để cùng nét, cùng hướng nắng. Không thêm bóng loáng, chuyển màu.
 - Không thêm đáy cho thứ không bấm được. Không bỏ đáy của thứ bấm được.
 - Không thêm màu ngoài token. Cần màu mới thì thêm token và thêm vào test.
 - Không thêm thư viện UI. App chạy Vue, các bộ Bklit, Watermelon, Kokonut là React.
@@ -135,8 +137,8 @@ Xem trang thật bằng trình duyệt rồi chụp lại, chỉ lấy ý, khôn
 | Nguồn | Lấy ý gì |
 |---|---|
 | Finch, Khan Academy Kids | trời, mặt trời, đồi làm nền cho nhân vật |
-| Mimo, Airbnb (thanh điều hướng 3D), 3dicons.co | icon và vật nhỏ bằng đất nặn |
-| Dribbble: Roman Klčo (đảo bay), Oleg (núi đất nặn), Annie Rudisill (giao diện đất nặn) | đảo bay, ánh sáng mềm |
+| Mimo, Airbnb (thanh điều hướng 3D), 3dicons.co | icon và vật nhỏ có khối |
+| Dribbble: Roman Klčo (đảo bay), Oleg (núi), Annie Rudisill (giao diện có khối) | đảo bay, bố cục cảnh |
 | Duolingo (trang chủ, bài blog về lộ trình), Brilliant, Headspace | nút có đáy, lộ trình, nhịp thưởng |
 | 60fps (phần mở miễn phí), Elevate, Yousician, Family, Amie, !Boring | cách chuyển động và vi tương tác |
 | MCP `awwwards` | tìm kiếm trang đoạt giải, không có mẫu nào dùng thẳng |

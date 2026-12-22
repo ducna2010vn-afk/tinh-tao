@@ -246,7 +246,7 @@ def cloud(loc=(0, 0, 0), s=1, m=None, seed=0):
     blob([(x * s, y * s, z * s, q * s * r.uniform(.92, 1.08)) for x, y, z, q in b], m or mat('white', .6, coat=0), loc, .05 * s, 4)
 
 def person(loc, shirt='blue', skin='skin', hair='hair', style='short', h=1, look=0, legs='navy'):
-    """Người đất nặn: thân hạt đậu, đầu tròn, mắt chấm. style: short, bun, long, bald, cap."""
+    """Người: thân hạt đậu, đầu tròn, mắt chấm. style: short, bun, long, bald, cap."""
     with group('person', loc, (0, 0, look), h):
         for x in (-.09, .09): cyl(.065, .2, (x, 0, .1), legs, .03); ball(.08, (x, -.03, .04), 'ink', (1, 1.3, .6))
         lathe([(0, .14), (.17, .15), (.225, .22), (.235, .34), (.2, .5), (.13, .62), (.07, .68), (0, .69)], shirt, seg=48)

@@ -4,9 +4,9 @@ Bắt đầu khi người dùng duyệt mẫu. Đọc [DESIGN.md](DESIGN.md) tr�
 
 ## Đã xong ở mẫu (vòng 1 và 2)
 
-Token ngày và đêm, nút, thẻ, bầu trời, thanh trái, thanh dưới, khung phải, chuỗi ngày và kinh nghiệm, cửa sổ Hỏi Ớt, màn Học, đủ năm dạng câu, tấm chấm, màn chuỗi ngày, màn kết quả, 24 đảo, nút lộ trình và icon 3D, Ớt 3D. Các màn khác đã ăn theo token và bầu trời mới nhưng bố cục, gradient và chữ nhỏ vẫn cũ.
+Token ngày và đêm, nút, thẻ, bầu trời, thanh trái, thanh dưới, khung phải, chuỗi ngày và kinh nghiệm, cửa sổ Hỏi Ớt, màn Học, đủ năm dạng câu, tấm chấm, màn chuỗi ngày, màn kết quả, 24 đảo, nút lộ trình, icon, màn lên cấp, màn nhân đôi KN, Ớt phẳng. Các màn khác đã ăn theo token và bầu trời mới nhưng bố cục, gradient và chữ nhỏ vẫn cũ.
 
-Dùng lại khi làm các gói: `Art.vue` (icon 3D), `AskVet.vue` (Ớt hỏi trong bong bóng), `burst()` (văng hình), `useNight()` (chọn ảnh ngày hay đêm), bộ dựng `scripts/3d/`.
+Dùng lại khi làm các gói: `Art.vue` (icon màu), `AskVet.vue` (Ớt hỏi trong bong bóng), `burst()` (văng hình), `useNight()` (chọn ảnh ngày hay đêm), bộ dựng `scripts/3d/`.
 
 ## Luật chung cho mọi gói
 
@@ -29,7 +29,7 @@ G2 đến G6 không chung file nên chạy song song được. G7 chạy cuối,
 |---|---|
 | `choi.vue`, phần sau câu cuối | Ghi "Đúng 8/10 câu" thay phần trăm. Lỗi mạng thì hiện câu dễ hiểu, không in lỗi kỹ thuật |
 | `choi.vue`, tấm chấm | Thêm nút "Nghe" dùng phần đọc giọng sẵn có |
-| `StreakFire.vue`, `LevelUp.vue`, `BoostScreen.vue`, `BoostChip.vue`, `BoostIcon.vue`, `LoseHeart.vue`, `CelebrateSky.vue` | Khiên cấp độ, thuốc tăng tốc, trái tim vỡ dựng 3D bằng `scripts/3d/`; nền là bầu trời chung |
+| `StreakFire.vue`, `BoostChip.vue`, `BoostIcon.vue`, `LoseHeart.vue` | Thuốc tăng tốc, trái tim vỡ dựng lại bằng `scripts/3d/`, bỏ gradient |
 | `PirateAttack.vue`, `PirateShip.vue` | Biển trời theo bộ trời chung. Trên điện thoại tin nhắn không bị cảnh cướp biển che |
 
 Đây là gói duy nhất được mở `choi.vue`. Phần `<script>` chỉ sửa chỗ hiển thị.
