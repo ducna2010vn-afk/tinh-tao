@@ -27,3 +27,4 @@ logs
 .icons-tmp/
 graphify-out/
 scripts/bench/out
+.tools/

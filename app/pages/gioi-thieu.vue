@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { STEPS, GROUPS, HOOKS } from '~/data/gioi-thieu'
-useSeoMeta({ title: 'Giới thiệu · CyberSafe', description: 'Trò chơi luyện mắt nhìn ra lừa đảo, kịch bản lấy từ bản án thật.' })
+useSeoMeta({ title: 'Giới thiệu CyberSafe', description: 'Trò chơi luyện mắt nhìn ra lừa đảo, kịch bản lấy từ bản án thật.' })
 const { state } = useStore()
 const play = computed(() => (state.value.profile ? '/' : '/chao'))
 const g = ref(0)
@@ -321,10 +321,10 @@ function toggle(e: MouseEvent) {
 .wrap { max-width: var(--w); margin: 0 auto; padding: 0 24px; }
 .top { position: sticky; top: 0; z-index: 20; background: var(--card); box-shadow: 0 2px 0 var(--border); padding-top: env(safe-area-inset-top); }
 .top .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; }
-.logo { display: flex; align-items: center; gap: 8px; font-size: 28px; font-weight: 900; color: var(--brand); letter-spacing: -0.5px; text-decoration: none; }
+.logo { display: flex; align-items: center; min-height: 44px; gap: 8px; font-size: 28px; font-weight: 900; color: var(--brand); letter-spacing: -0.5px; text-decoration: none; }
 .logo img { transition: transform 300ms var(--spring); }
 .logo:hover img { transform: rotate(-12deg) scale(1.1); }
-.btn.small { width: auto; min-height: 42px; font-size: 13px; padding: 0 18px; }
+.btn.small { width: auto; min-height: 44px; font-size: 13px; padding: 0 18px; }
 
 .hero { display: grid; grid-template-columns: 1fr auto; gap: 24px 40px; align-items: center; padding-block: 56px 48px; }
 h1 { font-size: clamp(30px, 5vw, 48px); line-height: 1.15; color: var(--heading); letter-spacing: -0.02em; margin: 0 0 16px; }

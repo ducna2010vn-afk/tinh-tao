@@ -69,7 +69,7 @@ function finish(r: { right: number; total: number; hearts: number }) {
 <style scoped>
 .mini { --e: var(--ease); height: 100dvh; overflow-y: auto; overscroll-behavior: contain; max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; }
 .bar { display: flex; align-items: center; gap: 14px; padding: max(12px, env(safe-area-inset-top)) 16px 4px; }
-.x { color: var(--faint); display: grid; }
+.x { color: var(--faint); display: grid; place-items: center; min-width: 44px; min-height: 44px; }
 .label { display: inline-flex; align-items: center; gap: 6px; color: var(--gold-ink); font-weight: 900; font-size: calc(15px * var(--k)); }
 .body { flex: 1; display: flex; flex-direction: column; padding: 8px 16px var(--pad-b); }
 .end { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px 16px; text-align: center; }

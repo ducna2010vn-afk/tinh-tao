@@ -313,7 +313,7 @@ const again = () => router.replace({ query: { ...route.query, lan: String(Date.n
 const redeem = () => router.push({ path: '/choi', query: { 'che-do': 'sua-sai', tu: runId, ...(lesson ? { bai: lesson } : {}) } })
 const showWrong = ref(false)
 const wide = useMedia('(min-width: 1100px)')
-const roomy = useMedia('(min-width: 700px)')
+const roomy = useMedia('(min-width: 700px) and (min-height: 501px)')
 const footEl = ref<HTMLElement | null>(null)
 const footH = ref(0)
 let footRo: ResizeObserver | undefined
@@ -382,7 +382,7 @@ function gotAdvice(a: string) {
           <div class="sv"><span class="si"><Icon :name="st.icon" :size="18" /></span><b>{{ st.v }}</b></div>
         </div>
       </div>
-      <p v-if="!lessonMode" class="bestline e-late">Kỷ lục: {{ Math.max(best, score) }} điểm<template v-if="reward"> · +{{ reward.xp }} KN</template></p>
+      <p v-if="!lessonMode" class="bestline e-late">Kỷ lục: {{ Math.max(best, score) }} điểm<span v-if="reward" class="gain">+{{ reward.xp }} KN</span></p>
       <p v-if="saveErr" class="save-err e-late"><Icon name="warn" :size="18" /><span>{{ saveErr }}</span><button type="button" :disabled="saving" @click="saveAgain">Lưu lại</button></p>
       <ul v-if="reward && (reward.parts.length > 1 || reward.items.length)" class="gains e-late">
         <li v-for="g in reward.parts" :key="g.label"><span>{{ g.label }}</span><b>+{{ g.xp }} KN</b></li>
@@ -438,7 +438,7 @@ function gotAdvice(a: string) {
         <Transition name="combo"><span v-if="combo > 1" :key="combo" class="combo"><Icon name="flame" :size="16" /> Chuỗi đúng ×{{ combo }}</span></Transition>
         <span>Kỷ lục <b>{{ Math.max(best, score) }}</b></span>
       </div>
-      <div v-else-if="boss || mode === 'on-tap' || mode === 'sua-sai'" class="sub"><span class="boss"><Icon :name="boss ? 'crown' : mode === 'sua-sai' ? 'heart' : 'target'" :size="18" /> {{ mode === 'sua-sai' ? 'Sửa sai · một tim, một lượt' : mode === 'on-tap' ? 'Ôn lại câu đã sai' : isBoss ? queue[0]?.cat : `Thử thách cuối chương ${chapter.n}` }}</span></div>
+      <div v-else-if="boss || mode === 'on-tap' || mode === 'sua-sai'" class="sub"><span class="boss"><Icon :name="boss ? 'crown' : mode === 'sua-sai' ? 'heart' : 'target'" :size="18" /> {{ mode === 'sua-sai' ? 'Sửa sai: một tim, một lượt' : mode === 'on-tap' ? 'Ôn lại câu đã sai' : isBoss ? queue[0]?.cat : `Thử thách cuối chương ${chapter.n}` }}</span></div>
       <div v-if="mode === 'vi-tien'" class="sub money"><span>{{ formatMoney(wallet) }}</span><span>Uy tín {{ trust }}</span></div>
 
       <main class="body" :class="{ solo: textOnly }" :style="footH ? { paddingBottom: `${footH + 12}px` } : undefined">
@@ -523,6 +523,7 @@ function gotAdvice(a: string) {
 .player { height: 100dvh; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; max-width: 640px; margin: 0 auto; }
 .player.play { position: relative; height: 100dvh; overflow: hidden; }
 @media (min-width: 900px) { .player.play { max-width: 1180px; padding-inline: 24px; } }
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 640px) { .player.play { max-width: none; padding-inline: max(12px, env(safe-area-inset-left)); } .player.play :deep(.qa) { gap: 0 24px; } .player.play :deep(.qa-scene) { --k: calc(var(--ku) * 0.78); } }
 @media (min-width: 1280px) and (min-height: 760px) {
   .player.play { max-width: 1400px; --k: calc(var(--ku) * 1.14); --fs: calc(17px * var(--k)); font-size: var(--fs); }
   .player.play :deep(.qa .card) { min-height: 64px; padding: 16px 18px; border-radius: 18px; }
@@ -530,7 +531,7 @@ function gotAdvice(a: string) {
   .player.play :deep(.qa .prompt) { font-size: calc(24px * var(--k)); line-height: 1.3; }
 }
 .bar { display: flex; align-items: center; gap: 14px; padding: max(12px, env(safe-area-inset-top)) 16px 8px; }
-.x { border: 0; background: none; color: var(--faint); cursor: pointer; padding: 4px; display: grid; transition: transform 160ms var(--ease), color 160ms; }
+.x { border: 0; background: none; color: var(--faint); cursor: pointer; padding: 4px; min-width: 44px; min-height: 44px; place-items: center; display: grid; transition: transform 160ms var(--ease), color 160ms; }
 .x:active { transform: scale(0.9); color: var(--muted); }
 .track { position: relative; flex: 1; min-width: 96px; height: 16px; border-radius: 8px; background: var(--locked); overflow: hidden; }
 .fill { position: absolute; inset: 0 auto 0 0; border-radius: 8px; background: linear-gradient(90deg, var(--brand), color-mix(in srgb, var(--brand) 60%, #fff)); transition: width 500ms var(--spring); overflow: hidden; }
@@ -605,6 +606,7 @@ function gotAdvice(a: string) {
 .stat.brand { --c: var(--brand); }
 @media (max-width: 380px) { .si { display: none; } }
 .bestline { margin: 0; color: var(--muted); }
+.bestline .gain { margin-left: 10px; color: var(--gold); font-weight: 800; }
 .gains { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: 6px; }
 .gains li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 14px; border: 2px solid var(--border); border-radius: 14px; background: var(--card); font-weight: 700; font-size: calc(15px * var(--k)); }
 .gains b { color: var(--gold-ink); white-space: nowrap; }
@@ -680,7 +682,7 @@ function gotAdvice(a: string) {
 .streak .btn { margin-top: auto; }
 .body > .advice { flex: none; }
 .advice { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 12px 0 0; padding: 10px 12px; border-radius: 14px; background: var(--brand-soft); color: var(--brand); font-size: calc(15px * var(--k)); }
-.helpbtn { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 2px solid var(--border); border-radius: 999px; background: var(--card); color: var(--brand); font-weight: 900; font-size: calc(14px * var(--k)); cursor: pointer; transition: transform 120ms var(--ease); }
+.helpbtn { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 2px solid var(--border); border-radius: 999px; background: var(--card); color: var(--brand); font-weight: 900; font-size: calc(14px * var(--k)); cursor: pointer; transition: transform 120ms var(--ease); }
 .helpbtn:active { transform: scale(0.95); }
 .helpbtn b { min-width: 20px; height: 20px; border-radius: 10px; display: grid; place-items: center; background: var(--brand); color: #fff; font-size: 12px; }
 @media (max-width: 599px) { .helpbtn span { display: none; } .helpbtn { padding: 0 8px; } }

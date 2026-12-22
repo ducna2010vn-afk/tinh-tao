@@ -23,12 +23,12 @@ const meOutside = computed(() => data.value?.me && data.value.me.rank > data.val
     <ol v-else class="board stagger">
       <li v-for="(r, i) in data?.top ?? []" :key="i" class="row" :class="{ me: r.me, [`r${i + 1}`]: i < 3 }" :style="{ '--i': Math.min(i, 12) }">
         <span class="rank"><Icon v-if="i < 3" name="trophy" :size="20" /><template v-else>{{ i + 1 }}</template></span>
-        <span class="name">{{ r.name }}<small v-if="r.me">Bạn</small></span>
+        <span class="name"><span data-no-tr>{{ r.name }}</span><small v-if="r.me">Bạn</small></span>
         <span class="xp"><Icon name="bolt" :size="16" />{{ r.xp }}</span>
       </li>
       <li v-if="meOutside" class="row me gapped">
         <span class="rank">{{ data!.me!.rank }}</span>
-        <span class="name">{{ data!.me!.name }}<small>Bạn</small></span>
+        <span class="name"><span data-no-tr>{{ data!.me!.name }}</span><small>Bạn</small></span>
         <span class="xp"><Icon name="bolt" :size="16" />{{ data!.me!.xp }}</span>
       </li>
     </ol>

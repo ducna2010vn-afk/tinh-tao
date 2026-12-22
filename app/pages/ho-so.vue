@@ -47,7 +47,7 @@ const themes = [
 
 <template>
   <div class="page">
-    <PageHead title="Hồ sơ" :size="80" hi="Bạn đang tiến bộ đấy!">Mã người chơi: {{ state.player }}</PageHead>
+    <PageHead title="Hồ sơ" :size="80" hi="Bạn đang tiến bộ đấy!">Mã người chơi: <span data-no-tr>{{ state.player }}</span></PageHead>
 
     <AccountCard />
 
@@ -291,11 +291,11 @@ h2 { font-size: calc(20px * var(--k)); margin: 26px 0 12px; }
 .sw3 { display: flex; }
 .sw3 i { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--card); margin-right: -8px; }
 .settings { background: var(--card); border: 2px solid var(--border); border-radius: 16px; overflow: hidden; }
-.set { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; min-height: 60px; }
+.set { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; min-height: 60px; }
 .set span small { display: block; color: var(--muted); font-size: calc(13px * var(--k)); font-weight: 600; }
 .set + .set { border-top: 2px solid var(--border); }
-.seg { display: flex; gap: 6px; }
-.seg button { transition: background-color 160ms, border-color 160ms, color 160ms; border: 2px solid var(--border); background: var(--card); border-radius: 12px; padding: 6px 9px; cursor: pointer; font-weight: 800; white-space: nowrap; color: var(--text); }
+.seg { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.seg button { min-height: 44px; min-width: 44px; transition: background-color 160ms, border-color 160ms, color 160ms; border: 2px solid var(--border); background: var(--card); border-radius: 12px; padding: 6px 9px; cursor: pointer; font-weight: 800; white-space: nowrap; color: var(--text); }
 .seg button.on { border-color: var(--brand); background: var(--brand-soft); color: var(--heading); }
 .sw { appearance: none; width: 52px; height: 32px; border-radius: 16px; background: var(--locked); position: relative; cursor: pointer; transition: background-color 160ms; flex: none; }
 .sw::after { content: ''; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform 160ms var(--ease); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); }

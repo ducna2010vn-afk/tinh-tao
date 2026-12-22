@@ -70,6 +70,15 @@ export function startMock(port = 8079, lat = 3) {
       }
       case 'hset': { const e = of(a[0], () => new Map()); let n = 0; for (let i = 1; i + 1 < a.length; i += 2) { if (!e.v.has(a[i])) n++; e.v.set(a[i], a[i + 1]) } return n }
       case 'hget': return alive(a[0])?.v.get(a[1]) ?? null
+      case 'hincrby': { const e = of(a[0], () => new Map()); const v = Number(e.v.get(a[1]) ?? 0) + Number(a[2]); e.v.set(a[1], String(v)); return v }
+      case 'hgetall': { const e = alive(a[0]); return e ? [...e.v].flat() : [] }
+      case 'hdel': { const e = alive(a[0]); let n = 0; for (const f of a.slice(1)) if (e?.v.delete(f)) n++; return n }
+      case 'ltrim': {
+        const e = alive(a[0]); if (!e) return 'OK'; let lo = Number(a[1]), hi = Number(a[2]); if (lo < 0) lo += e.v.length; if (hi < 0) hi += e.v.length
+        e.v = e.v.slice(Math.max(lo, 0), hi + 1); return 'OK'
+      }
+      case 'zrem': { const e = alive(a[0]); let n = 0; for (const m of a.slice(1)) if (e?.v.delete(m)) n++; return n }
+      case 'sismember': return alive(a[0])?.v.has(a[1]) ? 1 : 0
       case 'hexists': return alive(a[0])?.v.has(a[1]) ? 1 : 0
       case 'hmget': return a.slice(1).map(f => alive(a[0])?.v.get(f) ?? null)
       case 'rpush': { const e = of(a[0], () => []); e.v.push(...a.slice(1)); return e.v.length }

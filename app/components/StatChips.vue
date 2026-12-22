@@ -88,6 +88,7 @@ onBeforeUnmount(() => { document.removeEventListener('pointerdown', away); remov
         </div>
       </Transition></Teleport>
     </span>
+    <LangSwitch />
     <BoostChip />
     <Teleport to="body"><Transition name="bub">
       <button v-if="hint" type="button" class="remind" :style="{ top: pos.top + 'px', left: pos.left + 'px', '--ax': pos.ax + 'px' }" @click="toggle(hint)">
@@ -99,7 +100,7 @@ onBeforeUnmount(() => { document.removeEventListener('pointerdown', away); remov
 
 <style scoped>
 .chips { display: inline-flex; align-items: center; gap: 10px; }
-.stat { --c1: #ffb057; --c2: #f0590e; --ink: #c2410c; --tint: #fff1e6;
+.stat { min-height: 44px; --c1: #ffb057; --c2: #f0590e; --ink: #c2410c; --tint: #fff1e6;
   display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 12px 0 4px; font: inherit; cursor: pointer;
   border: 2px solid color-mix(in srgb, var(--c2) 22%, var(--border)); border-radius: 999px;
   background: linear-gradient(180deg, var(--card), color-mix(in srgb, var(--tint) 70%, var(--card)));

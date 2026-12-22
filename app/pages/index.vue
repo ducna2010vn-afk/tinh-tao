@@ -11,7 +11,10 @@ const LESSON_KINDS = computed(() => course.value.kinds)
 const path = computed(() => CHAPTERS.map(c => NODES.value.map((type, i) => ({ id: lessonId(c.n, i), chapter: c.n, i, type }))))
 type PathNode = (typeof path.value)[number][number]
 const { user } = useAccount()
-const status = (id: string) => lessonStatus(id, state.value.done, !!user.value, state.value.cv)
+const features = useFeatures()
+const offline = useState('offline', () => false)
+const signed = computed(() => !!user.value || (offline.value && !!state.value.account))
+const status = (id: string) => lessonStatus(id, state.value.done, signed.value, state.value.cv)
 const offset = (i: number) => Math.round(-78 * Math.sin((i * Math.PI) / 4))
 const ICON = { bai: 'star', ruong: 'chest', trum: 'crown' } as const
 const SCENES = [
@@ -36,7 +39,9 @@ function tap(id: string) {
   open.value = open.value === id ? null : id
 }
 function start(n: PathNode) {
+  if (offline.value) return cheer('Cần mạng để vào bài')
   if (n.type === 'ruong') return router.push({ path: '/giai-lao', query: { nut: n.id } })
+  if (features.value.phim && n.i === 0 && n.chapter <= 6 && !(state.value as any).seen?.['c' + n.chapter]) return router.push({ path: '/phim', query: { c: n.chapter, tiep: n.id } })
   router.push({ path: '/choi', query: { bai: n.id } })
 }
 function cheer(text?: string) {
@@ -73,14 +78,16 @@ const nodeLabel = (n: PathNode) => n.type === 'trum' ? 'Ải trùm cuối chươ
       <NuxtLink to="/ve-cybersafe" class="brand" aria-label="Giới thiệu CyberSafe"><Vet :size="34" no-tap /><b>CyberSafe</b></NuxtLink>
       <StatChips />
     </header>
+    <OfflineBar />
 
     <Transition name="unit" mode="out-in">
       <div :key="ch.n" class="unit" :style="{ '--c': ch.color, '--lip': ch.lip }">
         <div class="unit-text">
-          <small>PHẦN {{ ch.n }} · {{ chDone }}/{{ NODES.length }}</small>
+          <small>PHẦN {{ ch.n }}<span class="unit-n">{{ chDone }}/{{ NODES.length }}</span></small>
           <h2>{{ ch.title }}</h2>
           <span class="unit-bar" :aria-label="`Đã xong ${chDone} trên ${NODES.length} nút`"><i :style="{ width: `${(chDone / NODES.length) * 100}%` }" /></span>
         </div>
+        <button v-if="features.phim && ch.n <= 6" class="guide" aria-label="Xem phim bài học" @click.stop="router.push({ path: '/phim', query: { c: ch.n } })"><Icon name="video" :size="24" /></button>
         <button class="guide" aria-label="Mẹo của chương" @click.stop="tipsFor = ch.n"><Icon name="book" :size="24" /></button>
       </div>
     </Transition>
@@ -103,11 +110,11 @@ const nodeLabel = (n: PathNode) => n.type === 'trum' ? 'Ải trùm cuối chươ
             <div v-if="open === n.id" class="popover" @click.stop>
               <b>{{ nodeLabel(n) }}</b>
               <template v-if="status(n.id) === 'locked'">
-                <p>{{ user ? 'Hoàn thành các bài phía trên để mở khóa.' : 'Làm xong các bài phía trên trong chương để mở rương.' }}</p>
+                <p>{{ signed ? 'Hoàn thành các bài phía trên để mở khóa.' : 'Làm xong các bài phía trên trong chương để mở rương.' }}</p>
                 <button class="btn" disabled><Icon name="lock" :size="18" /> Đã khóa</button>
               </template>
               <template v-else>
-                <p>{{ n.type === 'ruong' ? 'Giải lao: Gác cổng tên miền. Đạt 2 sao để mở rương.' : LESSON_KINDS[n.i] ? `${LESSON_KINDS[n.i].name} · ${c.sub}` : c.sub }}</p>
+                <p>{{ n.type === 'ruong' ? 'Giải lao: Gác cổng tên miền. Đạt 2 sao để mở rương.' : LESSON_KINDS[n.i] ? `${LESSON_KINDS[n.i].name}: ${c.sub}` : c.sub }}</p>
                 <button class="btn shine" @click="start(n)">{{ n.type === 'ruong' ? 'Chơi giải lao' : status(n.id) === 'done' ? 'Ôn lại' : 'Bắt đầu' }}</button>
               </template>
             </div>
@@ -121,6 +128,7 @@ const nodeLabel = (n: PathNode) => n.type === 'trum' ? 'Ải trùm cuối chươ
       </section>
     </main>
 
+    <InstallPrompt v-if="features.cai" />
     <Transition name="sheet">
       <div v-if="tipsFor" class="modal" @click="tipsFor = null">
         <div class="sheet" @click.stop>
@@ -137,7 +145,7 @@ const nodeLabel = (n: PathNode) => n.type === 'trum' ? 'Ải trùm cuối chươ
 <style scoped>
 .home { min-height: 100dvh; max-width: 640px; margin: 0 auto; padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
 .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; padding: max(8px, env(safe-area-inset-top)) 16px 8px; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 2px solid var(--border); }
-.brand { text-decoration: none; display: flex; align-items: center; gap: 6px; margin-right: auto; color: var(--brand); font-size: calc(20px * var(--k)); font-weight: 900; }
+.brand { text-decoration: none; display: flex; align-items: center; min-height: 44px; gap: 6px; margin-right: auto; color: var(--brand); font-size: calc(20px * var(--k)); font-weight: 900; }
 .unit { position: sticky; top: 58px; z-index: 4; margin: 12px 12px 0; padding: 12px 12px 14px 16px; border-radius: 18px; background: linear-gradient(135deg, color-mix(in srgb, var(--c) 78%, #fff) 0%, var(--c) 45%, color-mix(in srgb, var(--c) 88%, #000) 100%); color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.28), 0 5px 0 var(--lip), 0 14px 24px -16px var(--lip); overflow: hidden; }
 .unit::before, .unit::after { content: ''; position: absolute; border-radius: 50%; pointer-events: none; }
 .unit::before { inset: -60% -6% auto auto; width: 170px; height: 170px; background: radial-gradient(circle, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04) 70%); }
@@ -145,6 +153,7 @@ const nodeLabel = (n: PathNode) => n.type === 'trum' ? 'Ải trùm cuối chươ
 .unit-text { position: relative; z-index: 1; flex: 1; min-width: 0; }
 .unit-bar { display: block; height: 8px; margin-top: 8px; max-width: 220px; border-radius: 99px; background: rgba(0, 0, 0, 0.18); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2); overflow: hidden; }
 .unit-bar i { display: block; height: 100%; min-width: 8px; border-radius: inherit; background: linear-gradient(#fff, color-mix(in srgb, #fff 80%, var(--c))); transition: width 600ms var(--spring); }
+.unit-n { margin-left: 10px; opacity: 0.75; font-variant-numeric: tabular-nums; }
 .unit small { font-size: calc(13px * var(--k)); font-weight: 900; opacity: 0.85; letter-spacing: 0.8px; }
 .unit h2 { color: #fff; font-size: calc(21px * var(--k)); }
 .guide { position: relative; z-index: 1; flex: none; border: 2px solid rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.12); color: #fff; border-radius: 14px; width: 50px; height: 50px; display: grid; place-items: center; cursor: pointer; box-shadow: 0 4px 0 rgba(0, 0, 0, 0.18); transition: transform 120ms var(--ease), box-shadow 120ms; }
@@ -198,7 +207,7 @@ const nodeLabel = (n: PathNode) => n.type === 'trum' ? 'Ải trùm cuối chươ
 .mascot.r { left: calc(100% + 30px); } .mascot.l { right: calc(100% + 30px); }
 .deco { position: absolute; top: -14px; animation: rise 500ms var(--ease) both; animation-delay: calc(var(--i) * 80ms + 200ms); }
 .deco.r { left: calc(100% + 36px); } .deco.l { right: calc(100% + 36px); }
-.say { position: absolute; bottom: calc(100% - 6px); right: 0; width: max-content; max-width: 170px; padding: 8px 12px; pointer-events: none; z-index: 2; border: 2px solid var(--border); border-radius: 16px; background: var(--card); color: var(--text); font-size: calc(14px * var(--k)); text-align: left; box-shadow: 0 3px 0 var(--border); transform-origin: bottom right; }
+.say { position: absolute; bottom: calc(100% - 6px); right: 0; width: max-content; max-width: min(170px, 42vw); padding: 8px 12px; pointer-events: none; z-index: 2; border: 2px solid var(--border); border-radius: 16px; background: var(--card); color: var(--text); font-size: calc(14px * var(--k)); text-align: left; box-shadow: 0 3px 0 var(--border); transform-origin: bottom right; }
 .mascot.r .say { right: auto; left: 0; transform-origin: bottom left; }
 @media (min-width: 700px) {
   .say { bottom: 55%; right: calc(100% - 8px); }
@@ -219,6 +228,7 @@ const nodeLabel = (n: PathNode) => n.type === 'trum' ? 'Ải trùm cuối chươ
 .sheet-leave-active .sheet { transition: transform 200ms var(--ease); }
 .sheet-enter-from, .sheet-leave-to { opacity: 0; }
 .sheet-enter-from .sheet, .sheet-leave-to .sheet { transform: translateY(100%); }
+@media (max-width: 379px) { .top { gap: 6px; padding-inline: 10px; } .brand { min-width: 44px; } .brand b { display: none; } }
 @media (min-width: 1024px) { .brand { visibility: hidden; } }
 @media (min-width: 1200px) { .top { display: none; } }
 .node.locked .icon { filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.7)); }

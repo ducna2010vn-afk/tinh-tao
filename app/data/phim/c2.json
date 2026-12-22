@@ -1,0 +1,73 @@
+{
+  "id": "c2",
+  "v": 1,
+  "chapter": 2,
+  "src": [
+    "KQ 2.1",
+    "KQ 9.1",
+    "course.ts CHAPTERS[1].tips[0]"
+  ],
+  "cast": {
+    "who": "nguoi-lon",
+    "name": "Anh Tuấn"
+  },
+  "scene": "bank",
+  "beats": [
+    {
+      "id": "mo",
+      "say": "Anh Tuấn vừa nhận lương, đang tính trả tiền nhà.",
+      "vet": "wave",
+      "pose": 0
+    },
+    {
+      "id": "toi",
+      "say": "Một tin nhắn mang tên ngân hàng báo tài khoản sắp bị khoá.",
+      "pose": 1,
+      "phone": {
+        "type": "msg",
+        "channel": "SMS",
+        "sender": "NganHang-CSKH",
+        "say": "Tai khoan cua quy khach se bi khoa trong 24h. Cap nhat ngay tai nganhang-xacthuc.top va doc ma OTP cho nhan vien de giu tai khoan."
+      }
+    },
+    {
+      "id": "soi",
+      "say": "Soi kỹ: doạ khoá gấp, link không phải trang ngân hàng, lại xin mã OTP.",
+      "vet": "think",
+      "pose": 3,
+      "marks": [
+        {
+          "start": 27,
+          "end": 44,
+          "why": "Doạ khoá gấp"
+        },
+        {
+          "start": 64,
+          "end": 84,
+          "why": "Tên miền lạ"
+        },
+        {
+          "start": 88,
+          "end": 112,
+          "why": "Xin mã OTP"
+        }
+      ]
+    },
+    {
+      "id": "chon",
+      "say": "Bấm link và đọc mã thì mất sạch lương. Anh tự gọi số tổng đài in sau thẻ để hỏi.",
+      "pose": 5,
+      "outcomes": {
+        "bad": "Bấm link, đọc mã OTP",
+        "good": "Gọi tổng đài in sau thẻ"
+      }
+    },
+    {
+      "id": "nho",
+      "say": "Mã OTP là chìa khoá tài khoản. Không đọc cho ai, kể cả nhân viên ngân hàng.",
+      "vet": "happy",
+      "pose": 5
+    }
+  ],
+  "nho": "Không đọc mã OTP cho bất kỳ ai"
+}

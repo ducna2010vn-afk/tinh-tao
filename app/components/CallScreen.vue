@@ -1,28 +1,37 @@
 <script setup lang="ts">
-const props = defineProps<{ name?: string; num?: string; say: string; label?: string; video?: boolean; ended?: boolean }>()
+import { trAsync, useT } from '~/composables/useT'
+import { hushSpeech, useSound } from '~/composables/useSound'
+const props = defineProps<{ name?: string; num?: string; say: string; label?: string; video?: boolean; ended?: boolean; quiet?: boolean; at?: number; span?: number }>()
 const { play, speak } = useSound()
 const { state } = useStore()
 
 const secs = ref(0)
-const timer = setInterval(() => !props.ended && secs.value++, 1000)
-const clock = computed(() => `${String(Math.floor(secs.value / 60)).padStart(2, '0')}:${String(secs.value % 60).padStart(2, '0')}`)
+const driven = props.at != null
+const timer = driven ? undefined : setInterval(() => !props.ended && secs.value++, 1000)
+const sec = computed(() => (driven ? Math.floor((props.at ?? 0) / 1000) : secs.value))
+const clock = computed(() => `${String(Math.floor(sec.value / 60)).padStart(2, '0')}:${String(sec.value % 60).padStart(2, '0')}`)
 const time = new Date().toLocaleTimeString('vi-VN', { hour: 'numeric', minute: '2-digit' })
 
-const words = computed(() => props.say.split(/\s+/))
-const shown = ref(0)
+const { lang } = useT()
+const said = ref(props.say)
+watch(() => [props.say, lang.value] as const, ([v, l]) => { said.value = v; if (l === 'en') trAsync(v).then(o => { if (props.say === v && lang.value === 'en') said.value = o }) }, { immediate: true })
+const words = computed(() => said.value.split(/\s+/))
+const own = ref(0)
+const shown = computed(() => (driven ? Math.ceil(Math.min(1, (props.at ?? 0) / Math.max(1, (props.span ?? 1) * 0.8)) * words.value.length) : own.value))
 let tick: ReturnType<typeof setInterval> | undefined
 const cap = ref<HTMLElement | null>(null)
 watch(shown, n => nextTick(() => { const el = cap.value?.children[Math.max(0, n - 1)] as HTMLElement | undefined; if (el && cap.value) cap.value.scrollTop = el.offsetTop + el.offsetHeight - cap.value.clientHeight }))
 function talk() {
   clearInterval(tick)
-  shown.value = 0
-  speak(props.say, state.value.settings.sound)
-  tick = setInterval(() => { if (++shown.value >= words.value.length) clearInterval(tick) }, 290)
+  own.value = 0
+  if (driven) return
+  if (!props.quiet) speak(props.say, state.value.settings.sound)
+  tick = setInterval(() => { if (++own.value >= words.value.length) clearInterval(tick) }, 290)
 }
 let start: ReturnType<typeof setTimeout> | undefined
-onMounted(() => { play('ring'); start = setTimeout(talk, 700) })
+onMounted(() => { if (!props.quiet) play('ring'); start = setTimeout(talk, props.quiet ? 300 : 700) })
 watch(() => props.say, talk)
-onBeforeUnmount(() => { clearTimeout(start); clearInterval(timer); clearInterval(tick); window.speechSynthesis?.cancel() })
+onBeforeUnmount(() => { clearTimeout(start); clearInterval(timer); clearInterval(tick); if (!props.quiet) hushSpeech() })
 const KEYS = [['micoff', 'tắt tiếng'], ['keypad', 'bàn phím'], ['audio', 'âm thanh'], ['plus', 'thêm cuộc gọi'], ['video', 'FaceTime'], ['contact', 'danh bạ']]
 </script>
 
@@ -44,11 +53,11 @@ const KEYS = [['micoff', 'tắt tiếng'], ['keypad', 'bàn phím'], ['audio', '
     </div>
     <div class="who">
       <b class="num">{{ num || name }}</b>
-      <small class="sub">{{ num ? `${name} · ` : '' }}{{ video ? 'FaceTime · ' : '' }}{{ clock }}</small>
+      <small class="sub"><span v-if="num">{{ name }}</span><span v-if="video">FaceTime</span><span>{{ clock }}</span></small>
     </div>
     <div class="caption">
       <span class="lbl"><i class="live" />{{ label || 'Phụ đề trực tiếp' }}</span>
-      <p ref="cap"><span v-for="(w, i) in words" :key="i" :class="{ on: i < shown }">{{ w + ' ' }}</span></p>
+      <p ref="cap" data-no-tr><span v-for="(w, i) in words" :key="i" :class="{ on: i < shown }">{{ w + ' ' }}</span></p>
     </div>
     <div class="keys" aria-hidden="true">
       <span v-for="([ic, t], k) in KEYS" :key="k" class="key"><span class="kb"><Icon :name="ic" :size="24" /></span>{{ t }}</span>
@@ -56,7 +65,7 @@ const KEYS = [['micoff', 'tắt tiếng'], ['keypad', 'bàn phím'], ['audio', '
     <span class="hang" aria-hidden="true"><Icon name="hangup" :size="30" /></span>
     <span class="home" />
   </div>
-  <button class="replay" type="button" aria-label="Nghe lại" @click="talk"><Icon name="audio" :size="20" /><span class="rl">Nghe lại</span></button>
+  <button v-if="!quiet" class="replay" type="button" aria-label="Nghe lại" @click="talk"><Icon name="audio" :size="20" /><span class="rl">Nghe lại</span></button>
   </div>
 </template>
 
@@ -71,7 +80,7 @@ const KEYS = [['micoff', 'tắt tiếng'], ['keypad', 'bàn phím'], ['audio', '
 .batt { background: rgba(255, 255, 255, 0.85); color: #000; border-radius: 6px; padding: 0 5px; font-size: calc(11 * var(--px)); font-weight: 700; line-height: 1.4; }
 .who { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: calc(14 * var(--px)); text-align: center; align-self: stretch; min-width: 0; }
 .num { font-weight: 400; font-size: max(17px, 27 * var(--px)); letter-spacing: 0.2px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.sub { color: rgba(235, 235, 245, 0.6); font-size: max(14px, 19 * var(--px)); font-weight: 400; font-variant-numeric: tabular-nums; }
+.sub { display: flex; justify-content: center; gap: 0.9em; color: rgba(235, 235, 245, 0.6); font-size: max(14px, 19 * var(--px)); font-weight: 400; font-variant-numeric: tabular-nums; }
 .caption { align-self: stretch; flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; margin: calc(14 * var(--px)) 0 calc(16 * var(--px)); background: rgba(70, 72, 80, 0.78); border-radius: calc(18 * var(--px)); padding: calc(10 * var(--px)) calc(14 * var(--px)) max(11px, 12 * var(--px)); }
 .lbl { display: flex; align-items: center; gap: 6px; min-height: 18px; font-size: max(11px, 12 * var(--px)); color: rgba(235, 235, 245, 0.7); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .live { width: 8px; height: 8px; border-radius: 50%; background: #30d158; animation: live 1.2s ease-in-out infinite; }

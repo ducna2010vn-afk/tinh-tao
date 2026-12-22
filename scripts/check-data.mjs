@@ -10,6 +10,9 @@ import { sectionsOf } from '../app/data/pretest.ts'
 import { signal, items } from '../server/utils/analysis.js'
 import { lessonStatus, COURSES } from '../app/utils/course.ts'
 import { buildLesson } from '../app/utils/lessons.ts'
+import { existsSync } from 'node:fs'
+import { FILMS } from '../app/data/phim/index.ts'
+import { validateFilm } from '../app/utils/film.ts'
 
 const wc = t => t.trim().split(/\s+/).length
 function shortChoices(cs, id) {
@@ -129,4 +132,7 @@ assert.equal(lessonStatus('1-2', { '1-0': 1, '1-1': 1 }, true), 'current')
   assert.ok(m1.subject.includes('tạo tài khoản') && m2.subject.includes('đặt lại mật khẩu'), 'thư: sai loại')
   for (const m of [m1, m2]) assert.ok(m.subject.startsWith('482913') && m.html.includes('482 913') && m.text.includes('482913') && m.html.includes('https://x.vn/email/'), 'thư: thiếu mã hoặc ảnh')
 }
-console.log(`OK: ${Q.length} câu trong bộ đề, ${CASES.length} tình huống từ bản án, ${MSG.length} khuôn tin nhắn, ${CALL.length} khuôn cuộc gọi, ${Object.keys(BOSSES).length} ải trùm, ${SC.length} tình huống rẽ nhánh, mã xác minh đúng luật, công thức d′ đúng, xuất SPSS đúng cấu trúc, mỗi bài một dạng câu, khóa bài đúng`)
+const pub = f => existsSync(new URL('../public/' + f, import.meta.url))
+const filmErr = Object.values(FILMS).flatMap(f => validateFilm(f, { scene: x => pub(`scenes/${x}.riv`) && pub(`scenes/${x}.svg`), who: w => pub(`nguoi/${w}.riv`) && pub(`nguoi/${w}.svg`) }).map(e => `phim ${f.id}: ${e}`))
+if (filmErr.length) { console.error(filmErr.join('\n')); process.exit(1) }
+console.log(`OK: ${Q.length} câu trong bộ đề, ${CASES.length} tình huống từ bản án, ${MSG.length} khuôn tin nhắn, ${CALL.length} khuôn cuộc gọi, ${Object.keys(BOSSES).length} ải trùm, ${SC.length} tình huống rẽ nhánh, mã xác minh đúng luật, công thức d′ đúng, xuất SPSS đúng cấu trúc, mỗi bài một dạng câu, khóa bài đúng, ${Object.keys(FILMS).length} phim đúng ràng buộc`)

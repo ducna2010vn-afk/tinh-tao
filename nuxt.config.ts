@@ -35,7 +35,7 @@ export default defineNuxtConfig({
     '/pirate.riv': { headers: { 'Cache-Control': 'public, max-age=86400, stale-while-revalidate=604800' } },
   },
   nitro: { vercel: { regions: ['sin1'] }, externals: { inline: [fileURLToPath(new URL('./app/utils', import.meta.url))] } },
-  runtimeConfig: { adminPassword: '', sessionPassword: '', geminiApiKey: '', geminiModel: 'gemini-3.5-flash-lite', geminiChatModel: '', geminiFallbackModel: 'gemini-3.1-flash-lite', trustProxy: '', resendKey: '', mailFrom: 'CyberSafe <ma@example.com>', siteUrl: 'https://cybersafe.ai4education.tech' },
+  runtimeConfig: { features: '', aiOff: '', signupClosed: '', benchToken: '', adminPassword: '', sessionPassword: '', geminiApiKey: '', geminiModel: 'gemini-3.5-flash-lite', geminiChatModel: '', geminiFallbackModel: 'gemini-3.1-flash-lite', trustProxy: '', resendKey: '', mailFrom: 'CyberSafe <ma@example.com>', siteUrl: 'https://cybersafe.ai4education.tech' },
   app: {
     head: {
       htmlAttrs: { lang: 'vi', 'data-mode': 'light' },

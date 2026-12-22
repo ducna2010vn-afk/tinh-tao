@@ -1,0 +1,73 @@
+{
+  "id": "c5",
+  "v": 1,
+  "chapter": 5,
+  "src": [
+    "KQ 6.1",
+    "KQ 9.1",
+    "course.ts CHAPTERS[4].tips[0]"
+  ],
+  "cast": {
+    "who": "teen",
+    "name": "Minh"
+  },
+  "scene": "chat",
+  "beats": [
+    {
+      "id": "mo",
+      "say": "Minh đang ôn bài thì nick bạn cùng lớp nhắn tới.",
+      "vet": "wave",
+      "pose": 0
+    },
+    {
+      "id": "toi",
+      "say": "Bạn nhờ đọc giúp một mã vừa gửi về máy Minh.",
+      "pose": 1,
+      "phone": {
+        "type": "msg",
+        "channel": "Messenger",
+        "sender": "Tú lớp 10A",
+        "say": "Ê tớ lỡ đăng ký nhầm số cậu. Có mã 6 số vừa gửi về máy cậu đấy, đọc giúp tớ với, gấp lắm!"
+      }
+    },
+    {
+      "id": "soi",
+      "say": "Soi kỹ: mã gửi về máy mình là chìa khoá tài khoản của mình, ai xin cũng là dấu hiệu.",
+      "vet": "think",
+      "pose": 3,
+      "marks": [
+        {
+          "start": 32,
+          "end": 58,
+          "why": "Mã của bạn"
+        },
+        {
+          "start": 64,
+          "end": 75,
+          "why": "Xin mã"
+        },
+        {
+          "start": 81,
+          "end": 88,
+          "why": "Giục gấp"
+        }
+      ]
+    },
+    {
+      "id": "chon",
+      "say": "Đọc mã thì mất tài khoản. Minh gọi điện cho Tú, hoá ra nick Tú đã bị chiếm.",
+      "pose": 5,
+      "outcomes": {
+        "bad": "Đọc mã cho bạn",
+        "good": "Gọi điện hỏi lại bạn"
+      }
+    },
+    {
+      "id": "nho",
+      "say": "Mã đăng nhập gửi về máy bạn là của bạn. Không đọc giúp ai.",
+      "vet": "happy",
+      "pose": 5
+    }
+  ],
+  "nho": "Mã gửi về máy bạn, không đọc giúp ai"
+}

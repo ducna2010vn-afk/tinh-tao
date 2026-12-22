@@ -31,11 +31,11 @@ const tiles = computed(() => s.value && [
   { v: s.value.players, t: 'Người chơi', d: `${s.value.returning} người quay lại ≥ 2 ngày` },
   { v: s.value.decisions, t: 'Quyết định', d: `${dec(s.value.perPlayer, 1)} / người` },
   { v: s.value.sessions, t: 'Lượt chơi', d: `trung vị ${dec(s.value.sessionMin, 1)} phút` },
-  { v: pct(s.value.overall.acc), t: 'Tỉ lệ đúng', d: `lần đầu ${pct(s.value.first.acc)} · làm lại ${pct(s.value.retry.acc)}` },
+  { v: pct(s.value.overall.acc), t: 'Tỉ lệ đúng', d: `lần đầu ${pct(s.value.first.acc)}, làm lại ${pct(s.value.retry.acc)}` },
   { v: pct(s.value.overall.hitRate), t: 'Nhận ra lừa đảo (H)', d: `${s.value.overall.hits}/${s.value.overall.nScam} tình huống lừa` },
   { v: pct(s.value.overall.faRate), t: 'Nghi nhầm tin thật (F)', d: `${s.value.overall.fas}/${s.value.overall.nReal} tình huống thật` },
   { v: dec(s.value.overall.d), t: 'd′ – khả năng phân biệt', d: '0 = đoán mò; > 1 là tốt' },
-  { v: dec(s.value.overall.c), t: 'c – xu hướng', d: 'âm: đa nghi · dương: dễ tin' },
+  { v: dec(s.value.overall.c), t: 'c – xu hướng', d: 'âm: đa nghi; dương: dễ tin' },
   { v: sec(s.value.rtMed), t: 'Thời gian phản hồi', d: 'trung vị mỗi quyết định' },
   { v: pct(s.value.lessonWin), t: 'Hoàn thành bài', d: `bỏ dở ${pct(s.value.quitRate)} lượt` },
   { v: s.value.calls ? pct(s.value.timeouts / s.value.calls) : '–', t: 'Hết giờ ở cuộc gọi', d: `${s.value.timeouts} lần` },
@@ -89,8 +89,8 @@ const ptTiles = computed(() => {
   return [
     { t: 'Tài khoản', v: n.accounts, d: `${n.research} đang tham gia nghiên cứu` },
     { t: 'Đã làm Pre-test', v: n.pre, d: `điểm TB ${dec(kt('pre').mean, 1)} / 15` },
-    { t: 'Đã làm Mid-test', v: n.mid, d: `tới hạn ${n.midDue} · đang trễ ${n.midLate}` },
-    { t: 'Đã làm Post-test', v: n.post, d: `tới hạn ${n.postDue} · đang trễ ${n.postLate}` },
+    { t: 'Đã làm Mid-test', v: n.mid, d: `tới hạn ${n.midDue}, đang trễ ${n.midLate}` },
+    { t: 'Đã làm Post-test', v: n.post, d: `tới hạn ${n.postDue}, đang trễ ${n.postLate}` },
     { t: 'Đủ cả ba lần', v: n.all3, d: 'dùng cho ANOVA đo lặp' },
     { t: 'Pre → Mid', v: st.gaps.mid.n ? dec(st.gaps.mid.median, 1) + ' ngày' : '–', d: 'trung vị, hẹn 7 ngày' },
     { t: 'Pre → Post', v: st.gaps.post.n ? dec(st.gaps.post.median, 1) + ' ngày' : '–', d: 'trung vị, hẹn 14 ngày' },
@@ -133,7 +133,7 @@ const EXPORTS = [
 </script>
 
 <template>
-  <div class="admin">
+  <div class="admin" data-no-tr>
     <form v-if="!s" class="login" @submit.prevent="login">
       <Vet :size="90" />
       <h1>Quản trị CyberSafe</h1>
@@ -237,7 +237,7 @@ const EXPORTS = [
               <AdminChart type="line" :labels="PHASES.map(p => PHASE_NAME[p])" :series="ptMeans.cap" :y-min="1" :y-max="5" :fmt="(v: number) => v.toFixed(2)" /></div>
           </div>
           <template v-if="pt.stats">
-            <div class="card2"><h2>Thống kê mô tả</h2><p class="sub">n: số người làm bài đó · M: trung bình · SD: độ lệch chuẩn · Mdn: trung vị.</p>
+            <div class="card2"><h2>Thống kê mô tả</h2><p class="sub">n: số người làm bài đó; M: trung bình; SD: độ lệch chuẩn; Mdn: trung vị.</p>
               <div class="scroll"><table>
                 <thead><tr><th>Chỉ số</th><th>Lần đo</th><th>n</th><th>M</th><th>SD</th><th>Mdn</th><th>Min–Max</th></tr></thead>
                 <tbody v-for="x in pt.stats.desc" :key="x.k"><tr v-for="(ph, i) in PHASES" :key="ph"><td>{{ i ? '' : x.t }}</td><td>{{ PHASE_NAME[ph] }}</td><td>{{ x[ph].n }}</td><td>{{ dec(x[ph].mean) }}</td><td>{{ dec(x[ph].sd) }}</td><td>{{ dec(x[ph].median) }}</td><td>{{ x[ph].n ? `${dec(x[ph].min)}–${dec(x[ph].max)}` : '–' }}</td></tr></tbody>
@@ -247,7 +247,7 @@ const EXPORTS = [
                 <thead><tr><th>Chỉ số</th><th>n</th><th>M Pre / Mid / Post</th><th>F</th><th>p</th><th>ε (GG)</th><th>p (GG)</th><th>η²p</th></tr></thead>
                 <tbody><tr v-for="a in pt.stats.anova" :key="a.k"><td>{{ a.t }}</td><template v-if="a.r"><td>{{ a.r.n }}</td><td>{{ a.r.means.map((v: number) => dec(v)).join(' / ') }}</td><td>F({{ a.r.df1 }}, {{ a.r.df2 }}) = {{ dec(a.r.F) }}</td><td>{{ fp(a.r.p) }}{{ star(a.r.p) }}</td><td>{{ dec(a.r.eps, 3) }}</td><td>{{ fp(a.r.pGG) }}{{ star(a.r.pGG) }}</td><td>{{ dec(a.r.eta, 3) }}</td></template><td v-else colspan="7" class="sub">chưa đủ dữ liệu (cần ≥ 3 người làm đủ ba bài và điểm có dao động)</td></tr></tbody>
               </table></div></div>
-            <div class="card2"><h2>So sánh từng cặp lần đo</h2><p class="sub">t-test cặp và Wilcoxon có dấu trên người làm đủ hai bài. Hiệu = sau − trước. p hiệu chỉnh Bonferroni (× 3). * p &lt; 0,05 · ** p &lt; 0,01 · *** p &lt; 0,001 (theo p hiệu chỉnh).</p>
+            <div class="card2"><h2>So sánh từng cặp lần đo</h2><p class="sub">t-test cặp và Wilcoxon có dấu trên người làm đủ hai bài. Hiệu = sau − trước. p hiệu chỉnh Bonferroni (× 3). * p &lt; 0,05; ** p &lt; 0,01; *** p &lt; 0,001 (theo p hiệu chỉnh).</p>
               <div class="scroll"><table>
                 <thead><tr><th>Chỉ số</th><th>Cặp</th><th>n</th><th>M trước</th><th>M sau</th><th>Hiệu</th><th>KTC 95%</th><th>t (df)</th><th>p</th><th>p Bonf.</th><th>d</th><th>Wilcoxon z</th><th>p Bonf.</th><th>r</th></tr></thead>
                 <tbody><tr v-for="c in pt.stats.pairs" :key="c.k + c.a + c.b"><td>{{ c.a === 'pre' && c.b === 'mid' ? c.t : '' }}</td><td>{{ PHASE_NAME[c.a as 'pre'] }} → {{ PHASE_NAME[c.b as 'pre'] }}</td><td>{{ c.n }}</td><td>{{ dec(c.meanA) }}</td><td>{{ dec(c.meanB) }}</td>
@@ -255,12 +255,12 @@ const EXPORTS = [
                   <template v-if="c.w"><td>{{ dec(c.w.z) }}</td><td>{{ fp(c.wAdj) }}{{ star(c.wAdj) }}</td><td>{{ dec(c.w.r) }}</td></template><td v-else colspan="3" class="sub">–</td></tr></tbody>
               </table></div></div>
             <div class="cards">
-              <div class="card2"><h2>Độ tin cậy thang đo</h2><p class="sub">≥ 0,7 chấp nhận được · ≥ 0,8 tốt. Cần ≥ 3 người.</p>
+              <div class="card2"><h2>Độ tin cậy thang đo</h2><p class="sub">≥ 0,7 chấp nhận được, ≥ 0,8 tốt. Cần ≥ 3 người.</p>
                 <div class="scroll"><table>
                   <thead><tr><th>Thang đo</th><th v-for="ph in PHASES" :key="ph">{{ PHASE_NAME[ph] }}</th></tr></thead>
                   <tbody><tr v-for="r in pt.stats.rel" :key="r.k"><td>{{ r.t }}</td><td v-for="ph in PHASES" :key="ph">{{ dec(r[ph], 3) }}</td></tr></tbody>
                 </table></div></div>
-              <div class="card2"><h2>Phân tích câu kiến thức</h2><p class="sub">p: tỉ lệ làm đúng · D: tương quan câu với tổng các câu còn lại. Đề mỗi lần đo khác nhau nên chỉ so trong cùng một cột.</p>
+              <div class="card2"><h2>Phân tích câu kiến thức</h2><p class="sub">p: tỉ lệ làm đúng; D: tương quan câu với tổng các câu còn lại. Đề mỗi lần đo khác nhau nên chỉ so trong cùng một cột.</p>
                 <div class="scroll"><table>
                   <thead><tr><th>Câu</th><template v-for="ph in PHASES" :key="ph"><th>p {{ ph }}</th><th>D {{ ph }}</th></template></tr></thead>
                   <tbody><tr v-for="it in pt.stats.items" :key="it.code"><td class="mono">{{ it.code }}</td><template v-for="ph in PHASES" :key="ph"><td :class="{ no: it[ph] && (it[ph].p > 0.95 || it[ph].p < 0.2) }">{{ it[ph] ? pct(it[ph].p) : '–' }}</td><td :class="{ no: it[ph]?.disc != null && it[ph].disc < 0.2 }">{{ dec(it[ph]?.disc) }}</td></template></tr></tbody>
@@ -277,8 +277,8 @@ const EXPORTS = [
               <tbody><tr v-for="(r, i) in ptShown" :key="r.uid">
                 <td>{{ ptPage * PT_PER + i + 1 }}</td><td>{{ r.name }}</td><td>{{ r.email }}</td><td>{{ when(r.pre?.submittedAt) }}</td>
                 <td>{{ r.pre ? pct(r.pre.pct) : '–' }}</td><td>{{ r.pre ? `${r.pre.correct}/${r.pre.total}` : '–' }}</td>
-                <td>{{ r.post ? 'Đã làm Post-test' : r.mid ? 'Đã làm Mid-test' : r.pre ? 'Đã làm Pre-test' : 'Chưa làm' }}<template v-if="!r.research"> · không nghiên cứu</template></td>
-                <td><button class="ilink" @click="openPt(r.uid)">Xem</button><template v-if="r.pre"> · <a class="ilink" :href="ptUrl('xlsx', `&uid=${encodeURIComponent(r.uid)}`)">Excel</a></template></td>
+                <td>{{ r.post ? 'Đã làm Post-test' : r.mid ? 'Đã làm Mid-test' : r.pre ? 'Đã làm Pre-test' : 'Chưa làm' }}<template v-if="!r.research">, không nghiên cứu</template></td>
+                <td><button class="ilink" @click="openPt(r.uid)">Xem</button><template v-if="r.pre">&ensp;<a class="ilink" :href="ptUrl('xlsx', `&uid=${encodeURIComponent(r.uid)}`)">Excel</a></template></td>
               </tr></tbody>
             </table>
           </div>
@@ -324,14 +324,14 @@ const EXPORTS = [
       <div v-if="ptOne" class="overlay" @click.self="ptOne = null">
         <article class="sheet" role="dialog" aria-modal="true" :aria-label="`Kết quả của ${ptOne.user.name}`">
           <header class="sh-head">
-            <div><b>{{ ptOne.user.name }}</b><small>{{ ptOne.user.email }} · <span class="mono">{{ ptOne.user.uid }}</span> · {{ ptOne.research ? 'Đang tham gia nghiên cứu' : 'Không tham gia nghiên cứu' }}</small></div>
+            <div><b>{{ ptOne.user.name }}</b><small>{{ ptOne.user.email }}, <span class="mono">{{ ptOne.user.uid }}</span>, {{ ptOne.research ? 'Đang tham gia nghiên cứu' : 'Không tham gia nghiên cứu' }}</small></div>
             <button class="btn ghost small" @click="ptOne = null">Đóng</button>
           </header>
           <p v-if="!ptOne.pre" class="empty">Chưa làm Pre-test.</p>
           <template v-for="ph in PHASES" :key="ph">
             <template v-if="ptOne[ph]">
               <h2>{{ PHASE_NAME[ph] }}</h2>
-              <p class="sub">Bắt đầu {{ when(ptOne[ph].startedAt) }} · Nộp {{ when(ptOne[ph].submittedAt) }} · Kiến thức {{ ptOne[ph].correct }}/{{ ptOne[ph].total }} ({{ pct(ptOne[ph].pct) }}) · AWA {{ dec(ptOne[ph].means.AWA) }} · DET {{ dec(ptOne[ph].means.DET) }} · RES {{ dec(ptOne[ph].means.RES) }} · PRE {{ dec(ptOne[ph].means.PRE) }}</p>
+              <p class="sub">Bắt đầu {{ when(ptOne[ph].startedAt) }}, Nộp {{ when(ptOne[ph].submittedAt) }}, Kiến thức {{ ptOne[ph].correct }}/{{ ptOne[ph].total }} ({{ pct(ptOne[ph].pct) }}), AWA {{ dec(ptOne[ph].means.AWA) }}, DET {{ dec(ptOne[ph].means.DET) }}, RES {{ dec(ptOne[ph].means.RES) }}, PRE {{ dec(ptOne[ph].means.PRE) }}</p>
               <div class="scroll"><table>
                 <thead><tr><th>Mã</th><th>Câu hỏi</th><th>Trả lời</th><th>Đáp án</th><th>Kết quả</th><th>Điểm</th></tr></thead>
                 <tbody v-for="sec in sectionsOf(ph)" :key="sec.id">
@@ -348,7 +348,7 @@ const EXPORTS = [
           </template>
           <template v-if="ptOne.play">
             <h2>Chơi trong 14 ngày sau Pre-test{{ ptOne.play.xong ? '' : ' (chưa đủ 14 ngày)' }}</h2>
-            <p class="sub">{{ ptOne.play.luot }} lượt · {{ dec(ptOne.play.phut, 1) }} phút · {{ ptOne.play.n }} quyết định · đúng {{ pct(ptOne.play.acc) }} · H {{ pct(ptOne.play.H) }} · F {{ pct(ptOne.play.F) }} · d′ {{ dec(ptOne.play.d) }} · c {{ dec(ptOne.play.c) }}</p>
+            <p class="sub">{{ ptOne.play.luot }} lượt, {{ dec(ptOne.play.phut, 1) }} phút, {{ ptOne.play.n }} quyết định, đúng {{ pct(ptOne.play.acc) }}, H {{ pct(ptOne.play.H) }}, F {{ pct(ptOne.play.F) }}, d′ {{ dec(ptOne.play.d) }}, c {{ dec(ptOne.play.c) }}</p>
           </template>
           <p class="sub">* NT2, NT4: câu phát biểu đảo.</p>
         </article>
@@ -358,7 +358,7 @@ const EXPORTS = [
       <div v-if="detail" class="overlay" @click.self="detail = null">
         <article class="sheet" role="dialog" aria-modal="true" :aria-label="`Nội dung câu ${detail.row.item}`">
           <header class="sh-head">
-            <div><b class="mono">{{ detail.row.item }}</b><small>{{ KIND_LABEL[detail.row.kind as 'call'] ?? detail.row.kind }}<template v-if="detail.it?.cat"> · {{ detail.it.cat }}</template><template v-if="(detail.it as any)?.src"> · Bản án {{ (detail.it as any).src }}</template></small></div>
+            <div><b class="mono">{{ detail.row.item }}</b><small>{{ KIND_LABEL[detail.row.kind as 'call'] ?? detail.row.kind }}<template v-if="detail.it?.cat">, {{ detail.it.cat }}</template><template v-if="(detail.it as any)?.src">, bản án {{ (detail.it as any).src }}</template></small></div>
             <button class="btn ghost small" @click="detail = null">Đóng</button>
           </header>
           <div class="chips">
@@ -371,7 +371,7 @@ const EXPORTS = [
             <p v-if="detail.it.ctx" class="sub">{{ detail.it.ctx }}</p>
             <p v-if="detail.it.prompt" class="q">{{ detail.it.prompt }}</p>
             <div v-if="detail.it.message" class="msg">
-              <small>{{ [detail.it.channel, detail.it.sender ?? detail.it.from, detail.it.subject].filter(Boolean).join(' · ') }}</small>
+              <small>{{ [detail.it.channel, detail.it.sender ?? detail.it.from, detail.it.subject].filter(Boolean).join(', ') }}</small>
               <p>{{ detail.it.message }}</p>
             </div>
             <ul v-if="detail.it.cues?.length" class="cues"><li v-for="(c, k) in detail.it.cues" :key="k"><b>“{{ detail.it.message?.slice(c.start, c.end) }}”</b> {{ c.why }}</li></ul>
@@ -380,7 +380,7 @@ const EXPORTS = [
             <p v-if="detail.it.intro" class="sub">{{ detail.it.intro }}</p>
             <div v-if="(detail.it.kind === 'call' || detail.it.kind === 'branch') && detail.it.steps" class="turns">
               <div v-for="(st, k) in detail.it.steps" :key="k" class="turn">
-                <small>{{ detail.it.kind === 'branch' ? `Bước ${k}` : `Lượt ${k + 1}` }}<template v-if="st.sender || detail.it.caller"> · {{ st.sender ?? detail.it.caller?.name }}</template></small>
+                <small>{{ detail.it.kind === 'branch' ? `Bước ${k}` : `Lượt ${k + 1}` }}<template v-if="st.sender || detail.it.caller">: {{ st.sender ?? detail.it.caller?.name }}</template></small>
                 <p class="q">“{{ st.say }}”</p>
                 <ul class="opts"><li v-for="(c, j) in st.choices" :key="j" :class="{ right: c.good === true, wrong: c.good === false }">{{ c.t }}<template v-if="c.to != null"> → bước {{ c.to }}</template><em v-if="c.fb"> — {{ c.fb }}</em></li></ul>
               </div>

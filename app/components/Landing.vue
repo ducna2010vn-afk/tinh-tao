@@ -50,6 +50,10 @@ onMounted(() => {
 })
 const login = ref<HTMLDialogElement | null>(null)
 const { state } = useStore()
+const features = useFeatures()
+const hideEn = ref(false)
+const offerEn = computed(() => !hideEn.value && !!features.value.en && !state.value.settings.lang && !/^vi\b/i.test(navigator.language || 'vi'))
+function useEn() { state.value.settings.lang = 'en'; $fetch('/api/dem', { method: 'POST', body: { k: 'doi:en' } }).catch(() => {}) }
 watch(() => state.value.profile, p => p && reloadNuxtApp(), { flush: 'sync' })
 const start = () => navigateTo(state.value.profile ? '/' : '/chao')
 const MAIL = 'aducult1212@gmail.com'
@@ -66,11 +70,17 @@ const small = useMedia('(max-width: 760px)')
           <button class="btn gold small" :tabindex="ctaGone ? 0 : -1" @click="start">Bắt đầu ngay</button>
           <NuxtLink to="/gioi-thieu" class="about">Giới thiệu</NuxtLink>
           <a href="#ve-chung-toi" class="about">Về chúng tôi</a>
+          <LangSwitch />
           <button class="enter" @click="login?.showModal()"><Icon name="user" :size="18" />Đăng nhập / Đăng ký</button>
         </nav>
       </div>
     </header>
 
+    <div v-if="offerEn" class="en-offer" data-no-tr>
+      <span>This site is also available in English.</span>
+      <button type="button" class="btn en-go" @click="useEn">Switch to English</button>
+      <button type="button" class="x" aria-label="Close" @click="hideEn = true"><Icon name="close" :size="18" /></button>
+    </div>
     <section class="hero wrap">
       <div :ref="(el) => (hero.el.value = el as HTMLElement)" class="art hero-art">
         <div v-for="b in BAITS" :key="b" class="bait" :class="[b, baitState(b), { aim: heroTarget === b && hero.beat.value % 2 === 0 }]">
@@ -223,13 +233,18 @@ const small = useMedia('(max-width: 760px)')
 .wrap { max-width: var(--w); margin: 0 auto; padding: 0 24px; }
 .top { --bar: color-mix(in srgb, var(--brand) 62%, #04121a); position: sticky; top: 0; z-index: 20; background: var(--bar); color: #fff; box-shadow: 0 4px 0 color-mix(in srgb, var(--bar) 70%, #000); padding-top: env(safe-area-inset-top); }
 .top .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; }
-.logo { text-decoration: none; display: flex; align-items: center; gap: 8px; font-size: 28px; font-weight: 900; color: #fff; letter-spacing: -0.5px; }
+.logo { text-decoration: none; display: flex; align-items: center; min-height: 44px; gap: 8px; font-size: 28px; font-weight: 900; color: #fff; letter-spacing: -0.5px; }
 .menu { display: flex; align-items: center; gap: 20px; }
 .about { font-weight: 800; color: rgba(255, 255, 255, 0.78); text-decoration: none; padding: 10px 2px; transition: color 120ms; }
 .about:hover { color: #fff; }
-.enter { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 16px; border-radius: 999px; border: 2px solid rgba(255, 255, 255, 0.55); background: transparent; color: #fff; font: inherit; font-weight: 800; font-size: 14px; cursor: pointer; transition: background-color 150ms, border-color 150ms; }
+.enter { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 2px solid rgba(255, 255, 255, 0.55); background: transparent; color: #fff; font: inherit; font-weight: 800; font-size: 14px; cursor: pointer; transition: background-color 150ms, border-color 150ms; }
 .enter:hover { background: rgba(255, 255, 255, 0.12); border-color: #fff; }
 .top .btn.small { order: 9; }
+.top :deep(.lang-btn) { height: 40px; color: #fff; border-color: rgba(255, 255, 255, 0.28); background: rgba(255, 255, 255, 0.08); box-shadow: none; }
+.top :deep(.lang-btn svg) { color: #fff; }
+.en-offer { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; padding: 8px 52px 8px 16px; position: relative; background: var(--surface); color: var(--heading); font-weight: 800; border-bottom: 1px solid var(--border); }
+.en-offer .en-go { width: auto; min-height: 44px; font-size: 13px; padding: 0 18px; }
+.en-offer .x { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: var(--text); cursor: pointer; border-radius: 50%; }
 #ve-chung-toi { scroll-margin-top: 80px; }
 .us .meta { margin-top: 18px; font-size: 14px; font-weight: 800; color: var(--brand); }
 .team { position: relative; padding: 28px 28px 20px; border-radius: 24px; background: var(--surface); border: 2px solid var(--border); box-shadow: 0 6px 0 var(--border); }
@@ -239,7 +254,7 @@ const small = useMedia('(max-width: 760px)')
 .team dd { margin: 4px 0 0; color: var(--muted); font-size: 15px; line-height: 1.45; }
 .team dd b { display: block; font-size: 19px; color: var(--heading); }
 .team div + div { padding-top: 18px; border-top: 2px dashed var(--border); }
-.btn.small { width: auto; min-height: 42px; font-size: 13px; padding: 0 18px; opacity: 0; transform: translateY(-6px); pointer-events: none; transition: opacity 200ms, transform 260ms var(--ease); }
+.btn.small { width: auto; min-height: 44px; font-size: 13px; padding: 0 18px; opacity: 0; transform: translateY(-6px); pointer-events: none; transition: opacity 200ms, transform 260ms var(--ease); }
 .top.cta .btn.small { opacity: 1; transform: none; pointer-events: auto; }
 .hero { min-height: calc(100svh - 68px); display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 40px; padding-block: 24px 56px; }
 .pitch { display: flex; flex-direction: column; align-items: center; gap: 32px; text-align: center; }
@@ -347,11 +362,11 @@ h2 { font-size: 42px; line-height: 1.1; color: var(--brand); margin: 0 0 18px; l
 .foot .logo { margin-bottom: 12px; }
 .foot p { margin: 0; line-height: 1.6; max-width: 24em; }
 .foot h3 { margin: 0 0 14px; font-size: 13px; font-weight: 900; letter-spacing: 1.2px; text-transform: uppercase; color: #fff; }
-.foot nav, .foot .cols > div:last-child { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
-.foot a, .foot nav button { color: inherit; text-decoration: none; font: inherit; font-weight: 700; background: none; border: 0; padding: 0; cursor: pointer; transition: color 120ms; }
+.foot nav, .foot .cols > div:last-child { display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
+.foot a, .foot nav button { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; color: inherit; text-decoration: none; font: inherit; font-weight: 700; background: none; border: 0; padding: 0; cursor: pointer; transition: color 120ms; }
 .foot a:hover, .foot nav button:hover { color: #fff; }
 .mail { display: inline-flex; align-items: center; gap: 8px; word-break: break-all; }
-.foot .report { display: inline-flex; align-items: center; gap: 8px; margin-top: 4px; padding: 10px 16px; border-radius: 12px; background: var(--gold); color: #3d2a00; font-weight: 900; box-shadow: 0 4px 0 var(--gold-lip); transition: transform 120ms, box-shadow 120ms; }
+.foot .report { display: inline-flex; align-items: center; min-height: 44px; gap: 8px; margin-top: 4px; padding: 10px 16px; border-radius: 12px; background: var(--gold); color: #3d2a00; font-weight: 900; box-shadow: 0 4px 0 var(--gold-lip); transition: transform 120ms, box-shadow 120ms; }
 .foot .report:hover { color: #3d2a00; transform: translateY(2px); box-shadow: 0 2px 0 var(--gold-lip); }
 .foot small { font-size: 13px; opacity: 0.8; }
 .legal { margin-top: 40px !important; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.14); font-size: 13px; max-width: var(--w) !important; }

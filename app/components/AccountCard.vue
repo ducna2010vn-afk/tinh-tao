@@ -59,7 +59,7 @@ const initial = computed(() => (user.value?.name || '?').trim().charAt(0).toUppe
     <Transition name="swap" mode="out-in">
       <div v-if="user" key="in" class="me">
         <span class="avatar">{{ initial }}</span>
-        <div class="who"><b>{{ user.name }}</b><small v-if="user.email">{{ user.email }}</small></div>
+        <div class="who" data-no-tr><b>{{ user.name }}</b><small v-if="user.email">{{ user.email }}</small></div>
         <button class="btn ghost small" type="button" @click="logout">Đăng xuất</button>
       </div>
 
@@ -128,7 +128,7 @@ const initial = computed(() => (user.value?.name || '?').trim().charAt(0).toUppe
 .lead { margin: 0; color: var(--muted); font-size: calc(14px * var(--k)); font-weight: 600; }
 .lead b { color: var(--heading); }
 .seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 14px; background: var(--surface); margin-bottom: 12px; }
-.seg button { position: relative; z-index: 1; border: 0; background: none; padding: 9px; font-weight: 900; color: var(--muted); cursor: pointer; transition: color 160ms var(--e); }
+.seg button { position: relative; z-index: 1; border: 0; background: none; padding: 9px; min-height: 44px; font-weight: 900; color: var(--muted); cursor: pointer; transition: color 160ms var(--e); }
 .seg button.on { color: var(--brand); }
 .slider { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 10px; background: var(--card); box-shadow: 0 2px 0 var(--border); transition: transform 300ms var(--e); }
 .slider.register { transform: translateX(100%); }
@@ -139,7 +139,7 @@ const initial = computed(() => (user.value?.name || '?').trim().charAt(0).toUppe
 .err { margin: 0; color: var(--red-ink); font-weight: 700; font-size: calc(14px * var(--k)); }
 .swap-enter-active, .swap-leave-active { transition: opacity 220ms var(--e), transform 280ms var(--e); }
 .swap-enter-from { opacity: 0; transform: translateY(8px); } .swap-leave-to { opacity: 0; transform: translateY(-6px); }
-.link { align-self: center; border: 0; background: none; color: color-mix(in oklab, var(--brand) 55%, var(--heading)); font: inherit; font-weight: 800; font-size: calc(14px * var(--k)); padding: 6px; cursor: pointer; }
+.link { min-height: 44px; align-self: center; border: 0; background: none; color: color-mix(in oklab, var(--brand) 55%, var(--heading)); font: inherit; font-weight: 800; font-size: calc(14px * var(--k)); padding: 6px; cursor: pointer; }
 .link:disabled { color: var(--faint); cursor: default; }
 .link.inline { padding: 0 4px; }
 .out { display: flex; flex-direction: column; gap: 10px; }

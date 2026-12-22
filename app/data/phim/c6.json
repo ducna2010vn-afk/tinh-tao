@@ -1,0 +1,73 @@
+{
+  "id": "c6",
+  "v": 1,
+  "chapter": 6,
+  "src": [
+    "KQ 3.1",
+    "course.ts CHAPTERS[5].tips[0]",
+    "course.ts CHAPTERS[5].tips[1]"
+  ],
+  "cast": {
+    "who": "teen",
+    "name": "Hùng"
+  },
+  "scene": "briefcase",
+  "beats": [
+    {
+      "id": "mo",
+      "say": "Hùng muốn kiếm thêm tiền tiêu vặt sau giờ học.",
+      "vet": "wave",
+      "pose": 0
+    },
+    {
+      "id": "toi",
+      "say": "Nhóm tuyển cộng tác viên trả thưởng nhỏ, rồi rủ lên nhiệm vụ lớn.",
+      "pose": 1,
+      "phone": {
+        "type": "msg",
+        "channel": "Telegram",
+        "sender": "Tuyển CTV",
+        "say": "Like 3 video nhận ngay 50k. Lên nhiệm vụ VIP cần nạp 2 triệu, rút về gấp đôi trong ngày."
+      }
+    },
+    {
+      "id": "soi",
+      "say": "Soi kỹ: việc thật không bắt nộp tiền trước, lãi gấp đôi trong ngày là lừa.",
+      "vet": "think",
+      "pose": 3,
+      "marks": [
+        {
+          "start": 13,
+          "end": 26,
+          "why": "Mồi thưởng nhỏ"
+        },
+        {
+          "start": 45,
+          "end": 60,
+          "why": "Bắt nộp tiền"
+        },
+        {
+          "start": 69,
+          "end": 87,
+          "why": "Lãi quá cao"
+        }
+      ]
+    },
+    {
+      "id": "chon",
+      "say": "Nạp tiền thì không rút lại được. Hùng rời nhóm và kể với bố mẹ.",
+      "pose": 5,
+      "outcomes": {
+        "bad": "Nạp tiền làm nhiệm vụ",
+        "good": "Rời nhóm, kể với bố mẹ"
+      }
+    },
+    {
+      "id": "nho",
+      "say": "Việc thật không bắt nộp tiền trước. Thưởng nhỏ lúc đầu không chứng minh gì.",
+      "vet": "happy",
+      "pose": 5
+    }
+  ],
+  "nho": "Việc thật không bắt nộp tiền trước"
+}

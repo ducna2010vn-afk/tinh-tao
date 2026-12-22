@@ -1,4 +1,4 @@
-import { ADAPT_SIZE, CHALLENGES, freshProgress, inPeriod, PROGRESS_KEYS, type Answer, type Period, type Progress } from '../../app/utils/reward.ts'
+import { ADAPT_SIZE, CHALLENGES, cleanSeen, freshProgress, inPeriod, PROGRESS_KEYS, type Answer, type Period, type Progress } from '../../app/utils/reward.ts'
 import { challengeStream, tacticPicker } from '../../app/utils/lessons.ts'
 import { prep } from '../../app/utils/grade.ts'
 import { migrateCourse, rng, type CourseV, type Item } from '../../app/utils/course.ts'
@@ -51,6 +51,8 @@ export function guestProgress(x: any): Progress {
     const ok = Array.isArray(d) ? Array.isArray(v) : d !== undefined && typeof d === 'object' ? typeof v === 'object' && !Array.isArray(v) : d === undefined ? typeof v === 'object' || typeof v === 'string' : typeof v === typeof d
     if (ok) p[k] = v
   }
+  p.seen = cleanSeen(x.seen)
+  if (!p.seen) delete p.seen
   p.pv = 2
   if (x.cv !== 2) { p.done = migrateCourse(p.done); p.cv = 2 }
   return p

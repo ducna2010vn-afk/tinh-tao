@@ -1,0 +1,73 @@
+{
+  "id": "c4",
+  "v": 1,
+  "chapter": 4,
+  "src": [
+    "KQ 7.1",
+    "course.ts CHAPTERS[3].tips[0]",
+    "course.ts CHAPTERS[3].tips[1]"
+  ],
+  "cast": {
+    "who": "nguoi-lon",
+    "name": "Chị Mai"
+  },
+  "scene": "family",
+  "beats": [
+    {
+      "id": "mo",
+      "say": "Chị Mai đang nấu cơm thì con trai đi học xa gọi video.",
+      "vet": "wave",
+      "pose": 0
+    },
+    {
+      "id": "toi",
+      "say": "Hình mờ, cuộc gọi chỉ vài giây, con nói đang gặp chuyện gấp.",
+      "pose": 3,
+      "phone": {
+        "type": "call",
+        "name": "Con trai",
+        "video": true,
+        "say": "Mẹ ơi con bị tai nạn, mạng yếu quá. Mẹ chuyển gấp hai mươi triệu vào số tài khoản bạn con nhé."
+      }
+    },
+    {
+      "id": "soi",
+      "say": "Soi kỹ: video mờ, ngắn, báo mạng yếu, đòi tiền gấp vào tài khoản người khác.",
+      "vet": "think",
+      "pose": 3,
+      "marks": [
+        {
+          "start": 22,
+          "end": 34,
+          "why": "Viện cớ mạng yếu"
+        },
+        {
+          "start": 39,
+          "end": 64,
+          "why": "Đòi tiền gấp"
+        },
+        {
+          "start": 72,
+          "end": 89,
+          "why": "Tài khoản người lạ"
+        }
+      ]
+    },
+    {
+      "id": "chon",
+      "say": "Chuyển ngay thì mất tiền. Chị gọi lại số của con đã lưu trong máy, con vẫn đang đi học.",
+      "pose": 5,
+      "outcomes": {
+        "bad": "Chuyển tiền ngay",
+        "good": "Gọi lại số đã lưu của con"
+      }
+    },
+    {
+      "id": "nho",
+      "say": "Gọi lại số đã lưu của người thân trước khi chuyển tiền.",
+      "vet": "happy",
+      "pose": 5
+    }
+  ],
+  "nho": "Gọi lại số đã lưu trước khi chuyển tiền"
+}

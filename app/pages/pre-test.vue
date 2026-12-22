@@ -114,7 +114,7 @@ const LSIZE = [58, 48, 40, 48, 58]
 </script>
 
 <template>
-  <div v-if="phase" class="pt">
+  <div v-if="phase" class="pt" data-no-tr>
     <div class="sea" aria-hidden="true"><i v-for="n in 6" :key="n" :style="{ '--n': n }" /></div>
     <header v-if="!done" class="top">
       <button v-if="idx > 0" class="iconbtn" aria-label="Quay lại" @click="back"><Icon name="back" :size="22" /></button>
@@ -160,7 +160,7 @@ const LSIZE = [58, 48, 40, 48, 58]
 
         <section v-else-if="cur.t === 'q'" :key="cur.q.code" class="pane qcard">
           <div class="buddy" aria-hidden="true"><Vet :mood="vetMood" :size="120" no-tap /></div>
-          <p class="crumb"><Icon :name="ICON[cur.s.id] ?? 'star'" :size="16" />{{ sectionName(cur.s) }} · {{ cur.k + 1 }}/{{ cur.s.items.length }}</p>
+          <p class="crumb"><Icon :name="ICON[cur.s.id] ?? 'star'" :size="16" />{{ sectionName(cur.s) }}<span class="crumb-n">{{ cur.k + 1 }}/{{ cur.s.items.length }}</span></p>
           <h2 class="qt">{{ cur.q.text }}</h2>
           <p v-if="cur.q.multi" class="multi">Chọn tất cả ý đúng</p>
 
@@ -182,7 +182,7 @@ const LSIZE = [58, 48, 40, 48, 58]
           </div>
           <p v-if="err" class="err" role="alert"><Icon name="warn" :size="18" />{{ err }}</p>
           <button v-if="cur.q.multi || has(cur.q.code)" class="btn big nextbtn" :disabled="!has(cur.q.code)" @click="advance">{{ fixing && firstMissing() < 0 ? 'Về trang nộp bài' : 'Tiếp' }}</button>
-          <button v-if="fixing" class="linkbtn" type="button" @click="go(screens.length - 1)"><Icon name="back" :size="16" />Về trang nộp bài · còn {{ all.length - answered }} câu</button>
+          <button v-if="fixing" class="linkbtn" type="button" @click="go(screens.length - 1)"><Icon name="back" :size="16" />Về trang nộp bài (còn {{ all.length - answered }} câu)</button>
         </section>
 
         <section v-else key="review" class="pane review">
@@ -257,6 +257,7 @@ h1 { margin: 6px 0 0; font-size: clamp(26px, 4vw, 38px); letter-spacing: -0.02em
 .qcard { max-width: 760px; position: relative; }
 .buddy { display: none; }
 @media (min-width: 1100px) { .buddy { display: block; position: absolute; right: calc(100% + 28px); top: 0; animation: pop 500ms var(--spr) both; } }
+.crumb-n { margin-left: 6px; opacity: 0.7; font-variant-numeric: tabular-nums; }
 .crumb { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--brand); font-weight: 900; font-size: calc(14px * var(--k)); }
 .qt { margin: 0; font-size: clamp(21px, 2.6vw, 28px); line-height: 1.35; white-space: pre-line; text-wrap: pretty; }
 .multi { align-self: flex-start; margin: -4px 0 0; padding: 4px 12px; border-radius: 999px; background: color-mix(in srgb, var(--gold) 22%, var(--card)); color: var(--gold-ink); font-weight: 800; font-size: calc(14px * var(--k)); }

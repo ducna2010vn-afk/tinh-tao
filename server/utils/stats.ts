@@ -1,4 +1,4 @@
-import { kv as redis } from './guard'
+import { kv as redis } from './guard.ts'
 
 const KEY = 'stat:visitors'
 export async function addVisitor() {
@@ -35,4 +35,19 @@ export async function siteStats() {
   const v = { players, visitors: Math.max(players, Number(seen) || 0) }
   cache = { t: Date.now(), v }
   return v
+}
+
+const DEM: Record<string, string> = { 'cai:hoi': 'cai', 'cai:dong-y': 'cai', 'cai:tu-choi': 'cai', 'cai:da-cai': 'cai', 'doi:nhi': 'doi', 'doi:chinh': 'doi', 'doi:en': 'doi', 'doi:vi': 'doi' }
+export const month = (t = Date.now()) => new Date(t + 7 * 3600e3).toISOString().slice(0, 7)
+export async function countDem(k: unknown, exp: boolean, t = Date.now()) {
+  const group = typeof k === 'string' ? DEM[k] : undefined
+  if (!group) throw createError({ statusCode: 400, message: 'Không hợp lệ' })
+  if (exp || !redis) return false
+  await redis.hincrby(`stat:${group}`, `${month(t)}:${(k as string).split(':')[1]}`, 1)
+  return true
+}
+export async function readHash(key: string): Promise<Record<string, number>> {
+  if (!redis) return {}
+  const h = (await redis.hgetall(key)) as Record<string, unknown> | null
+  return Object.fromEntries(Object.entries(h ?? {}).map(([k, v]) => [k, Number(v)]))
 }

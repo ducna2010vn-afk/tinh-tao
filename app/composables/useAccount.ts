@@ -23,7 +23,7 @@ export function useAccount() {
     const to = pretestRedirect(router.currentRoute.value.path, state.value.profile)
     if (to) await router.replace(to)
   }
-  type Signed = { user: PublicUser | null; progress?: any; pretest?: PretestStatus }
+  type Signed = { user: PublicUser | null; progress?: any; pretest?: PretestStatus; features?: any }
   async function pull(r: Signed) {
     const uid = user.value!.uid, remote = r.progress
     if (!remote) return
@@ -51,13 +51,20 @@ export function useAccount() {
     if (ready.value) return
     let first = true
     try { first = !sessionStorage.getItem(VISIT_KEY); sessionStorage.setItem(VISIT_KEY, '1') } catch {}
-    const r = await $fetch<Signed>('/api/session', { query: first ? { v: 1 } : {} }).catch(() => ({ user: null }) as Signed)
+    const r = await $fetch<Signed>('/api/session', { query: first ? { v: 1 } : {} }).catch((e) => {
+      if (!e?.response || !navigator.onLine) {
+        useState('offline').value = true
+        addEventListener('online', () => { ready.value = false; init() }, { once: true })
+      }
+      return { user: null } as Signed
+    })
+    setFeatures(r.features)
     user.value = r.user
     ready.value = true
     startSync()
     if (user.value) await pull(r)
   }
-  async function signedIn(r: Signed) { user.value = r.user; startSync(); await pull(r) }
+  async function signedIn(r: Signed) { setFeatures(r.features); user.value = r.user; startSync(); await pull(r) }
   async function login(ident: string, password: string) {
     await signedIn(await $fetch<Signed>('/api/auth/login', { method: 'POST', body: { ident, password } }))
   }

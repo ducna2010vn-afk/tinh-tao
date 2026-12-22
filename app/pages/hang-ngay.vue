@@ -16,7 +16,7 @@ const reset = computed(() => {
 
 <template>
   <div class="page">
-    <PageHead title="Hàng ngày" mood="happy">Nhiệm vụ mới sau {{ reset }}.</PageHead>
+    <PageHead title="Hàng ngày" mood="happy">Nhiệm vụ mới sau <span>{{ reset }}</span>.</PageHead>
     <div class="list stagger">
       <NuxtLink v-for="(m, i) in list" :key="m.id" :to="GO[m.id] ?? '/'" class="quest" :class="{ done: m.done }" :style="{ '--i': i }">
         <span class="ico"><Icon :name="m.done ? 'check' : 'target'" :size="26" /></span>

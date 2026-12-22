@@ -45,3 +45,9 @@ test('huy hiệu Hạ trùm theo nút cuối của lộ trình: 12 nút là -11,
   assert.strictEqual(boss(2, { '1-5': 1 }), false)
   assert.strictEqual(boss(1, { '1-5': 1 }), true)
 })
+
+test('guestProgress nhận seen hợp lệ, bỏ khoá và giá trị sai', () => {
+  assert.deepEqual(guestProgress({ cv: 2, seen: { c1: 100, c3: 42, x: 5, c4: 300, c5: '1' } }).seen, { c1: 100, c3: 42 })
+  assert.equal(guestProgress({ cv: 2, seen: [1] }).seen, undefined)
+  assert.equal('seen' in guestProgress({ cv: 2 }), false)
+})

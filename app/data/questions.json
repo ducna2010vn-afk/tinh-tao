@@ -412,7 +412,7 @@
   "kind": "hotspot",
   "channel": "Fanpage",
   "prompt": "Chạm vào các chi tiết đáng ngờ trong tin nhắn.",
-  "message": "Giá Tết chỉ 400.000đ/đêm (thị trường 900.000đ). CHỈ CÒN 1 PHÒNG, cọc ngay 50% để giữ chỗ. Chỉ nhận chuyển khoản.\n\nThông tin trang: tạo tháng trước · quản trị viên ở nước ngoài · giới thiệu \"hoạt động 8 năm\".",
+  "message": "Giá Tết chỉ 400.000đ/đêm (thị trường 900.000đ). CHỈ CÒN 1 PHÒNG, cọc ngay 50% để giữ chỗ. Chỉ nhận chuyển khoản.\n\nThông tin trang: tạo tháng trước, quản trị viên ở nước ngoài, giới thiệu \"hoạt động 8 năm\".",
   "cues": [
    {
     "start": 0,
@@ -440,13 +440,13 @@
     "why": "Trang mới lập nhưng tự nhận hoạt động lâu năm."
    },
    {
-    "start": 149,
-    "end": 175,
+    "start": 148,
+    "end": 174,
     "why": "Homestay ở Đà Lạt mà người quản lý ở nước ngoài."
    },
    {
-    "start": 190,
-    "end": 205,
+    "start": 188,
+    "end": 203,
     "why": "Mâu thuẫn với ngày tạo trang."
    }
   ],

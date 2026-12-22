@@ -1,0 +1,8 @@
+[
+  { "id": "nhi-7-01", "chapter": 7, "kind": "hotspot", "src": "KQ 10.3", "aud": ["<13"], "diff": 1, "channel": "Tin nhắn game", "sender": "Admin game", "scam": true,
+    "message": "Chúc mừng! Bạn nhận 5000 kim cương. Đăng nhập tại kimcuong-free.top trong 10 phút.", "cues": [{ "start": 0, "end": 0, "why": "" }], "feedback": "" },
+  { "id": "nhi-7-02", "chapter": 7, "kind": "inbox", "src": "KQ 10.3", "aud": ["<13"], "diff": 1, "channel": "Tin nhắn", "sender": "Bạn cùng lớp", "scam": false, "message": "", "feedback": "" },
+  { "id": "nhi-7-03", "chapter": 7, "kind": "choice", "src": "KQ 10.3", "aud": ["<13"], "diff": 1, "prompt": "", "options": ["", "", ""], "answer": 0, "feedback": "" },
+  { "id": "nhi-7-04", "chapter": 7, "kind": "order", "src": "KQ 10.3", "aud": ["<13"], "diff": 2, "prompt": "", "steps": ["", "", ""], "answer": [0, 1, 2], "feedback": "" },
+  { "id": "nhi-7-05", "chapter": 7, "kind": "branch", "src": "KQ 10.3", "aud": ["<13"], "diff": 2, "intro": "", "steps": [{ "sender": "", "say": "", "via": "msg", "choices": [{ "t": "", "good": true, "fb": "" }, { "t": "", "good": false, "fb": "" }] }], "feedback": "" }
+]

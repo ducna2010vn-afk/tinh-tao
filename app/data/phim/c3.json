@@ -1,0 +1,72 @@
+{
+  "id": "c3",
+  "v": 1,
+  "chapter": 3,
+  "src": [
+    "KQ 5.1",
+    "course.ts CHAPTERS[2].tips[0]"
+  ],
+  "cast": {
+    "who": "teen",
+    "name": "Lan"
+  },
+  "scene": "cart",
+  "beats": [
+    {
+      "id": "mo",
+      "say": "Lan vừa đặt một đôi giày trên mạng, đang chờ hàng về.",
+      "vet": "wave",
+      "pose": 0
+    },
+    {
+      "id": "toi",
+      "say": "Một tin nhắn báo đơn hàng bị giữ, cần trả thêm phí.",
+      "pose": 1,
+      "phone": {
+        "type": "msg",
+        "channel": "SMS",
+        "sender": "GiaoHang24",
+        "say": "Don hang cua ban bi giu. Thanh toan phi 25.000d tai giaohang24-vn.top de nhan hang hom nay."
+      }
+    },
+    {
+      "id": "soi",
+      "say": "Soi kỹ: đòi phí lạ, link không phải ứng dụng mua sắm, lại giục làm ngay.",
+      "vet": "think",
+      "pose": 3,
+      "marks": [
+        {
+          "start": 25,
+          "end": 47,
+          "why": "Đòi thêm phí"
+        },
+        {
+          "start": 52,
+          "end": 69,
+          "why": "Tên miền lạ"
+        },
+        {
+          "start": 83,
+          "end": 90,
+          "why": "Ép làm ngay"
+        }
+      ]
+    },
+    {
+      "id": "chon",
+      "say": "Bấm link thì lộ thẻ. Lan mở ứng dụng mua sắm, thấy đơn vẫn đang giao bình thường.",
+      "pose": 5,
+      "outcomes": {
+        "bad": "Bấm link, nhập thẻ",
+        "good": "Mở ứng dụng mua sắm kiểm đơn"
+      }
+    },
+    {
+      "id": "nho",
+      "say": "Trước khi trả tiền, đối chiếu đơn hàng trong ứng dụng mua sắm.",
+      "vet": "happy",
+      "pose": 5
+    }
+  ],
+  "nho": "Kiểm đơn trong ứng dụng, không bấm link lạ"
+}

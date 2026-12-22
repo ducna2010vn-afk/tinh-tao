@@ -1,5 +1,29 @@
 # HANDOVER – CyberSafe (tinh-tao)
 
+## Góp ý A05 (2026-12-20, spec 005: phim + tiếng Anh xong, chưa commit/deploy). Việc: [tasks](specs/005-gop-y-a05/tasks.md)
+- Cờ: `NUXT_FEATURES` (rỗng = tắt hết; bản này cần `cai,phim,en`), `featuresFor(ts)` ở `server/utils/features.ts` luôn tắt với `inExperiment`. Công tắc khẩn `NUXT_AI_OFF`, `NUXT_SIGNUP_CLOSED`. Biến mới phải có trong `/srv/cybersafe/.env` trước khi gắn tag.
+- Thiết kế: [plan](specs/005-gop-y-a05/plan.md), [research](specs/005-gop-y-a05/research.md), [data-model](specs/005-gop-y-a05/data-model.md), [api](specs/005-gop-y-a05/contracts/api.md), [COMMIT-SHEET](specs/005-gop-y-a05/COMMIT-SHEET.md), [quickstart](specs/005-gop-y-a05/quickstart.md).
+- Đã làm: cờ, test vàng, `scripts/chup-man.mjs` (10 cỡ màn), ngoại tuyến + mời cài app, 4 nhân vật Rive, 6 phim `app/data/phim/c1–c6.json`, API `/api/phim/[id]` và `/xem`, trường `seen`.
+- Phim (20/12, theo góp ý người dùng): chạy liền, không khoảng chết. Thời lượng tính bằng `beatLen()` ở `app/utils/film.ts` (bỏ `dur`, `stop`). Chạm để dừng/chạy, giữ để 2×, Space dừng, giữ → tua 2×, ← → nhảy nhịp, ↑↓ đổi tốc độ, m tắt tiếng, Esc bỏ qua. Thanh điều khiển tự ẩn.
+- Sửa đợt 2 (20/12 chiều, theo ảnh người dùng gửi): bỏ Ớt khỏi phim; dừng rồi chạy tiếp, giữ 2×, đổi tốc độ, bật tiếng đều đọc tiếp từ chữ đang dở (`useFilm.say(k, start)` + `onboundary`; `useSound` chờ 80 ms sau `cancel` cho Safari); bỏ lớp nhiễu SVG động và `drop-shadow`/`blur` (WebKit vẽ bằng CPU từ 9–12 fps lên 60 fps mọi cảnh); bố cục lưới, phụ đề có dải riêng, người/đạo cụ/điện thoại đặt bằng container query nên không đè nhau; điện thoại nằm ngang (cao ≤ 500 px) chia hai cột; danh sách dấu hiệu tự chọn chỗ trống (`FilmLens.place`); CallScreen chạy theo đồng hồ phim (`at`, `span`), không còn nút "Nghe lại" trong phim.
+- Quy tắc chữ: không dùng kiểu "A · B" ở bất cứ đâu trên web (kể cả admin, email, câu Q5.3). Tách bằng khoảng cách, dấu phẩy hoặc hai dòng.
+- Tiếng Anh: dịch trên DOM thay cho `t()` từng component, xem mục "Đổi cách làm" ở Phase 8 trong tasks. Từ điển `app/locales/en.json` sinh bằng `node scripts/i18n.mjs` (máy dịch Google miễn phí, kết quả tạm ở `.cache/i18n-mt.json`), bản dịch tay ở `app/locales/en.tay.json` (đè máy dịch). Câu thiếu thì dịch lúc chạy qua `/api/dich`. Nút ngôn ngữ `LangSwitch` cạnh nút KN và trên Landing; Landing mời "Switch to English" nếu trình duyệt không phải tiếng Việt. Phần thực nghiệm và trang admin giữ tiếng Việt.
+- Lưu ý: Google chặn tốc độ theo IP; lần chạy 20/12 còn ~2.900 câu kho chưa có trong `en.json` (các câu đó dịch lúc chạy, chậm lần đầu). Chạy lại `node scripts/i18n.mjs` để điền tiếp (bỏ qua câu đã có). `/api/dich` gửi chữ trên màn hình sang Google Translate; tên người chơi và tin tự gõ có `data-no-tr` nên không bị gửi.
+- Kiểm gần nhất (20/12 tối): `npm test` 90/90 (bản vàng ghi lại vì đổi chữ Q5.3, đã kiểm thứ tự chọn câu không đổi), `npm run check` OK, `npx nuxt build` OK, links 0 lỗi, `chup-man` 120 màn tiếng Việt 0 lỗi; tiếng Anh sửa xong nút nhỏ/tràn, chữ Việt còn lọt là tên riêng và câu kho chưa có bản dịch. WebKit 60 fps mọi cảnh (390, 844 ngang, 1440); độ trễ bấm khi CPU chậm 6× là 24–88 ms.
+- `server/utils/gtx.ts`: Google trả 429/403 thì nghỉ 60 giây và báo lỗi ngay (trước đây thử lại 4 lần, treo ~15 giây mỗi yêu cầu). IP máy này đang bị Google chặn nên còn ~3.100 câu kho chưa có trong `en.json`; chúng dịch lúc chạy trên máy chủ.
+- Audit + dịch tay (20/12 đêm, hai agent):
+  - Câu bị dịch từng mảnh: `PhoneScene` chia bong bóng thành vùng chạm, mỗi vùng một text node. `en.tay.json` giờ lưu cả câu, chia vùng bằng `‖`; `i18n.mjs` sinh khóa câu liền và khóa `‖`+câu; `--gop` chỉ gộp bản tay, không gọi máy dịch.
+  - Đã dịch tay ~1.190 câu: phim, giao diện, questions.json, scenarios.json (`en.tay.json` ~1.840 mục).
+  - Còn lại: khuôn `templates.js` và `bosses.js` (801 chuỗi) ghép tên ngẫu nhiên lúc chạy nên không khớp từ điển, còn chữ Việt ở `/choi?bai=1-0`. `cases.json` ~6.940 câu vẫn dịch máy lúc chạy. Số tiền vẫn kiểu Việt (`app/utils/i18n.ts`).
+  - `/api/dich`: trả `null` đúng vị trí; trần 1000 ký tự/câu, 6000/yêu cầu; 150.000 ký tự/IP/ngày, 3 triệu ký tự/ngày chung; cache `tinhtao:mt2`. Trong `gtx.ts`, khi phải dịch lại từng câu: chạy 4 câu song song, mỗi câu thử một lần, chờ tối đa 8 giây.
+  - Audit đã sửa: cờ tắt ngay khi đồng ý nghiên cứu (`usePretest.ts`), `beforeinstallprompt` chỉ chặn khi bật `cai`, lỗi tải phim thì vào thẳng bài, bỏ qua phim ghi `seen ≥ 1`, có mạng lại thì `init()` tài khoản.
+  - Chưa làm: `NUXT_AI_OFF`/`NUXT_SIGNUP_CLOSED` chưa có mã dùng (T073, T074); nút 44 px, bố cục ngang, bỏ "·" không đi sau cờ nên nhóm thực nghiệm cũng thấy; lời đọc đầu phim trên Safari iOS có thể im tới lần chạm đầu (chưa thử máy thật).
+  - Kiểm: `npm test` 92/92, `npm run check` OK; chụp màn tiếng Anh 12 trang × 10 cỡ không lỗi, chữ Việt chỉ còn lọt ở nội dung sinh từ khuôn.
+  - Audit đợt 2: `en.tay.json`/`en.json` hợp lệ, không khóa trùng, mọi bản `‖` khớp số vùng câu gốc, không bản rỗng, không "A · B". Thêm `data-no-tr` cho gốc trang admin và pre-test (trước đây người đang để tiếng Anh vào hai trang này bị dịch DOM). Typecheck không có lỗi mới so với HEAD.
+  - Còn mở (file của agent dịch): `useT.flush` chạy chồng khi hàng đợi dài nên gửi trùng, dễ chạm `localLimit` 30/phút rồi để nguyên tiếng Việt; `lang.client` khi về tiếng Việt lần hai trong 30 giây không tải lại mà observer vẫn dịch, `router.afterEach` cộng dồn mỗi lần bật tiếng Anh; `i18n.mjs` giữ khóa `‖` cũ nếu bản tay bỏ `‖`.
+- Cần người dùng: email liên hệ (T068), thời hạn giữ dữ liệu (T070), soát bảo mật (T081), duyệt bản dịch kho câu (T141).
+- Việc tiếp: deploy cần người dùng đồng ý gắn tag; thêm `en` vào `NUXT_FEATURES` trên QCV. Khi Google hết chặn, chạy `node scripts/i18n.mjs` để điền nốt câu kho (bản dịch tay trong `en.tay.json` đã gộp vào `en.json`).
+
 ## Chuyển sang máy chủ QCV (2026-12-16)
 - Bản thật chạy trên máy chủ QCV (Docker: app + srh + Redis, Caddy lo HTTPS), không còn chạy trên Vercel/Upstash. Dữ liệu đã chép hết từ Upstash (11.863 khóa, khớp từng khóa). Upstash giữ làm dự phòng tới ít nhất 15/01/2027.
 - Deploy: gắn tag `v…` (push `main` chưa đổi game). Trạng thái ở `https://cybersafe.ai4education.tech/trien-khai.txt`. Chi tiết: [trien-khai/README.md](trien-khai/README.md).
@@ -132,3 +156,20 @@ Lối vào cho agent: [AGENTS.md](AGENTS.md). Lệnh: [docs/_shared/van-hanh.md]
 - Đề cương (~/Downloads/Đề cương nghiên cứu_Ver5.docx) mô tả khác mã: BKT ước lượng bằng grid-search MLE (app/utils/bkt.js `fitBkt`, chặn S<0,3, G<0,4), không phải EM với G≤0,35; mô phỏng có 3 chiến lược (fixed/random/adaptive), không phải 4; kịch bản mô phỏng (simulate.js SCENARIOS) không có mô hình quên/bước nhảy; câu hợp pháp vẫn cập nhật P(L) (tacticOf theo cat); bài đo Pre/Mid/Post là trắc nghiệm kiến thức nên không tính được d′, c; đề đo thứ tự cố định; tính năng Hải tặc (AI đóng vai kẻ gian) chưa có trong đề cương. BFS có thật (scripts/check-data.mjs). Bản nhận xét: ~/Downloads/Phản biện đề cương Ver5.docx.
 - 2026-12-16: đã sửa theo các mục tô vàng của bản phản biện → ~/Downloads/Đề cương nghiên cứu_Ver5 (đã sửa).docx. Mã sửa theo đề cương: fitBkt trần S ≤ 0,3, G ≤ 0,35; câu hợp pháp (scam === false) không cập nhật P(L) (masteryOf, bktSequences, useMastery). Phần còn lại sửa đề cương theo mã (dò lưới thay EM, 3 chiến lược, 9 kịch bản mô phỏng, luật từ khóa thay nhãn chuyên gia, Pre/Mid/Post ngày 0/7/14 thứ tự đề cố định, d′ c tính trong game, nhóm đối chứng không dùng web, bảng ánh xạ 5 nhóm với Bộ Công an, tiêu chí đánh giá Hỏi Ớt, nhắc Hải tặc). Đã commit, deploy 2026-12-16.
 - Nguồn sai trong đề cương: Ho et al. 2025 (DOI đúng 10.1109/SP61157.2025.00076, tác giả Ho, Mirian, Luo...), Reinheimer 2022 (thực ra SOUPS 2020; bài USEC 2022 là Berens et al.).
+
+## Đề cương Ver8 (2026-12-19)
+- Nguồn: `~/Downloads/Đề cương nghiên cứu_Ver7_Commented (1).docx`. Thầy không dùng comment, mà sửa có theo dõi và gõ nhận xét trong ngoặc.
+- Đã nhận toàn bộ chỗ thầy sửa. Đoạn kiến trúc sư phạm thêm trích dẫn (Wood et al., 1976) cho giàn giáo và (Vygotsky, 1978) cho vùng phát triển gần nhất; danh mục có thêm 2 mục này.
+- Gộp cơ chế 1 và 2 của Hỏi Ớt thành "cơ chế giàn giáo phân tầng theo rủi ro"; bỏ ví dụ câu hỏi và phần giải thích mức Khẩn cấp để giữ đúng 15 trang.
+- Ra: `~/Downloads/Đề cương nghiên cứu_Ver8.docx` và bản `(tô vàng)`. Script sửa: scratchpad `v7c/tools/fix.py` (tạm, có thể mất).
+
+- 2026-12-19 (chiều): soát 25 nguồn (đúng cả). Không gắn URL vì mẫu kế hoạch nghiên cứu của Bộ (các Sở dùng lại) yêu cầu dạng "Tên tác giả, tên tài liệu, nơi xuất bản, năm xuất bản"; bỏ luôn DOI của Ho và Wood cho đồng bộ. Thêm mã arXiv cho Bada, trang 259-284 cho Reinheimer. Còn mở: cỡ mẫu Pha 2 lệch (60-100 tổng vs 40-60/nhóm), trạng thái dòng 5-6 Bảng 2.
+
+## 2026-12-19: Phụ lục dự thi theo mẫu CV 7292 (IIIa, IIIb, IVb, V)
+- Đầu ra: `~/Downloads/Phụ lục KHKT 2026-2027/` (IIIa có thêm PDF 15 trang). Phụ lục VI người dùng tự làm.
+- IIIa dựng từ XML Ver8, ẩn danh, TNR 13, lề trái 3 cm, các lề còn lại 2 cm, hình có dòng nguồn. Pha 2 (mục 3.3–3.5, kết luận H1–H3) để `[…]`.
+- IIIb 294 chữ, kể cả tên đề tài; số liệu Pha 2 để `[…]`. IVb điền tên HS và hai thầy, phần ký để trống.
+- V: 16 dòng nhật ký, ngày khớp Ver8; các dòng Pha 2 để `…`; tick ☒2, ☒4b, ☒ có trả phí (người dùng tự ghi chi tiết). Còn trống: đơn vị dự thi, số điện thoại, mục 6, chuyên môn thầy Đức Anh ("Cử nhân …").
+- Script dựng lại: scratchpad `pl/tools/{b3a,b3b4b,b5,common}.py`, `pl/pdf.sh` (xuất PDF qua Word). Scratchpad có thể bị xoá.
+- Bổ sung (19/12): theo CV 7292 mục d2, "Kế hoạch nghiên cứu đã được Hiệu trưởng phê duyệt" không có phụ lục mẫu riêng. Đã dựng `1a` (đề cương Ver8 kèm khối ký Hiệu trưởng, người hướng dẫn, học sinh) và `1b` IVa (Hiệu trưởng ký xác thực kế hoạch; mục 8 về đánh giá rủi ro để trống cho Hiệu trưởng). Script ở `pl/tools/b1.py` và `b4a.py`. Các file đặt tên theo số thứ tự trong danh sách hồ sơ.
+- Cảnh báo: CV 7292 cho dự án tối đa 12 tháng tính đến 09/01/2027, nhưng Ver8 có Post-test 06–11/01 và phân tích đến 20/01/2027, nên kế hoạch phải dời lịch sớm hơn.

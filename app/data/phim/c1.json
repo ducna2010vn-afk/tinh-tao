@@ -1,0 +1,73 @@
+{
+  "id": "c1",
+  "v": 1,
+  "chapter": 1,
+  "src": [
+    "KQ 1.1",
+    "course.ts CHAPTERS[0].tips[0]",
+    "course.ts CHAPTERS[0].tips[2]"
+  ],
+  "cast": {
+    "who": "ba",
+    "name": "Bà Hoa"
+  },
+  "scene": "house",
+  "beats": [
+    {
+      "id": "mo",
+      "say": "Buổi chiều, bà Hoa đang ở nhà một mình thì điện thoại đổ chuông.",
+      "vet": "wave",
+      "pose": 0
+    },
+    {
+      "id": "toi",
+      "say": "Một người mặc sắc phục gọi video, nói bà dính vào vụ án.",
+      "pose": 3,
+      "phone": {
+        "type": "call",
+        "name": "Cán bộ điều tra",
+        "video": true,
+        "say": "Bà liên quan một vụ rửa tiền. Chuyển hết tiền vào tài khoản tạm giữ để xác minh. Việc này bí mật, không được nói với ai."
+      }
+    },
+    {
+      "id": "soi",
+      "say": "Soi kỹ: công an không làm việc qua video, không bắt chuyển tiền, không dặn giấu người nhà.",
+      "vet": "think",
+      "pose": 3,
+      "marks": [
+        {
+          "start": 50,
+          "end": 67,
+          "why": "Không có tài khoản tạm giữ"
+        },
+        {
+          "start": 30,
+          "end": 45,
+          "why": "Đòi chuyển tiền"
+        },
+        {
+          "start": 98,
+          "end": 119,
+          "why": "Cô lập bạn"
+        }
+      ]
+    },
+    {
+      "id": "chon",
+      "say": "Nghe theo thì mất trắng. Bà tắt máy, gọi cho con trai và ra trụ sở công an phường hỏi.",
+      "pose": 5,
+      "outcomes": {
+        "bad": "Chuyển tiền vào tài khoản lạ",
+        "good": "Tắt máy, kể với người nhà"
+      }
+    },
+    {
+      "id": "nho",
+      "say": "Công an không gọi video đòi tiền. Ai dặn giữ bí mật, hãy kể ngay với người nhà.",
+      "vet": "happy",
+      "pose": 5
+    }
+  ],
+  "nho": "Công an không gọi video đòi tiền"
+}

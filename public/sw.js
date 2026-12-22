@@ -1,12 +1,13 @@
-const CACHE = 'cybersafe-v2'
+const CACHE = 'cybersafe-v4'
 const HASHED = /^\/_nuxt\//
-const STATIC = /^\/(scenes\/|icon|apple-touch-icon|favicon|vet\.|pirate\.|avatars\/)/
+const STATIC = /^\/(scenes\/|icon|apple-touch-icon|favicon|vet\.|pirate\.|avatars\/|nguoi\/)/
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k !== CACHE) await caches.delete(k)
   await self.clients.claim()
 })()))
-const put = (req, r) => { if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)) } return r }
+const trim = async c => { const ks = (await c.keys()).filter(k => HASHED.test(new URL(k.url).pathname)); for (const k of ks.slice(0, Math.max(0, ks.length - 160))) await c.delete(k) }
+const put = (req, r) => { if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(async c => { await c.put(req, copy); if (HASHED.test(new URL(copy.url || location.href).pathname)) await trim(c) }) } return r }
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url)
   if (req.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/api/')) return

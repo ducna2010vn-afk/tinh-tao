@@ -27,8 +27,8 @@ export function codeMail(code: string, reset: boolean, site: string) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="background:#fff6dd;border-radius:14px;padding:12px 14px;color:#7a5200;font-size:14px;line-height:1.5;text-align:left"><b>Lưu ý:</b> ${warn}</td></tr></table>
 <p style="margin:20px 0 0;color:${MUTED};font-size:13px;line-height:1.5">${t.foot}</p>
 </td></tr>
-<tr><td style="padding:18px 8px 0;text-align:center;color:#8eb0c0;font-size:12px;line-height:1.6">CyberSafe · Trò chơi luyện nhận diện lừa đảo trực tuyến<br><a href="${site}" style="color:#8eb0c0">${host}</a> · Đề tài KHKT 2026</td></tr>
+<tr><td style="padding:18px 8px 0;text-align:center;color:#8eb0c0;font-size:12px;line-height:1.6">CyberSafe, trò chơi luyện nhận diện lừa đảo trực tuyến<br>Đề tài KHKT 2026<br><a href="${site}" style="color:#8eb0c0">${host}</a></td></tr>
 </table></td></tr></table></body></html>`
-  const text = `${t.title}\n\n${t.lead}\n\nMã: ${code}\nMã dùng được trong 10 phút.\n\nLưu ý: ${warn}\n\n${t.foot}\n\nCyberSafe · ${host}`
+  const text = `${t.title}\n\n${t.lead}\n\nMã: ${code}\nMã dùng được trong 10 phút.\n\nLưu ý: ${warn}\n\n${t.foot}\n\nCyberSafe\n${host}`
   return { subject: t.subject, html, text }
 }

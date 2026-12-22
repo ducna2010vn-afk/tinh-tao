@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Item } from '~/utils/course'
 import { bodyRegions, type Region } from '~/utils/grade'
+import { trNow } from '~/composables/useT'
 const props = defineProps<{ item: Item; tappable?: boolean; selected?: Set<string>; graded?: boolean; before?: { me?: boolean; text: string }[] }>()
 const emit = defineEmits<{ tap: [id: string] }>()
 
@@ -19,14 +20,30 @@ const head2 = computed(() => {
 })
 const appName = computed(() => (props.item.channel ?? '').match(/messenger|telegram|facebook|game/i)?.[0] ?? '')
 const initial = computed(() => name.value.replace(/[^\p{L}\p{N}]/gu, '').charAt(0).toUpperCase() || '?')
-const time = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
-const sent = new Date(Date.now() - 4 * 60e3).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+const { t, lang } = useT()
+const loc = lang.value === 'en' ? 'en-GB' : 'vi-VN'
+const time = new Date().toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' })
+const sent = new Date(Date.now() - 4 * 60e3).toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' })
 const hue = computed(() => [...name.value].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7))
 
-const body = computed<Region[]>(() => bodyRegions(props.item.message ?? '', props.item.marks ?? [
+const raw = computed<Region[]>(() => bodyRegions(props.item.message ?? '', props.item.marks ?? [
   ...(props.item.cues ?? []).map(s => ({ ...s, type: 'cue' as const })),
   ...(props.item.decoys ?? []).map(s => ({ ...s, type: 'decoy' as const })),
 ]))
+// Tiếng Anh: dịch cả câu một lần rồi chia theo vùng ("‖" + câu trong en.json), không dịch từng mảnh.
+const enText = computed<string[] | null>(() => {
+  if (lang.value !== 'en') return null
+  const m = props.item.message ?? ''
+  const parts = trNow('‖' + m)?.split(/\s*‖\s*/)
+  if (parts?.length === raw.value.length) return parts
+  const one = !props.tappable && raw.value.every(r => r.type === 'plain') ? trNow(m) : null
+  return one ? [one.trim()] : null
+})
+const body = computed<Region[]>(() => {
+  const en = enText.value
+  if (!en) return raw.value
+  return en.length === raw.value.length ? raw.value.map((r, k) => ({ ...r, text: en[k]! })) : [{ id: 'b0', text: en[0]!, type: 'plain' }]
+})
 const head = computed<Region>(() => ({ id: 'sender', text: name.value, type: props.item.senderWhy ? 'cue' : props.item.senderDecoy ? 'decoy' : 'plain', why: props.item.senderWhy ?? props.item.senderDecoy }))
 const from = computed<Region | null>(() => props.item.from ? { id: 'from', text: props.item.from, type: props.item.fromWhy ? 'cue' : 'plain', why: props.item.fromWhy } : null)
 const cta = computed<Region | null>(() => props.item.cta ? { id: 'cta', text: props.item.cta, type: props.item.ctaWhy ? 'cue' : 'plain', why: props.item.ctaWhy } : null)
@@ -44,13 +61,13 @@ const zt = ref<HTMLElement | null>(null)
 watch(() => [props.before?.length, props.item.message], () => nextTick(() => { if (zt.value && props.before?.length) zt.value.scrollTop = zt.value.scrollHeight }), { immediate: true })
 const tap = (r: Region) => props.tappable && !props.graded && emit('tap', r.id)
 const attr = (r: Region) => ({
-  class: cls(r), ...(props.tappable ? { role: 'button', tabindex: 0 } : {}),
+  class: cls(r), 'data-region': r.id, 'data-no-tr': enText.value && r.id !== 'sender' && r.id !== 'from' && r.id !== 'cta' ? '' : undefined, ...(props.tappable ? { role: 'button', tabindex: 0 } : {}),
   onClick: () => tap(r), onKeydown: (e: KeyboardEvent) => { if (e.key === 'Enter') { e.preventDefault(); tap(r) } },
 })
 </script>
 
 <template>
-  <div class="phone" :class="[kind, { tappable }]" :style="{ '--zh': head2 }">
+  <div class="phone" :class="[kind, { tappable }]" :style="{ '--zh': head2 }" data-tr-all>
     <div class="status">
       <span>{{ time }}</span>
       <span class="island" />
@@ -62,16 +79,16 @@ const attr = (r: Region) => ({
         <span class="back"><Icon name="chev" :size="22" /><b>3</b></span>
         <span class="ios-who">
           <span class="ava" :style="{ background: `linear-gradient(#a7adb6, #858b95)` }">{{ initial }}</span>
-          <span class="t name" v-bind="attr(head)">{{ head.text }} ›</span>
+          <span class="t name" v-bind="attr(head)">{{ head.text }}<span aria-hidden="true"> ›</span></span>
         </span>
       </header>
       <div class="thread ios-thread">
-        <p class="meta">Tin nhắn văn bản<br>Hôm nay {{ sent }}</p>
+        <p class="meta">{{ t('Tin nhắn văn bản') }}<br>{{ t('Hôm nay') }} {{ sent }}</p>
         <div class="bubble ios-b">
           <template v-for="r in body" :key="r.id"><span class="t" v-bind="attr(r)"><template v-for="(p, k) in parts(r.text)" :key="k"><u v-if="p.link">{{ p.s }}</u><template v-else>{{ p.s }}</template></template></span>{{ ' ' }}</template>
         </div>
       </div>
-      <footer class="ios-in"><span class="plus"><Icon name="plus" :size="18" /></span><span class="pill">Tin nhắn văn bản</span></footer>
+      <footer class="ios-in"><span class="plus"><Icon name="plus" :size="18" /></span><span class="pill">{{ t('Tin nhắn văn bản') }}</span></footer>
     </template>
 
     <template v-else-if="kind === 'zalo'">
@@ -79,12 +96,12 @@ const attr = (r: Region) => ({
         <Icon name="back" :size="22" />
         <span class="zwho">
           <span class="t name" v-bind="attr(head)">{{ head.text }}</span>
-          <small>{{ /video/i.test(item.channel ?? '') ? 'Cuộc gọi video' : appName ? `${item.channel} · vừa truy cập` : 'Vừa mới truy cập' }}</small>
+          <small>{{ /video/i.test(item.channel ?? '') ? 'Cuộc gọi video' : appName ? `Vừa truy cập ${item.channel}` : 'Vừa mới truy cập' }}</small>
         </span>
         <Icon name="phone" :size="20" /><Icon name="video" :size="22" /><Icon name="more" :size="20" />
       </header>
       <div ref="zt" class="thread zthread">
-        <span class="chip">Hôm nay</span>
+        <span class="chip">{{ t('Hôm nay') }}</span>
         <div v-for="(m, k) in before" :key="k" class="zrow" :class="{ me: m.me }">
           <span v-if="!m.me" class="ava sm" :style="{ background: `hsl(${hue} 55% 52%)` }">{{ initial }}</span>
           <div class="bubble zb">{{ m.text }}</div>
@@ -97,7 +114,7 @@ const attr = (r: Region) => ({
           </div>
         </div>
       </div>
-      <footer class="zin"><Icon name="smile" :size="22" /><span>Tin nhắn</span><Icon name="more" :size="18" /><Icon name="mic" :size="20" /><Icon name="image" :size="20" /></footer>
+      <footer class="zin"><Icon name="smile" :size="22" /><span>{{ t('Tin nhắn') }}</span><Icon name="more" :size="18" /><Icon name="mic" :size="20" /><Icon name="image" :size="20" /></footer>
     </template>
 
     <template v-else-if="kind === 'email'">
@@ -125,7 +142,7 @@ const attr = (r: Region) => ({
       <header class="apph"><Icon name="back" :size="22" /><b class="t name" v-bind="attr(head)">{{ head.text }}</b></header>
       <div class="thread appthread">
         <div class="note">
-          <span class="nhead"><Icon name="verified" :size="18" /> Thông báo · {{ sent }}</span>
+          <span class="nhead"><Icon name="verified" :size="18" /> Thông báo<time>{{ sent }}</time></span>
           <div><template v-for="r in body" :key="r.id"><span class="t" v-bind="attr(r)">{{ r.text }}</span>{{ ' ' }}</template></div>
         </div>
       </div>
@@ -165,7 +182,7 @@ u { color: #0a66d6; text-decoration-thickness: 1.5px; }
 .zalo .island { background: #001a4d; }
 .zwho { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
 .zwho .name { font-weight: 700; font-size: calc(16px * var(--k)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; align-self: flex-start; max-width: 100%; }
-.zwho small { opacity: 0.85; font-size: calc(12px * var(--k)); }
+.zwho small { opacity: 0.85; font-size: calc(12px * var(--k)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .chip { align-self: center; padding: 2px 10px; border-radius: 10px; background: rgba(0, 0, 0, 0.18); color: #fff; font-size: calc(12px * var(--k)); }
 .zrow { display: flex; align-items: flex-start; gap: 8px; }
 .zrow.me { justify-content: flex-end; }
@@ -191,6 +208,7 @@ u { color: #0a66d6; text-decoration-thickness: 1.5px; }
 .app { background: #f2f4f7; }
 .apph { display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: #fff; border-bottom: 1px solid #e3e6ea; }
 .note { background: #fff; border-radius: 16px; padding: 12px 14px; line-height: 1.5; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); animation: arrive 460ms var(--spring) 160ms both; }
+.nhead time { margin-left: auto; color: #6b7280; font-weight: 500; }
 .nhead { display: flex; align-items: center; gap: 6px; color: #1a73e8; font-size: calc(13px * var(--k)); font-weight: 700; margin-bottom: 6px; }
 .tappable .t { cursor: pointer; border-radius: 4px; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-color 160ms var(--ease), box-shadow 160ms; }
 .t.on { background: rgba(255, 196, 0, 0.5); box-shadow: 0 0 0 2px rgba(255, 196, 0, 0.5); animation: mark 260ms var(--spring); }

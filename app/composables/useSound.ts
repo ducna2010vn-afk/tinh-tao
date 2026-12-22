@@ -1,4 +1,12 @@
+import { curLang, hasVi, trAsync } from './useT'
 let ctx: AudioContext | null = null
+let gen = 0, cutAt = -1e9
+export function hushSpeech() {
+  gen++
+  if (!('speechSynthesis' in window)) return
+  if (speechSynthesis.speaking || speechSynthesis.pending) cutAt = performance.now()
+  speechSynthesis.cancel()
+}
 
 function tone(freq: number, at: number, dur: number, type: OscillatorType = 'sine', vol = 0.18, to?: number) {
   const c = ctx!, t = c.currentTime + at
@@ -55,14 +63,23 @@ export function useSound() {
     if (ctx.state === 'suspended') ctx.resume()
     SOUNDS[name]()
   }
-  const speak = (text: string, force = false) => {
-    if ((!state.value.settings.speak && !force) || !('speechSynthesis' in window)) return
-    speechSynthesis.cancel()
+  const speak = (text: string, force = false, lang: 'vi' | 'en' = curLang.value, rate = 0.95, onWord?: (char: number) => void) => new Promise<void>(async done => {
+    if ((!state.value.settings.speak && !force) || !('speechSynthesis' in window) || !text.trim()) return done()
+    hushSpeech()
+    const g = gen
+    const src = text
+    if (lang === 'en' && hasVi(text)) text = await trAsync(text)
+    const wait = 80 - (performance.now() - cutAt)
+    if (wait > 0) await new Promise(r => setTimeout(r, wait))
+    if (g !== gen) return done()
     const u = new SpeechSynthesisUtterance(text)
-    u.lang = 'vi-VN'
-    u.voice = speechSynthesis.getVoices().find(v => v.lang.startsWith('vi')) ?? null
-    u.rate = 0.95
+    u.lang = lang === 'en' ? 'en-US' : 'vi-VN'
+    u.voice = speechSynthesis.getVoices().find(v => v.lang.startsWith(lang)) ?? null
+    u.rate = rate
+    u.onend = () => done()
+    u.onerror = () => done()
+    if (onWord && text === src) u.onboundary = e => { if (e.name !== 'sentence') onWord(e.charIndex) }
     speechSynthesis.speak(u)
-  }
+  })
   return { play, speak }
 }

@@ -28,6 +28,10 @@ Game web (Nuxt 4 SPA + Nitro) dạy nhận biết lừa đảo trực tuyến; �
 | viết hoặc sửa câu hỏi | [quy-tac-noi-dung](docs/_shared/quy-tac-noi-dung.md) | `npm run check` qua |
 | chạy thử, commit, deploy | [van-hanh](docs/_shared/van-hanh.md) | `/trien-khai.txt` báo THÀNH CÔNG đúng tag |
 | sửa tài liệu | file đó | `python3 -I _tools/links.py` qua |
+| làm phim bài học | [01-phim](docs/san-xuat/01-phim/CONTEXT.md) | `npm run check` qua |
+| viết câu Thiếu nhi | [02-thieu-nhi](docs/san-xuat/02-thieu-nhi/CONTEXT.md) | `npm run check` qua |
+| dịch tiếng Anh | [03-dich](docs/san-xuat/03-dich/CONTEXT.md) | `npm run check` in 100% |
+| sửa giao diện nhiều cỡ màn | [giao-dien](docs/_shared/giao-dien.md) | `node scripts/chup-man.mjs` 0 lỗi |
 
 ## Một quy tắc
 

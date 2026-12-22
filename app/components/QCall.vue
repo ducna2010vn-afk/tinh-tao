@@ -56,7 +56,7 @@ async function choose(i: number) {
       <PhoneScene v-if="cur.via === 'msg'" :item="{ channel: cur.channel, sender: cur.sender, message: cur.say } as any" :before="before" />
       <CallScreen
         v-else :name="cur.sender ?? item.caller?.name" :num="item.caller?.num" :say="cur.say" :video="cur.via === 'video'" :ended="ended"
-        :label="item.steps!.length > 1 && item.kind !== 'branch' ? `Người gọi · lượt ${step + 1}/${item.steps!.length}` : undefined"
+        :label="item.steps!.length > 1 && item.kind !== 'branch' ? `Người gọi, lượt ${step + 1}/${item.steps!.length}` : undefined"
       />
     </div>
     <div class="qa-side">

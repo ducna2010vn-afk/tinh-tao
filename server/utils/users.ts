@@ -2,6 +2,8 @@ import { createHash, randomBytes, scrypt as nodeScrypt, timingSafeEqual } from '
 import { ensureCourse, getMany, progressOf, USER_BATCH, type Prefs } from './runs.ts'
 import { statusOf, testKeys } from './pretest.ts'
 import { inExperiment } from './pirate-guard.ts'
+import { featuresFor } from './features.ts'
+import { fnv } from '../../app/utils/hash.ts'
 import { kv } from './guard.ts'
 export type User = { uid: string; email?: string; login?: string; name: string; pass?: string; created: number; progress?: Record<string, unknown>; progressAt?: number; sv?: number }
 const scrypt = (salt: Buffer, pw: string) => new Promise<Buffer>((ok, fail) => nodeScrypt(pw, salt, 64, (e, h) => e ? fail(e) : ok(h)))
@@ -55,7 +57,7 @@ export async function sessionAccount(event: any, extra: string[] = []): Promise<
 export async function accountPayload(a: Account) {
   const p = progressOf(a.u)
   if (ensureCourse(p, inExperiment(a.ts) ? 1 : 2)) { a.u.progress = p; await saveUser(a.u) }
-  return { user: publicUser(a.u), progress: { ...p, ...a.prefs }, pretest: a.ts }
+  return { user: publicUser(a.u), progress: { ...p, ...a.prefs }, pretest: a.ts, features: featuresFor(a.ts) }
 }
 
 export const loginKey = (name: string) => name.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase()
@@ -82,4 +84,12 @@ export async function ensureNameIndex(): Promise<boolean> {
   for (const [k, ids] of owners) await st.setItem(`uname:${k}`, ids.length === 1 ? ids[0]! : '!')
   await st.setItem('uname:init', Date.now())
   return (nameIndexReady = true)
+}
+
+export async function progressDigest(limit = 200) {
+  const users = (await getMany<User>(await useStorage('data').getKeys('users'), USER_BATCH)).filter(u => u?.uid) as User[]
+  return users.map(u => {
+    const p = progressOf(u)
+    return { uid: u.uid, h: fnv(JSON.stringify(p)), done: Object.keys(p.done).length, xp: p.xp, badges: p.badges.length, streak: p.streak, lastDay: p.lastDay ?? '' }
+  }).sort((a, b) => b.lastDay.localeCompare(a.lastDay)).slice(0, limit)
 }

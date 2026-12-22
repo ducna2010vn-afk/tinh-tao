@@ -32,7 +32,7 @@ export default defineEventHandler(async event => {
   if (!contents.length || contents.at(-1).role !== 'user') throw createError({ statusCode: 400, message: 'Thiếu câu hỏi' })
 
   const { res } = await gemini([geminiChatModel || geminiModel, geminiFallbackModel], 'streamGenerateContent',
-    { systemInstruction: { parts: [{ text: SYSTEM }] }, contents, generationConfig: { temperature: 0.6, maxOutputTokens: 600, thinkingConfig: { thinkingLevel: 'low' } } },
+    { systemInstruction: { parts: [{ text: body?.lang === 'en' ? `${SYSTEM}\n\nThe user reads English: always reply in clear, simple English (call yourself Chili), whatever language the question is in.` : SYSTEM }] }, contents, generationConfig: { temperature: 0.6, maxOutputTokens: 600, thinkingConfig: { thinkingLevel: 'low' } } },
     { deadlineMs: 25_000, tryMs: 8000 })
   if (!res || !res.ok || !res.body) {
     const code = res?.status === 429 ? 429 : 502

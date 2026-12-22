@@ -105,8 +105,15 @@ export function createRiv({ name = 'Artboard', width, height, offset = [0, 0] })
       } else if (st.fill) { const f = id++; out.push([T.fill, { 5: h.id }]); out.push([T.solid, { 5: f, 37: col(st.fill) }]); id++ }
       if (st.stroke) { const s = id++; out.push([T.stroke, { 5: h.id, 47: st.width ?? 3, 48: st.cap ?? 1, 49: 1 }]); out.push([T.solid, { 5: s, 37: col(st.stroke) }]); id++ }
     }
-    const INTERP = { ease: id++, spring: id++ }
-    out.push([T.ease, { 63: 0.42, 64: 0, 65: 0.58, 66: 1 }], [T.ease, { 63: 0.34, 64: 1.56, 65: 0.64, 66: 1 }])
+    const CURVES = { ease: [0.42, 0, 0.58, 1], spring: [0.34, 1.56, 0.64, 1], out: [0.22, 1, 0.36, 1], in: [0.55, 0, 1, 0.45], inOut: [0.65, 0, 0.35, 1], sine: [0.37, 0, 0.63, 1], anticip: [0.36, 0, 0.66, -0.56] }
+    const used = new Set(anims.flatMap(a => a.tracks.flatMap(t => [t[3] ?? 'ease', ...t[2].map(k => k[2]).filter(Boolean)])))
+    const INTERP = {}
+    for (const k of Object.keys(CURVES)) {
+      if (k !== 'ease' && k !== 'spring' && !used.has(k)) continue
+      const [a1, b1, a2, b2] = CURVES[k]
+      INTERP[k] = id++
+      out.push([T.ease, { 63: a1, 64: b1, 65: a2, 66: b2 }])
+    }
 
     bytes.push(...Buffer.from('RIVE')); varuint(7); varuint(0); varuint(0); varuint(0)
     obj(T.backboard)
@@ -121,7 +128,7 @@ export function createRiv({ name = 'Artboard', width, height, offset = [0, 0] })
         obj(T.kobj, { 51: h.id })
         for (const [, key, keys, interp = 'ease'] of ts) {
           obj(T.kprop, { 53: key })
-          for (const [frame, v] of keys) obj(T.kfd, { 67: frame, 68: interp === 'hold' ? 0 : interp === 'linear' ? 1 : 2, 69: interp === 'hold' || interp === 'linear' ? undefined : INTERP[interp], 70: value(h, key, v) })
+          for (const [frame, v, ki = interp] of keys) obj(T.kfd, { 67: frame, 68: ki === 'hold' ? 0 : ki === 'linear' ? 1 : 2, 69: ki === 'hold' || ki === 'linear' ? undefined : INTERP[ki] ?? (() => { throw new Error('Không có bộ nội suy ' + ki) })(), 70: value(h, key, v) })
         }
       }
     }

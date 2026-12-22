@@ -1,0 +1,36 @@
+<script setup lang="ts">
+import { NGUOI_POSES, type Pose, type Who } from '~/components/FilmActor.vue'
+import type { Mood } from '~/components/Vet.vue'
+if (!import.meta.dev) navigateTo('/')
+const route = useRoute()
+const f = computed(() => String(route.query.f ?? 'nguoi/be'))
+const who = computed(() => f.value.replace(/^nguoi\//, '') as Who)
+const pose = ref<Pose>((route.query.pose as Pose) ?? 'idle')
+const talk = ref(route.query.talk === '1')
+const MOODS: Mood[] = ['idle', 'happy', 'sad', 'wave', 'surprised', 'think', 'determined', 'lookLeft', 'lookRight', 'sleep']
+const mood = ref<Mood>('idle')
+</script>
+
+<template>
+  <div class="xem">
+    <template v-if="f === 'vet'">
+      <Vet :size="320" :mood="mood" />
+      <div class="row"><button v-for="m in MOODS" :key="m" :class="{ on: m === mood }" @click="mood = m">{{ m }}</button></div>
+    </template>
+    <template v-else>
+      <FilmActor class="stage" :who="who" :pose="pose" :talk="talk" />
+      <div class="row">
+        <button v-for="p in NGUOI_POSES" :key="p" :class="{ on: p === pose }" :data-pose="p" @click="pose = p">{{ p }}</button>
+        <button :class="{ on: talk }" data-talk @click="talk = !talk">talk</button>
+      </div>
+    </template>
+  </div>
+</template>
+
+<style scoped>
+.xem { min-height: 100dvh; display: grid; place-items: center; align-content: center; gap: 16px; padding: 16px; background: #f3fbfe; }
+.stage { width: min(80vw, 320px); background: #e3f6fc; border-radius: 16px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.row button { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 2px solid #cbe8f2; background: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+.row button.on { border-color: #00577c; color: #00577c; }
+</style>

@@ -24,9 +24,16 @@ export type Progress = {
   xpDay: Record<string, number>
   paid: string[]
   notes: { t: number; text: string }[]
+  seen?: Record<string, number>
 }
 export const freshProgress = (): Progress => ({ pv: 2, cv: 2, xp: 0, streak: 0, lastDay: '', done: {}, best: {}, wrong: [], did: [], tac: {}, eye: [], badges: [], inv: { freeze: 0, x2: 0, x3: 0 }, xpDay: {}, paid: [], notes: [] })
-export const PROGRESS_KEYS = Object.keys(freshProgress()).concat('broke', 'boost', 'boostDay', 'quests') as (keyof Progress)[]
+export const PROGRESS_KEYS = Object.keys(freshProgress()).concat('broke', 'boost', 'boostDay', 'quests', 'seen') as (keyof Progress)[]
+
+export const cleanSeen = (v: unknown): Record<string, number> | undefined => {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return undefined
+  const out = Object.fromEntries(Object.entries(v).filter(([k, n]) => /^c\d{1,2}$/.test(k) && typeof n === 'number' && n >= 0 && n <= 100).slice(0, 20))
+  return Object.keys(out).length ? out : undefined
+}
 
 export const today = (now: number) => new Date(now + 7 * 3600e3).toISOString().slice(0, 10)
 export const addDay = (d: string, n: number) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10)

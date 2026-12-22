@@ -7,7 +7,11 @@ export function pretestRedirect(path: string, profile?: { asked?: boolean }): st
   if (!s.pre && !profile?.asked) return '/chao?dong-y=1'
   return s.need ? '/pre-test' : null
 }
+const put = (v: PretestStatus | null) => {
+  status.value = v
+  if (v?.research && !v.post) setFeatures({})
+}
 export function usePretest() {
-  async function refresh() { status.value = await $fetch<PretestStatus>('/api/pretest').catch(() => null); return status.value }
-  return { status, refresh, set: (v: PretestStatus | null) => { status.value = v }, clear: () => { status.value = null } }
+  async function refresh() { put(await $fetch<PretestStatus>('/api/pretest').catch(() => null)); return status.value }
+  return { status, refresh, set: put, clear: () => { status.value = null } }
 }

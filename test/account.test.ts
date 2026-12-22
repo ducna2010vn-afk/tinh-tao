@@ -46,3 +46,14 @@ test('loadAccount đọc tài khoản, cài đặt, khảo sát trong một lệ
   assert.equal((mock.stats().cmds.mget ?? 0) - before, 1)
   assert.equal(await U.loadAccount('khong_co'), null)
 })
+
+test('băm tiến độ: ổn định giữa hai lần, đổi khi KN đổi', async () => {
+  await storage.setItem('users:t_d1', { uid: 't_d1', name: 'Dò', created: 1, progress: { pv: 2, cv: 2, xp: 10, streak: 1, lastDay: '2026-12-19', done: { '1-0': 1 }, best: {}, wrong: [], did: [], tac: {}, eye: [], badges: [], inv: {}, xpDay: {}, paid: {}, notes: [] } })
+  const a = (await U.progressDigest(5000)).find(r => r.uid === 't_d1')!
+  const b = (await U.progressDigest(5000)).find(r => r.uid === 't_d1')!
+  assert.equal(a.h, b.h)
+  const u: any = await storage.getItem('users:t_d1'); u.progress.xp = 11; await storage.setItem('users:t_d1', u)
+  const c = (await U.progressDigest(5000)).find(r => r.uid === 't_d1')!
+  assert.notEqual(a.h, c.h)
+  assert.equal(c.done, 1)
+})

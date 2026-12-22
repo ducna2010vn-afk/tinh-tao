@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { curLang } from '~/composables/useT'
 import type { Mood } from './Vet.vue'
 type Msg = { role: 'user' | 'model'; text: string; err?: boolean }
 const KEY = 'tinhtao:chat'
@@ -39,7 +40,7 @@ async function send(text = input.value) {
   const reply: Msg = reactive({ role: 'model', text: '' })
   busy.value = true; setMood('think'); scrollEnd()
   try {
-    const res = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: msgs.value.filter(m => !m.err).slice(-12) }) })
+    const res = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: msgs.value.filter(m => !m.err).slice(-12), lang: curLang.value }) })
     if (!res.ok || !res.body) {
       const j = await res.json().catch(() => null)
       throw new Error(j?.message || 'Ớt chưa trả lời được, thử lại nhé')
@@ -71,7 +72,7 @@ function render(t: string) {
 
 <template>
   <div class="vchat" :class="{ open }">
-    <button class="tail" :class="{ shout }" type="button" aria-label="Hỏi vẹt Ớt" :tabindex="open ? -1 : 0" :aria-hidden="open" @click="toggle(true)">
+    <button class="tail" :class="{ shout }" type="button" data-bleed aria-label="Hỏi vẹt Ớt" :tabindex="open ? -1 : 0" :aria-hidden="open" @click="toggle(true)">
       <span class="hint">Hỏi Ớt</span>
       <svg viewBox="0 0 64 64" width="92" height="92" aria-hidden="true">
         <g class="feathers">
@@ -94,7 +95,7 @@ function render(t: string) {
         <div ref="list" class="msgs" aria-live="polite">
           <div class="m model intro"><p>Chào bạn! Mình là Ớt. Dán tin nhắn hay kể cuộc gọi bạn thấy lạ, mình xem giúp nhé.</p></div>
           <TransitionGroup name="msg">
-            <div v-for="(m, i) in msgs" :key="i" class="m" :class="[m.role, { err: m.err }]">
+            <div v-for="(m, i) in msgs" :key="i" class="m" :class="[m.role, { err: m.err }]" :data-no-tr="m.err ? undefined : ''">
               <p v-if="m.text" v-html="render(m.text)" />
             </div>
           </TransitionGroup>

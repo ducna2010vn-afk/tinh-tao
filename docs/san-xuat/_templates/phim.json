@@ -1,0 +1,16 @@
+{
+  "id": "c0",
+  "v": 1,
+  "chapter": 0,
+  "src": [],
+  "cast": { "who": "nguoi-lon", "name": "" },
+  "scene": "house",
+  "beats": [
+    { "id": "mo", "dur": 8000, "say": "", "vet": "wave", "pose": 0 },
+    { "id": "toi", "dur": 14000, "say": "", "pose": 1, "phone": { "type": "msg", "channel": "SMS", "sender": "", "say": "" } },
+    { "id": "soi", "dur": 22000, "say": "", "vet": "think", "pose": 4, "stop": true, "marks": [] },
+    { "id": "chon", "dur": 14000, "say": "", "pose": 5, "outcomes": { "bad": "", "good": "" } },
+    { "id": "nho", "dur": 10000, "say": "", "vet": "happy", "pose": 0 }
+  ],
+  "nho": ""
+}
