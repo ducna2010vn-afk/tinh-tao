@@ -1,3 +1,9 @@
+## Chưa phát hành (nhánh `redesign/duo`): giao diện mới, mẫu chờ duyệt (2026-12-22)
+- Đã xong giai đoạn 1: token, nút, thẻ, Ớt và tranh cảnh vẽ lại, màn Học, màn "Chạm vào chỗ đáng ngờ", cửa sổ Hỏi Ớt. Luật chính: có đáy thì bấm được, không có đáy thì chỉ để đọc. Đọc [DESIGN.md](docs/redesign/DESIGN.md).
+- Việc tiếp: người dùng duyệt mẫu, rồi làm bảy gói trong [PLAN.md](docs/redesign/PLAN.md). Các màn khác mới ăn theo màu và font, chưa thiết kế lại.
+- Không phát hành trước khi Post-test xong (mặc định sau 05/01/2027): `main.css` dùng chung với trang pre-test.
+- Chạy thử: `NUXT_SESSION_PASSWORD=<chuỗi bất kỳ từ 32 ký tự> npx nuxt dev --port 3021`. Thiếu biến này thì `/api/session` báo 500.
+
 ## Chưa phát hành (nhánh `fix/dark-mode`): giữ chế độ tối sau khi tải lại
 - `htmlAttrs` trong `nuxt.config.ts` đặt cứng `data-mode="light"` nên đè lựa chọn đã lưu. Đã bỏ; `useStore.ts` tự đặt theo cài đặt (chưa chọn thì sáng).
 - Hết nháy sai màu lúc tải: script nhỏ trong `nuxt.config.ts` đặt `data-mode` trước khi vẽ.

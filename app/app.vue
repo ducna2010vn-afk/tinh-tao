@@ -27,8 +27,8 @@ useRouter().beforeEach((to, from) => {
 </template>
 
 <style>
-@media (min-width: 1024px) { .shell.tab { padding-left: 248px; } }
-@media (min-width: 1200px) { .shell.tab { padding-right: 340px; } }
+@media (min-width: 1024px) { .shell.tab { padding-left: 264px; } }
+@media (min-width: 1200px) { .shell.tab { padding-right: 372px; } }
 .left-enter-active, .right-enter-active, .up-enter-active, .down-enter-active, .fade-enter-active { transition: transform 280ms var(--ease), opacity 220ms var(--ease); }
 .left-leave-active, .right-leave-active, .up-leave-active, .down-leave-active, .fade-leave-active { transition: transform 160ms var(--ease), opacity 140ms; }
 .left-enter-from { transform: translateX(28px); opacity: 0; }

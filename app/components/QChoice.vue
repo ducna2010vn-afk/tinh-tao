@@ -47,15 +47,17 @@ defineExpose({ grade, response: () => ({ picked: picked.value }) })
 </template>
 
 <style scoped>
-.prompt { margin: 0 0 18px; font-size: calc(var(--fs) + 2px); line-height: 1.45; animation: rise 320ms var(--ease) both; }
-.ctx { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 0; padding: 10px 12px; border-radius: 14px; background: var(--brand-soft); color: var(--brand-ink); font-size: calc(15px * var(--k)); }
+.prompt { margin: 0 0 18px; font-size: calc(23px * var(--k)); line-height: 1.35; animation: rise 320ms var(--ease) both; }
+.ctx { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0 0; padding: 12px 14px; border-radius: 16px; background: var(--brand-soft); color: var(--brand-ink); font-size: calc(17px * var(--k)); line-height: 1.4; }
 .ask { margin-top: 14px; }
-@media (max-width: 899px) { .qa:has(.qa-scene) .ask, .qa:has(.qa-scene) .ctx { margin: 0; } .qa:has(.qa-scene) .prompt { font-size: var(--fs); } .qa:has(.qa-scene) .card { padding: 10px 12px; } }
-.opts { display: flex; flex-direction: column; gap: 10px; }
+.opts { display: flex; flex-direction: column; gap: 8px; }
 .opts.two { flex-direction: row; }
-.opts.two .card { justify-content: center; text-align: center; min-height: 64px; }
+.opts.two .card { justify-content: center; text-align: center; }
 .opts.two .num { display: none; }
-.num { flex: none; width: 30px; height: 30px; border: 2px solid var(--border); border-radius: 10px; font-weight: 900; display: grid; place-items: center; font-size: calc(14px * var(--k)); color: var(--faint); }
-.card { font-weight: 700; }
-.card.on .num { border-color: currentColor; color: inherit; }
+.card { min-height: 64px; font-weight: 700; line-height: 1.35; }
+.num { flex: none; width: 36px; height: 36px; border-radius: 11px; background: var(--surface); color: var(--muted); font-weight: 900; display: grid; place-items: center; font-size: calc(18px * var(--k)); transition: background-color 140ms, color 140ms; }
+.on .num { background: var(--brand); color: #fff; }
+.ok .num { background: var(--green); color: #fff; }
+.bad .num { background: var(--red); color: #fff; }
+@media (max-width: 899px) { .qa:has(.qa-scene) .ask, .qa:has(.qa-scene) .ctx { margin: 0; } .qa:has(.qa-scene) .prompt { font-size: calc(20px * var(--k)); } .qa:has(.qa-scene) .card { min-height: 56px; padding: 8px 12px; } }
 </style>

@@ -35,9 +35,14 @@ export function kit(name, W, H) {
   }
   const shadow = (parent, cx, cy, rx) => ell('shadow', parent, cx, cy, rx, rx * 0.18, '#0b3b4024')
   const spark = (nm, parent, cx, cy, r, fill, o) => path(nm, parent, [cx, cy], `M${cx} ${cy - r} C${cx + r * 0.15} ${cy - r * 0.15} ${cx + r * 0.15} ${cy - r * 0.15} ${cx + r} ${cy} C${cx + r * 0.15} ${cy + r * 0.15} ${cx + r * 0.15} ${cy + r * 0.15} ${cx} ${cy + r} C${cx - r * 0.15} ${cy + r * 0.15} ${cx - r * 0.15} ${cy + r * 0.15} ${cx - r} ${cy} C${cx - r * 0.15} ${cy - r * 0.15} ${cx - r * 0.15} ${cy - r * 0.15} ${cx} ${cy - r} Z`, { fill }, o)
-  const lg = (y1, y2, c1, c2) => ({ lin: [0, y1, 0, y2], stops: [[0, c1], [1, c2]] })
-  const lgx = (x1, x2, c1, c2) => ({ lin: [x1, 0, x2, 0], stops: [[0, c1], [1, c2]] })
-  const lgd = (x1, y1, x2, y2, c1, c2) => ({ lin: [x1, y1, x2, y2], stops: [[0, c1], [1, c2]] })
+  // Vật nào cũng một màu đặc và một đáy sẫm cắt ngang, cùng chất liệu với nút bấm; không chuyển màu
+  const mid = (a, b, p) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - p) + parseInt(b.slice(i, i + 2), 16) * p).toString(16).padStart(2, '0')).join('')
+  const lg = (y1, y2, c1, c2) => {
+    const [top, base] = c1 === '#ffffff' ? ['#edf3f8', '#cbd8e2'] : [mid(c1, c2, 0.15), c2], at = Math.max(0.6, 1 - 7 / Math.abs(y2 - y1))
+    return { lin: [0, y1, 0, y2], stops: [[0, top], [at, top], [at + 0.001, base], [1, base]] }
+  }
+  const lgx = (x1, x2, c1, c2) => mid(c1, c2, 0.15)
+  const lgd = (x1, y1, x2, y2, c1, c2) => lg(y1, y2, c1, c2)
   const toSvg = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}">${defs.length ? `<defs>${defs.join('')}</defs>` : ''}${svg.join('')}</svg>`
   return { R, node, path, ell, rect, poly, box, shadow, spark, lg, lgx, lgd, toSvg }
 }

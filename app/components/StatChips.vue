@@ -57,7 +57,7 @@ onBeforeUnmount(() => { document.removeEventListener('pointerdown', away); remov
 <template>
   <span ref="root" class="chips" @click.stop>
     <span class="wrap">
-      <button type="button" ref="fireBtn" class="stat fire" :class="{ off: !streakNow, on: open === 'fire', nudge: hint === 'fire' }" :aria-expanded="open === 'fire'" :aria-label="`${streakNow} ngày liên tiếp`" @pointerdown="bump" @click="toggle('fire')"><span class="ico"><Icon name="flame" :size="17" /></span><b>{{ streakNow }}</b></button>
+      <button type="button" ref="fireBtn" class="stat fire" :class="{ off: !streakNow, on: open === 'fire', nudge: hint === 'fire' }" :aria-expanded="open === 'fire'" :aria-label="`${streakNow} ngày liên tiếp`" @pointerdown="bump" @click="toggle('fire')"><Art name="flame" :size="28" /><b>{{ streakNow }}</b></button>
       <Teleport to="body"><Transition name="bub">
         <div v-if="open === 'fire'" class="bubble" :style="{ top: pos.top + 'px', left: pos.left + 'px', '--ax': pos.ax + 'px' }" role="dialog" aria-label="Chuỗi ngày">
           <p class="head"><Icon name="flame" :size="20" class="f" /><b>{{ streakNow }} ngày liên tiếp</b></p>
@@ -72,7 +72,7 @@ onBeforeUnmount(() => { document.removeEventListener('pointerdown', away); remov
       </Transition></Teleport>
     </span>
     <span class="wrap">
-      <button type="button" ref="xpBtn" class="stat xp" :class="{ on: open === 'xp', nudge: hint === 'xp' }" :aria-expanded="open === 'xp'" :aria-label="`${state.xp} kinh nghiệm`" @pointerdown="bump" @click="toggle('xp')"><span class="ico"><Icon name="bolt" :size="17" /></span><b>{{ state.xp }}</b></button>
+      <button type="button" ref="xpBtn" class="stat xp" :class="{ on: open === 'xp', nudge: hint === 'xp' }" :aria-expanded="open === 'xp'" :aria-label="`${state.xp} kinh nghiệm`" @pointerdown="bump" @click="toggle('xp')"><Art name="bolt" :size="28" /><b>{{ state.xp }}</b></button>
       <Teleport to="body"><Transition name="bub">
         <div v-if="open === 'xp'" class="bubble" :style="{ top: pos.top + 'px', left: pos.left + 'px', '--ax': pos.ax + 'px' }" role="dialog" aria-label="Kinh nghiệm và tăng KN">
           <p class="head"><b>Level {{ info.level }}</b><span>{{ info.title }}</span></p>
@@ -100,32 +100,23 @@ onBeforeUnmount(() => { document.removeEventListener('pointerdown', away); remov
 
 <style scoped>
 .chips { display: inline-flex; align-items: center; gap: 10px; }
-.stat { min-height: 44px; --c1: #ffb057; --c2: #f0590e; --ink: #c2410c; --tint: #fff1e6;
-  display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 12px 0 4px; font: inherit; cursor: pointer;
-  border: 2px solid color-mix(in srgb, var(--c2) 22%, var(--border)); border-radius: 999px;
-  background: linear-gradient(180deg, var(--card), color-mix(in srgb, var(--tint) 70%, var(--card)));
-  box-shadow: 0 3px 0 color-mix(in srgb, var(--c2) 22%, var(--border));
-  transition: transform 120ms var(--ease), box-shadow 120ms var(--ease), border-color 160ms; }
-.stat:hover, .stat.on { border-color: color-mix(in srgb, var(--c2) 45%, var(--border)); }
-.stat:active { transform: translateY(2px); box-shadow: 0 1px 0 color-mix(in srgb, var(--c2) 22%, var(--border)); }
-.stat b { font-weight: 900; font-size: calc(17px * var(--k)); color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
-.ico { width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: 50%; color: #fff;
-  background: radial-gradient(circle at 32% 28%, var(--c1), var(--c2) 72%);
-  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.14), inset 0 2px 0 rgba(255, 255, 255, 0.35); }
-.ico .icon { filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.2)); }
-.xp { --c1: #ffe27a; --c2: #e99a00; --ink: var(--gold-ink); --tint: #fff6d6; }
-.fire.off { --c1: #d7e0e6; --c2: #a9b7c1; --ink: var(--faint); --tint: var(--surface); }
-.fire:not(.off) .ico .icon { animation: flicker 1.6s ease-in-out infinite; transform-origin: 50% 90%; }
-@keyframes flicker { 50% { transform: scaleY(1.1) rotate(-3deg); } }
-@media (prefers-color-scheme: dark) { :root:not([data-mode='light']) .stat { --tint: var(--surface); } :root:not([data-mode='light']) .fire:not(.off) { --ink: #ffa14a; } }
-:root[data-mode='dark'] .stat { --tint: var(--surface); }
-:root[data-mode='dark'] .fire:not(.off) { --ink: #ffa14a; }
-.bubble { position: fixed; z-index: 30; width: min(300px, calc(100vw - 32px)); padding: 14px; border-radius: 18px; background: var(--card); border: 2px solid var(--border); box-shadow: 0 4px 0 var(--border), 0 16px 32px -14px rgba(0, 0, 0, 0.35); color: var(--ink); font-size: calc(15px * var(--k)); text-align: left; }
-.bubble::before { content: ''; position: absolute; top: -9px; left: var(--ax); width: 14px; height: 14px; background: var(--card); border-left: 2px solid var(--border); border-top: 2px solid var(--border); rotate: 45deg; }
+.stat { --ink: var(--text);
+  display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 14px 0 8px; font: inherit; cursor: pointer;
+  border: 2px solid var(--border); border-radius: 14px; background: var(--card); box-shadow: 0 4px 0 var(--border); margin-bottom: 4px;
+  transition: transform 90ms var(--ease), box-shadow 90ms var(--ease), background-color 140ms; }
+.stat:hover, .stat.on { background: var(--surface); }
+.stat:active { transform: translateY(4px); box-shadow: 0 0 0 var(--border); }
+.stat b { font-weight: 900; font-size: calc(20px * var(--k)); color: var(--ink); font-variant-numeric: tabular-nums; }
+.xp { --ink: var(--gold-ink); }
+.fire { --ink: var(--flame-ink); }
+.fire.off { --ink: var(--muted); }
+.fire.off .art { filter: grayscale(1); opacity: 0.5; }
+.bubble { position: fixed; z-index: 30; width: min(300px, calc(100vw - 32px)); padding: 14px; border-radius: 20px; background: var(--card); border: 2px solid var(--edge); color: var(--text); font-size: calc(17px * var(--k)); text-align: left; }
+.bubble::before { content: ''; position: absolute; top: -9px; left: var(--ax); width: 14px; height: 14px; background: var(--card); border-left: 2px solid var(--edge); border-top: 2px solid var(--edge); rotate: 45deg; }
 .head { display: flex; align-items: baseline; gap: 8px; margin: 0 0 10px; }
 .head b { font-size: calc(18px * var(--k)); }
 .head span { color: var(--muted); font-weight: 700; }
-.head .f { color: #f97316; align-self: center; }
+.head .f { color: var(--flame); align-self: center; }
 .track { display: block; height: 10px; border-radius: 99px; background: var(--border); overflow: hidden; }
 .fill { display: block; height: 100%; background: var(--gold); border-radius: 99px; transition: width 400ms var(--ease); }
 .sub { display: block; margin: 6px 0 10px; color: var(--muted); font-weight: 700; }
@@ -135,10 +126,10 @@ onBeforeUnmount(() => { document.removeEventListener('pointerdown', away); remov
 .txt small { color: var(--muted); font-weight: 600; }
 .n { min-width: 28px; padding: 2px 8px; border-radius: 99px; text-align: center; font-weight: 900; color: var(--faint); background: var(--surface); font-variant-numeric: tabular-nums; }
 .n.has { color: var(--gold-ink); background: color-mix(in srgb, var(--gold) 18%, var(--card)); }
-.btn.small { padding: 6px 10px; font-size: calc(13px * var(--k)); min-height: 0; }
+.btn.small { padding: 6px 10px; font-size: calc(15px * var(--k)); min-height: 0; }
 .use { width: 100%; margin-top: 4px; }
 .err { margin: 8px 0 0; color: var(--red-ink); font-weight: 700; }
-.remind { position: fixed; z-index: 30; width: min(240px, calc(100vw - 32px)); display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; border: 2px solid var(--gold); background: var(--card); box-shadow: 0 4px 0 var(--gold), 0 12px 24px -12px rgba(0, 0, 0, 0.35); color: var(--ink); font: inherit; font-weight: 800; font-size: calc(14px * var(--k)); text-align: left; cursor: pointer; }
+.remind { position: fixed; z-index: 30; width: min(240px, calc(100vw - 32px)); display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; border: 2px solid var(--gold); background: var(--card); color: var(--text); font: inherit; font-weight: 700; font-size: calc(17px * var(--k)); text-align: left; cursor: pointer; }
 .remind::before { content: ''; position: absolute; top: -9px; left: var(--ax); width: 14px; height: 14px; background: var(--card); border-left: 2px solid var(--gold); border-top: 2px solid var(--gold); rotate: 45deg; }
 .stat.nudge { animation: nudge 900ms ease-in-out 3; border-color: var(--gold); background: var(--card); }
 @keyframes nudge { 20% { transform: rotate(-10deg) scale(1.08); } 40% { transform: rotate(8deg) scale(1.08); } 60% { transform: rotate(-4deg); } }

@@ -349,7 +349,7 @@ function gotAdvice(a: string) {
 </script>
 
 <template>
-  <div ref="playerEl" class="player" :class="{ play: !over || phase === 'shatter' }">
+  <div ref="playerEl" class="player" :class="{ play: !over || phase === 'shatter' }" :style="lesson ? { '--c': chapter.color } : undefined">
     <div v-if="over && phase === 'streak'" class="streak">
       <div class="flame">
         <svg viewBox="0 0 120 150" width="132" height="165" aria-hidden="true">
@@ -429,7 +429,7 @@ function gotAdvice(a: string) {
         </div>
         <div v-else class="track"><span class="fill" :style="{ width: Math.max(progress * 100, 4) + '%' }" /></div>
         <span v-if="mode === 'vi-tien'" class="score"><Icon name="trophy" :size="20" />{{ score }}</span>
-        <span v-else :key="hurt" class="hearts" :class="{ low: hearts === 1, hit: hurt }"><Icon name="heart" :size="24" />{{ hearts }}</span>
+        <span v-else :key="hurt" class="hearts" :class="{ low: hearts === 1, hit: hurt }"><Art name="heart" :size="30" />{{ hearts }}</span>
         <BoostChip />
         <button v-if="canHelp" class="helpbtn" aria-label="Gọi người thân" @click="helping = 1"><Icon name="phone" :size="20" /><span>Hỏi người thân</span><b>{{ helpLeft }}</b></button>
       </header>
@@ -451,8 +451,8 @@ function gotAdvice(a: string) {
 
       <footer v-if="fb || needsCheck" ref="footEl" class="foot" :class="fb && (fb.correct ? 'ok' : 'bad')">
         <Transition name="sheet">
-          <div v-if="fb" class="fb">
-            <span class="badge"><Icon :name="fb.correct ? 'check' : 'close'" :size="22" /></span>
+          <div v-if="fb" class="fb" role="status">
+            <span class="badge"><Icon :name="fb.correct ? 'check' : 'close'" :size="36" /></span>
             <div>
               <h2>{{ fb.title }}</h2>
               <p>{{ fb.text }}</p>
@@ -460,7 +460,7 @@ function gotAdvice(a: string) {
           </div>
         </Transition>
         <button v-if="fb" class="btn" :class="fb.correct ? 'green' : 'red'" @click="proceed">Tiếp tục</button>
-        <button v-else-if="needsCheck" class="btn" :class="{ shine: ready }" :disabled="!ready || busy" @click="check">Kiểm tra</button>
+        <button v-else-if="needsCheck" class="btn" :disabled="!ready || busy" @click="check">Kiểm tra</button>
       </footer>
       </div>
     </template>
@@ -482,7 +482,7 @@ function gotAdvice(a: string) {
       </Transition>
     </Teleport>
 
-    <Transition name="vetpop"><VetSay v-if="vetLine && !over && roomy" :key="vetLine.text" class="vet-pop" :text="vetLine.text" :mood="vetLine.mood" /></Transition>
+    <Transition name="vetpop"><VetSay v-if="vetLine && !over && roomy && item?.kind !== 'hotspot'" :key="vetLine.text" class="vet-pop" :text="vetLine.text" :mood="vetLine.mood" /></Transition>
 
     <Transition name="modal">
       <div v-if="helping" class="modal" @click.self="helping = 0">
@@ -523,33 +523,33 @@ function gotAdvice(a: string) {
 .player { height: 100dvh; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; max-width: 640px; margin: 0 auto; }
 .player.play { position: relative; height: 100dvh; overflow: hidden; }
 @media (min-width: 900px) { .player.play { max-width: 1180px; padding-inline: 24px; } }
-@media (orientation: landscape) and (max-height: 500px) and (min-width: 640px) { .player.play { max-width: none; padding-inline: max(12px, env(safe-area-inset-left)); } .player.play :deep(.qa) { gap: 0 24px; } .player.play :deep(.qa-scene) { --k: calc(var(--ku) * 0.78); } }
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 640px) { .player.play { max-width: none; padding-inline: max(12px, env(safe-area-inset-left)); } .player.play :deep(.qa) { grid-template-columns: minmax(0, 1.15fr) minmax(300px, 1fr); gap: 0 20px; } .player.play :deep(.qa-scene) { --k: calc(var(--ku) * 0.78); } }
 @media (min-width: 1280px) and (min-height: 760px) {
   .player.play { max-width: 1400px; --k: calc(var(--ku) * 1.14); --fs: calc(17px * var(--k)); font-size: var(--fs); }
   .player.play :deep(.qa .card) { min-height: 64px; padding: 16px 18px; border-radius: 18px; }
   .player.play :deep(.qa-side .btn) { min-height: 60px; }
   .player.play :deep(.qa .prompt) { font-size: calc(24px * var(--k)); line-height: 1.3; }
 }
-.bar { display: flex; align-items: center; gap: 14px; padding: max(12px, env(safe-area-inset-top)) 16px 8px; }
-.x { border: 0; background: none; color: var(--faint); cursor: pointer; padding: 4px; min-width: 44px; min-height: 44px; place-items: center; display: grid; transition: transform 160ms var(--ease), color 160ms; }
-.x:active { transform: scale(0.9); color: var(--muted); }
-.track { position: relative; flex: 1; min-width: 96px; height: 16px; border-radius: 8px; background: var(--locked); overflow: hidden; }
-.fill { position: absolute; inset: 0 auto 0 0; border-radius: 8px; background: linear-gradient(90deg, var(--brand), color-mix(in srgb, var(--brand) 60%, #fff)); transition: width 500ms var(--spring); overflow: hidden; }
-.fill::before { content: ''; position: absolute; left: 6px; right: 6px; top: 3px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.4); }
-.fill::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent); transform: translateX(-100%); animation: run 2.4s ease-in-out infinite; }
-@keyframes run { 60%, 100% { transform: translateX(100%); } }
+.bar { display: flex; align-items: center; gap: 14px; padding: max(12px, env(safe-area-inset-top)) 16px 10px; }
+.x { flex: none; border: 0; border-radius: 14px; background: none; color: var(--muted); cursor: pointer; padding: 0; width: 48px; height: 48px; margin-left: -8px; place-items: center; display: grid; transition: background-color 120ms, transform 90ms var(--ease); }
+.x .icon { stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+.x:hover { background: var(--surface); }
+.x:active { transform: scale(0.96); }
+.track { position: relative; flex: 1; min-width: 80px; height: 20px; border-radius: 10px; background: var(--locked); overflow: hidden; }
+.fill { position: absolute; inset: 0 auto 0 0; min-width: 20px; border-radius: 10px; background: var(--c, var(--brand)); transition: width 500ms var(--ease); }
+.fill::before { content: ''; position: absolute; left: 9px; right: 9px; top: 5px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.36); }
 .fill.gold { background: var(--gold); } .fill.brandf { background: var(--brand); }
 .meters { flex: 1; display: flex; flex-direction: column; gap: 6px; }
 .meter { display: flex; align-items: center; gap: 6px; }
 .meter .track { height: 12px; }
 .gold-i { color: var(--gold-ink); } .brand-i { color: var(--brand-ink); }
-.hearts { display: inline-flex; align-items: center; gap: 4px; color: #e5484d; font-weight: 900; font-size: calc(18px * var(--k)); }
-.hearts.hit .icon { animation: hurt 600ms var(--ease); }
-.hearts.low .icon { animation: beat 0.9s ease-in-out infinite; }
+.hearts { display: inline-flex; align-items: center; gap: 6px; color: var(--red-ink); font-weight: 900; font-size: calc(22px * var(--k)); font-variant-numeric: tabular-nums; }
+.hearts.hit .art { animation: hurt 600ms var(--ease); }
+.hearts.low .art { animation: beat 0.9s ease-in-out infinite; }
 @keyframes hurt { 20% { transform: scale(1.35); } 40% { transform: scale(0.85) rotate(-12deg); } 60% { transform: rotate(10deg); } }
 @keyframes beat { 50% { transform: scale(1.18); } }
 .score { display: inline-flex; gap: 4px; align-items: center; font-weight: 900; color: var(--gold-ink); }
-.sub { display: flex; justify-content: space-between; align-items: center; padding: 0 18px; font-size: calc(14px * var(--k)); color: var(--muted); min-height: 26px; }
+.sub { display: flex; justify-content: space-between; align-items: center; padding: 0 18px; font-size: calc(17px * var(--k)); color: var(--muted); min-height: 26px; }
 .sub b { color: var(--heading); }
 .money { color: var(--gold-ink); }
 .combo { display: inline-flex; align-items: center; gap: 4px; color: #f97316; font-weight: 900; }
@@ -559,18 +559,22 @@ function gotAdvice(a: string) {
 .body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 10px 16px max(14px, env(safe-area-inset-bottom)); }
 .body > * { flex: 1; }
 
-.foot { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 14px 16px max(16px, env(safe-area-inset-bottom)); border-top: 2px solid var(--border); background: var(--bg); transition: background-color 240ms var(--ease), border-color 240ms; }
-@media (min-width: 900px) { .foot { padding-inline: max(24px, calc(50% - 380px)); } }
-@media (min-width: 1280px) and (min-height: 760px) { .foot { padding-inline: max(24px, calc(50% - 460px)); } }
+.foot { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 14px 16px max(12px, env(safe-area-inset-bottom)); border-top: 2px solid var(--border); background: var(--bg); transition: background-color 160ms var(--ease), border-color 160ms; }
 .foot.ok { background: var(--green-soft); border-color: transparent; }
 .foot.bad { background: var(--red-soft); border-color: transparent; }
-.fb { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 14px; }
-.badge { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--card); animation: pop 380ms var(--spring); }
-.ok .badge, .ok h2, .ok p { color: var(--green-ink); }
-.bad .badge, .bad h2, .bad p { color: var(--red-ink); }
-.fb h2 { font-size: calc(21px * var(--k)); }
-.fb p { margin: 2px 0 0; font-size: calc(15px * var(--k)); font-weight: 700; }
-.sheet-enter-active { transition: transform 300ms var(--spring), opacity 200ms; }
+.fb { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 14px; }
+.badge { flex: none; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--red); color: #fff; animation: pop 280ms var(--ease); }
+.badge .icon { stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.ok .badge { background: var(--green); }
+.ok h2 { color: var(--green-ink); } .bad h2 { color: var(--red-ink); }
+.fb h2 { font-size: calc(24px * var(--k)); }
+.fb p { margin: 2px 0 0; color: var(--text); font-size: calc(18px * var(--k)); line-height: 1.4; }
+@media (min-width: 900px) {
+  .foot { display: flex; align-items: center; justify-content: flex-end; gap: 32px; min-height: 124px; padding-inline: max(40px, calc(50% - 560px)); }
+  .foot .btn { flex: none; width: 280px; min-height: 64px; }
+  .fb { flex: 1; margin: 0; align-items: center; }
+}
+.sheet-enter-active { transition: transform 260ms var(--ease), opacity 160ms; }
 .sheet-enter-from { transform: translateY(24px); opacity: 0; }
 
 .slide-enter-active { transition: transform 300ms var(--ease), opacity 220ms; }
@@ -645,15 +649,17 @@ function gotAdvice(a: string) {
 .mk-body p { margin: 2px 0 0; font-weight: 600; font-size: calc(15px * var(--k)); line-height: 1.45; }
 .end-actions { width: 100%; display: flex; flex-direction: column; gap: 12px; margin-top: auto; animation: e-up 380ms var(--ease) 1400ms both; }
 
-.modal { position: fixed; inset: 0; background: rgba(11, 34, 38, 0.55); display: flex; align-items: flex-end; z-index: 10; }
-.modal .sheet { width: 100%; max-width: 640px; margin: 0 auto; background: var(--card); border-radius: 24px 24px 0 0; padding: 20px 16px max(20px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
-.modal p { margin: 0 0 6px; color: var(--muted); }
+.modal { position: fixed; inset: 0; background: rgba(13, 24, 33, 0.6); display: flex; align-items: flex-end; z-index: 10; }
+.modal .sheet { width: 100%; max-width: 640px; margin: 0 auto; background: var(--card); border-radius: 28px 28px 0 0; padding: 24px 20px max(20px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.modal h2 { font-size: calc(24px * var(--k)); }
+.modal p { margin: 0 0 8px; color: var(--muted); }
+@media (min-width: 700px) { .modal { align-items: center; } .modal .sheet { max-width: 480px; border-radius: 28px; padding: 28px; } }
 .quit { --ink: var(--red-ink); }
 .modal-enter-active, .modal-leave-active { transition: opacity 200ms; }
 .modal-enter-active .sheet { transition: transform 320ms var(--ease); }
 .modal-leave-active .sheet { transition: transform 180ms var(--ease); }
 .modal-enter-from, .modal-leave-to { opacity: 0; }
-.modal-enter-from .sheet, .modal-leave-to .sheet { transform: translateY(100%); }
+.modal-enter-from .sheet, .modal-leave-to .sheet { transform: translateY(40px); }
 .shatter-out-leave-active { transition: opacity 480ms var(--ease); }
 .shatter-out-leave-to { opacity: 0; }
 .streak { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 30px 18px max(24px, env(safe-area-inset-bottom)); text-align: center; }
@@ -682,9 +688,9 @@ function gotAdvice(a: string) {
 .streak .btn { margin-top: auto; }
 .body > .advice { flex: none; }
 .advice { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 12px 0 0; padding: 10px 12px; border-radius: 14px; background: var(--brand-soft); color: var(--brand-ink); font-size: calc(15px * var(--k)); }
-.helpbtn { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 2px solid var(--border); border-radius: 999px; background: var(--card); color: var(--brand-ink); font-weight: 900; font-size: calc(14px * var(--k)); cursor: pointer; transition: transform 120ms var(--ease); }
-.helpbtn:active { transform: scale(0.95); }
-.helpbtn b { min-width: 20px; height: 20px; border-radius: 10px; display: grid; place-items: center; background: var(--brand); color: #fff; font-size: 12px; }
+.helpbtn { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 12px; border: 2px solid var(--border); border-radius: 14px; background: var(--card); color: var(--brand-ink); font-weight: 800; font-size: calc(18px * var(--k)); cursor: pointer; box-shadow: 0 4px 0 var(--border); margin-bottom: 4px; transition: transform 90ms var(--ease), box-shadow 90ms var(--ease); }
+.helpbtn:active { transform: translateY(4px); box-shadow: 0 0 0 var(--border); }
+.helpbtn b { min-width: 26px; height: 26px; border-radius: 9px; display: grid; place-items: center; background: var(--brand); color: #fff; font-size: 17px; }
 @media (max-width: 599px) { .helpbtn span { display: none; } .helpbtn { padding: 0 8px; } }
 .under { display: contents; }
 .buddy { display: none; }

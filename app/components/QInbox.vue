@@ -34,5 +34,5 @@ defineExpose({ reset: () => { choice.value = null } })
 .ask { display: flex; flex-direction: column; gap: 12px; }
 .ask h2 { font-size: calc(var(--fs) + 3px); text-align: center; animation: rise 320ms var(--ease) 200ms both; }
 .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.row .btn { min-height: 60px; font-size: calc(16px * var(--k)); }
+.row .btn { min-height: 60px; padding-inline: 8px; }
 </style>

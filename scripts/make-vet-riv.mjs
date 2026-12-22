@@ -1,57 +1,56 @@
 import { writeFileSync } from 'node:fs'
 import { createRiv, P, deg } from './riv.mjs'
-import { parrot } from './parrot.mjs'
+import { parrot, C, D } from './parrot.mjs'
 
 export const MOODS = ['idle', 'happy', 'sad', 'wave', 'surprised', 'think', 'determined', 'lookLeft', 'lookRight', 'sleep']
-const C = { red: '#ef4444', redDark: '#d12f3a', wing: '#c81d32', teal: '#2a9d8f', belly: '#ffd3a5', cheek: '#ff9f9f', beak: '#ffb703', beakDark: '#fb8500', mouth: '#7a1f2b', tongue: '#ff7b8a', pupil: '#22303a', brow: '#9b1c27', tear: '#7cc8f0' }
 const R = createRiv({ name: 'Vet', width: 260, height: 290, offset: [30, 10] })
 const { node, ellipse, path, rect } = R
 
 const body = node('body', null, [100, 258])
-const tailN = node('tail', body, [100, 232])
+const tailN = node('tail', body, [120, 240])
 const crest = node('crest', body, [100, 96])
 const wingL = node('wingL', body, [46, 170]), wingR = node('wingR', body, [154, 170])
 const face = node('face', body, [100, 140])
 const eyes = node('eyes', face, [100, 138])
-const eyeL = node('eyeL', eyes, [78, 138]), eyeR = node('eyeR', eyes, [122, 138])
-const openL = node('openL', eyeL, [78, 138]), openR = node('openR', eyeR, [122, 138])
-const pupL = node('pupL', openL, [80, 140]), pupR = node('pupR', openR, [124, 140])
+const eyeL = node('eyeL', eyes, [76, 138]), eyeR = node('eyeR', eyes, [124, 138])
+const patL = node('patL', eyeL, [76, 138]), patR = node('patR', eyeR, [124, 138])
+const openL = node('openL', eyeL, [76, 138]), openR = node('openR', eyeR, [124, 138])
+const pupL = node('pupL', openL, [78, 140]), pupR = node('pupR', openR, [126, 140])
 const beakN = node('beak', face, [100, 165])
 const mouth = node('mouth', beakN, [100, 185], { opacity: 0 })
 
 const shadow = ellipse('shadow', null, 100, 266, 48, 7, '#1f0b3b40')
-path('tailG', tailN, [92, 248], 'M88 232 C82 246 85 258 92 263 C96 254 98 244 98 232 Z', { fill: C.teal })
-path('tailR', tailN, [104, 248], 'M102 232 C106 246 104 258 98 263 C110 258 114 246 110 232 Z', { fill: C.redDark })
-path('crest1', crest, [90, 80], 'M84 96 C76 82 78 68 88 62 C92 74 96 86 96 96 Z', { fill: C.redDark })
-path('crest2', crest, [110, 72], 'M94 94 C90 72 98 56 114 52 C124 50 130 58 124 64 C118 68 112 64 114 60 C106 66 104 80 106 94 Z', { fill: C.red })
-path('crest3', crest, [118, 88], 'M106 96 C112 84 122 78 132 80 C128 90 120 96 112 100 Z', { fill: C.redDark })
-path('torso', body, [100, 174], 'M100 90 C140 90 164 120 164 162 L164 196 C164 236 138 258 100 258 C62 258 36 236 36 196 L36 162 C36 120 60 90 100 90 Z', { fill: C.red })
-path('shade', body, [100, 224], 'M36 190 L36 196 C36 236 62 258 100 258 C138 258 164 236 164 196 L164 190 C156 224 132 240 100 240 C68 240 44 224 36 190 Z', { fill: C.redDark })
-const bellyS = ellipse('belly', body, 100, 210, 40, 34, C.belly)
-rect('footL', body, 70, 252, 24, 10, 5, C.beak); rect('footR', body, 106, 252, 24, 10, 5, C.beak)
-path('wingLa', wingL, [44, 196], 'M44 156 C26 172 25 208 40 230 C56 224 64 202 62 176 Z', { fill: C.wing })
-path('wingLb', wingL, [44, 216], 'M31 204 C32 218 35 225 40 230 C50 226 56 218 58 208 C48 210 38 209 31 204 Z', { fill: C.teal })
-path('wingRa', wingR, [156, 196], 'M156 156 C174 172 175 208 160 230 C144 224 136 202 138 176 Z', { fill: C.wing })
-path('wingRb', wingR, [156, 216], 'M169 204 C168 218 165 225 160 230 C150 226 144 218 142 208 C152 210 162 209 169 204 Z', { fill: C.teal })
-ellipse('cheekL', face, 62, 160, 11, 7, C.cheek); ellipse('cheekR', face, 138, 160, 11, 7, C.cheek)
-for (const [open, pup, cx] of [[openL, pupL, 78], [openR, pupR, 122]]) {
-  ellipse('white', open, cx, 138, 17, 17, '#ffffff')
-  ellipse('pupil', pup, cx + 2, 140, 9, 9, C.pupil)
-  ellipse('glint', pup, cx + 5, 136, 3.5, 3.5, '#ffffff')
+path('tailB', tailN, [156, 247], D.tailB, { fill: C.blue })
+path('tailR', tailN, [146, 254], D.tailR, { fill: C.redDark })
+path('crest1', crest, [82, 80], D.crest1, { fill: C.blue })
+path('crest3', crest, [120, 86], D.crest3, { fill: C.yellow })
+path('crest2', crest, [102, 72], D.crest2, { fill: C.red })
+path('torso', body, [100, 173], D.torso, { fill: C.red })
+path('shade', body, [100, 225], D.shade, { fill: C.redDark })
+const bellyS = node('bellyN', body, [100, 212])
+ellipse('belly', bellyS, 100, 212, 42, 33, C.belly)
+path('scallops', bellyS, [100, 214], D.scallops, { stroke: C.scallop, width: 4 })
+rect('footL', body, 66, 253, 28, 13, 6.5, C.feet); rect('footR', body, 106, 253, 28, 13, 6.5, C.feet)
+for (const [side, w, x] of [['L', wingL, 40], ['R', wingR, 160]]) D.wing[side].forEach((d, i) => path(`wing${side}${i}`, w, [x, 196], d, { fill: [C.blue, C.yellow, C.wing][i] }))
+ellipse('cheekL', face, 52, 170, 10, 7, C.cheek); ellipse('cheekR', face, 148, 170, 10, 7, C.cheek)
+ellipse('patchL', patL, 76, 138, 24, 24, C.patch); ellipse('patchR', patR, 124, 138, 24, 24, C.patch)
+for (const [pup, cx] of [[pupL, 76], [pupR, 124]]) {
+  ellipse('pupil', pup, cx + 2, 140, 13, 13, C.pupil)
+  ellipse('glint', pup, cx + 6, 135, 4.5, 4.5, '#ffffff')
 }
-const happyL = path('happyL', eyeL, [78, 136], 'M66 142 Q78 128 90 142', { stroke: C.pupil, width: 5.5 }, { opacity: 0 })
-const happyR = path('happyR', eyeR, [122, 136], 'M110 142 Q122 128 134 142', { stroke: C.pupil, width: 5.5 }, { opacity: 0 })
-const closedL = path('closedL', eyeL, [78, 140], 'M66 138 Q78 146 90 138', { stroke: C.pupil, width: 5 }, { opacity: 0 })
-const closedR = path('closedR', eyeR, [122, 140], 'M110 138 Q122 146 134 138', { stroke: C.pupil, width: 5 }, { opacity: 0 })
-const browL = path('browL', face, [78, 109], 'M65 112 Q78 103 91 112', { stroke: C.brow, width: 5 })
-const browR = path('browR', face, [122, 109], 'M109 112 Q122 103 135 112', { stroke: C.brow, width: 5 })
-const lower = ellipse('lower', beakN, 100, 172, 10, 9, C.beakDark)
-path('jaw', mouth, [100, 192], 'M86 180 Q100 216 114 180 Z', { fill: C.beakDark })
-path('mouthIn', mouth, [100, 190], 'M89 182 Q100 208 111 182 Z', { fill: C.mouth })
-ellipse('tongue', mouth, 100, 196, 6, 4, C.tongue)
-path('beakUp', beakN, [100, 166], 'M100 146 C110 146 116 154 116 164 C116 176 108 186 100 194 C92 186 84 176 84 164 C84 154 90 146 100 146 Z', { fill: C.beak })
-path('shine', beakN, [100, 154], 'M92 156 Q100 151 108 156', { stroke: '#fff4cc', width: 3 })
-const tear = path('tear', face, [66, 160], 'M66 152 Q61 161 66 165 Q71 161 66 152 Z', { fill: C.tear }, { opacity: 0 })
+const happyL = path('happyL', eyeL, [76, 136], 'M63 144 Q76 126 89 144', { stroke: C.pupil, width: 7 }, { opacity: 0 })
+const happyR = path('happyR', eyeR, [124, 136], 'M111 144 Q124 126 137 144', { stroke: C.pupil, width: 7 }, { opacity: 0 })
+const closedL = path('closedL', eyeL, [76, 140], 'M63 138 Q76 148 89 138', { stroke: C.pupil, width: 6.5 }, { opacity: 0 })
+const closedR = path('closedR', eyeR, [124, 140], 'M111 138 Q124 148 137 138', { stroke: C.pupil, width: 6.5 }, { opacity: 0 })
+const browL = path('browL', face, [74, 105], 'M62 107 Q74 99 86 107', { stroke: C.brow, width: 7 })
+const browR = path('browR', face, [126, 105], 'M114 107 Q126 99 138 107', { stroke: C.brow, width: 7 })
+const lower = ellipse('lower', beakN, 100, 176, 13, 12, C.beakDark)
+path('jaw', mouth, [100, 194], 'M80 176 Q100 238 120 176 Z', { fill: C.beakDark })
+path('mouthIn', mouth, [100, 192], 'M85 180 Q100 227 115 180 Z', { fill: C.mouth })
+ellipse('tongue', mouth, 100, 200, 7.5, 4, C.tongue)
+path('beakUp', beakN, [100, 166], D.beak, { fill: C.beak })
+path('shine', beakN, [96, 151], D.shine, { stroke: '#fff1c9', width: 4 })
+const tear = path('tear', face, [58, 162], 'M58 152 Q51 164 58 169 Q65 164 58 152 Z', { fill: C.tear }, { opacity: 0 })
 
 const REST = new Map([
   [[body, P.y], 0], [[body, P.sx], 1], [[body, P.sy], 1], [[body, P.rot], 0],
@@ -70,7 +69,7 @@ const wings = (l, r) => [[wingL, P.rot, deg(l)], [wingR, P.rot, deg(-r)]]
 const look = (x, y) => [[pupL, P.x, x], [pupL, P.y, y], [pupR, P.x, x], [pupR, P.y, y]]
 const eyesKind = k => k === 'happy' ? [[openL, P.opacity, 0], [openR, P.opacity, 0], [happyL, P.opacity, 1], [happyR, P.opacity, 1]]
   : k === 'closed' ? [[openL, P.opacity, 0], [openR, P.opacity, 0], [closedL, P.opacity, 1], [closedR, P.opacity, 1]] : []
-const browsMood = m => { const a = { sad: [14, -14], up: [-10, 10], determined: [12, -12] }[m]; const dy = m === 'up' ? -8 : m === 'sad' ? 2 : 0; return [[browL, P.rot, deg(a[0])], [browR, P.rot, deg(a[1])], [browL, P.y, dy], [browR, P.y, dy]] }
+const browsMood = m => { const a = { sad: [-16, 16], up: [-10, 10], determined: [12, -12] }[m]; const dy = m === 'up' ? -8 : m === 'sad' ? 2 : 0; return [[browL, P.rot, deg(a[0])], [browR, P.rot, deg(a[1])], [browL, P.y, dy], [browR, P.y, dy]] }
 const openMouth = [[mouth, P.opacity, 1], [lower, P.opacity, 0]]
 const turn = t => [[face, P.x, t * 16], [crest, P.x, t * 8], [crest, P.rot, deg(t * 10)], [tailN, P.x, -t * 10], [bellyS, P.x, t * 8],
   [t < 0 ? eyeR : eyeL, P.sx, 1 - Math.abs(t) * 0.25], [wingL, P.x, t < 0 ? 8 : -4], [wingR, P.x, t < 0 ? 4 : -8], [t < 0 ? wingL : wingR, P.sx, 0.8], ...look(t * 5, 2)]

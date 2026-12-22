@@ -2,12 +2,12 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { kit, P, deg } from './rive-kit.mjs'
 
 const C = {
-  cream: '#fff3df', creamD: '#ecd2a8', creamL: '#fffbf3', red: '#ef5b3f', redD: '#c23f28', redL: '#ff9479',
-  teal: '#2a9d8f', tealD: '#1b7266', tealL: '#6fd0c3', blue: '#3b82f6', blueD: '#1f5fc4', blueL: '#9cc3ff', navy: '#1e3a5f',
-  yellow: '#ffd35b', yellowD: '#f0b429', gold: '#f4b42a', goldD: '#b97c0c', goldL: '#ffeaa8', green: '#58c27d', greenD: '#2f8a4f', greenL: '#a2e6b8',
-  grey: '#c9d3da', greyD: '#8796a1', greyL: '#eef2f5', dark: '#2b2f36', darkL: '#4b525e', slate: '#3b4656', slateD: '#232b36',
-  pink: '#ff8fa3', pinkD: '#d9607a', pinkL: '#ffc4cf', orange: '#fb923c', orangeD: '#d46a17', orangeL: '#ffc08f',
-  wood: '#c07f45', woodD: '#8a5426', woodL: '#e0a66d', white: '#ffffff', glass: '#cdeeff', glassD: '#86c6ec', skin: '#f5c8a0',
+  cream: '#ffeccb', creamD: '#f2cf98', creamL: '#fff6e6', red: '#ff5146', redD: '#d1332b', redL: '#ff6d60',
+  teal: '#14b89f', tealD: '#0b8f7c', tealL: '#33d6be', blue: '#2f86ff', blueD: '#1a63d4', blueL: '#6bb0ff', navy: '#22394f',
+  yellow: '#ffd23f', yellowD: '#f2ae00', gold: '#ffc21a', goldD: '#dd9500', goldL: '#ffd94f', green: '#52c730', greenD: '#379a1b', greenL: '#86e264',
+  grey: '#c8d5df', greyD: '#8da1b1', greyL: '#eaf0f5', dark: '#34434f', darkL: '#465a6b', slate: '#40536a', slateD: '#2c3c50',
+  pink: '#ff86b3', pinkD: '#e65c91', pinkL: '#ffa8ca', orange: '#ff9226', orangeD: '#df6d00', orangeL: '#ffae57',
+  wood: '#cd8648', woodD: '#9b5b28', woodL: '#e2a165', white: '#ffffff', glass: '#cfefff', glassD: '#8fd0f5', skin: '#f7c9a0',
 }
 const HL = '#ffffff70', HL2 = '#ffffffb0', SH = '#0000001f'
 const G = 142
@@ -418,7 +418,7 @@ let total = 0
 for (const [name, draw] of Object.entries(SCENES)) {
   const k = kit('Scene', 160, 160)
   const root = k.node('root', null, [80, G])
-  k.ell('shadowWide', root, 80, G, 62, 9, '#0b3b4014'); k.ell('shadowCore', root, 80, G, 44, 5, '#0b3b4024')
+  k.ell('shadow', root, 80, G, 60, 8, '#0b3b401f')
   const { dur, tracks } = draw(k, root)
   k.R.anim('idle', dur, 1, tracks)
   k.R.anim('poke', 42, 0, [

@@ -2,58 +2,67 @@ import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 export const C = {
-  red: '#ef4444', redDark: '#d12f3a', wing: '#c81d32', teal: '#2a9d8f', tealDark: '#21867a',
-  belly: '#ffd3a5', cheek: '#ff9f9f', beak: '#ffb703', beakDark: '#fb8500', mouth: '#7a1f2b', tongue: '#ff7b8a',
-  eye: '#ffffff', pupil: '#22303a', brow: '#9b1c27', feet: '#ffb703', shadow: '#0b3b40',
+  red: '#ff4d42', redDark: '#d6322a', wing: '#d6322a', blue: '#2b7fff', yellow: '#ffc21a',
+  belly: '#ffd86b', scallop: '#f2b52c', cheek: '#ff9a92', patch: '#fff7ec', beak: '#ffb20f', beakDark: '#e07f00', mouth: '#7a1f2b', tongue: '#ff7b8a',
+  pupil: '#22303a', brow: '#9e1c16', feet: '#ff9226', shadow: '#0b3b40', tear: '#6bb8ff',
 }
+export const D = {
+  tailB: 'M126 226 C146 236 168 246 190 244 C186 258 158 268 128 254 Z', tailR: 'M120 236 C138 250 154 260 174 262 C164 272 136 272 116 256 Z',
+  crest1: 'M94 98 C72 94 62 78 68 62 C86 64 99 80 100 98 Z', crest2: 'M88 98 C82 74 91 54 109 46 C122 60 121 82 112 98 Z', crest3: 'M103 98 C106 82 118 71 136 71 C137 86 126 98 111 101 Z',
+  torso: 'M100 86 C146 86 168 120 168 162 L168 198 C168 238 140 260 100 260 C60 260 32 238 32 198 L32 162 C32 120 54 86 100 86 Z',
+  shade: 'M32 190 L32 198 C32 238 60 260 100 260 C140 260 168 238 168 198 L168 190 C161 226 134 246 100 246 C66 246 39 226 32 190 Z',
+  scallops: 'M80 204 Q86 212 92 204 M108 204 Q114 212 120 204 M94 220 Q100 228 106 220',
+  beak: 'M100 143 C114 143 121 151 121 163 C121 177 110 187 100 194 C90 187 79 177 79 163 C79 151 86 143 100 143 Z',
+  shine: 'M90 154 Q96 149 103 151',
+  wing: { L: ['M46 150 C20 163 12 206 30 242 C54 234 68 204 66 172 Z', 'M46 150 C25 160 16 188 19 212 C34 220 52 216 61 204 C66 193 67 182 66 172 Z', 'M46 150 C30 158 20 174 18 193 C34 202 53 199 64 188 C66 182 66 177 66 172 Z'] },
+}
+D.wing.R = D.wing.L.map(d => d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, x, y) => `${200 - x} ${y}`))
 const P = (d, fill, extra = '') => `<path d="${d}" fill="${fill}"${extra}/>`
 const rot = (deg, x, y) => `rotate(${deg} ${x} ${y})`
 
-const tail = (dx = 0) => `<g transform="translate(${dx} 0)">${P('M88 232 C82 246 85 258 92 263 C96 254 98 244 98 232 Z', C.teal)}${P('M102 232 C106 246 104 258 98 263 C110 258 114 246 110 232 Z', C.redDark)}</g>`
-const wingShape = side => side === 'L'
-  ? P('M44 156 C26 172 25 208 40 230 C56 224 64 202 62 176 Z', C.wing) + P('M31 204 C32 218 35 225 40 230 C50 226 56 218 58 208 C48 210 38 209 31 204 Z', C.teal)
-  : P('M156 156 C174 172 175 208 160 230 C144 224 136 202 138 176 Z', C.wing) + P('M169 204 C168 218 165 225 160 230 C150 226 144 218 142 208 C152 210 162 209 169 204 Z', C.teal)
+const tail = (dx = 0) => `<g transform="translate(${dx} 0)">${P(D.tailB, C.blue)}${P(D.tailR, C.redDark)}</g>`
+const wingShape = side => D.wing[side].map((d, i) => P(d, [C.blue, C.yellow, C.wing][i])).join('')
 const wing = (side, up = 0, dx = 0, scale = 1) => {
   const [px, py] = side === 'L' ? [46, 170] : [154, 170]
   const deg = side === 'L' ? up : -up
   return `<g transform="translate(${dx} 0) ${rot(deg, px, py)} translate(${px} ${py}) scale(${scale} 1) translate(${-px} ${-py})">${wingShape(side)}</g>`
 }
-const crest = (lean = 0, dx = 0) => `<g transform="translate(${dx} 0) ${rot(lean, 100, 96)}">${P('M84 96 C76 82 78 68 88 62 C92 74 96 86 96 96 Z', C.redDark)}${P('M94 94 C90 72 98 56 114 52 C124 50 130 58 124 64 C118 68 112 64 114 60 C106 66 104 80 106 94 Z', C.red)}${P('M106 96 C112 84 122 78 132 80 C128 90 120 96 112 100 Z', C.redDark)}</g>`
-const body = (sx = 1) => `<g transform="translate(100 0) scale(${sx} 1) translate(-100 0)">${P('M100 90 C140 90 164 120 164 162 L164 196 C164 236 138 258 100 258 C62 258 36 236 36 196 L36 162 C36 120 60 90 100 90 Z', C.red)}${P('M36 190 L36 196 C36 236 62 258 100 258 C138 258 164 236 164 196 L164 190 C156 224 132 240 100 240 C68 240 44 224 36 190 Z', C.redDark)}</g>`
-const belly = (dx = 0) => `<ellipse cx="${100 + dx}" cy="210" rx="${40 - Math.abs(dx) / 3}" ry="34" fill="${C.belly}"/>`
-const feet = (dx = 0) => `<rect x="${70 + dx}" y="252" width="24" height="10" rx="5" fill="${C.feet}"/><rect x="${106 + dx}" y="252" width="24" height="10" rx="5" fill="${C.feet}"/>`
-function eye(cx, cy, { kind = 'open', look = [2, 2], r = 17, sx = 1 } = {}) {
-  const t = `translate(${cx} ${cy}) scale(${sx} 1)`
-  if (kind === 'happy') return `<g transform="${t}"><path d="M-12 4 Q0 -10 12 4" stroke="${C.pupil}" stroke-width="5.5" fill="none" stroke-linecap="round"/></g>`
-  if (kind === 'closed') return `<g transform="${t}"><path d="M-12 0 Q0 8 12 0" stroke="${C.pupil}" stroke-width="5" fill="none" stroke-linecap="round"/></g>`
-  const pr = kind === 'wide' ? 6.5 : 9
-  return `<g transform="${t}"><circle r="${kind === 'wide' ? r + 2 : r}" fill="${C.eye}"/><circle cx="${look[0]}" cy="${look[1]}" r="${pr}" fill="${C.pupil}"/><circle cx="${look[0] + 3}" cy="${look[1] - 4}" r="3.5" fill="#fff"/></g>`
+const crest = (lean = 0, dx = 0) => `<g transform="translate(${dx} 0) ${rot(lean, 100, 96)}">${P(D.crest1, C.blue)}${P(D.crest3, C.yellow)}${P(D.crest2, C.red)}</g>`
+const body = () => P(D.torso, C.red) + P(D.shade, C.redDark)
+const belly = (dx = 0) => `<g transform="translate(${dx} 0)"><ellipse cx="100" cy="212" rx="${42 - Math.abs(dx) / 3}" ry="33" fill="${C.belly}"/><path d="${D.scallops}" stroke="${C.scallop}" stroke-width="4" fill="none" stroke-linecap="round"/></g>`
+const feet = (dx = 0) => `<rect x="${66 + dx}" y="253" width="28" height="13" rx="6.5" fill="${C.feet}"/><rect x="${106 + dx}" y="253" width="28" height="13" rx="6.5" fill="${C.feet}"/>`
+function eye(cx, cy, { kind = 'open', look = [2, 2], r = 24, sx = 1 } = {}) {
+  const t = `translate(${cx} ${cy}) scale(${sx} 1)`, patch = `<circle r="${kind === 'wide' ? r + 2 : r}" fill="${C.patch}"/>`
+  if (kind === 'happy') return `<g transform="${t}">${patch}<path d="M-13 6 Q0 -12 13 6" stroke="${C.pupil}" stroke-width="7" fill="none" stroke-linecap="round"/></g>`
+  if (kind === 'closed') return `<g transform="${t}">${patch}<path d="M-13 0 Q0 10 13 0" stroke="${C.pupil}" stroke-width="6.5" fill="none" stroke-linecap="round"/></g>`
+  return `<g transform="${t}">${patch}<circle cx="${look[0]}" cy="${look[1]}" r="${kind === 'wide' ? 9 : 13}" fill="${C.pupil}"/><circle cx="${look[0] + 4}" cy="${look[1] - 5}" r="4.5" fill="#fff"/></g>`
 }
 function brows(lx, rx, y, mood = 'normal') {
-  const a = { normal: [-6, 6], sad: [14, -14], up: [-10, 10], determined: [12, -12] }[mood]
+  const a = { normal: [-6, 6], sad: [-16, 16], up: [-10, 10], determined: [12, -12] }[mood]
   const dy = mood === 'up' ? -8 : mood === 'sad' ? 2 : 0
-  const br = (x, deg) => `<path d="M${x - 13} ${y + dy} q13 -9 26 0" stroke="${C.brow}" stroke-width="5" fill="none" stroke-linecap="round" transform="${rot(deg, x, y + dy)}"/>`
+  const br = (x, deg) => `<path d="M${x - 12} ${y + dy} q12 -8 24 0" stroke="${C.brow}" stroke-width="7" fill="none" stroke-linecap="round" transform="${rot(deg, x, y + dy)}"/>`
   return br(lx, a[0]) + br(rx, a[1])
 }
-function beak(dx = 0, open = false, y = 146) {
-  const up = `<path d="M${100 + dx} ${y} C${110 + dx} ${y} ${116 + dx} ${y + 8} ${116 + dx} ${y + 18} C${116 + dx} ${y + 30} ${108 + dx} ${y + 40} ${100 + dx} ${y + 48} C${92 + dx} ${y + 40} ${84 + dx} ${y + 30} ${84 + dx} ${y + 18} C${84 + dx} ${y + 8} ${90 + dx} ${y} ${100 + dx} ${y} Z" fill="${C.beak}"/><path d="M${92 + dx} ${y + 10} q8 -5 16 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.8"/>`
-  if (!open) return `<ellipse cx="${100 + dx}" cy="${y + 26}" rx="10" ry="9" fill="${C.beakDark}"/>` + up
-  return `<path d="M${86 + dx} ${y + 34} Q${100 + dx} ${y + 70} ${114 + dx} ${y + 34} Z" fill="${C.beakDark}"/><path d="M${89 + dx} ${y + 36} Q${100 + dx} ${y + 62} ${111 + dx} ${y + 36} Z" fill="${C.mouth}"/><ellipse cx="${100 + dx}" cy="${y + 50}" rx="6" ry="4" fill="${C.tongue}"/>` + up
+function beak(dx = 0, open = false) {
+  const g = x => `<g transform="translate(${dx} 0)">${x}</g>`
+  const up = P(D.beak, C.beak) + `<path d="${D.shine}" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.85"/>`
+  if (!open) return g(`<ellipse cx="100" cy="176" rx="13" ry="12" fill="${C.beakDark}"/>` + up)
+  return g(`${P('M80 176 Q100 238 120 176 Z', C.beakDark)}${P('M85 180 Q100 227 115 180 Z', C.mouth)}<ellipse cx="100" cy="200" rx="7.5" ry="4" fill="${C.tongue}"/>` + up)
 }
-const cheeks = (dx = 0, far = 1) => `<ellipse cx="${62 + dx}" cy="160" rx="${11 * (dx > 0 ? far : 1)}" ry="7" fill="${C.cheek}"/><ellipse cx="${138 + dx}" cy="160" rx="${11 * (dx < 0 ? far : 1)}" ry="7" fill="${C.cheek}"/>`
+const cheeks = (dx = 0, far = 1) => `<ellipse cx="${52 + dx}" cy="170" rx="${10 * (dx > 0 ? far : 1)}" ry="7" fill="${C.cheek}"/><ellipse cx="${148 + dx}" cy="170" rx="${10 * (dx < 0 ? far : 1)}" ry="7" fill="${C.cheek}"/>`
 const shadow = (rx = 48) => `<ellipse cx="100" cy="266" rx="${rx}" ry="7" fill="${C.shadow}" opacity="0.12"/>`
 
 export function parrot(o = {}) {
   const { turn = 0, wingL = 0, wingR = 0, eyes = 'open', look, browMood = 'normal', open = false, lift = 0, squash = 1, tilt = 0 } = o
   const fx = turn * 16, far = 1 - Math.abs(turn) * 0.25
   const lk = look ?? [2 + turn * 5, 2]
-  const eL = eye(78 + fx * 1.2, 138, { kind: eyes, look: lk, sx: turn > 0 ? far : 1 })
-  const eR = eye(122 + fx * 0.8, 138, { kind: eyes, look: lk, sx: turn < 0 ? far : 1 })
+  const eL = eye(76 + fx * 1.2, 138, { kind: eyes, look: lk, sx: turn > 0 ? far : 1 })
+  const eR = eye(124 + fx * 0.8, 138, { kind: eyes, look: lk, sx: turn < 0 ? far : 1 })
   const backWing = turn < 0 ? wing('L', wingL, 8, 0.8) : turn > 0 ? wing('R', wingR, -8, 0.8) : ''
   const frontWings = turn < 0 ? wing('R', wingR, 4) : turn > 0 ? wing('L', wingL, -4) : wing('L', wingL) + wing('R', wingR)
   return `<g transform="translate(0 ${-lift}) ${rot(tilt, 100, 258)} translate(100 258) scale(${2 - squash} ${squash}) translate(-100 -258)">
     ${tail(-turn * 10)}${backWing}${crest(turn * 10, fx * 0.5)}${body()}${belly(fx * 0.5)}${frontWings}
-    ${cheeks(fx, far)}${eL}${eR}${brows(78 + fx * 1.2, 122 + fx * 0.8, 112, browMood)}${beak(fx * 1.1, open)}${feet(fx * 0.3)}</g>`
+    ${cheeks(fx, far)}${eL}${eR}${brows(74 + fx * 1.2, 126 + fx * 0.8, 107, browMood)}${beak(fx * 1.1, open)}${feet(fx * 0.3)}</g>`
 }
 export function profile({ wingUp = 0, open = false } = {}) {
   return `${P('M70 226 C52 238 44 254 46 264 C58 258 70 248 78 236 Z', C.teal)}${P('M76 230 C62 244 58 258 62 266 C72 258 82 246 86 236 Z', C.redDark)}

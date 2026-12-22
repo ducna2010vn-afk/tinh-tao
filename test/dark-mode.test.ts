@@ -24,22 +24,36 @@ const mix = (a: Rgb, p: number, b: Rgb) => a.map((v, i) => v * p + b[i]! * (1 - 
 const lum = (c: Rgb) => c.map(v => v / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i]!, 0)
 const contrast = (a: Rgb, b: Rgb) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x! + 0.05) / (y! + 0.05) }
 
-test('chế độ tối: chữ màu thương hiệu và màu chương đạt AA ở mọi bảng màu, cả "Tối" lẫn "Theo máy"', () => {
-  const blocks = css.split('\n:root[data-mode=\'dark\']').map((s, i) => i ? s.slice(0, s.indexOf('\n}')) : s.slice(s.indexOf('@media (prefers-color-scheme: dark)')))
-  assert.equal(blocks.length, 2)
-  const themes = [...css.matchAll(/data-theme='(\w+)'\] \{([^}]+)\}/g)]
-  assert.equal(themes.length, 4)
-  for (const dark of blocks) {
-    const p = Number(dark.match(/--ink-mix: (\d+)%/)![1]) / 100
-    for (const [, name, body] of themes) {
-      const brand = hex(body!.match(/--brand: (#\w+)/)![1]!)
-      const inks = [brand, ...[...body!.matchAll(/--c\d: (#\w+)/g)].map(m => hex(m[1]!))].map(c => mix(c, p, [255, 255, 255]))
-      for (const bg of ['bg', 'card', 'surface', 'brand-soft']) {
-        const [, q, base] = dark.match(new RegExp(`--${bg}: color-mix\\(in srgb, var\\(--brand\\) (\\d+)%, (#\\w+)\\)`))!
-        const back = mix(brand, Number(q) / 100, hex(base!))
-        for (const ink of inks) assert.ok(contrast(ink, back) >= 4.5, `${name} trên --${bg}: ${contrast(ink, back).toFixed(2)}`)
-      }
+const vars = (block: string) => Object.fromEntries([...block.matchAll(/(--[\w-]+): (#\w{3,6});/g)].map(m => [m[1]!, hex(m[2]!)]))
+const body = (from: string) => { const s = css.slice(css.indexOf(from)); return s.slice(0, s.indexOf('\n}')) }
+
+test('bảng màu: chữ đạt AA, chữ trắng to trên nút và màu chương đạt 3:1, ở Sáng, Tối và Theo máy', () => {
+  const light = body(':root {')
+  const dark = [body('@media (prefers-color-scheme: dark)'), body(":root[data-mode='dark']")]
+  assert.deepEqual(vars(dark[0]!), vars(dark[1]!), '"Tối" và "Theo máy" phải cùng một bảng màu')
+  const brands = [...css.matchAll(/data-theme='(\w+)'\] \{ --brand: (#\w+)/g)].map(m => [m[1]!, hex(m[2]!)] as const)
+  assert.equal(brands.length, 4)
+  const white = hex('#ffffff')
+  for (const block of [light, dark[0]!]) {
+    const v: Record<string, Rgb> = { ...vars(light), ...vars(block) }
+    const ok = (ink: string | Rgb, back: string | Rgb, min: number, name: string) => {
+      const c = contrast(typeof ink === 'string' ? v[ink]! : ink, typeof back === 'string' ? v[back]! : back)
+      assert.ok(c >= min, `${name}: ${c.toFixed(2)} < ${min}`)
     }
+    const pages = ['--bg', '--card', '--surface']
+    for (const bg of pages) for (const ink of ['--text', '--heading', '--muted', '--green-ink', '--red-ink', '--gold-ink', '--flame-ink']) ok(ink, bg, 4.5, `${ink} trên ${bg}`)
+    for (const t of ['green', 'red', 'gold']) ok(`--${t}-ink`, `--${t}-soft`, 4.5, `chữ ${t} trên nền nhạt`)
+    const p = Number(block.match(/--ink-mix: (\d+)%/)![1]) / 100, to = hex(block.match(/--ink-to: (#\w+)/)![1]!)
+    const [, q, base] = block.match(/--brand-soft: color-mix\(in srgb, var\(--brand\) (\d+)%, (#\w+)\)/)!
+    for (const [name, c] of brands) {
+      ok(white, c, 4.5, `chữ trắng trên nút ${name}`)
+      for (const bg of [...pages, mix(c, Number(q) / 100, hex(base!))]) ok(mix(c, p, to), bg, 4.5, `--brand-ink ${name} trên ${bg}`)
+    }
+    for (const n of [1, 2, 3, 4, 5, 6]) {
+      ok(white, `--c${n}`, 3, `chữ trắng to trên chương ${n}`)
+      ok(mix(v[`--c${n}`]!, p, to), '--bg', 4.5, `tên chương ${n}`)
+    }
+    for (const t of ['--green', '--red']) ok(white, t, 3, `chữ trắng to trên ${t}`)
   }
 })
 

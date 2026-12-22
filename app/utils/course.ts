@@ -63,17 +63,17 @@ export function rng(seed: number) {
 export type Rng = ReturnType<typeof rng>
 
 export const CHAPTERS = [
-  { n: 1, title: 'Ở nhà', sub: 'Giả công an, VNeID giả, tin giả', color: 'var(--c1)', lip: 'color-mix(in srgb, var(--c1) 70%, #000)',
+  { n: 1, title: 'Ở nhà', sub: 'Giả công an, VNeID giả, tin giả', color: 'var(--c1)', lip: 'color-mix(in srgb, var(--c1) 78%, #000)',
     tips: ['Công an không làm việc qua điện thoại hay video, không có "tài khoản tạm giữ".', 'VNeID chỉ tải từ CH Play hoặc App Store.', 'Lời dặn "không được nói với ai" là để cô lập bạn: hãy kể với người nhà.'] },
-  { n: 2, title: 'Ngân hàng', sub: 'Tin nhắn giả, OTP, ứng dụng lạ', color: 'var(--c2)', lip: 'color-mix(in srgb, var(--c2) 70%, #000)',
+  { n: 2, title: 'Ngân hàng', sub: 'Tin nhắn giả, OTP, ứng dụng lạ', color: 'var(--c2)', lip: 'color-mix(in srgb, var(--c2) 78%, #000)',
     tips: ['Không đọc mã OTP cho bất kỳ ai, kể cả "nhân viên ngân hàng".', 'Tự gọi số tổng đài in sau thẻ để hỏi.', 'Không cấp quyền Trợ năng cho ứng dụng lạ.'] },
-  { n: 3, title: 'Mua sắm', sub: 'Shipper giả, đặt phòng, trúng thưởng', color: 'var(--c3)', lip: 'color-mix(in srgb, var(--c3) 70%, #000)',
+  { n: 3, title: 'Mua sắm', sub: 'Shipper giả, đặt phòng, trúng thưởng', color: 'var(--c3)', lip: 'color-mix(in srgb, var(--c3) 78%, #000)',
     tips: ['Đối chiếu đơn hàng trong ứng dụng mua sắm trước khi trả tiền.', 'Quét mã QR là CHUYỂN tiền đi, không phải nhận tiền.', 'Không ai trúng thưởng khi chưa từng tham gia.'] },
-  { n: 4, title: 'Gia đình', sub: 'Giả người thân, deepfake, nhà trường', color: 'var(--c4)', lip: 'color-mix(in srgb, var(--c4) 70%, #000)',
+  { n: 4, title: 'Gia đình', sub: 'Giả người thân, deepfake, nhà trường', color: 'var(--c4)', lip: 'color-mix(in srgb, var(--c4) 78%, #000)',
     tips: ['Gọi lại số đã lưu của người thân trước khi chuyển tiền.', 'Video mờ, ngắn rồi báo "mạng yếu" là dấu hiệu deepfake.', 'Tiền trường thu vào tài khoản đứng tên trường.'] },
-  { n: 5, title: 'Mạng xã hội', sub: 'Chiếm tài khoản, lừa tình', color: 'var(--c5)', lip: 'color-mix(in srgb, var(--c5) 70%, #000)',
+  { n: 5, title: 'Mạng xã hội', sub: 'Chiếm tài khoản, lừa tình', color: 'var(--c5)', lip: 'color-mix(in srgb, var(--c5) 78%, #000)',
     tips: ['Mã đăng nhập gửi về máy bạn là của bạn: không "đọc giúp" ai.', 'Không đăng nhập qua link người khác gửi.', 'Quen qua mạng mà nhắc tới tiền là dấu hiệu lớn nhất.'] },
-  { n: 6, title: 'Kiếm tiền', sub: 'Việc nhẹ lương cao, đầu tư', color: 'var(--c6)', lip: 'color-mix(in srgb, var(--c6) 70%, #000)',
+  { n: 6, title: 'Kiếm tiền', sub: 'Việc nhẹ lương cao, đầu tư', color: 'var(--c6)', lip: 'color-mix(in srgb, var(--c6) 78%, #000)',
     tips: ['Việc thật không bắt nộp tiền trước.', 'Được trả thưởng nhỏ lúc đầu không chứng minh gì.', 'Hứa lãi rất cao, rất nhanh là lừa đảo.'] },
 ] as const
 
