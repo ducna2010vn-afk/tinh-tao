@@ -112,6 +112,8 @@ function render(t: string) {
 .lbl { display: none; }
 @media (min-width: 700px) { .ask { padding: 0 20px; right: 24px; } .lbl { display: block; } }
 .open .ask { opacity: 0; pointer-events: none; }
+/* điện thoại: hộp bài học đang mở thì nút chat nhường chỗ cho nút Bắt đầu */
+@media (max-width: 699px) { :global(html:has(.popover) .vchat .ask) { opacity: 0; pointer-events: none; } }
 .panel { position: fixed; right: 10px; left: 10px; bottom: calc(104px + env(safe-area-inset-bottom)); height: min(68vh, 540px); display: flex; flex-direction: column; background: var(--card); border: 2px solid var(--edge); border-radius: 24px; transform-origin: 100% 85%; }
 @media (min-width: 640px) { .panel { left: auto; width: 380px; right: 20px; } }
 .perch { position: absolute; top: -16px; left: 10px; z-index: 2; pointer-events: auto; }

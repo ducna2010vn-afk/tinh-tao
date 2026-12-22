@@ -46,7 +46,7 @@ onMounted(() => {
 .spark { position: absolute; left: 50%; top: 50%; width: var(--s); height: var(--s); margin: calc(var(--s) / -2); border-radius: 50%; background: #ffd043; opacity: 0;
   animation: burst 900ms var(--e) calc(820ms + var(--i) * 12ms) both; }
 @keyframes burst { 0% { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(1); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(var(--d) * -1)) scale(0.4); } }
-.vet-row { margin-top: -6px; animation: up 560ms var(--e) 700ms both; }
+.vet-row { margin-top: 20px; animation: up 560ms var(--e) 700ms both; }
 h1 { color: #fff; font-size: calc(38px * var(--k)); animation: up 480ms var(--e) 980ms both; }
 p { margin: 0; color: rgba(255, 255, 255, 0.9); font-size: calc(18px * var(--k)); line-height: 1.45; animation: up 480ms var(--e) 1100ms both; }
 p b { color: #ffd65c; }

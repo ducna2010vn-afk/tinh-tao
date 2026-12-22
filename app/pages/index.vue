@@ -65,6 +65,8 @@ const restMood = (i: number): Mood => (state.value.xp > 0 && !streakNow.value ? 
 
 function tap(id: string) {
   open.value = open.value === id ? null : id
+  // màn thấp: hộp bài nằm dưới thanh tab thì cuộn lên cho thấy nút
+  if (open.value) nextTick(() => document.querySelector('.popover')?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }))
 }
 function start(n: PathNode) {
   if (offline.value) return cheer('Cần mạng để vào bài')
@@ -139,7 +141,7 @@ const nodeLabel = (n: PathNode) => n.type === 'trum' ? 'Ải trùm cuối chươ
         >
           <svg v-if="n.i < NODES.length - 1" class="road" :class="{ on: status(n.id) === 'done' }" aria-hidden="true"><path v-for="k in ['lip', 'top', 'shine']" :key="k" :class="k" pathLength="1" :d="road(path[c.n - 1]!, n.i)" /></svg>
           <span v-if="status(n.id) === 'current'" class="halo" aria-hidden="true"><i /><i /></span>
-          <button v-if="status(n.id) === 'current'" class="tip" tabindex="-1" @click.stop="tap(n.id)">{{ state.done[n.id] ? 'Ôn lại' : 'Bắt đầu' }}</button>
+          <button v-if="status(n.id) === 'current' && open !== n.id" class="tip" tabindex="-1" @click.stop="tap(n.id)">{{ state.done[n.id] ? 'Ôn lại' : 'Bắt đầu' }}</button>
           <button
             class="node" :class="[status(n.id), n.type]" :aria-label="nodeLabel(n)" :aria-expanded="open === n.id"
             @click.stop="tap(n.id)"
@@ -259,7 +261,7 @@ const nodeLabel = (n: PathNode) => n.type === 'trum' ? 'Ải trùm cuối chươ
 .tip::after { content: ''; position: absolute; left: 50%; top: calc(100% + 4px); width: 26px; height: 12px; background: color-mix(in srgb, var(--c) 45%, var(--edge)); clip-path: polygon(0 0, 100% 0, 58% 82%, 50% 100%, 42% 82%); translate: -50% 0; }
 @keyframes bob { 50% { transform: translateY(-6px); } }
 
-.popover { position: absolute; top: calc(100% + 26px); left: 50%; translate: calc(-50% - var(--x)) 0; z-index: 3; width: min(350px, calc(100vw - 32px)); padding: 20px; border-radius: 26px; color: #fff; display: flex; flex-direction: column; gap: 6px; transform-origin: calc(50% + var(--x)) top;
+.popover { scroll-margin: 0 0 calc(132px + env(safe-area-inset-bottom)); position: absolute; top: calc(100% + 26px); left: 50%; translate: calc(-50% - var(--x)) 0; z-index: 3; width: min(350px, calc(100vw - 32px)); padding: 20px; border-radius: 26px; color: #fff; display: flex; flex-direction: column; gap: 6px; transform-origin: calc(50% + var(--x)) top;
   background: linear-gradient(112deg, rgba(255, 255, 255, 0.09) 38%, transparent calc(38% + 1px)) var(--c); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.34), 0 24px 40px -14px color-mix(in srgb, var(--lip) 80%, transparent); }
 .popover::before { content: ''; position: absolute; left: calc(50% + var(--x)); top: -9px; width: 24px; height: 24px; background: color-mix(in srgb, var(--c) 92%, #fff); transform: translateX(-50%) rotate(45deg); border-radius: 6px; z-index: -1; }
 .popover b { font-size: calc(23px * var(--k)); line-height: 1.25; font-weight: 900; }
