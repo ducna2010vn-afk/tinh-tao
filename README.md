@@ -68,4 +68,4 @@ Tiến độ lưu trong `localStorage`. Người chơi từ 18 tuổi đồng ý
 
 - `node scripts/check-data.mjs`: kiểm bộ đề, khuôn, ải trùm, công thức d′, cấu trúc file `.sav`.
 - `scripts/bot.js`: bot tự chơi trong trình duyệt (chơi ngẫu nhiên hoặc đi tới màn thắng) để dò lỗi kẹt/lỗi giao diện.
-- Vẹt Ớt: `python scripts/vet3d/dung.py` (cần `pip install bpy==5.3.1 scikit-image pillow`, Python 3.13) render từng bộ phận ra `app/assets/vet/`, rồi `node scripts/make-vet-anh.mjs` xuất ảnh tĩnh, icon app, ảnh email. Xem đủ trạng thái ở `/xem-hoat-anh?f=vet` khi chạy dev. Chi tiết: [docs/redesign/OT.md](docs/redesign/OT.md).
+- Vẹt Ớt: `python scripts/vet3d/dung.py` (cần `pip install bpy==5.3.1 scikit-image pillow`, Python 3.13) render từng bộ phận ra `app/assets/vet/`, rồi `node scripts/make-vet-anh.mjs` xuất ảnh tĩnh, icon app, ảnh email. Xem đủ trạng thái ở `/xem-hoat-anh?f=vet` khi chạy dev. Người trong phim và hải tặc: `dung_nguoi.py`, `dung_hai_tac.py`. Chi tiết: [docs/redesign/OT.md](docs/redesign/OT.md).

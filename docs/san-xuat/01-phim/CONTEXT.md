@@ -23,9 +23,9 @@ Không tên tổ chức, thương hiệu, người thật; không số điện t
 | c1 | Ở nhà | `ba`, Bà Hoa | `house` | `call`, video, "Cán bộ điều tra" | KQ 1.1: giả công an gọi video báo liên quan vụ án, đòi chuyển tiền vào "tài khoản tạm giữ", dặn không kể ai | tips 0 và 2 của chương 1 |
 | c2 | Ngân hàng | `nguoi-lon`, Anh Tuấn | `bank` | `msg`, SMS, tên ngân hàng giả | KQ 2.1 + 9.1: tin báo tài khoản bị khoá, link cập nhật, rồi gọi xin mã OTP | tip 0 chương 2 |
 | c3 | Mua sắm | `teen`, Lan | `cart` | `msg`, SMS, đơn vị giao hàng giả | KQ 5.1: báo đơn hàng bị giữ, trả phí qua link lạ | tip 0 chương 3 |
-| c4 | Gia đình | `nguoi-lon`, Chị Mai | `family` | `call`, video mờ, "Con trai" | KQ 7.1: video ngắn, mờ, báo mạng yếu, xin chuyển tiền gấp | tip 0 và 1 chương 4 |
-| c5 | Mạng xã hội | `teen`, Minh | `chat` | `msg`, tin nhắn mạng xã hội, "bạn cùng lớp" | KQ 6.1 + 9.1: nick bạn nhờ đọc mã đăng nhập vừa gửi về máy | tip 0 chương 5 |
-| c6 | Kiếm tiền | `teen`, Hùng | `briefcase` | `msg`, nhóm chat "tuyển cộng tác viên" | KQ 3.1: việc like video, trả thưởng nhỏ đầu, rồi bắt nạp tiền để rút | tip 0 và 1 chương 6 |
+| c4 | Gia đình | `nguoi-lon-nu`, Chị Mai | `family` | `call`, video mờ, "Con trai" | KQ 7.1: video ngắn, mờ, báo mạng yếu, xin chuyển tiền gấp | tip 0 và 1 chương 4 |
+| c5 | Mạng xã hội | `teen-nam`, Minh | `chat` | `msg`, tin nhắn mạng xã hội, "bạn cùng lớp" | KQ 6.1 + 9.1: nick bạn nhờ đọc mã đăng nhập vừa gửi về máy | tip 0 chương 5 |
+| c6 | Kiếm tiền | `teen-nam`, Hùng | `briefcase` | `msg`, nhóm chat "tuyển cộng tác viên" | KQ 3.1: việc like video, trả thưởng nhỏ đầu, rồi bắt nạp tiền để rút | tip 0 và 1 chương 6 |
 | c7 | Game và quà ảo | `be`, Bin | `gamepad` | `msg`, tin trong game, "Admin game" | KQ 10.3: tặng kim cương, đăng nhập qua link để nhận | mẹo 1 chương 7 |
 | c8 | Bạn trên mạng | `be`, Na | `backpack` | `msg`, tin nhắn, nick "bạn thân" | KQ 6.1 + 6.2: nick bạn bị chiếm nhờ bình chọn, đòi mật khẩu | mẹo 1 chương 8 |
 | c9 | Link và ứng dụng lạ | `be`, Bin | `tablet` | `msg`, tin nhắn, "Game miễn phí" | KQ 9.5: link tải game miễn phí, cài vào xin quyền lạ | mẹo 1 chương 9 |

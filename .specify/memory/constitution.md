@@ -46,7 +46,7 @@ Lý do: đây là sản phẩm giáo dục cho học sinh, thi khoa học kỹ t
 ## Ràng buộc kỹ thuật
 
 - Nuxt 4 SPA + Nitro, triển khai trên máy chủ QCV bằng Docker từ 16/12/2026 (gắn tag `v…` là deploy, xem `trien-khai/README.md`). Lưu trữ: unstorage driver Upstash, trỏ vào Redis trên máy chủ qua cổng REST `srh`; `.data/kv` khi chạy máy.
-- Linh vật Ớt dựng 3D bằng Blender (`scripts/vet3d/`), xuất atlas WebP, chạy bằng khớp canvas `app/utils/vetRig.ts`, có ảnh tĩnh dự phòng; không dùng Rive cho Ớt. Nhân vật phim, tàu cướp biển, cảnh cũ còn dùng Rive cho tới khi được thay.
+- Nhân vật (Ớt, người trong phim, hải tặc) dựng bằng Blender (`scripts/vet3d/`), tô phẳng kiểu 2D, xuất atlas WebP, chạy bằng khớp canvas `app/utils/*Rig.ts`; giảm chuyển động thì vẽ hình tĩnh. Không dùng Rive.
 - AI: Gemini qua `runtimeConfig.geminiApiKey` / `geminiModel`, gọi từ `server/`.
 - Không commit `.env`, `.data/`, file báo cáo lỗi có thông tin cá nhân; không sửa file docx báo cáo.
 
@@ -61,4 +61,4 @@ Lý do: đây là sản phẩm giáo dục cho học sinh, thi khoa học kỹ t
 - Sửa constitution: ghi lý do, tăng phiên bản theo semver (MAJOR: bỏ/đổi nghĩa nguyên tắc; MINOR: thêm nguyên tắc/mục; PATCH: sửa chữ).
 - Mỗi plan MUST có mục "Constitution Check" đối chiếu sáu nguyên tắc; vi phạm phải ghi lý do trong bảng Complexity Tracking.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-07 | **Last Amended**: 2026-12-22 (người dùng yêu cầu bỏ Rive cho linh vật)
+**Version**: 1.2.0 | **Ratified**: 2026-12-07 | **Last Amended**: 2026-12-22 (người dùng yêu cầu bỏ Rive cho mọi nhân vật, vẽ kiểu 2D phẳng)

@@ -133,6 +133,6 @@ assert.equal(lessonStatus('1-2', { '1-0': 1, '1-1': 1 }, true), 'current')
   for (const m of [m1, m2]) assert.ok(m.subject.startsWith('482913') && m.html.includes('482 913') && m.text.includes('482913') && m.html.includes('https://x.vn/email/'), 'thư: thiếu mã hoặc ảnh')
 }
 const pub = f => existsSync(new URL('../public/' + f, import.meta.url))
-const filmErr = Object.values(FILMS).flatMap(f => validateFilm(f, { scene: x => pub(`scenes/${x}.riv`) && pub(`scenes/${x}.svg`), who: w => pub(`nguoi/${w}.riv`) && pub(`nguoi/${w}.svg`) }).map(e => `phim ${f.id}: ${e}`))
+const filmErr = Object.values(FILMS).flatMap(f => validateFilm(f, { scene: x => pub(`art/dao/${x}.webp`), who: w => ['webp', 'json'].every(e => existsSync(new URL(`../app/assets/nguoi/${w}.${e}`, import.meta.url))) }).map(e => `phim ${f.id}: ${e}`))
 if (filmErr.length) { console.error(filmErr.join('\n')); process.exit(1) }
 console.log(`OK: ${Q.length} câu trong bộ đề, ${CASES.length} tình huống từ bản án, ${MSG.length} khuôn tin nhắn, ${CALL.length} khuôn cuộc gọi, ${Object.keys(BOSSES).length} ải trùm, ${SC.length} tình huống rẽ nhánh, mã xác minh đúng luật, công thức d′ đúng, xuất SPSS đúng cấu trúc, mỗi bài một dạng câu, khóa bài đúng, ${Object.keys(FILMS).length} phim đúng ràng buộc`)
