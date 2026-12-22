@@ -161,6 +161,8 @@ Giữ nét `currentColor` cho nút chức năng nhỏ (quay lại, đóng, dấu
 
 Cuộc gọi video ở `CallScreen.vue`: không cần ảnh mới, dùng luôn `<FilmActor who="nguoi-lon" talk>` của a22 thay cho SVG mặt người, giữ lớp mờ. Ổ khóa `.lk` ở `ho-so`: `icon/khoa.webp`. `BoostIcon`: `thuong/x2`, `x3`, `freeze`. `LoseHeart`: `thuong/tim-trai`, `tim-phai`. Kính lúp ở `Landing`: `icon/kinhlup.webp`.
 
+**Xong hết ở 1672c9c** (gộp thử với `redesign/duo` c4dc620: không xung đột). Bảng mọi ảnh ở cỡ thật: `docs/redesign/mau/asset.html` (`?dem=1`). `test/art.test.ts` báo đỏ khi thêm nhiệm vụ, thử thách, huy hiệu mà thiếu ảnh. `icons.py` không còn nhóm `icon` và `nut` (chuyển sang `bieutuong.py`), đừng chạy bản cũ kẻo đè hình.
+
 ## 11. a22 (23/12, 04:00): mọi nhân vật đã phẳng, không còn Rive
 
 - Gộp dải `24e2527..25f01d3` của `redesign/duo-mascot` (đã gộp sẵn `redesign/duo` tới 81b8b67, không xung đột). Từng bước: 6d4ece9 người trong phim, 24a2be7 hải tặc và tàu, bd12b63 gỡ Rive, c67528c tóc sáng hơn và tài liệu, 25f01d3 đầu trang Học.

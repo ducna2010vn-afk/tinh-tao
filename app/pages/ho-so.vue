@@ -100,13 +100,7 @@ const themes = [
       <button v-for="b in badges" :key="b.id" type="button" class="badge" :class="[b.tier, { on: b.on }]" :aria-label="`${b.name}${b.on ? ', đã đạt' : ''}`" @click="open = b"><BadgeArt :id="b.id" :on="b.on" :size="76" /><small>{{ b.name }}</small></button>
     </div>
     <div v-if="!user" class="lockbox">
-      <svg class="lk" viewBox="0 0 64 72" width="64" height="72" aria-hidden="true">
-        <path class="shackle" d="M18 32V22a14 14 0 0 1 28 0v10" fill="none" stroke-width="7" stroke-linecap="round" />
-        <rect class="lip" x="8" y="34" width="48" height="36" rx="11" />
-        <rect class="body" x="8" y="30" width="48" height="36" rx="11" />
-        <rect class="shine" x="14" y="35" width="20" height="5" rx="2.5" />
-        <path class="hole" d="M32 42a5 5 0 0 1 3 9l1.6 7.5h-9.2L29 51a5 5 0 0 1 3-9z" />
-      </svg>
+      <Art class="lk" name="khoa" :size="92" />
       <b>Cần đăng nhập để nhận huy hiệu</b>
       <button class="btn small" @click="login">Đăng nhập / Đăng ký</button>
     </div>
@@ -240,9 +234,6 @@ h2 { font-size: calc(20px * var(--k)); margin: 26px 0 12px; }
 .badge-wrap.locked .badges { filter: blur(2px) grayscale(1); opacity: 0.45; pointer-events: none; user-select: none; }
 .lockbox { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 16px; border-radius: 20px; border: 2px dashed var(--border); background: color-mix(in srgb, var(--bg) 40%, transparent); }
 .lk { overflow: visible; filter: drop-shadow(0 6px 10px rgba(1, 30, 45, 0.18)); animation: lk-sway 3.6s var(--ease) infinite; transform-origin: 50% 0; }
-.lk .shackle { stroke: color-mix(in srgb, var(--brand) 55%, #8aa3b3); }
-.lk .body { fill: var(--gold); } .lk .lip { fill: var(--gold-lip); }
-.lk .shine { fill: #fff; opacity: 0.45; } .lk .hole { fill: var(--gold-lip); }
 @keyframes lk-sway { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-6deg); } 90% { transform: rotate(5deg); } 95% { transform: rotate(-2deg); } }
 .lockbox b { color: var(--heading); font-size: calc(17px * var(--k)); }
 .lockbox .btn { width: auto; padding: 0 22px; }

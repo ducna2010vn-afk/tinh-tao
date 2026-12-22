@@ -38,14 +38,7 @@ const KEYS = [['micoff', 'tắt tiếng'], ['keypad', 'bàn phím'], ['audio', '
 <template>
   <div class="callwrap">
   <div class="device" :class="{ video }">
-    <svg v-if="video" class="feed" viewBox="0 0 200 260" aria-hidden="true">
-      <path d="M10 260c4-52 40-72 90-72s86 20 90 72z" fill="#3b4a6b" />
-      <rect x="84" y="150" width="32" height="44" rx="12" fill="#c98f6b" />
-      <ellipse cx="100" cy="112" rx="46" ry="56" fill="#d9a47c" />
-      <path d="M54 108c-4-46 22-66 48-66s50 18 46 64c-8-22-24-34-48-34s-40 14-46 36z" fill="#2a211c" />
-      <ellipse cx="82" cy="112" rx="5" ry="3.5" fill="#2a211c" /><ellipse cx="118" cy="112" rx="5" ry="3.5" fill="#2a211c" />
-      <ellipse class="mouth" cx="100" cy="142" rx="10" ry="3" fill="#8a4b3c" />
-    </svg>
+    <div v-if="video" class="feed" aria-hidden="true"><FilmActor who="nguoi-lon" talk /></div>
     <div class="status">
       <span>{{ time }}</span>
       <span class="island"><i /></span>
@@ -98,10 +91,8 @@ const KEYS = [['micoff', 'tắt tiếng'], ['keypad', 'bàn phím'], ['audio', '
 .home { position: absolute; bottom: calc(7 * var(--px)); left: 50%; width: 35%; height: calc(5 * var(--px)); border-radius: 3px; background: #fff; transform: translateX(-50%); }
 .feed { position: absolute; left: 50%; top: 12%; width: 92%; transform: translateX(-50%); filter: blur(5px) saturate(0.8); opacity: 0.85; animation: glitch 2.6s steps(1) infinite; }
 .video > :not(.feed):not(.home) { position: relative; }
-.mouth { transform-box: fill-box; transform-origin: center; animation: talk 0.53s ease-in-out infinite alternate; }
-@keyframes talk { to { transform: scaleY(2.4); } }
 @keyframes glitch { 0%, 100% { opacity: 0.85; } 38% { opacity: 0.6; transform: translateX(-47%); } 41% { opacity: 0.85; transform: translateX(-50%); } 77% { opacity: 0.55; } 80% { opacity: 0.85; } }
-@media (prefers-reduced-motion: reduce) { .feed, .mouth { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .feed { animation: none; } }
 .kb :deep(svg) { width: calc(24 * var(--px)); height: calc(24 * var(--px)); }
 .hang :deep(svg) { width: calc(30 * var(--px)); height: calc(30 * var(--px)); }
 .sys :deep(svg) { width: calc(15 * var(--px)); height: calc(15 * var(--px)); }

@@ -8,8 +8,7 @@ const { play } = useSound()
 const R = rng(Date.now() % 1e9)
 const TOTAL = 10
 const MODELS = ['sedan', 'suv', 'pickup', 'van', 'scooter', 'bus'] as const
-const COLORS = ['#ef4444', '#2a78d6', '#f5a201', '#1baf7a', '#6250d6', '#e87ba4', '#0e7490', '#94a3b8']
-const cars = Array.from({ length: TOTAL }, () => ({ ...(linkPool(R) as { text: string; bad: boolean }), model: R.pick([...MODELS]), color: R.pick(COLORS) }))
+const cars = Array.from({ length: TOTAL }, () => ({ ...(linkPool(R) as { text: string; bad: boolean }), model: R.pick([...MODELS]), color: R.pick([1, 2, 3, 4, 5]) }))
 const HOSTS = ['abcbank.com.vn', 'saovietbank.com.vn', 'honghabank.com.vn', 'shopvui.vn', 'dichvucong.gov.vn', 'vneid.gov.vn']
 
 const i = ref(0)
@@ -20,6 +19,7 @@ const verdict = ref<null | boolean>(null)
 const opened = ref(false)
 const car = computed(() => cars[i.value]!)
 const mood = computed<Mood>(() => (verdict.value === null ? (phase.value === 'wait' ? 'think' : 'idle') : verdict.value ? 'happy' : 'surprised'))
+const dem = useNight()
 let shownAt = Date.now()
 const host = (t: string) => t.split('/')[0]!
 const real = (t: string) => { const h = host(t).split('.'); return h.slice(/\.(com|gov)\.vn$/.test(host(t)) ? -3 : -2).join('.') }
@@ -50,65 +50,17 @@ function gone() {
   <div class="gate-game">
     <div class="top">
       <div><h2>Gác cổng tên miền</h2><p class="sub">Xe chủ nhà thật thì mở cổng, xe giả thì chặn.</p></div>
-      <span class="hearts" aria-label="Số tim"><Icon v-for="h in 3" :key="h" name="heart" :size="22" :class="{ lost: h > hearts }" /></span>
+      <span class="hearts" aria-label="Số tim"><Art v-for="h in 3" :key="h" :name="h > hearts ? 'heartoff' : 'heart'" :size="28" /></span>
     </div>
     <div class="book" aria-label="Sổ chủ nhà"><small>Sổ chủ nhà</small><span v-for="d in HOSTS" :key="d">{{ d }}</span></div>
 
-    <div class="scene" :class="{ moving: phase === 'in' || phase === 'pass' || phase === 'back' }" aria-hidden="true">
-      <div class="sky"><i class="cloud c1" /><i class="cloud c2" /></div>
-      <svg class="city" viewBox="0 0 400 90" preserveAspectRatio="none">
-        <rect x="10" y="30" width="44" height="60" rx="4" /><rect x="60" y="10" width="36" height="80" rx="4" /><rect x="102" y="42" width="54" height="48" rx="4" />
-        <rect x="200" y="22" width="40" height="68" rx="4" /><rect x="246" y="48" width="60" height="42" rx="4" /><rect x="312" y="16" width="34" height="74" rx="4" />
-        <circle cx="176" cy="66" r="20" class="tree" /><circle cx="360" cy="70" r="18" class="tree" /><circle cx="384" cy="74" r="14" class="tree" />
-      </svg>
-      <div class="walk" />
-      <div class="road"><i class="dash" /></div>
-
-      <div class="booth"><div class="roof" /><div class="win"><Vet :size="58" :mood="mood" no-tap /></div><div class="base" /></div>
-      <div class="barrier" :class="{ up: opened }"><i class="post" /><i class="arm" /></div>
-
-      <div :key="i" class="car" :class="[phase, car.model]" :style="{ '--body': car.color }" @animationend.self="phase === 'in' ? arrived() : gone()">
+    <div class="scene" :class="{ dem }" aria-hidden="true">
+      <i class="cloud c1" /><i class="cloud c2" /><i class="pho" /><i class="duong" />
+      <div class="tram"><img src="/art/cong/tram.webp" alt=""><Vet class="ot" :size="62" :mood="mood" no-shadow no-tap /><img src="/art/cong/tram-truoc.webp" alt=""></div>
+      <div class="chan" :class="{ up: opened }"><img src="/art/cong/tru.webp" alt=""><img class="can" src="/art/cong/can.webp" alt=""></div>
+      <div :key="i" class="car" :class="[phase, car.model]" @animationend.self="phase === 'in' ? arrived() : gone()">
         <div class="puffs"><i /><i /><i /></div>
-        <svg viewBox="0 0 160 84" class="body">
-          <template v-if="car.model === 'sedan'">
-            <path d="M14 56 C14 46 22 40 34 40 L50 40 L66 24 C70 20 74 18 80 18 L106 18 C112 18 117 21 120 26 L130 40 L140 42 C148 44 152 49 152 56 L152 62 L14 62 Z" fill="var(--body)" />
-            <path d="M58 40 L70 26 C72 24 75 23 78 23 L92 23 L92 40 Z M96 23 L106 23 C110 23 113 25 115 28 L123 40 L96 40 Z" fill="#cfefff" />
-            <path d="M14 56 L152 56 L152 62 L14 62 Z" fill="#000" opacity="0.18" />
-          </template>
-          <template v-else-if="car.model === 'suv'">
-            <path d="M12 58 L12 40 C12 34 16 30 22 30 L46 30 L58 14 L122 14 C128 14 132 18 134 24 L140 38 C148 40 152 46 152 54 L152 64 L12 64 Z" fill="var(--body)" />
-            <path d="M54 30 L62 19 L86 19 L86 30 Z M90 19 L118 19 C122 19 125 22 126 25 L130 30 L90 30 Z" fill="#cfefff" />
-            <rect x="60" y="8" width="56" height="6" rx="3" fill="#475569" />
-            <path d="M12 58 L152 58 L152 64 L12 64 Z" fill="#000" opacity="0.18" />
-          </template>
-          <template v-else-if="car.model === 'pickup'">
-            <path d="M10 60 L10 42 L80 42 L80 60 Z" fill="var(--body)" />
-            <path d="M80 60 L80 22 C80 18 83 16 87 16 L116 16 C122 16 126 19 129 24 L138 40 C147 42 152 47 152 54 L152 62 L80 62 Z" fill="var(--body)" />
-            <path d="M86 22 L114 22 C118 22 121 24 123 27 L129 38 L86 38 Z" fill="#cfefff" />
-            <rect x="10" y="38" width="70" height="5" rx="2" fill="#000" opacity="0.2" />
-            <path d="M10 56 L152 56 L152 62 L10 62 Z" fill="#000" opacity="0.18" />
-          </template>
-          <template v-else-if="car.model === 'van'">
-            <path d="M10 62 L10 16 C10 12 13 10 17 10 L112 10 C118 10 122 13 125 18 L140 40 C148 42 152 48 152 55 L152 64 L10 64 Z" fill="#f8fafc" />
-            <path d="M10 46 L152 46 L152 54 L10 54 Z" fill="var(--body)" />
-            <path d="M116 16 C119 16 121 18 123 21 L133 38 L112 38 L112 16 Z" fill="#cfefff" />
-            <text x="58" y="34" text-anchor="middle" font-size="13" font-weight="900" fill="var(--body)" font-family="Nunito, Arial">GiaoNhanh</text>
-          </template>
-          <template v-else-if="car.model === 'scooter'">
-            <path d="M44 60 C44 50 54 44 66 44 L98 44 L108 30 L114 30 L106 46 C118 46 126 52 128 60 Z" fill="var(--body)" />
-            <path d="M70 44 C70 34 76 28 86 28 L92 28 L92 44 Z" fill="#334155" />
-            <circle cx="88" cy="16" r="10" fill="#f5a201" /><path d="M80 16 L96 16 L96 22 L82 22 Z" fill="#1e293b" opacity="0.7" />
-            <path d="M84 26 L92 26 L98 42 L86 42 Z" fill="#2563eb" />
-            <path d="M92 32 L108 34" stroke="#2563eb" stroke-width="5" stroke-linecap="round" />
-          </template>
-          <template v-else>
-            <path d="M6 62 L6 14 C6 10 9 8 13 8 L140 8 C146 8 150 12 151 18 L154 50 C155 56 152 62 146 62 Z" fill="var(--body)" />
-            <g fill="#cfefff"><rect x="14" y="16" width="22" height="18" rx="3" /><rect x="42" y="16" width="22" height="18" rx="3" /><rect x="70" y="16" width="22" height="18" rx="3" /><rect x="98" y="16" width="22" height="18" rx="3" /><path d="M126 16 L142 16 C145 16 147 18 147 21 L149 40 L126 40 Z" /></g>
-            <rect x="6" y="44" width="148" height="6" fill="#fff" opacity="0.55" />
-          </template>
-          <g v-for="x in car.model === 'scooter' ? [56, 118] : [40, 124]" :key="x" class="wheel" :style="{ transformOrigin: `${x}px 64px` }"><circle :cx="x" cy="64" r="12" fill="#1f2937" /><circle :cx="x" cy="64" r="5" fill="#cbd5e1" /><rect :x="x - 1" y="53" width="2" height="22" fill="#cbd5e1" /></g>
-          <circle v-if="car.model !== 'scooter'" cx="149" cy="50" r="3" fill="#fde68a" />
-        </svg>
+        <div class="body"><img :src="`/art/cong/xe-${car.model}-${car.color}.webp`" alt=""><img class="banh a" src="/art/cong/banh.webp" alt=""><img class="banh b" src="/art/cong/banh.webp" alt=""></div>
       </div>
     </div>
 
@@ -132,34 +84,26 @@ function gone() {
 .gate-game { --e: var(--ease); flex: 1; display: flex; flex-direction: column; gap: 10px; }
 .top { display: flex; align-items: flex-start; gap: 10px; } .top > div { flex: 1; }
 h2 { font-size: calc(22px * var(--k)); } .sub { margin: 2px 0 0; color: var(--muted); font-size: calc(14px * var(--k)); }
-.hearts { display: flex; color: #e5484d; } .hearts .lost { color: var(--locked); }
+.hearts { display: flex; gap: 2px; }
 .book { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px; border-radius: 14px; background: var(--card); border: 2px solid var(--border); }
 .book small { width: 100%; color: var(--muted); font-size: calc(12px * var(--k)); }
 .book span { padding: 2px 8px; border-radius: 8px; background: var(--surface); font: 700 calc(12px * var(--k)) ui-monospace, Menlo, monospace; }
-.scene { position: relative; height: 230px; border-radius: 20px; overflow: hidden; border: 2px solid var(--border); background: var(--card); }
-.sky { position: absolute; inset: 0 0 46%; background: linear-gradient(color-mix(in srgb, var(--brand) 22%, var(--card)), color-mix(in srgb, var(--brand) 8%, var(--card))); }
-.cloud { position: absolute; width: 70px; height: 22px; border-radius: 20px; background: color-mix(in srgb, #fff 80%, transparent); animation: drift 26s linear infinite; }
-.cloud::before { content: ''; position: absolute; left: 14px; top: -12px; width: 32px; height: 26px; border-radius: 50%; background: inherit; }
-.c1 { top: 18px; left: -80px; } .c2 { top: 44px; left: -80px; width: 50px; animation-delay: -13s; }
-@keyframes drift { to { transform: translateX(calc(100vw + 160px)); } }
-.city { position: absolute; left: 0; right: 0; bottom: 46%; width: 100%; height: 70px; fill: color-mix(in srgb, var(--brand) 25%, var(--surface)); }
-.city .tree { fill: color-mix(in srgb, #1baf7a 70%, var(--surface)); }
-.walk { position: absolute; left: 0; right: 0; bottom: 38%; height: 8%; background: color-mix(in srgb, var(--border) 80%, #9ca3af); }
-.road { position: absolute; left: 0; right: 0; bottom: 0; height: 38%; background: #3f4a52; overflow: hidden; }
-.dash { position: absolute; left: -40px; right: -40px; top: 48%; height: 5px; background: repeating-linear-gradient(90deg, #f8fafc 0 26px, transparent 26px 52px); opacity: 0.8; }
-.moving .dash { animation: road 0.5s linear infinite; }
-@keyframes road { to { transform: translateX(-52px); } }
-
-.booth { position: absolute; right: 8px; bottom: 34%; width: 82px; display: flex; flex-direction: column; align-items: center; z-index: 1; }
-.roof { width: 92px; height: 14px; border-radius: 8px 8px 2px 2px; background: var(--red); }
-.win { width: 72px; height: 62px; display: grid; place-items: end center; overflow: hidden; background: color-mix(in srgb, #cfefff 70%, var(--card)); border: 5px solid #f8fafc; border-bottom: 0; }
-.base { width: 80px; height: 26px; background: #f8fafc; border-top: 4px solid var(--red); }
-.barrier { position: absolute; right: 96px; bottom: 30%; width: 12px; height: 56px; z-index: 3; }
-.post { position: absolute; inset: 0; border-radius: 6px; background: #334155; }
-.arm { position: absolute; right: 6px; top: 6px; width: 150px; height: 10px; border-radius: 5px; background: repeating-linear-gradient(90deg, #e5484d 0 16px, #fff 16px 32px); transform-origin: right center; transition: transform 420ms var(--e); }
-.barrier.up .arm { transform: rotate(82deg); }
-.car { position: absolute; left: 50%; bottom: 8%; width: 170px; margin-left: -150px; z-index: 2; }
-.body { display: block; width: 100%; overflow: visible; filter: drop-shadow(0 6px 4px rgba(0, 0, 0, 0.25)); }
+.scene { position: relative; height: 262px; border-radius: 24px; overflow: hidden; background: linear-gradient(#8fd6ff, #d8f1ff 60%); --pho: url(/art/cong/pho.webp); --duong: url(/art/cong/duong.webp); --may: #fff; }
+.dem { background: linear-gradient(#132247, #2b4280 60%); --pho: url(/art/cong/pho-dem.webp); --duong: url(/art/cong/duong-dem.webp); --may: #48609a; }
+.cloud { position: absolute; left: -130px; width: 120px; aspect-ratio: 640 / 289; background: var(--may); -webkit-mask: var(--m) center / 100% 100% no-repeat; mask: var(--m) center / 100% 100% no-repeat; animation: drift 34s linear infinite; }
+.c1 { --m: url(/art/may/1.webp); top: 12px; } .c2 { --m: url(/art/may/2.webp); top: 42px; width: 84px; animation-delay: -17s; }
+@keyframes drift { to { transform: translateX(calc(100vw + 260px)); } }
+.pho { position: absolute; inset: auto 0 41%; height: 136px; background: var(--pho) 30% 100% / auto 100% repeat-x; }
+.duong { position: absolute; inset: auto 0 0; height: 42%; background: var(--duong) 0 0 / auto 100% repeat-x; }
+.tram { position: absolute; right: 4px; bottom: 27%; width: 132px; aspect-ratio: 3 / 4; } .tram > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ot { position: absolute !important; left: 27%; bottom: 26%; }
+.chan { position: absolute; right: 122px; bottom: 23%; width: 35px; aspect-ratio: 1 / 2; z-index: 1; } .chan > img:first-child { width: 100%; display: block; }
+.can { position: absolute; right: 38%; top: 28%; width: 192px; max-width: none; translate: 8% -50%; transform-origin: 96% 50%; transition: transform 420ms cubic-bezier(0.2, 0.9, 0.3, 1); }
+.up .can { transform: rotate(80deg); }
+.car { position: absolute; left: 50%; bottom: 4%; width: 200px; margin-left: -186px; z-index: 2; }
+.body { position: relative; } .body > img:first-child { display: block; width: 100%; }
+.banh { position: absolute; top: 76%; width: 16.6%; margin: -8.3% 0 0 -8.3%; } .a { left: 26.2%; } .b { left: 76.2%; }
+.scooter .banh { width: 13%; margin: -6.5% 0 0 -6.5%; } .scooter .a { left: 35.7%; } .scooter .b { left: 72.6%; }
 .car.in { animation: in 1.1s cubic-bezier(0.16, 0.84, 0.3, 1) both; }
 .car.wait .body { animation: idle 0.18s ease-in-out infinite alternate; }
 .car.pass { animation: pass 1s cubic-bezier(0.55, 0, 0.8, 0.4) both; }
@@ -168,17 +112,16 @@ h2 { font-size: calc(22px * var(--k)); } .sub { margin: 2px 0 0; color: var(--mu
 @keyframes pass { to { transform: translateX(120vw); } }
 @keyframes back { 0% { transform: none; } 15% { transform: translateX(6px) rotate(-1deg); } 100% { transform: translateX(-120vw) rotate(-2deg); } }
 @keyframes idle { to { transform: translateY(-1.5px); } }
-.wheel { transform-box: view-box; }
-.in .wheel, .pass .wheel { animation: spin 0.3s linear infinite; }
-.back .wheel { animation: spin 0.3s linear infinite reverse; }
+.in .banh, .pass .banh { animation: spin 0.3s linear infinite; }
+.back .banh { animation: spin 0.3s linear infinite reverse; }
 @keyframes spin { to { transform: rotate(360deg); } }
-.puffs { position: absolute; left: -6px; bottom: 16px; }
+.puffs { position: absolute; left: 0; bottom: 26px; }
 .puffs i { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: rgba(148, 163, 184, 0.75); opacity: 0; animation: puff 1.1s ease-out infinite; }
 .puffs i:nth-child(2) { animation-delay: 0.36s; } .puffs i:nth-child(3) { animation-delay: 0.72s; }
 .pass .puffs i { animation-duration: 0.5s; background: rgba(100, 116, 139, 0.85); }
 @keyframes puff { 0% { opacity: 0.9; transform: translate(0, 0) scale(0.5); } 100% { opacity: 0; transform: translate(-34px, -18px) scale(1.8); } }
-.scooter { width: 130px; margin-left: -120px; }
-.bus { width: 190px; margin-left: -170px; }
+.bus { width: 226px; margin-left: -212px; }
+@media (prefers-reduced-motion: reduce) { .cloud, .body, .banh, .puffs i { animation: none !important; } }
 
 .plate-row { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
 .plate-row > .lbl { color: var(--muted); font-weight: 800; font-size: calc(12px * var(--k)); text-transform: uppercase; letter-spacing: 0.5px; }
@@ -188,5 +131,5 @@ h2 { font-size: calc(22px * var(--k)); } .sub { margin: 2px 0 0; color: var(--mu
 .plate.bad { border-color: var(--red); background: #ffe6dd; box-shadow: 0 3px 0 var(--red); animation: shake 380ms var(--ease); }
 .why { background: var(--card); border: 2px solid var(--border); border-radius: 10px; padding: 4px 10px; font-size: calc(14px * var(--k)); color: var(--text); }
 .why-enter-active { transition: opacity 220ms var(--e), transform 280ms var(--e); } .why-enter-from { opacity: 0; transform: translateY(6px); }
-.row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: auto; } .row .btn { min-height: 60px; font-size: calc(16px * var(--k)); }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: auto; } .row .btn:disabled { color: #fff; opacity: 0.55; } .row .btn { min-height: 60px; font-size: calc(16px * var(--k)); }
 </style>
