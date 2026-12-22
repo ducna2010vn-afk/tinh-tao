@@ -16,8 +16,7 @@ window.__bot = async function bot({ maxSteps = 400, wait = 260, god = false } = 
   for (let step = 0; step < maxSteps; step++) {
     await sleep(wait)
     if (god) { const s = $('.player')?.__vueParentComponent?.setupState; if (s && !s.fb && !s.over && s.item) { s.onAnswer({ correct: true, detail: { bot: true } }); continue } }
-    if ($('.streak, .lvup')) { btn('tiếp tục')?.click(); await sleep(400); continue }
-    if ($('.boost')) { btn('tuyệt vời')?.click(); await sleep(400); continue }
+    if ($('.rs')) { $('.rs .act .btn')?.click(); await sleep(400); continue }
     const h1 = $('.result h1, h1.pop, .end h1'), bestline = $('.bestline')
     if ((h1 && !$('.player .foot')) || bestline) return { end: (h1?.textContent || bestline?.textContent || '').trim(), steps: step, errors: [...errors] }
     const sig = location.pathname + ($('#__nuxt')?.innerText.slice(0, 400) ?? '') + ($('.timer b')?.textContent ?? '')

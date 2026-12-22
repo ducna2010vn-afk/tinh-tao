@@ -127,6 +127,25 @@ Worktree `~/projects/cybersafe-assets`, tách từ a5984e4. Tôi chỉ thêm ả
 | `may-nen` | 2400×520 | nối đầu đuôi được (`mask-repeat: repeat-x`), màu trắng, dùng làm mask |
 | `xu` | 960×160 | 6 khung 160², `steps(6)` |
 
+**Nhóm 3, xong ở 6ab5b59: biểu tượng** (`public/art/icon/`, 192², dùng 20 đến 64 px). 25 tên cũ vẽ lại, tên và cỡ giữ nguyên nên gộp là đổi hình ngay. Tên mới:
+
+| Chỗ đang dùng glyph một nét | Ảnh thay |
+|---|---|
+| Nhiệm vụ ở `hang-ngay` (đang là `target` cho mọi việc) | `nv-<id>`: `nv-bai1`, `nv-bai3`, `nv-thach`, `nv-hoanhao`, `nv-dung20`, `nv-moi10`, `nv-on3`, `nv-chuoi8`, `nv-nangluc`, `nv-diem300` |
+| Thử thách ở `thu-thach` | `tt-thich-ung`, `tt-mot-mang`, `tt-ba-mang`, `tt-vi-tien` |
+| `TACTIC_ICON` ở `ho-so` | `td-2` đến `td-6` |
+| Ba hạng đầu ở `xep-hang` | `hang-1`, `hang-2`, `hang-3` |
+| `warn`, `shield`, `lock`, `clock` | `canhbao`, `khien`, `khoa`, `dongho` (báo thức) hoặc `dongcat` (đồng hồ cát) |
+| `phone`, `mail`, `video`, `audio`, `eye` | `goi` (cuộc gọi) hoặc `dienthoai` (tin lạ), `thu`, `phim`, `loa`, `mat` |
+| `wallet`, `trophy`, vương miện, `user` | `tt-vi-tien`, `cup`, `vuongmien`, `user`; số người chơi: `nguoichoi` |
+| cài đặt, ngôn ngữ, mất mạng, quà | `banhrang`, `diacau`, `matmang`, `qua` |
+
+Giữ nét `currentColor` cho nút chức năng nhỏ (quay lại, đóng, dấu tích, mũi tên, nút phát phim) và biểu tượng trong điện thoại giả ở `PhoneScene`: chúng phải ăn theo màu chữ và giống máy thật.
+
+**Nhóm 4, xong ở a46d921: huy hiệu hồ sơ** (`public/art/hieu/<id>.webp`, 320², dùng 56 đến 200 px), thay toàn bộ SVG trong `BadgeArt.vue`: `first`, `streak3`, `ten`, `boss`, `streak7`, `eye`, `master2` đến `master6`, `legend`, `lv10` đến `lv50`. Chưa đạt thì `filter: grayscale(1); opacity: .45` và đặt `icon/khoa.webp` ở góc, không cần ảnh riêng.
+
+**Nhóm 5, xong ở ef7b362: nút đường học** (`public/art/nut/`, đủ 39 tên cũ, 320², cùng máy ảnh). `trum` đổi nền đỏ sang chàm để quả ớt trên vương miện không chìm.
+
 ## 11. a22 (23/12, 04:00): mọi nhân vật đã phẳng, không còn Rive
 
 - Gộp dải `24e2527..25f01d3` của `redesign/duo-mascot` (đã gộp sẵn `redesign/duo` tới 81b8b67, không xung đột). Từng bước: 6d4ece9 người trong phim, 24a2be7 hải tặc và tàu, bd12b63 gỡ Rive, c67528c tóc sáng hơn và tài liệu, 25f01d3 đầu trang Học.

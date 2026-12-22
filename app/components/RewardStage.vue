@@ -1,7 +1,7 @@
 <script setup lang="ts">
-// Sân khấu của các màn thưởng: trời, mây xa, vật chính (slot hero, đặt theo % khung), mây tiền cảnh, rồi lời.
+// Sân khấu của các màn thưởng: trời, mây xa, vật chính (slot hero, đặt theo % khung), mây tiền cảnh (tông bien, giong: sóng), rồi lời.
 // Điện thoại: lời nằm trên dải mây dưới. Máy tính: lời bên trái, cảnh bên phải.
-const props = withDefaults(defineProps<{ tone: 'rang' | 'chop' | 'hoang' | 'kho' | 'mua'; label: string; fit?: number; drop?: number }>(), { fit: 1, drop: 0 }) // fit: thu cảnh; drop: hạ tâm cảnh, tính theo cỡ cảnh
+const props = withDefaults(defineProps<{ tone: 'rang' | 'chop' | 'hoang' | 'kho' | 'mua' | 'bien' | 'giong'; label: string; fit?: number; drop?: number }>(), { fit: 1, drop: 0 }) // fit: thu cảnh; drop: hạ tâm cảnh, tính theo cỡ cảnh
 const root = ref<HTMLElement | null>(null)
 const low = ref<HTMLElement | null>(null)
 // Cảnh là hình vuông cạnh s, vừa với phần trời mà lời để lại, nên chữ to hay lời dài cũng không đè lên nhau
@@ -53,6 +53,8 @@ const CLOUDS = [[2, 29, 3, 11, 1], [1, 78, 7, 12, 1], [3, 44, 3, 10, 1], [3, 88,
 .hoang { --a: #2a1546; --b: #7a2458; --c: #ff8a4a; --lite: #ffd98c; --ring: #ffc46b; --mist: #ff9d6b; --mid: #4d1d4c; --fg: #301238; }
 .kho { --a: #06394a; --b: #0b7f86; --c: #7be0c8; --lite: #ffe9a0; --ring: #e6fff4; --mist: #b8f5e4; --mid: #0a5a69; --fg: #063f4e; }
 .mua { --a: #26334d; --b: #45587a; --c: #8ea3bf; --lite: #b9c9de; --ring: #dbe6f3; --mist: #aebfd6; --mid: #34456a; --fg: #22304d; }
+.bien { --a: #0f5da0; --b: #38a3e4; --c: #ffe0a6; --lite: #fff3c9; --ring: #fff6d8; --mist: #ffffff; --mid: #1c7fbe; --fg: #0d4d83; --far: #57bde8; }
+.giong { --a: #0a1c33; --b: #17395c; --c: #3d6f96; --lite: #f3dfa4; --ring: #a9c8e6; --mist: #5b7fa3; --mid: #14507d; --fg: #0a3155; --far: #1f6793; }
 
 .scene { position: fixed; inset: 0; overflow: hidden; background: linear-gradient(180deg, var(--a) 0, var(--b) 38%, var(--c) 74%); }
 .halo { position: absolute; left: var(--hx, 50%); top: var(--hy); width: calc(var(--S) * 1.9); aspect-ratio: 1; border-radius: 50%; translate: -50% -50%;
@@ -74,6 +76,12 @@ const CLOUDS = [[2, 29, 3, 11, 1], [1, 78, 7, 12, 1], [3, 44, 3, 10, 1], [3, 88,
   -webkit-mask: var(--m) 0 0 / 100% auto no-repeat, linear-gradient(#000, #000) 0 100% / 100% calc(100% - 200px) no-repeat; mask: var(--m) 0 0 / 100% auto no-repeat, linear-gradient(#000, #000) 0 100% / 100% calc(100% - 200px) no-repeat; }
 .b1 { --t: var(--mid); --m: url(/art/thuong/may-1.webp); translate: calc(var(--px) * -34px) 0; }
 .b2 { --t: var(--fg); --m: url(/art/thuong/may-2.webp); translate: calc(var(--px) * -48px) 0; height: calc(100% + 6px); animation-delay: 60ms; }
+/* biển: mép mây thay bằng sóng trôi, dải rộng hơn màn hình đúng hai nhịp sóng */
+.bien, .giong { --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 24'%3E%3Cpath d='M0 6 C40 6 80 18 120 18 C160 18 200 6 240 6 V24 H0 Z'/%3E%3C/svg%3E"); }
+:is(.bien, .giong) .bank { --bw: calc(100% + 960px); translate: 0 0; animation: bank 1200ms var(--in) both, tide 9s linear infinite;
+  -webkit-mask: var(--wave) 0 0 / 480px 48px repeat-x, linear-gradient(#000, #000) 0 100% / 100% calc(100% - 47px) no-repeat; mask: var(--wave) 0 0 / 480px 48px repeat-x, linear-gradient(#000, #000) 0 100% / 100% calc(100% - 47px) no-repeat; }
+:is(.bien, .giong) .b2 { height: calc(100% + 18px); animation-duration: 1200ms, 6s; animation-direction: normal, reverse; }
+@keyframes tide { to { translate: 480px 0; } }
 @keyframes bank { from { transform: translateY(-60vh); opacity: 0; } }
 
 .say { position: relative; padding: 0 22px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
@@ -85,7 +93,7 @@ const CLOUDS = [[2, 29, 3, 11, 1], [1, 78, 7, 12, 1], [3, 44, 3, 10, 1], [3, 88,
 @media (min-width: 900px) and (min-height: 560px) {
   .rs { --hx: 69%; text-align: left; padding: 24px 0 7dvh max(5vw, calc(50vw - 660px)); }
   .low { display: contents; }
-  .bank { height: 25dvh; } .b2 { height: 20dvh; }
+  .rs .bank { height: 25dvh; } .rs .b2 { height: 20dvh; }
   .say { margin-top: auto; } .act { margin-bottom: auto !important; }
   .scene { background: linear-gradient(100deg, var(--a) 0, var(--a) 18%, transparent 62%), linear-gradient(180deg, var(--a) 0, var(--b) 40%, var(--c) 84%); }
   .say { align-items: flex-start; width: min(40vw, 540px); padding: 0; gap: 16px; }

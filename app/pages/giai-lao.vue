@@ -30,10 +30,6 @@ async function save() {
   await runner.end(x.id, stars.value >= 2).catch((e: Error) => { saveErr.value = e.message })
   saving.value = false
 }
-const chest = ref<HTMLElement | null>(null)
-const opened = ref(false)
-// đủ sao thì sau khi sao rơi xong, rương rung rồi bật nắp
-watch(result, r => { if (r && stars.value >= 2) setTimeout(() => { if (gone) return; opened.value = true; play('combo'); if (chest.value) burst(chest.value, ['coin', 'giay/sao', 'giay/long-vang', 'coin', 'giay/xoan-do'], { n: 20, r: 0.85, spread: 2.6, size: 36 }) }, 1750) })
 let gone = false
 onBeforeUnmount(() => { gone = true })
 function finish(r: { right: number; total: number; hearts: number }) {
@@ -57,7 +53,7 @@ function finish(r: { right: number; total: number; hearts: number }) {
         <template #hero="{ s }">
           <div class="stars"><img v-for="s in 3" :key="s" :class="{ on: s <= stars }" :src="`/art/thuong/sao-${s <= stars ? 'day' : 'rong'}.webp`" alt="" :style="{ '--i': s }"></div>
           <img class="isle" :src="`/art/be/${stars >= 2 ? 1 : '1-dem'}.webp`" alt="">
-          <div ref="chest" class="chest" :class="{ open: opened }"><img :src="`/art/thuong/ruong-${opened ? 'mo' : 'dong'}.webp`" alt=""></div>
+          <Chest class="chest" :win="stars >= 2" :delay="1750" />
           <Vet class="me" :mood="stars >= 2 ? 'cheer' : 'sad'" :size="s * 0.31" no-shadow no-tap />
         </template>
         <h1>{{ stars >= 2 ? game.title : 'Chưa đạt, thử lại nhé' }}</h1>
@@ -86,13 +82,7 @@ function finish(r: { right: number; total: number; hearts: number }) {
 @keyframes star { from { opacity: 0; transform: translateY(-140%) scale(1.9) rotate(-80deg); } 40% { opacity: 1; } }
 .isle { position: absolute; left: 0; width: 100%; bottom: -9%; animation: arrive 900ms cubic-bezier(0.16, 1, 0.3, 1) both; }
 @keyframes arrive { from { transform: translateY(70%); opacity: 0; } }
-.chest { position: absolute; left: 9%; bottom: 21%; width: 58%; animation: drop 640ms cubic-bezier(0.3, 1.2, 0.4, 1) 260ms both; }
-.chest img { display: block; width: 100%; transform-origin: 50% 93%; }
-.chest:not(.open) img { animation: shake 460ms ease-in-out 1280ms; }
-.chest.open img { animation: lid 520ms cubic-bezier(0.2, 1.6, 0.4, 1); }
-@keyframes drop { from { transform: translateY(-160%); } }
-@keyframes shake { 20% { rotate: -4deg; } 40% { rotate: 4deg; } 60% { rotate: -4deg; } 80% { rotate: 3deg; } }
-@keyframes lid { from { transform: scale(1.1, 0.8); } }
+.chest { left: 9%; bottom: 21%; width: 58%; }
 .me { position: absolute !important; right: 5%; bottom: 20%; animation: hop 560ms cubic-bezier(0.2, 1.3, 0.4, 1) 520ms both; }
 @keyframes hop { from { transform: translate(80%, -60%); opacity: 0; } }
 .tip { padding: 12px 16px; border-radius: 18px; background: rgba(0, 0, 0, 0.24); }
@@ -101,5 +91,5 @@ function finish(r: { right: number; total: number; hearts: number }) {
 .save-err { display: flex; align-items: center; gap: 8px; margin: 4px 0 0; padding: 10px 14px; border-radius: 14px; background: color-mix(in srgb, var(--red) 12%, var(--card)); color: var(--red-ink); text-align: left; font-size: calc(17px * var(--k)); font-weight: 700; }
 .save-err span { flex: 1; }
 .save-err button { flex: none; min-height: 36px; padding: 0 14px; border: 2px solid currentColor; border-radius: 12px; background: none; color: inherit; font-weight: 900; cursor: pointer; }
-@media (prefers-reduced-motion: reduce) { .stars img, .isle, .chest, .chest img, .me { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .stars img, .isle, .me { animation: none !important; } }
 </style>

@@ -10,7 +10,7 @@ const newTitle = computed(() => titleOf(props.result.to) !== titleOf(props.resul
 const info = computed(() => levelInfo(state.value.xp))
 const nexts = computed(() => (mile.value ? [1] : [1, 2]).map(k => props.result.to + k).filter(l => l <= MILESTONES.at(-1)!))
 const hero = ref<HTMLElement | null>(null)
-const tier = computed(() => Math.min(5, Math.floor(props.result.to / 10) + 1)) // cùng bậc với titleOf
+const tier = computed(() => tierOf(props.result.to))
 const digits = (n: number) => String(n).split('')
 const LAND = 1080
 let t: ReturnType<typeof setTimeout> | undefined

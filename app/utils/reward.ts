@@ -49,6 +49,7 @@ export const LEVEL_XP = STEP.reduce((a, s) => [...a, a.at(-1)! + s], [0])
 export const levelOf = (xp: number) => { let l = 1; while (l < MAX_LEVEL && xp >= LEVEL_XP[l]!) l++; return l }
 export const MILESTONES = [10, 20, 30, 40, 50]
 export const TITLES = ['Tập sự', 'Cảnh giác', 'Tinh tường', 'Chuyên gia', 'Cao thủ']
+export const tierOf = (l: number) => Math.min(5, Math.floor(l / 10) + 1) // bậc hình khiên và dải băng, cùng nấc với danh hiệu
 export const titleOf = (l: number) => TITLES[Math.min(4, Math.floor(l / 10))]!
 export function levelInfo(xp: number) {
   const level = levelOf(xp), base = LEVEL_XP[level - 1]!, next = LEVEL_XP[level] ?? base

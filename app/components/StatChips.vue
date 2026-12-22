@@ -4,7 +4,7 @@ const hintAt = { t: 0 }
 </script>
 
 <script setup lang="ts">
-import { freezeNeed, levelInfo, today, type ItemKind } from '~/utils/reward'
+import { freezeNeed, levelInfo, tierOf, today, type ItemKind } from '~/utils/reward'
 const { state, streakNow, boostLeft, boostX, boostLabel: left, now } = useStore()
 const { use } = useRun()
 const open = ref<'' | 'fire' | 'xp'>('')
@@ -60,7 +60,8 @@ onBeforeUnmount(() => { document.removeEventListener('pointerdown', away); remov
       <button type="button" ref="fireBtn" class="stat fire" :class="{ off: !streakNow, on: open === 'fire', nudge: hint === 'fire' }" :aria-expanded="open === 'fire'" :aria-label="`${streakNow} ngày liên tiếp`" @pointerdown="bump" @click="toggle('fire')"><Art :name="streakNow ? 'flame' : 'flameoff'" :size="34" /><b>{{ streakNow }}</b></button>
       <Teleport to="body"><Transition name="bub">
         <div v-if="open === 'fire'" class="bubble" :style="{ top: pos.top + 'px', left: pos.left + 'px', '--ax': pos.ax + 'px' }" role="dialog" aria-label="Chuỗi ngày">
-          <p class="head"><Icon name="flame" :size="20" class="f" /><b>{{ streakNow }} ngày liên tiếp</b></p>
+          <div class="hd hot" aria-hidden="true"><img src="/art/thuong/lua.webp" alt=""><span class="digits"><img v-for="(d, i) in String(streakNow)" :key="i" :src="`/art/so/${d}.webp`" alt=""></span></div>
+          <p class="head"><b>{{ streakNow }} ngày liên tiếp</b></p>
           <div class="row">
             <BoostIcon kind="freeze" :size="40" />
             <span class="txt"><b>Đóng băng chuỗi</b><small v-if="need">Lỡ {{ need }} ngày, chuỗi {{ lost }} ngày đang chờ cứu. Cần {{ need }}.</small><small v-else>Giữ chuỗi khi lỡ một ngày.</small></span>
@@ -75,6 +76,7 @@ onBeforeUnmount(() => { document.removeEventListener('pointerdown', away); remov
       <button type="button" ref="xpBtn" class="stat xp" :class="{ on: open === 'xp', nudge: hint === 'xp' }" :aria-expanded="open === 'xp'" :aria-label="`${state.xp} kinh nghiệm`" @pointerdown="bump" @click="toggle('xp')"><Art name="bolt" :size="34" /><b>{{ state.xp }}</b></button>
       <Teleport to="body"><Transition name="bub">
         <div v-if="open === 'xp'" class="bubble" :style="{ top: pos.top + 'px', left: pos.left + 'px', '--ax': pos.ax + 'px' }" role="dialog" aria-label="Kinh nghiệm và tăng KN">
+          <div class="hd lvl" aria-hidden="true"><img :src="`/art/thuong/huy-${tierOf(info.level)}.webp`" alt=""><span class="digits"><img v-for="(d, i) in String(info.level)" :key="i" :src="`/art/so/${d}.webp`" alt=""></span></div>
           <p class="head"><b>Level {{ info.level }}</b><span>{{ info.title }}</span></p>
           <span class="track"><span class="fill" :style="{ width: (info.max ? 100 : (info.cur / info.need) * 100) + '%' }" /></span>
           <small class="sub">{{ info.max ? 'Level tối đa' : `Còn ${info.toNext} KN lên level ${info.level + 1}` }}</small>
@@ -119,7 +121,14 @@ onBeforeUnmount(() => { document.removeEventListener('pointerdown', away); remov
 .head { display: flex; align-items: baseline; gap: 8px; margin: 0 0 10px; }
 .head b { font-size: calc(18px * var(--k)); }
 .head span { color: var(--muted); font-weight: 700; }
-.head .f { color: var(--flame); align-self: center; }
+/* đầu bong bóng: dải trời cùng họ với màn thưởng, vật chính nhô lên khỏi mép */
+.hd { position: relative; height: 92px; margin: -6px -6px 14px; border-radius: 18px; background: radial-gradient(circle at 27% 46%, var(--l1) 0 44px, var(--l2) 44.6px 74px, var(--l3) 74.6px 112px, transparent 112.6px), var(--sk); }
+.hot { --sk: #7a2458; --l1: #ffd98c; --l2: #c9593f; --l3: #953350; } .lvl { --sk: #1c55c9; --l1: #fff0bf; --l2: #4f8df2; --l3: #326fe0; }
+.hd > img { position: absolute; left: 27%; bottom: 2px; height: 102px; translate: -50% 0; transform-origin: 50% 96%; animation: hd-in 460ms var(--spring) both; }
+.lvl > img { height: 112px; bottom: -14px; }
+.digits { position: absolute; right: 8%; top: 50%; width: 50%; height: 88px; translate: 0 -50%; display: flex; justify-content: center; }
+.digits img { height: 100%; margin: 0 -11px; animation: hd-in 460ms var(--spring) 80ms both; }
+@keyframes hd-in { from { transform: scale(0.6); opacity: 0; } }
 .track { display: block; height: 10px; border-radius: 99px; background: var(--border); overflow: hidden; }
 .fill { display: block; height: 100%; background: var(--gold); border-radius: 99px; transition: width 400ms var(--ease); }
 .sub { display: block; margin: 6px 0 10px; color: var(--muted); font-weight: 700; }
@@ -140,4 +149,5 @@ onBeforeUnmount(() => { document.removeEventListener('pointerdown', away); remov
 .bub-enter-active { transition: opacity 180ms, transform 260ms cubic-bezier(0.34, 1.4, 0.64, 1); }
 .bub-leave-active { transition: opacity 140ms, transform 140ms; }
 .bub-enter-from, .bub-leave-to { opacity: 0; transform: translateY(-6px) scale(0.96); transform-origin: top left; }
+@media (prefers-reduced-motion: reduce) { .hd img { animation: none !important; } }
 </style>
