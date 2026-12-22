@@ -1,11 +1,12 @@
 // Khớp của Ớt: ảnh từng bộ phận (render từ Blender, xem scripts/vet3d) vẽ lên canvas, nối bằng lò xo.
 // Toạ độ theo khung 640 của atlas; góc tính bằng độ, dương là quay theo chiều kim đồng hồ trên màn hình.
+import { type Atlas, type XY, blinkStep, clamp, hop, pen, rnd, springs, wave } from './rig.ts'
+
 export const VET_MOODS = ['idle', 'happy', 'sad', 'wave', 'surprised', 'think', 'determined', 'lookLeft', 'lookRight', 'sleep', 'cheer'] as const
 export type Mood = typeof VET_MOODS[number]
 type Side = 'L' | 'R'
-type XY = [number, number]
 type ViewInfo = Record<'eyeL' | 'eyeR' | 'browL' | 'browR', XY>
-export interface VetAtlas { px: number; sprites: Record<string, number[]>; info: Record<string, any> }
+export type VetAtlas = Atlas
 
 const REST = {
   yaw: 0, down: 0, roll: 0, hx: 0, hy: 0, lean: 0, sq: 1, jump: 0,
@@ -37,27 +38,21 @@ const SPRING: Partial<Record<Key, XY>> = {
   yaw: [3.4, 0.9], down: [4, 1], roll: [2.6, 0.5], hx: [3, 0.6], hy: [3, 0.55], lean: [2.2, 0.5], sq: [3.6, 0.42],
   wl: [2.9, 0.5], wr: [2.9, 0.5], tail: [1.7, 0.4], crest: [2.6, 0.26], gx: [7, 1], gy: [7, 1], eye: [4.5, 0.45],
 }
-const TAU = Math.PI * 2, rad = Math.PI / 180
-const wave = (t: number, hz: number) => Math.sin(t * TAU * hz)
-const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
+export interface VetState { mood: Mood; t: number; clock: number; x: Record<Key, number>; v: Record<Key, number>; show: ReturnType<typeof showOf>; blink: number; blinkAt: number; poked: number; glance: number; glanceAt: number; hopY: number; hopS: number; view: string; aim: number; seed: number }
 
-interface Slot { now: string; was: string; k: number }
-export interface VetState { mood: Mood; t: number; clock: number; x: Record<Key, number>; v: Record<Key, number>; slot: Record<string, Slot>; blink: number; blinkAt: number; poked: number; glance: number; glanceAt: number; hopY: number; hopS: number; view: string; aim: number; seed: number }
-
-const rnd = (s: VetState) => { s.seed = (s.seed * 16807) % 2147483647; return s.seed / 2147483647 }
 const YAWS = [-27, -18, -9, 0, 9, 18, 27]
 const pickView = (x: Record<Key, number>, old: string) => {
   if (x.down > 0.5) return 'd'
   const cur = old === 'd' ? 0 : +old.slice(1)
   return Math.abs(x.yaw - cur) > 5.5 || old === 'd' ? `y${YAWS.reduce((a, b) => (Math.abs(b - x.yaw) < Math.abs(a - x.yaw) ? b : a))}` : old
 }
-const slotsOf = (p: Pose, view: string) => ({ view, wingL: p.wingL ?? 'rest', wingR: p.wingR ?? 'rest', eyes: p.eyes ?? 'ball', lid: p.lid ?? '', jaw: p.jaw ?? 's' })
+// hình đang hiện của từng bộ phận; đổi là đổi ngay một khung như phim vẽ tay, không mờ chồng
+const showOf = (p: Pose) => ({ wingL: p.wingL ?? 'rest', wingR: p.wingR ?? 'rest', eyes: p.eyes ?? 'ball', lid: p.lid ?? '', jaw: p.jaw ?? 's' })
 
 /** Trạng thái đã đứng yên ở một tâm trạng. */
 export function vetState(mood: Mood = 'idle', seed = 1 + Math.floor(Math.random() * 1e6)): VetState {
   const p = VET_POSES[mood], x = { ...REST, ...p.to }, view = pickView(x, 'd')
-  const slot = Object.fromEntries(Object.entries(slotsOf(p, view)).map(([k, now]) => [k, { now, was: now, k: 1 }]))
-  return { mood, t: 9, clock: 0, x, v: Object.fromEntries(Object.keys(REST).map(k => [k, 0])) as Record<Key, number>, slot, blink: 0, blinkAt: 1.5, poked: -9, glance: 0, glanceAt: 3, hopY: 0, hopS: 0, view, aim: x.yaw, seed }
+  return { mood, t: 9, clock: 0, x, v: Object.fromEntries(Object.keys(REST).map(k => [k, 0])) as Record<Key, number>, show: showOf(p), blink: 0, blinkAt: 1.5, poked: -9, glance: 0, glanceAt: 3, hopY: 0, hopS: 0, view, aim: x.yaw, seed }
 }
 export function vetMood(s: VetState, mood: Mood) {
   if (mood === s.mood) return
@@ -65,15 +60,6 @@ export function vetMood(s: VetState, mood: Mood) {
   if (mood !== 'sleep') s.blinkAt = s.clock + 0.02
 }
 export function vetPoke(s: VetState) { s.poked = 0; s.v.sq -= 1.4; s.v.crest += 120 }
-
-/** Một cú nhảy bắt đầu ở t0: khuỵu xuống, bay, chạm đất. Trả [độ cao, độ nén]. */
-function hop(t: number, t0: number, h: number, d = 0.42): XY {
-  const u = (t - t0) / d
-  if (u < -0.35 || u > 1.45) return [0, 0]
-  if (u < 0) return [0, -0.09 * Math.sin((u + 0.35) / 0.35 * Math.PI)]
-  if (u <= 1) return [h * 4 * u * (1 - u), 0.05 * Math.sin(u * Math.PI)]
-  return [0, -0.1 * Math.sin((u - 1) / 0.45 * Math.PI)]
-}
 
 /** Diễn xuất theo thời gian của từng tâm trạng, cộng lên tư thế gốc. */
 function act(s: VetState, to: Record<Key, number>) {
@@ -109,63 +95,37 @@ export function vetStep(s: VetState, dt: number) {
   const vy = (s.hopY - y0) / dt
   if (Math.abs(to.yaw - s.aim) > 6) { s.aim = to.yaw; if (s.blinkAt > s.clock) s.blinkAt = s.clock } // quay đầu thì chớp mắt, che lúc đổi hình
   to.crest -= clamp(s.v.roll * 0.09, -9, 9); to.wl += clamp(-vy * 0.035, -9, 12); to.wr += clamp(-vy * 0.035, -9, 12); to.tail += clamp(vy * 0.03, -10, 10)
-  const n = Math.ceil(dt / (1 / 90)), h = dt / n
-  for (const k of Object.keys(REST) as Key[]) {
-    const [hz, z] = SPRING[k] ?? [4, 0.8], w = hz * TAU
-    for (let i = 0; i < n; i++) { s.v[k] += (w * w * (to[k] - s.x[k]) - 2 * z * w * s.v[k]) * h; s.x[k] += s.v[k] * h }
-  }
-  // chớp mắt: 0 mở, 1 nhắm
-  if (s.clock > s.blinkAt + 0.24) s.blinkAt = s.clock + (s.t > 2 && rnd(s) < 0.18 ? 0.12 : 2.2 + rnd(s) * 3.4)
-  const b = s.clock - s.blinkAt
-  s.blink = b < 0 ? 0 : b < 0.07 ? b / 0.07 : b < 0.11 ? 1 : Math.max(0, 1 - (b - 0.11) / 0.11)
+  springs(s.x, s.v, to, SPRING, dt); blinkStep(s)
   s.view = pickView(s.x, s.view)
-  for (const [k, now] of Object.entries(slotsOf(p, s.view))) {
-    const o = s.slot[k]!
-    if (o.now !== now) { o.was = o.now; o.now = now; o.k = 0 }
-    o.k = Math.min(1, o.k + dt / (k === 'view' ? 0.05 : 0.11))
-  }
+  s.show = showOf(p)
 }
 
-let scratch: HTMLCanvasElement | undefined
 /** mini: đầu to thân nhỏ, cho cỡ dưới 60 px. Vẽ vào khung 640 × 640; người gọi tự đặt scale. scale: 1 với atlas-640, 0.5 với atlas-320. */
 export function vetDraw(g: CanvasRenderingContext2D, img: CanvasImageSource, A: VetAtlas, s: VetState, scale: number, opt: { shadow?: boolean; mini?: boolean } = {}) {
-  const { x, slot } = s, I = A.info, neck = I.neck as XY, foot = I.foot as XY, hip = I.hip as XY
-  const spr = (n: string) => { const r = A.sprites[n]; if (r) g.drawImage(img, r[0]! * scale, r[1]! * scale, r[2]! * scale, r[3]! * scale, r[4]!, r[5]!, r[2]!, r[3]!); return !!r }
-  const about = (at: XY, deg: number, sx = 1, sy = sx, dx = 0, dy = 0) => { g.translate(at[0] + dx, at[1] + dy); g.rotate(deg * rad); g.scale(sx, sy); g.translate(-at[0], -at[1]) }
-  const saved = (f: () => void) => { g.save(); f(); g.restore() }
-  // đổi hình: cái cũ mờ đi sau khi cái mới đã hiện đủ, nên không bị nhìn xuyên
-  const swap = (o: Slot, f: (n: string) => void) => {
-    if (o.k < 1 && o.was) saved(() => { g.globalAlpha *= Math.min(1, 2 * (1 - o.k)); f(o.was) })
-    if (o.now) saved(() => { g.globalAlpha *= Math.min(1, 2 * o.k); f(o.now) })
+  const { x, show, view: v } = s, I = A.info, neck = I.neck as XY, foot = I.foot as XY, hip = I.hip as XY
+  const { spr, about, saved, shadow } = pen(g, img, A, scale)
+  const wing = (side: Side, front: boolean) => {
+    const n = show[`wing${side}`]
+    if ((n === 'chin') === front) saved(() => { about(I[side], (side === 'R' ? -1 : 1) * (x[side === 'R' ? 'wr' : 'wl'] - WING_AT[n])); spr(`wing${side}.${n}`) })
   }
-  const wing = (side: Side, front: boolean) => swap(slot[`wing${side}`]!, (n) => {
-    if ((n === 'chin') !== front) return
-    about(I[side], (side === 'R' ? -1 : 1) * (x[side === 'R' ? 'wr' : 'wl'] - WING_AT[n as Wing])); spr(`wing${side}.${n}`)
-  })
-  const face = (v: string) => {
+  const face = () => {
     const i = I[v] as ViewInfo, u = I.unit as number
     spr(`head.${v}`)
     saved(() => { const c = A.sprites[`crest.${v}`]!; about([c[4]! + c[2]! / 2, c[5]! + c[3]! * 0.8], x.crest, 1, 1 + clamp(s.hopS * 0.8, -0.1, 0.1)); spr(`crest.${v}`) })
     for (const side of ['L', 'R'] as const) {
-      swap(slot.eyes!, (e) => {
-        if (e !== 'ball') { spr(`${e}${side}.${v}`) || spr(`shut${side}.${v}`); return }
-        if (s.blink > 0.8) { spr(`shut${side}.${v}`); return }
-        about(i[`eye${side}`], 0, x.eye, x.eye * (1 - 0.82 * s.blink), x.gx * 0.12 * u, -x.gy * 0.1 * u); spr(`ball${side}.${v}`)
-      })
-      if (s.blink <= 0.8) swap(slot.lid!, n => void spr(`lid${side}.${n}`))
+      if (show.eyes !== 'ball') { spr(`${show.eyes}${side}.${v}`) || spr(`shut${side}.${v}`); continue }
+      if (s.blink > 0.8) { spr(`shut${side}.${v}`); continue }
+      saved(() => { about(i[`eye${side}`], 0, x.eye, x.eye * (1 - 0.82 * s.blink), x.gx * 0.12 * u, -x.gy * 0.1 * u); spr(`ball${side}.${v}`) })
+      if (show.lid) spr(`lid${side}.${show.lid}`)
     }
-    swap(slot.jaw!, n => void (spr(`jaw.${v}.${n}`) || spr(`jaw.${v}.${n === 'u' ? 'f' : 's'}`)))
+    spr(`jaw.${v}.${show.jaw}`) || spr(`jaw.${v}.${show.jaw === 'u' ? 'f' : 's'}`)
     spr(`beak.${v}`)
     for (const side of ['L', 'R'] as const) saved(() => {
       const r = side === 'R'; about(i[`brow${side}`], (r ? -1 : 1) * x[r ? 'tr' : 'tl'], 1, 1, 0, -x[r ? 'br' : 'bl']); spr(`brow${side}.${v}`)
     })
   }
   const up = s.hopY + x.jump, sq = x.sq + s.hopS
-  if (opt.shadow !== false) saved(() => {
-    const k = clamp(1 - up / 190, 0.45, 1); g.translate(foot[0], foot[1] + 8); g.scale(150 * k, 17 * k)
-    const r = g.createRadialGradient(0, 0, 0, 0, 0, 1); for (const [a, o] of [[0, 0.34], [0.55, 0.22], [1, 0]] as XY[]) r.addColorStop(a, `rgba(12,24,40,${o * k})`)
-    g.fillStyle = r; g.beginPath(); g.arc(0, 0, 1, 0, TAU); g.fill()
-  })
+  if (opt.shadow !== false) { const k = clamp(1 - up / 190, 0.45, 1); shadow([foot[0], foot[1] + 8], 150 * k, 17 * k, k) }
   g.translate(0, -up)
   saved(() => {
     about(foot, x.lean, 1 / Math.sqrt(sq), sq)
@@ -173,13 +133,7 @@ export function vetDraw(g: CanvasRenderingContext2D, img: CanvasImageSource, A: 
     spr('body'); wing('L', false); wing('R', false)
     const big = opt.mini ? 1.42 : 1
     about(neck, x.roll, big * sq ** -0.35, big * sq ** -0.45, x.hx, x.hy + (opt.mini ? 62 : 0))
-    const o = slot.view!
-    face(o.k < 1 ? o.was : o.now)
-    if (o.k < 1) { // vẽ đầu mới ra giấy nháp rồi phủ cả cụm, nếu không từng lớp trong mờ sẽ lộ nhau
-      const pad = scratch ??= document.createElement('canvas'), { width, height } = g.canvas, main = g, h = pad.getContext('2d')!
-      pad.width = width; pad.height = height; h.imageSmoothingQuality = 'high'; h.setTransform(g.getTransform())
-      g = h; face(o.now); g = main; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha *= o.k; g.drawImage(pad, 0, 0)
-    }
+    face()
   })
   spr('feet')
   saved(() => { about(foot, x.lean, 1 / Math.sqrt(sq), sq); wing('L', true); wing('R', true) })

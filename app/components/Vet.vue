@@ -3,14 +3,6 @@ import atlas from '~/assets/vet/atlas.json'
 import big from '~/assets/vet/atlas-640.webp'
 import small from '~/assets/vet/atlas-320.webp'
 export type { Mood } from '~/utils/vetRig'
-const sheets = new Map<string, Promise<HTMLImageElement>>()
-function sheet(src: string) {
-  if (!sheets.has(src)) {
-    const img = new Image(); img.src = src
-    sheets.set(src, img.decode().then(() => img).catch((e) => { sheets.delete(src); throw e }))
-  }
-  return sheets.get(src)!
-}
 // canvas rộng hơn khung để cánh dang và cú nhảy không bị cắt: chừa 10% hai bên, 17% phía trên, 3% phía dưới
 const PAD = { x: 64, top: 108, side: 768 }
 </script>
@@ -27,15 +19,9 @@ const mood = computed<Mood>(() => (VET_MOODS.includes(props.mood!) ? props.mood!
 const mini = computed(() => px.value <= 60)
 const still = computed(() => mini.value || calm.value)
 const state = vetState(mood.value)
-let raf = 0, last = 0, img: HTMLImageElement | null = null, g: CanvasRenderingContext2D | null = null, seen = false, turn = 0, io: IntersectionObserver | undefined, busy = 0
+let img: HTMLImageElement | null = null, g: CanvasRenderingContext2D | null = null, turn = 0
+const loop = useRigLoop(canvas, (dt) => { vetStep(state, dt); paint() })
 
-function frame(now: number) {
-  raf = requestAnimationFrame(frame)
-  // đứng yên thì 30 hình/giây là đủ, đỡ pin cho máy yếu
-  if (now > busy && now - last < 30) return
-  const dt = last ? (now - last) / 1000 : 0.016; last = now
-  vetStep(state, dt); paint()
-}
 function paint() {
   const c = canvas.value
   if (!c || !g || !img) return
@@ -45,13 +31,9 @@ function paint() {
   vetDraw(g, img, atlas as unknown as VetAtlas, state, img.naturalWidth / 2048, { shadow: !props.noShadow })
   ready.value = true
 }
-function run() {
-  cancelAnimationFrame(raf); last = 0
-  if (seen && img && g && !still.value) raf = requestAnimationFrame(frame)
-}
 async function setup() {
   const me = ++turn
-  io?.disconnect(); ready.value = false; g = null; cancelAnimationFrame(raf)
+  loop.run(false); ready.value = false; g = null
   await nextTick()
   const c = canvas.value
   if (!c || still.value) return
@@ -60,17 +42,16 @@ async function setup() {
   if (me !== turn || !img) return
   g = c.getContext('2d')
   if (!g) return
-  g.imageSmoothingQuality = 'high'; state.t = 0; busy = performance.now() + 2500
-  io = new IntersectionObserver((e) => { seen = e.at(-1)!.isIntersecting; run() }, { rootMargin: '40px' }); io.observe(c)
+  g.imageSmoothingQuality = 'high'; state.t = 0; loop.run(true)
 }
 onMounted(setup)
 watch([px, still], setup)
-watch(mood, (m) => { vetMood(state, m); busy = performance.now() + 2500 })
-onBeforeUnmount(() => { turn++; io?.disconnect(); cancelAnimationFrame(raf) })
+watch(mood, (m) => { vetMood(state, m); loop.wake() })
+onBeforeUnmount(() => { turn++ })
 let resting = false
 function poke() {
   if (resting || props.noTap) return
-  resting = true; play('chirp'); vetPoke(state); busy = performance.now() + 1500
+  resting = true; play('chirp'); vetPoke(state); loop.wake(1500)
   setTimeout(() => (resting = false), 1000)
 }
 </script>

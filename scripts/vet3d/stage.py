@@ -4,10 +4,14 @@ from mathutils import Vector
 import model as M
 from sdf import mesh, lin
 
-def reset(px=640, samples=64):
+LIGHT = (-.42, -.62, .66)  # hướng sáng: trên, trái, phía trước
+CUT = -.02  # mặt nào quay khỏi hướng sáng quá mức này thì vào mảng tối
+
+def reset(px=640, samples=48):
+    """Tô phẳng: mọi vật liệu tự phát đúng màu của nó, không đèn, không bóng loáng, không khử nhiễu."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     s = bpy.context.scene
-    s.render.engine = 'CYCLES'; s.cycles.samples = samples; s.cycles.use_denoising = True; s.cycles.denoiser = 'OPENIMAGEDENOISE'
+    s.render.engine = 'CYCLES'; s.cycles.samples = samples; s.cycles.use_adaptive_sampling = False; s.cycles.use_denoising = False; s.cycles.max_bounces = 0
     try:
         pr = bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type = 'METAL'; pr.get_devices()
         for d in pr.devices: d.use = d.type == 'METAL'
@@ -15,14 +19,7 @@ def reset(px=640, samples=64):
     except Exception as e: print('CPU', e)
     s.render.film_transparent = True; s.render.resolution_x = s.render.resolution_y = px
     s.render.image_settings.file_format = 'PNG'; s.render.image_settings.color_mode = 'RGBA'
-    s.view_settings.view_transform = 'Khronos PBR Neutral'; s.view_settings.look = 'None'; s.view_settings.exposure = .10
-    s.cycles.max_bounces = 6; s.render.use_persistent_data = True
-    w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True
-    w.node_tree.nodes['Background'].inputs[0].default_value = (0.93, 0.96, 1.0, 1); w.node_tree.nodes['Background'].inputs[1].default_value = 0.6
-    def area(name, loc, size, energy, col, target=(0, 0, 2)):
-        l = bpy.data.lights.new(name, 'AREA'); l.size = size; l.energy = energy; l.color = col
-        o = bpy.data.objects.new(name, l); o.location = loc; o.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); s.collection.objects.link(o); return o
-    area('key', (-4.5, -7, 8), 6, 700, (1, .97, .92)); area('fill', (6, -6, 2.5), 7, 400, (.95, .97, 1)); area('rim', (4, 5, 6.5), 4, 620, (1, .95, .9)); area('rimL', (-5, 4, 3), 3, 200, (.8, .9, 1))
+    s.view_settings.view_transform = 'Standard'; s.view_settings.look = 'None'; s.render.use_persistent_data = True
     c = bpy.data.cameras.new('cam'); c.lens = 120; cam = bpy.data.objects.new('cam', c); s.collection.objects.link(cam); s.camera = cam
     aim(cam); return s
 
@@ -30,25 +27,29 @@ def aim(cam, target=(0, 0, 2.20), dist=17.4, pitch=7):
     a = math.radians(pitch); t = Vector(target)
     cam.location = t + Vector((0, -dist * math.cos(a), dist * math.sin(a))); cam.rotation_euler = (t - cam.location).to_track_quat('-Z', 'Y').to_euler()
 
-def mat(name, rgb=None, rough=0.45, sss=0.12, coat=0.0, bump=0.0, spec=0.35):
-    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']
-    b.inputs['Roughness'].default_value = rough; b.inputs['Subsurface Weight'].default_value = sss; b.inputs['Subsurface Scale'].default_value = 0.12
-    b.inputs['Subsurface Radius'].default_value = (1, .35, .2); b.inputs['Coat Weight'].default_value = coat; b.inputs['Coat Roughness'].default_value = 0.08; b.inputs['Specular IOR Level'].default_value = spec
-    if rgb is None:
-        a = nt.nodes.new('ShaderNodeVertexColor'); a.layer_name = 'Col'; nt.links.new(a.outputs[0], b.inputs['Base Color'])
-    else: b.inputs['Base Color'].default_value = (*rgb, 1)
-    if bump:
-        n = nt.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 5; n.inputs['Detail'].default_value = 3
-        u = nt.nodes.new('ShaderNodeBump'); u.inputs['Strength'].default_value = bump; u.inputs['Distance'].default_value = .04
-        nt.links.new(n.outputs[0], u.inputs['Height']); nt.links.new(u.outputs[0], b.inputs['Normal'])
+def mat(name, rgb=None, shade=(.62, .52, .60)):
+    """Màu đặc (rgb None: lấy màu theo đỉnh). shade: nhân vào màu ở mảng khuất sáng, mép sắc; None là không có mảng tối."""
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; N, L = nt.nodes, nt.links; N.clear()
+    out, em = N.new('ShaderNodeOutputMaterial'), N.new('ShaderNodeEmission'); L.new(em.outputs[0], out.inputs[0])
+    if rgb is None: c = N.new('ShaderNodeVertexColor'); c.layer_name = 'Col'
+    else: c = N.new('ShaderNodeRGB'); c.outputs[0].default_value = (*rgb, 1)
+    if shade is None: L.new(c.outputs[0], em.inputs[0]); return m
+    g = N.new('ShaderNodeAttribute'); g.attribute_name = 'huong'; w = N.new('ShaderNodeVectorTransform'); w.vector_type = 'NORMAL'; w.convert_from, w.convert_to = 'OBJECT', 'WORLD'; L.new(g.outputs['Vector'], w.inputs[0]); d = N.new('ShaderNodeVectorMath'); d.operation = 'DOT_PRODUCT'; d.inputs[1].default_value = Vector(LIGHT).normalized(); L.new(w.outputs[0], d.inputs[0])
+    t = N.new('ShaderNodeMath'); t.operation = 'LESS_THAN'; t.inputs[1].default_value = CUT; L.new(d.outputs['Value'], t.inputs[0])
+    x = N.new('ShaderNodeMix'); x.data_type = 'RGBA'; x.blend_type = 'MULTIPLY'; L.new(t.outputs[0], x.inputs['Factor']); L.new(c.outputs[0], x.inputs[6]); x.inputs[7].default_value = (*shade, 1); L.new(x.outputs[2], em.inputs[0])
     return m
+
+def slope(fn, v, e=.07):
+    """Hướng mặt lấy từ chính hàm khoảng cách, đo rộng tay để bỏ qua gợn nhỏ."""
+    n = np.stack([fn(v + d) - fn(v - d) for d in np.eye(3, dtype=np.float32) * e], -1); return n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-9)
 
 _cache = {}
 def part(name, fn, lo, hi, material, parent=None, loc=(0, 0, 0), step=0.025, color=None, warp=None):
-    if name not in _cache: _cache[name] = mesh(fn, lo, hi, step, color)
-    v, f, c = _cache[name]
-    if warp: v = warp(v)
+    if name not in _cache: v, f, c = mesh(fn, lo, hi, step, color); _cache[name] = v, f, c, slope(fn, v.astype(np.float32))
+    v, f, c, n = _cache[name]
+    if warp: w = warp(v); n = warp(v + n * .01) - w; v = w
     me = bpy.data.meshes.new(name); me.from_pydata(v.tolist(), [], f.tolist()); me.polygons.foreach_set('use_smooth', [True] * len(f))
+    me.attributes.new('huong', 'FLOAT_VECTOR', 'POINT').data.foreach_set('vector', n.astype(np.float32).ravel())
     if c is not None:
         a = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT'); a.data.foreach_set('color', np.hstack([c, np.ones((len(c), 1))]).astype(np.float32).ravel())
     me.materials.append(material); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
@@ -57,21 +58,14 @@ def part(name, fn, lo, hi, material, parent=None, loc=(0, 0, 0), step=0.025, col
 def empty(name, loc=(0, 0, 0), parent=None):
     o = bpy.data.objects.new(name, None); bpy.context.scene.collection.objects.link(o); o.location = loc; o.parent = parent; return o
 
-def eye_col(v):
-    """Mắt nâu đen, sáng dần ở đáy tròng; đốm sáng là khối riêng nên không phụ thuộc đèn."""
-    t = M.step01(-.02, -.30, v[:, 2]) * M.step01(.30, .10, np.hypot(v[:, 0], (v[:, 2] + .10)))
-    return M.mix(lin('#1d1218'), lin('#8a3f2a'), t)
-
 def build(step=0.03, **k):
     """k: head, wing/wingL/wingR, bendL/bendR, open, flat (mỏ không cười), eye (open/happy/shut), lid. Góc ở pose()."""
-    clay = dict(rough=.46, sss=.14, bump=.04)
-    skin = mat('skin', **clay); cream = mat('cream', M.CREAM, rough=.5, sss=.2); beakm = mat('beak', rough=.32, sss=.2, coat=.25)
-    dark = mat('gape', M.DARK, rough=.6, sss=0); jawm = mat('jaw', lin('#e58f28'), rough=.35, sss=.15, coat=.2); gold = mat('gold', M.YELLOW, rough=.25, sss=0, coat=.6); tong = mat('tongue', lin('#ff7d86'), rough=.4, sss=.3); eyem = mat('eye', rough=.35, sss=0, spec=.25); white = mat('glint', (1, 1, 1), rough=.3, sss=0)
-    n = white.node_tree.nodes['Principled BSDF']; n.inputs['Emission Color'].default_value = (1, 1, 1, 1); n.inputs['Emission Strength'].default_value = 1
-    red = mat('red', M.RED, **clay); chili = mat('chili', lin('#df1d18'), rough=.28, sss=.1, coat=.35); green = mat('green', M.GREEN, **clay); deep = mat('deep', lin('#a3161f'), **clay)
-    yel = mat('yel', M.YELLOW, **clay); blue = mat('blue', M.BLUE, **clay); toe = mat('toe', M.TOE, **clay); cloth = mat('cloth', lin('#1558d6'), rough=.6, sss=.05, bump=.06); bel = mat('belly', lin('#ffcf66'), **clay)
+    skin = red = mat('red', M.RED); cream = mat('cream', M.CREAM, None); beakm = mat('beak', M.HORN); jawm = mat('jaw', M.JAW)
+    dark = mat('gape', M.DARK, None); tong = mat('tongue', lin('#ff7d86'), None); eyem = mat('eye', M.EYE, None); white = mat('glint', (1, 1, 1), None)
+    chili = mat('chili', M.RED); green = mat('green', M.GREEN, None); deep = mat('deep', lin('#a3161f'), None); lidm = mat('lid', lin('#c81f1c'), None)
+    yel = mat('yel', M.YELLOW, None); blue = mat('blue', M.BLUE, None); toe = mat('toe', M.TOE, None); cloth = mat('cloth', lin('#1558d6'), None); wred = mat('wred', M.RED, None); gold = mat('gold', M.YELLOW, None); bel = mat('belly', lin('#ffcf66'), None)
     R = {}; r = R['root'] = empty('root'); R['bodyN'] = empty('bodyN', parent=r)
-    R['body'] = part('body', M.body, (-1.1, -1, -.05), (1.1, 1, 2.3), skin, R['bodyN'], step=step, color=M.body_col)
+    R['body'] = part('body', M.body, (-1.1, -1, -.05), (1.1, 1, 2.3), skin, R['bodyN'], step=step)
     R['belly'] = part('belly', M.belly, (-.8, -1, .1), (.8, 0, 1.6), bel, R['bodyN'], step=step)
     R['feet'] = part('feet', M.feet, (-.9, -1.05, -.05), (.9, .1, .4), toe, r, step=step * .8)
     R['scarf'] = part('scarf', M.scarf, (-1, -1.1, .7), (1, 1, 2.1), cloth, R['bodyN'], step=step * .8)
@@ -83,19 +77,18 @@ def build(step=0.03, **k):
         w = (lambda b: (lambda v: M.bend(v, *b)))(k.get('bend' + side, (8, 0)))
         part('wtip', M.wing_tip, (-.6, -.3, -1.75), (.75, .3, .1), blue, n, step=step, warp=w)
         part('wmid', M.wing_mid, (-.6, -.3, -1.35), (.75, .3, .2), yel, n, step=step, warp=lambda v, w=w: w(v * (1.03, 1.35, 1) - (0, .025, 0)))
-        part('wtop', M.wing_top, (-.6, -.4, -1), (.75, .4, .45), red, n, step=step, warp=lambda v, w=w: w(v * (1.05, 1.6, 1) - (0, .04, 0)))
+        part('wtop', M.wing_top, (-.6, -.4, -1), (.75, .4, .45), wred, n, step=step, warp=lambda v, w=w: w(v * (1.05, 1.6, 1) - (0, .04, 0)))
     h = R['head'] = empty('head', (0, -.04, 2.62), R['bodyN'])
-    R['headm'] = part('headm', M.head, (-1.6, -1.3, -1.3), (1.6, 1.3, 1.3), skin, h, step=step, color=M.head_col)
+    R['headm'] = part('headm', M.head, (-1.6, -1.3, -1.3), (1.6, 1.3, 1.3), skin, h, step=step)
     R['mask'] = part('mask', M.mask, (-1.3, -1.3, -.9), (1.3, 0, .8), cream, h, step=step * .8)
     R['lines'] = part('lines', M.cheek_lines, (-1.1, -1.2, -.7), (1.1, 0, -.1), red, h, step=.014)
-    R['beak'] = part('beak', M.beak, (-.5, -1.7, -1), (.5, -.3, .3), beakm, h, step=step * .7, color=M.beak_col)
+    R['beak'] = part('beak', M.beak, (-.5, -1.7, -1), (.5, -.3, .3), beakm, h, step=step * .7)
     j = R['jaw'] = empty('jaw', (0, -.72, -.45), h)
     part('jawf' if k.get('flat') else 'jawm', M.jaw_flat if k.get('flat') else M.jaw, (-.7, -.85, -.55), (.7, .4, .35), jawm, j, step=step * .6); part('gape', M.gape, (-.4, -.6, -.35), (.4, .2, .15), dark, j, step=step * .6); part('tongue', M.tongue, (-.3, -.7, -.3), (.3, .1, .1), tong, j, step=step * .6)
     R['crestN'] = empty('crestN', (0, 0, .80), h)
     for q in 'clr': R['crest' + q] = part('crest' + q, M.crest(q), (-1.2, -.5, .4), (1.2, .5, 2.1), chili if q == 'c' else red, R['crestN'], (0, 0, -.75), step=step)
     R['calyx'] = part('calyx', M.calyx, (-.8, -.8, .7), (.8, .8, 1.35), green, R['crestN'], (0, 0, -.75), step=step * .7)
     from sdf import ell
-    lidm = mat('lid', lin('#d92620'), **clay)
     for side, sx in (('R', 1), ('L', -1)):
         y = M.surf_y(M.mask, sx * EYE[0], EYE[1]); mode = k.get('eye', 'open')
         e = R['eye' + side] = empty('eye' + side, (sx * EYE[0], y - .015, EYE[1]), h); e.rotation_euler = (0, 0, sx * .30)
@@ -103,8 +96,8 @@ def build(step=0.03, **k):
             part(mode, M.arc if mode == 'happy' else M.shut, (-.35, -.2, -.25), (.35, .15, .3), eyem, e, (0, -.02, 0), step=step * .4)
         else:
             b = R['ball' + side] = empty('ball' + side, parent=e)
-            part('eyeb', lambda p: ell(p, (0, 0, 0), M.EYE_R), (-.32, -.2, -.38), (.32, .2, .38), eyem, b, step=step * .5, color=eye_col)
-            for nm, c, rr in (('g1', (-.085, -.088, .135), .095), ('g2', (.095, -.092, -.14), .045)):
+            part('eyeb', lambda p: ell(p, (0, 0, 0), M.EYE_R), (-.32, -.2, -.38), (.32, .2, .38), eyem, b, step=step * .5)
+            for nm, c, rr in (('g1', (-.085, -.088, .135), .10),):
                 part(nm, lambda p, rr=rr: ell(p, (0, 0, 0), (rr, rr * .4, rr)), (-.12,) * 3, (.12,) * 3, white, b, c, step=.012)
             if k.get('lid'):
                 roll, drop = k['lid']; lo = empty('lid' + side, parent=e); lo.scale = (sx, 1, 1); R['lid' + side] = lo
