@@ -113,21 +113,18 @@ const themes = [
       <button class="btn small" @click="login">Đăng nhập / Đăng ký</button>
     </div>
     </div>
-    <Transition name="sheet">
-      <div v-if="open" class="sheet-bg" @click.self="open = null">
-        <div class="sheet" role="dialog" :aria-label="open.name">
-          <button class="x" aria-label="Đóng" @click="open = null"><Icon name="close" :size="22" /></button>
-          <BadgeArt class="big-art" :id="open.id" :tier="open.tier" :on="open.on" :size="136" />
-          <p class="tier" :class="open.tier">{{ TIER[open.tier] }}</p>
-          <h3>{{ open.name }}</h3>
-          <p class="how">{{ open.how }}</p>
-          <div v-for="bar in open.bars" :key="bar.label" class="pbar">
-            <span class="pl"><span>{{ bar.label }}</span><b>{{ barText(bar) }}</b></span>
-            <span class="track"><span class="fill" :class="{ full: bar.cur >= bar.need }" :style="{ width: Math.min(100, (bar.cur / bar.need) * 100) + '%' }" /></span>
-          </div>
-          <p class="state" :class="{ ok: open.on }">{{ open.on ? 'Đã đạt' : 'Chưa đạt' }}</p>
+    <Transition name="pop">
+      <Pop v-if="open" :label="open.name" :tone="open.on ? 'vang' : 'tim'" :mood="open.on ? 'cheer' : 'determined'" @close="open = null">
+        <template #art><BadgeArt :id="open.id" :tier="open.tier" :on="open.on" :size="150" /></template>
+        <p class="tier" :class="open.tier">{{ TIER[open.tier] }}<span :class="{ ok: open.on }">{{ open.on ? 'Đã đạt' : 'Chưa đạt' }}</span></p>
+        <h2>{{ open.name }}</h2>
+        <p>{{ open.how }}</p>
+        <div v-for="bar in open.bars" :key="bar.label" class="pbar">
+          <span class="pl"><span>{{ bar.label }}</span><b>{{ barText(bar) }}</b></span>
+          <span class="track"><span class="fill" :class="{ full: bar.cur >= bar.need }" :style="{ width: Math.min(100, (bar.cur / bar.need) * 100) + '%' }" /></span>
         </div>
-      </div>
+        <button class="btn" @click="open = null">Đóng</button>
+      </Pop>
     </Transition>
 
     <h2>Độ chính xác theo chủ đề</h2>
@@ -258,30 +255,16 @@ h2 { font-size: calc(20px * var(--k)); margin: 26px 0 12px; }
 .badge.bronze { --t: #c9814b; } .badge.silver { --t: #8fa6b6; } .badge.gold { --t: var(--gold); } .badge.legend { --t: #8b5cf6; }
 .badge:not(.on) small { opacity: 0.55; }
 .badge.on { box-shadow: 0 4px 0 var(--border); background: radial-gradient(90% 70% at 50% 30%, color-mix(in srgb, var(--t) 16%, var(--card)), var(--card) 75%); border-color: color-mix(in srgb, var(--t) 45%, var(--border)); }
-.big-art { margin: -8px auto 0; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.18)); animation: art-in 520ms var(--spring) both; }
-@keyframes art-in { from { transform: scale(0.7) rotate(-8deg); opacity: 0; } }
 .badge small { font-size: calc(12px * var(--k)); font-weight: 800; line-height: 1.25; color: var(--muted); }
-.sheet-bg { position: fixed; inset: 0; z-index: 60; background: rgba(1, 30, 45, 0.45); display: grid; place-items: end center; }
-@media (min-width: 700px) { .sheet-bg { place-items: center; } }
-.sheet { position: relative; width: min(100%, 440px); background: var(--card); border-radius: 24px 24px 0 0; padding: 28px 22px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; }
-@media (min-width: 700px) { .sheet { border-radius: 24px; } }
-.sheet .x { position: absolute; right: 12px; top: 12px; border: 0; background: none; color: var(--muted); cursor: pointer; padding: 6px; }
-.tier { margin: 6px 0 0; font-size: 12px; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+.tier { display: flex; align-items: center; gap: 10px; font-weight: 900; }
+.tier span { padding: 2px 12px; border-radius: 99px; background: var(--surface); color: var(--muted); font-size: calc(16px * var(--k)); } .tier .ok { background: var(--green-soft, var(--surface)); color: var(--green-ink); }
 .tier.bronze { color: #9a5a2c; } .tier.silver { color: #627a8b; } .tier.gold { color: var(--gold-ink, #8a5a00); } .tier.legend { color: #6d28d9; }
-.sheet h3 { margin: 0; font-size: calc(22px * var(--k)); color: var(--heading); }
-.how { margin: 2px 0 10px; color: var(--muted); line-height: 1.5; }
 .pbar { width: 100%; display: grid; gap: 4px; margin-top: 8px; text-align: left; }
 .pl { display: flex; justify-content: space-between; font-size: calc(14px * var(--k)); font-weight: 700; }
 .pl b { font-variant-numeric: tabular-nums; }
 .pbar .track { height: 12px; border-radius: 999px; background: var(--border); overflow: hidden; }
 .pbar .fill { display: block; height: 100%; border-radius: inherit; background: var(--brand); transition: width 500ms var(--ease); }
 .pbar .fill.full { background: var(--green); }
-.state { margin: 14px 0 0; font-weight: 900; color: var(--muted); }
-.state.ok { color: var(--green-ink); }
-.sheet-enter-active, .sheet-leave-active { transition: opacity 200ms; }
-.sheet-enter-active .sheet, .sheet-leave-active .sheet { transition: transform 320ms var(--ease); }
-.sheet-enter-from, .sheet-leave-to { opacity: 0; }
-.sheet-enter-from .sheet, .sheet-leave-to .sheet { transform: translateY(40px); }
 .bars { display: flex; flex-direction: column; gap: 12px; }
 .row { display: grid; grid-template-columns: 96px 1fr 44px; align-items: center; gap: 10px; font-size: calc(15px * var(--k)); }
 .name { color: var(--heading); }

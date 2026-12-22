@@ -110,3 +110,19 @@ Worktree `~/projects/cybersafe-assets`, tách từ a5984e4. Tôi chỉ thêm ả
 | `thuong/hao-quang.webp` | 1400² | khoảng 2,5 lần vật thưởng | vòng lông vẹt trắng trong suốt, quay 90 giây một vòng, thay tia nắng |
 | `thuong/may-1..3.webp` | 1600×560 | chân màn | dùng làm `mask-image`, tô bằng `color-mix` của `--brand` |
 | `giay/{long-do,long-vang,long-xanh,xoan-do,xoan-vang,xoan-luc,sao,ot}.webp` | 128² | 28 đến 50 px | mảnh văng: thay chấm vuông ở `LevelUp`, `BoostScreen`, và `burst()` |
+
+**Nhóm 2, xong ở 2569fa4: cảnh và đồ thưởng theo đơn mục 9** (`public/art/thuong/`).
+
+| File | Cỡ gốc | Điểm neo (phần trăm khung ảnh) |
+|---|---|---|
+| `dinh` | 1200×1100 | mặt bệ xanh: ngang 38–62, dọc 38–46; chân Ớt đặt ở (50, 43). Cột cờ: ngang 69, từ dọc 7 xuống 34 |
+| `co` | 520×400 | khoen dính cột ở mép trái; mặt vải để trống ngang 6–94, dọc 16–74 |
+| `lua-trai` | 1200×700, ban đêm | chân lửa ở (38, 53); Ớt đứng ở (62, 66), khúc gỗ ở dọc 72 |
+| `lua` | 420×560 | đáy lửa sát mép dưới, `transform-origin: 50% 96%` |
+| `den-sang`, `den-tat` | 200×280 | móc ở (50, 1), `transform-origin: 50% 1%` |
+| `ruong-dong`, `ruong-mo` | 900×800 | cùng máy ảnh, đổi `src` là khớp; đáy ở dọc 93 |
+| `cup-to` | 700×800 | đáy ở dọc 97 |
+| `sao-day`, `sao-rong`, `tim-trai`, `tim-phai`, `tim-bang` | 320², 420² | hai nửa tim chồng cùng khung là khít |
+| `may-mua` | 700×420 | |
+| `may-nen` | 2400×520 | nối đầu đuôi được (`mask-repeat: repeat-x`), màu trắng, dùng làm mask |
+| `xu` | 960×160 | 6 khung 160², `steps(6)` |

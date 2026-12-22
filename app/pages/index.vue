@@ -173,15 +173,12 @@ const nodeLabel = (n: PathNode) => n.type === 'trum' ? 'Ải trùm cuối chươ
 
     <InstallPrompt v-if="features.cai" />
     <SusPrompt />
-    <Transition name="sheet">
-      <div v-if="tipsFor" class="modal" @click="tipsFor = null">
-        <div class="sheet" @click.stop>
-          <Vet :size="72" mood="happy" />
-          <h2>Phần {{ tipsFor }}: {{ CHAPTERS[tipsFor - 1]!.title }}</h2>
-          <ul class="stagger"><li v-for="(t, i) in CHAPTERS[tipsFor - 1]!.tips" :key="i" :style="{ '--i': i }"><Icon name="check" :size="20" />{{ t }}</li></ul>
-          <button class="btn" @click="tipsFor = null">Đã hiểu</button>
-        </div>
-      </div>
+    <Transition name="pop">
+      <Pop v-if="tipsFor" :label="`Phần ${tipsFor}: ${CHAPTERS[tipsFor - 1]!.title}`" :art="`vat/${HERO[tipsFor - 1]}`" @close="tipsFor = null">
+        <h2>Phần {{ tipsFor }}: {{ CHAPTERS[tipsFor - 1]!.title }}</h2>
+        <ul class="tips"><li v-for="(t, i) in CHAPTERS[tipsFor - 1]!.tips" :key="i"><Icon name="check" :size="20" />{{ t }}</li></ul>
+        <button class="btn" @click="tipsFor = null">Đã hiểu</button>
+      </Pop>
     </Transition>
   </div>
 </template>
@@ -293,18 +290,9 @@ const nodeLabel = (n: PathNode) => n.type === 'trum' ? 'Ải trùm cuối chươ
 .bubble-enter-from { transform: scale(0.8) translateY(10px); opacity: 0; }
 .bubble-leave-to { transform: translateY(-4px); opacity: 0; }
 
-.modal { position: fixed; inset: 0; z-index: 20; background: rgba(12, 26, 58, 0.55); display: flex; align-items: flex-end; }
-.modal .sheet { width: 100%; max-width: 640px; margin: 0 auto; background: var(--card); border-radius: 32px 32px 0 0; box-shadow: var(--float); padding: 22px 20px max(22px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
-.modal h2 { font-size: calc(24px * var(--k)); }
-.modal ul { list-style: none; padding: 0; margin: 10px 0 18px; display: flex; flex-direction: column; gap: 14px; align-self: stretch; text-align: left; }
-.modal li { display: flex; gap: 12px; align-items: flex-start; font-weight: 500; }
-.modal li .icon { box-sizing: border-box; width: 28px; height: 28px; padding: 4px; border-radius: 50%; background: var(--green); color: #fff; stroke: currentColor; stroke-width: 2; }
-@media (min-width: 700px) { .modal { align-items: center; } .modal .sheet { max-width: 520px; border-radius: 32px; padding: 30px; } }
-.sheet-enter-active, .sheet-leave-active { transition: opacity 180ms; }
-.sheet-enter-active .sheet { transition: transform 300ms var(--ease); }
-.sheet-leave-active .sheet { transition: transform 160ms var(--ease); }
-.sheet-enter-from, .sheet-leave-to { opacity: 0; }
-.sheet-enter-from .sheet, .sheet-leave-to .sheet { transform: translateY(40px); }
+.tips { list-style: none; padding: 0; margin: 10px 0 18px; display: flex; flex-direction: column; gap: 14px; align-self: stretch; text-align: left; }
+.tips li { display: flex; gap: 12px; align-items: flex-start; font-weight: 500; }
+.tips .icon { box-sizing: border-box; width: 28px; height: 28px; padding: 4px; border-radius: 50%; background: var(--green); color: #fff; stroke: currentColor; stroke-width: 2; }
 @media (max-width: 479px) { .unit-art { right: 92px; bottom: 34px; width: 74px; height: 74px; } .pips { gap: 3px; margin-right: 4px; } .unit h2 { font-size: calc(25px * var(--k)); } }
 :root[data-size='xl'] .unit-art { display: none; }
 @media (max-width: 480px) { :root[data-size='xl'] .brand b, :root[data-size='lg'] .brand b { display: none; } }

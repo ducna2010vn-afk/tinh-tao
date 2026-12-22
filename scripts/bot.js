@@ -23,7 +23,7 @@ window.__bot = async function bot({ maxSteps = 400, wait = 260, god = false } = 
     const sig = location.pathname + ($('#__nuxt')?.innerText.slice(0, 400) ?? '') + ($('.timer b')?.textContent ?? '')
     same = sig === last ? same + 1 : 0; last = sig
     if (same > 60) return { end: 'KẸT', steps: step, errors: [...errors], stuck: sig.slice(0, 200), html: $('.body')?.innerHTML.slice(0, 400) }
-    if ($('.modal')) { rnd([btn('lừa đảo'), btn('an toàn'), btn('không liên lạc')].filter(Boolean))?.click(); continue }
+    if ($('.popup')) { rnd([btn('lừa đảo'), btn('an toàn'), btn('không liên lạc')].filter(Boolean))?.click(); continue }
     const cont = $('.foot .btn.green, .foot .btn.red'); if (cont) { cont.click(); continue }
     const chk = $$('.foot .btn').find(b => !b.disabled && b.textContent.includes('Kiểm tra')); if (chk) { chk.click(); continue }
     const gate = [btn('chặn'), btn('mở cổng')].filter(Boolean); if (gate.length && location.pathname === '/giai-lao') { rnd(gate).click(); await sleep(1600); continue }

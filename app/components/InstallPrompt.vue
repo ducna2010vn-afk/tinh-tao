@@ -3,8 +3,6 @@ const { state } = useStore()
 const ev = useState<any>('cai', () => null)
 const open = ref(false)
 const copied = ref(false)
-const sheet = ref<HTMLElement | null>(null)
-watch(open, v => { if (v) nextTick(() => sheet.value?.querySelector<HTMLElement>('button')?.focus()) })
 const KEY = 'cai:hoi'
 const ua = navigator.userAgent
 const inApp = /FBAN|FBAV|FB_IAB|Instagram|Zalo/i.test(ua)
@@ -47,11 +45,9 @@ async function copy() {
 
 <template>
   <Teleport to="body">
-  <Transition name="sheet">
-    <div v-if="open" class="modal" @click="no">
-      <div ref="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="cai-h" tabindex="-1" @click.stop @keydown.esc="no">
-        <Vet :size="72" mood="happy" />
-        <h2 id="cai-h">Đưa CyberSafe ra màn hình chính</h2>
+    <Transition name="pop">
+      <Pop v-if="open" label="Đưa CyberSafe ra màn hình chính" art="vat/chat" @close="no">
+        <h2>Đưa CyberSafe ra màn hình chính</h2>
         <template v-if="mode === 'android'">
           <p>Mở nhanh như một ứng dụng, không cần tải từ chợ ứng dụng.</p>
           <button class="btn" @click="yes">Cài vào máy</button>
@@ -74,25 +70,13 @@ async function copy() {
           <button class="btn" @click="copy">{{ copied ? 'Đã chép, dán vào trình duyệt' : 'Chép đường dẫn' }}</button>
         </template>
         <button class="later" @click="no">Để sau</button>
-      </div>
-    </div>
-  </Transition>
+      </Pop>
+    </Transition>
   </Teleport>
 </template>
 
 <style scoped>
-.modal { position: fixed; inset: 0; z-index: 30; background: rgba(11, 34, 38, 0.55); display: flex; align-items: flex-end; }
-.sheet { width: 100%; max-width: 640px; margin: 0 auto; background: var(--card); border-radius: 24px 24px 0 0; padding: 18px 18px max(20px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
-.sheet h2 { margin: 0; color: var(--heading); font-size: calc(20px * var(--k)); }
-.sheet p { margin: 0 0 6px; color: var(--muted); font-weight: 700; }
 .steps { list-style: none; padding: 0; margin: 4px 0 8px; display: flex; flex-direction: column; gap: 10px; align-self: stretch; text-align: left; }
 .steps li { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 14px; background: var(--surface); font-weight: 700; color: var(--heading); }
 .steps svg { flex: none; color: var(--brand-ink); }
-.btn { align-self: stretch; }
-.later { min-height: 44px; border: 0; background: none; color: var(--muted); font: inherit; font-weight: 800; cursor: pointer; }
-.sheet-enter-active, .sheet-leave-active { transition: opacity 220ms; }
-.sheet-enter-active .sheet { transition: transform 320ms var(--ease); }
-.sheet-leave-active .sheet { transition: transform 200ms var(--ease); }
-.sheet-enter-from, .sheet-leave-to { opacity: 0; }
-.sheet-enter-from .sheet, .sheet-leave-to .sheet { transform: translateY(100%); }
 </style>

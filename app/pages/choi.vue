@@ -306,7 +306,6 @@ const endStats = computed(() => [
   { cls: 'brand', art: 'dongho', label: 'Thời gian', v: minutes.value },
 ])
 const celebrate = computed(() => over.value === 'win' || newBest.value)
-const CONFETTI = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)', 'var(--gold)']
 
 const quitting = ref(false)
 const leave = () => router.push(mode === 'bai' || (mode === 'sua-sai' && lesson) ? '/' : '/thu-thach')
@@ -359,9 +358,10 @@ function gotAdvice(a: string) {
     <div v-if="over && (phase === 'wait' || phase === 'streak')" class="saving" role="status"><Vet mood="think" :size="96" no-tap /><p>Đang lưu kết quả…</p></div>
     <div v-else-if="over && phase === 'result'" class="end" :class="over">
       <div v-if="celebrate" class="confetti" aria-hidden="true">
-        <i v-for="k in 28" :key="k" :style="{ '--x': `${(k * 37) % 100}%`, '--d': `${500 + (k % 7) * 90}ms`, '--r': `${k * 47}deg`, background: CONFETTI[k % CONFETTI.length] }" />
+        <img v-for="k in 26" :key="k" :src="`/art/${GIAY[k % GIAY.length]}.webp`" alt="" :style="{ '--x': `${(k * 37) % 100}%`, '--d': `${900 + (k % 9) * 130}ms`, '--r': `${k * 47 - 500}deg`, '--s': `${22 + (k % 4) * 7}px`, '--w': `${(k % 2 ? 1 : -1) * (14 + (k % 5) * 9)}px` }">
       </div>
       <div class="e-scene" aria-hidden="true">
+        <img v-if="celebrate" class="e-ring" src="/art/thuong/hao-quang.webp" alt="">
         <img class="e-hero" :src="`/art/vat/${HERO[sky - 1]}${night ? '-dem' : ''}.webp`" alt="">
         <img class="be" :src="`/art/be/${sky}${night ? '-dem' : ''}.webp`" alt="">
         <Vet :mood="endMood" :size="stageVet ? 270 : 156" no-shadow />
@@ -383,7 +383,7 @@ function gotAdvice(a: string) {
           <li v-for="(g, i) in reward.parts" :key="g.label" :style="{ '--i': i }"><span>{{ g.label }}</span><i /><b>+{{ g.xp }} KN</b></li>
           <li v-for="(it, i) in reward.items" :key="i" :style="{ '--i': reward.parts.length + i }"><span class="gift"><BoostIcon :kind="it" :size="26" />Quà</span><i /><b>{{ ITEM_NAME[it] }}</b></li>
         </ul>
-        <Art v-if="celebrate" name="dung" :size="86" class="seal" />
+        <Art v-if="celebrate" name="dung" :size="68" class="seal" />
       </div>
       <p v-if="!lessonMode" class="bestline e-late">Kỷ lục: {{ Math.max(best, score) }} điểm<span v-if="reward" class="gain">+{{ reward.xp }} KN</span></p>
       <p v-if="saveErr" class="save-err e-late"><Icon name="warn" :size="18" /><span>{{ saveErr }}</span><button type="button" :disabled="saving" @click="saveAgain">Lưu lại</button></p>
@@ -477,37 +477,26 @@ function gotAdvice(a: string) {
 
     <Transition name="vetpop"><VetSay v-if="vetLine && !over && roomy && (textOnly || !stageVet)" :key="vetLine.text" class="vet-pop" :text="vetLine.text" :mood="vetLine.mood" /></Transition>
 
-    <Transition name="modal">
-      <div v-if="helping" class="modal" @click.self="helping = 0">
-        <div class="sheet">
-          <Vet :size="80" mood="think" />
-          <template v-if="helping === 1">
-            <h2>Hỏi người thân</h2>
-            <p>Gửi tình huống này cho con cháu, bạn bè qua Zalo. Đồng hồ đang dừng.</p>
-            <button class="btn shine" @click="shareHelp"><Icon name="forward" :size="20" /> Gửi tình huống</button>
-            <button class="btn ghost" @click="helping = 2">Đã hỏi trực tiếp</button>
-          </template>
-          <template v-else>
-            <h2>Người thân bảo gì?</h2>
-            <p>{{ copied ? 'Đã chép link, dán vào Zalo để gửi. ' : '' }}Bấm đúng lời khuyên bạn nhận được.</p>
-            <button class="btn red" @click="gotAdvice('Lừa đảo')"><Icon name="warn" :size="20" /> Bảo là lừa đảo</button>
-            <button class="btn green" @click="gotAdvice('An toàn')"><Icon name="shield" :size="20" /> Bảo là an toàn</button>
-            <button class="btn ghost" @click="gotAdvice('Không liên lạc được')">Không liên lạc được</button>
-          </template>
-        </div>
-      </div>
-    </Transition>
-
-    <Transition name="modal">
-      <div v-if="quitting" class="modal" @click.self="quitting = false">
-        <div class="sheet">
-          <Vet mood="sad" :size="96" />
-          <h2>Khoan đã, bạn muốn dừng?</h2>
-          <p>Tiến độ của lượt này sẽ không được lưu.</p>
-          <button class="btn" @click="quitting = false">Tiếp tục chơi</button>
-          <button class="btn ghost quit" @click="leave">Thoát</button>
-        </div>
-      </div>
+    <Transition name="pop">
+      <Pop v-if="helping === 1" key="1" label="Hỏi người thân" art="vat/family" mood="think" @close="helping = 0">
+        <h2>Hỏi người thân</h2>
+        <p>Gửi tình huống này cho con cháu, bạn bè qua Zalo. Đồng hồ đang dừng.</p>
+        <button class="btn" @click="shareHelp"><Icon name="forward" :size="20" /> Gửi tình huống</button>
+        <button class="btn ghost" @click="helping = 2">Đã hỏi trực tiếp</button>
+      </Pop>
+      <Pop v-else-if="helping" key="2" label="Người thân bảo gì?" art="vat/chat" mood="think" @close="helping = 0">
+        <h2>Người thân bảo gì?</h2>
+        <p>{{ copied ? 'Đã chép link, dán vào Zalo để gửi. ' : '' }}Bấm đúng lời khuyên bạn nhận được.</p>
+        <button class="btn red" @click="gotAdvice('Lừa đảo')"><Icon name="warn" :size="20" /> Bảo là lừa đảo</button>
+        <button class="btn green" @click="gotAdvice('An toàn')"><Icon name="shield" :size="20" /> Bảo là an toàn</button>
+        <button class="btn ghost" @click="gotAdvice('Không liên lạc được')">Không liên lạc được</button>
+      </Pop>
+      <Pop v-else-if="quitting" key="3" label="Thoát bài" art="vat/house" mood="sad" tone="hong" @close="quitting = false">
+        <h2>Khoan đã, bạn muốn dừng?</h2>
+        <p>Tiến độ của lượt này sẽ không được lưu.</p>
+        <button class="btn" @click="quitting = false">Tiếp tục chơi</button>
+        <button class="btn ghost quit" @click="leave">Thoát</button>
+      </Pop>
     </Transition>
   </div>
 </template>
@@ -581,7 +570,7 @@ function gotAdvice(a: string) {
 .slide-leave-to { transform: translateX(-50px) scale(0.98); opacity: 0; }
 .end { position: relative; flex: none; min-height: 100%; display: flex; flex-direction: column; padding: 0 16px max(24px, env(safe-area-inset-bottom)); text-align: center; overflow-x: clip; }
 /* Cảnh tính theo bề ngang đảo --w: vật của phần học phía sau, Ớt và cúp phía trước; phiếu kết quả đè lên chân đảo */
-.e-scene { --w: min(108vw, 47dvh, 520px); position: relative; flex: none; order: 1; width: var(--w); height: calc(var(--w) * 0.93); margin: 0 0 calc(var(--w) * -0.17) calc(50% - var(--w) / 2); }
+.e-scene { --w: min(104vw, 41dvh, 520px); position: relative; flex: none; order: 1; width: var(--w); height: calc(var(--w) * 0.93); margin: 0 0 calc(var(--w) * -0.17) calc(50% - var(--w) / 2); }
 .e-scene > * { position: absolute; }
 .e-scene .be { left: 0; width: 100%; bottom: 0; animation: s-be 760ms var(--ease) both; }
 .e-hero { width: 40%; left: 11%; bottom: 52%; z-index: 1; animation: s-hero 820ms var(--spring) 260ms both; }
@@ -603,8 +592,12 @@ function gotAdvice(a: string) {
 .e-late { animation: e-up 420ms var(--ease) 1350ms both; }
 .reason { margin: 0; }
 .confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
-.confetti i { position: absolute; top: -12px; left: var(--x); width: 9px; height: 14px; border-radius: 3px; animation: fall 1.9s var(--ease) var(--d) both; }
-@keyframes fall { from { transform: translateY(0) rotate(0); opacity: 1; } to { transform: translateY(70vh) rotate(var(--r)); opacity: 0; } }
+.confetti img { position: absolute; top: -50px; left: var(--x); width: var(--s); animation: fall 3.4s cubic-bezier(0.3, 0.2, 0.6, 1) var(--d) both, waft 0.85s ease-in-out infinite alternate; }
+@keyframes fall { from { transform: translateY(0) rotate(0); } 80% { opacity: 1; } to { transform: translateY(96vh) rotate(var(--r)); opacity: 0; } }
+@keyframes waft { from { translate: calc(var(--w) * -1) 0; } to { translate: var(--w) 0; } }
+.e-ring { left: 50%; top: 40%; width: 175%; translate: -50% -50%; animation: spin 90s linear infinite; }
+:root:not([data-night]) .e-ring { filter: brightness(0) invert(1) opacity(1.6); }
+@keyframes spin { to { rotate: 360deg; } }
 /* Phiếu kết quả: một tấm giấy có răng cưa, đường xé, con dấu */
 .ticket { --hole: 11px; position: relative; width: 100%; margin-top: 8px; filter: drop-shadow(0 10px 14px var(--sh)); animation: print 720ms var(--ease) 820ms both; }
 @keyframes print { from { opacity: 0; transform: translateY(46px) rotate(-1.5deg); clip-path: inset(0 -20px 88% -20px); } to { clip-path: inset(-60px -20px -40px -20px); } }
@@ -623,7 +616,7 @@ function gotAdvice(a: string) {
 .gains li > i { flex: 1; min-width: 16px; border-bottom: 2.5px dotted var(--border); translate: 0 -4px; }
 .gains b { color: var(--gold-ink); white-space: nowrap; }
 .gains .gift { display: inline-flex; align-items: center; gap: 8px; }
-.seal { position: absolute; right: -14px; top: -40px; rotate: 12deg; animation: seal 420ms cubic-bezier(0.2, 1.3, 0.4, 1) 1750ms both; }
+.seal { position: absolute; right: -10px; top: -44px; rotate: 12deg; animation: seal 420ms cubic-bezier(0.2, 1.3, 0.4, 1) 1750ms both; }
 @keyframes seal { from { transform: scale(2.6); opacity: 0; } 50% { opacity: 1; } }
 .bestline { margin: 0; color: var(--sky-muted, var(--muted)); }
 .bestline .gain { margin-left: 10px; color: var(--gold-ink); font-weight: 800; }
@@ -669,17 +662,7 @@ function gotAdvice(a: string) {
 .mk-body p { margin: 2px 0 0; font-weight: 600; font-size: calc(17px * var(--k)); line-height: 1.45; }
 .end-actions { width: 100%; display: flex; flex-direction: column; gap: 12px; margin-top: auto; animation: e-up 380ms var(--ease) 1400ms both; }
 
-.modal { position: fixed; inset: 0; background: rgba(12, 26, 58, 0.55); display: flex; align-items: flex-end; z-index: 10; }
-.modal .sheet { width: 100%; max-width: 640px; margin: 0 auto; background: var(--card); border-radius: 32px 32px 0 0; box-shadow: var(--float); padding: 24px 20px max(20px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
-.modal h2 { font-size: calc(24px * var(--k)); }
-.modal p { margin: 0 0 8px; color: var(--muted); }
-@media (min-width: 700px) { .modal { align-items: center; } .modal .sheet { max-width: 480px; border-radius: 28px; padding: 28px; } }
 .quit { --ink: var(--red-ink); }
-.modal-enter-active, .modal-leave-active { transition: opacity 200ms; }
-.modal-enter-active .sheet { transition: transform 320ms var(--ease); }
-.modal-leave-active .sheet { transition: transform 180ms var(--ease); }
-.modal-enter-from, .modal-leave-to { opacity: 0; }
-.modal-enter-from .sheet, .modal-leave-to .sheet { transform: translateY(40px); }
 .shatter-out-leave-active { transition: opacity 480ms var(--ease); }
 .shatter-out-leave-to { opacity: 0; }
 .body > .advice { flex: none; }
