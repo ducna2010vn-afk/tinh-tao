@@ -9,7 +9,7 @@
 - Việc tiếp: người dùng duyệt mẫu, rồi làm các gói trong [PLAN.md](docs/redesign/PLAN.md).
 - Không phát hành trước khi Post-test xong (mặc định sau 05/01/2027): `main.css` dùng chung với trang pre-test.
 - Chạy thử: `NUXT_SESSION_PASSWORD=<chuỗi bất kỳ từ 32 ký tự> npx nuxt dev --port 3021`. Thiếu biến này thì `/api/session` báo 500.
-- Chưa thử: Safari thật, điện thoại thật.
+- Màn thưởng đã chụp bằng nhân WebKit (Playwright), giống Chrome. Chưa thử: ứng dụng Safari, điện thoại thật.
 
 ## Chưa phát hành (đã gộp vào `redesign/duo`): icon và asset dựng bằng Blender (2026-12-23)
 - Icon, huy hiệu, khiên cấp, đồ thưởng, cảnh popup và trò Gác cổng vẽ lại bằng Blender (nhánh `redesign/duo-assets`), bảng ảnh ở `docs/redesign/mau/asset.html`, tên và cách đặt ở [COORD.md](docs/redesign/COORD.md) mục 10. Thêm nhiệm vụ hay huy hiệu mới thì phải vẽ ảnh, `test/art.test.ts` nhắc. Nút chức năng nhỏ (đóng, quay lại, dấu tích) và icon trong điện thoại giả vẫn là nét `currentColor`.
