@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Nhân đôi KN: sét đánh xuống, ×2 đập vào giữa trời, Ớt cưỡi lên và cả bầu trời lao vút theo
+// Nhân đôi KN: sét đánh xuống, huy chương ×2 đập vào giữa trời, Ớt bay theo và cả bầu trời lao vút
 const emit = defineEmits<{ done: [] }>()
 const { play } = useSound()
 const { boostLeft, boostLabel } = useStore()
@@ -9,7 +9,7 @@ const ts: ReturnType<typeof setTimeout>[] = []
 // [trên %, dài vw, dày px, giây một lượt, trễ]
 const STREAKS = Array.from({ length: 16 }, (_, i) => [(i * 41) % 100, 12 + ((i * 7) % 5) * 7, 4 + (i % 3) * 3, 0.9 + (i % 4) * 0.28, -((i * 13) % 10) / 6])
 onMounted(() => {
-  ts.push(setTimeout(() => { play('combo'); if (hero.value) burst(hero.value, ['bolt', '#ffd35b', '#ffffff', '#b39bff'], { n: 20, r: 0.54, spread: 5.6, size: 36 }) }, 420))
+  ts.push(setTimeout(() => { play('combo'); if (hero.value) burst(hero.value, ['bolt', 'giay/long-vang', 'giay/sao', 'giay/long-do', 'giay/long-xanh'], { n: 20, r: 0.54, spread: 5.6, size: 36 }) }, 420))
   ts.push(setTimeout(() => play('done'), 900))
 })
 onBeforeUnmount(() => ts.forEach(clearTimeout))
@@ -23,8 +23,8 @@ onBeforeUnmount(() => ts.forEach(clearTimeout))
     <template #hero>
       <i class="strike" />
       <div ref="hero" class="ride">
-        <b class="x">×2</b>
-        <Vet mood="cheer" :size="wide ? 300 : 178" no-shadow no-tap />
+        <img class="x" src="/art/thuong/x2.webp" alt="">
+        <Vet mood="cheer" :size="wide ? 290 : 160" no-shadow no-tap />
       </div>
     </template>
     <template #front><i class="flash" /></template>
@@ -43,9 +43,8 @@ onBeforeUnmount(() => ts.forEach(clearTimeout))
 .ride { position: absolute; inset: 0; animation: slam 520ms cubic-bezier(0.2, 1.3, 0.4, 1) 400ms both, float 3.6s ease-in-out 1200ms infinite alternate; }
 @keyframes slam { from { transform: scale(2.4) rotate(-10deg); opacity: 0; } 35% { opacity: 1; } }
 @keyframes float { to { transform: translate(10px, -14px) rotate(1.5deg); } }
-.x { position: absolute; left: 0; right: 0; top: 29%; text-align: center; rotate: -9deg; font-weight: 900; font-size: calc(var(--S) * 0.66); line-height: 0.8; letter-spacing: -0.05em; color: #ffcb2e;
-  text-shadow: 0 0.012em #e39a00, 0 0.024em #e39a00, 0 0.036em #e39a00, 0 0.048em #c97f00, 0 0.06em #c97f00, 0 0.072em #c97f00, 0 0.084em #c97f00, 0 0.096em #c97f00; }
-.ride :deep(.vet) { position: absolute; left: 50%; top: -2%; translate: -38% 0; rotate: -8deg; animation: hop 620ms cubic-bezier(0.3, 1.3, 0.5, 1) 760ms both; }
+.x { position: absolute; left: 3%; top: -2%; width: 94%; rotate: -7deg; }
+.ride :deep(.vet) { position: absolute; left: 7%; bottom: -1%; rotate: -10deg; animation: hop 620ms cubic-bezier(0.3, 1.3, 0.5, 1) 760ms both; }
 @keyframes hop { from { transform: translate(-130%, 60%) rotate(-40deg) scale(0.6); opacity: 0; } 40% { opacity: 1; } }
 /* tia sét đánh từ góc trên xuống giữa */
 .strike { position: absolute; right: 2%; top: -50%; width: 62%; height: 108%; background: #fff6c9; clip-path: polygon(74% 0, 100% 0, 60% 42%, 84% 42%, 0 100%, 40% 54%, 16% 54%); transform-origin: 80% 0; animation: strike 620ms ease-out 180ms both; }

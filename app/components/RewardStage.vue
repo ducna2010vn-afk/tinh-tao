@@ -10,20 +10,18 @@ function look(e: PointerEvent) {
   root.value.style.setProperty('--py', String((e.clientY / innerHeight - 0.5) * 2))
 }
 // [mây số, trái %, trên %, rộng vmax, lớp]
-const CLOUDS = [[2, 4, 12, 13, 1], [1, 78, 7, 12, 1], [3, 44, 3, 10, 1], [3, 88, 46, 17, 2], [1, -5, 70, 18, 2], [2, 60, 66, 15, 2]]
-const BANK = [[1, -16, 46], [3, 8, 42], [2, 30, 46], [1, 54, 44], [3, 78, 46]]
+const CLOUDS = [[2, 29, 3, 11, 1], [1, 78, 7, 12, 1], [3, 44, 3, 10, 1], [3, 88, 46, 17, 2], [1, -5, 70, 18, 2], [2, 60, 66, 15, 2]]
 </script>
 
 <template>
   <div ref="root" class="rs" :class="[props.tone, { tall }]" role="dialog" aria-modal="true" :aria-label="label" @pointermove="look">
     <div class="scene" aria-hidden="true">
       <i class="halo" />
+      <img class="feathers" src="/art/thuong/hao-quang.webp" alt="">
       <i v-for="([n, x, y, w, l], i) in CLOUDS" :key="i" class="cl" :class="`l${l}`" :style="{ '--m': `url(/art/may/${n}.webp)`, left: `${x}%`, top: `${y}%`, width: `${w}vmax`, '--i': i }" />
       <slot name="back" />
       <div class="hero"><slot name="hero" /></div>
-      <div v-for="k in 2" :key="k" class="bank" :class="`b${k}`">
-        <i v-for="([n, x, w], i) in BANK" :key="i" :style="{ '--m': `url(/art/may/${n}.webp)`, left: `${x! + (k - 1) * 13}%`, width: `${w}%` }" />
-      </div>
+      <i class="bank b1" /><i class="bank b2" />
       <slot name="front" />
     </div>
     <div class="say"><slot /></div>
@@ -54,11 +52,13 @@ const BANK = [[1, -16, 46], [3, 8, 42], [2, 30, 46], [1, 54, 44], [3, 78, 46]]
 @keyframes climb-1 { from { transform: translateY(-34vh); } }
 @keyframes climb-2 { from { transform: translateY(-78vh); } }
 .hero { position: absolute; left: var(--hx, 50%); top: var(--hy, 36dvh); width: var(--S); height: var(--S); margin: calc(var(--S) / -2) 0 0 calc(var(--S) / -2); translate: calc(var(--px) * -26px) calc(var(--py) * -12px); }
-.bank { position: absolute; left: 0; right: 0; bottom: 0; height: var(--bh, 40dvh); animation: bank 1200ms var(--in) both; }
-.bank::after { content: ''; position: absolute; inset: 10vmin 0 0; background: inherit; }
-.bank i { position: absolute; top: 0; aspect-ratio: 640 / 289; background: var(--t); -webkit-mask: var(--m) center / 100% 100% no-repeat; mask: var(--m) center / 100% 100% no-repeat; }
-.b1 { --t: var(--mid); translate: calc(var(--px) * -34px) 0; } .b1::after { background: var(--mid); }
-.b2 { --t: var(--fg); translate: calc(var(--px) * -48px) 0; top: auto; height: calc(var(--bh, 40dvh) - 5dvh); animation-delay: 60ms; } .b2::after { background: var(--fg); }
+.feathers { position: absolute; left: var(--hx, 50%); top: var(--hy, 36dvh); width: calc(var(--S) * 1.75); translate: -50% -50%; opacity: 0.85; animation: turn 90s linear infinite; }
+@keyframes turn { to { rotate: 360deg; } }
+/* mặt nạ hai mảnh: mép mây ở trên, phần đặc kéo xuống đáy */
+.bank { --bw: max(104%, 940px); position: absolute; left: 50%; bottom: 0; width: var(--bw); height: var(--bh, 40dvh); margin-left: calc(var(--bw) / -2); background: var(--t); animation: bank 1200ms var(--in) both;
+  -webkit-mask: var(--m) 0 0 / 100% auto no-repeat, linear-gradient(#000, #000) 0 100% / 100% calc(100% - 200px) no-repeat; mask: var(--m) 0 0 / 100% auto no-repeat, linear-gradient(#000, #000) 0 100% / 100% calc(100% - 200px) no-repeat; }
+.b1 { --t: var(--mid); --m: url(/art/thuong/may-1.webp); translate: calc(var(--px) * -34px) 0; }
+.b2 { --t: var(--fg); --m: url(/art/thuong/may-2.webp); translate: calc(var(--px) * -48px) 0; height: calc(var(--bh, 40dvh) - 6dvh); animation-delay: 60ms; }
 @keyframes bank { from { transform: translateY(-60vh); opacity: 0; } }
 
 .say { position: relative; padding: 0 22px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
@@ -68,12 +68,12 @@ const BANK = [[1, -16, 46], [3, 8, 42], [2, 30, 46], [1, 54, 44], [3, 78, 46]]
 @keyframes rs-up { from { opacity: 0; transform: translateY(18px); } }
 
 @media (min-width: 900px) and (min-height: 560px) {
-  .rs, .rs.tall { --S: min(56vw, 84dvh); --hx: 69%; --hy: 47dvh; --bh: 25dvh; justify-content: center; text-align: left; padding: 0 0 6dvh max(5vw, calc(50vw - 660px)); }
+  .rs, .rs.tall { --S: min(56vw, 84dvh); --hx: 69%; --hy: 47dvh; --bh: 28dvh; justify-content: center; text-align: left; padding: 0 0 6dvh max(5vw, calc(50vw - 660px)); }
   .scene { background: linear-gradient(100deg, var(--a) 0, var(--a) 18%, transparent 62%), linear-gradient(180deg, var(--a) 0, var(--b) 40%, var(--c) 84%); }
   .say { align-items: flex-start; width: min(40vw, 540px); padding: 0; gap: 16px; }
   .say :deep(h1) { font-size: calc(clamp(52px, 5.4vw, 84px) * (0.6 + 0.4 * var(--k))); }
   .say :deep(p) { font-size: calc(22px * var(--k)); }
   .act { max-width: 380px; margin: 0; padding: 34px 0 0; }
 }
-@media (prefers-reduced-motion: reduce) { .halo, .cl, .bank, .act, .say :deep(*) { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .halo, .feathers, .cl, .bank, .act, .say :deep(*) { animation: none; } }
 </style>
