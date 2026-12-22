@@ -28,3 +28,4 @@ logs
 graphify-out/
 scripts/bench/out
 .tools/
+__pycache__

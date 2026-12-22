@@ -1,3 +1,8 @@
+## Vẹt Ớt 3D (nhánh `redesign/duo-mascot`, tách từ `redesign/duo`, chưa gộp, chưa phát hành)
+- Ớt dựng lại bằng Blender, bỏ Rive cho Ớt. Hình dáng, trạng thái, số đo, cách sửa: [docs/redesign/OT.md](docs/redesign/OT.md). Xem ở `/xem-hoat-anh?f=vet` khi chạy dev.
+- `<Vet>` giữ nguyên thuộc tính, thêm mood `cheer` và `no-shadow`. Icon app, ảnh email, `og-hoi.png` đã đổi theo.
+- Còn lại: gộp vào `redesign/duo`; dùng `cheer` ở màn hết bài (`choi.vue`); thử Safari và điện thoại thật. Vẹt cướp biển, bốn nhân vật phim, cảnh cũ vẫn là Rive.
+
 ## Chưa phát hành (nhánh `redesign/duo`): giao diện mới, mẫu chờ duyệt (2026-12-22)
 - Đã xong giai đoạn 1: token, nút, thẻ, Ớt và tranh cảnh vẽ lại, màn Học, màn "Chạm vào chỗ đáng ngờ", cửa sổ Hỏi Ớt. Luật chính: có đáy thì bấm được, không có đáy thì chỉ để đọc. Đọc [DESIGN.md](docs/redesign/DESIGN.md).
 - Việc tiếp: người dùng duyệt mẫu, rồi làm bảy gói trong [PLAN.md](docs/redesign/PLAN.md). Các màn khác mới ăn theo màu và font, chưa thiết kế lại.

@@ -68,5 +68,4 @@ Tiến độ lưu trong `localStorage`. Người chơi từ 18 tuổi đồng ý
 
 - `node scripts/check-data.mjs`: kiểm bộ đề, khuôn, ải trùm, công thức d′, cấu trúc file `.sav`.
 - `scripts/bot.js`: bot tự chơi trong trình duyệt (chơi ngẫu nhiên hoặc đi tới màn thắng) để dò lỗi kẹt/lỗi giao diện.
-- `node scripts/make-vet-riv.mjs`: dựng lại nhân vật vẹt Ớt `public/vet.riv` (Rive, 10 tâm trạng + chạm) và hình dự phòng `public/vet.svg`. Thư viện ghi file Rive: `scripts/riv.mjs`.
-- `node scripts/parrot.mjs`, `node scripts/scenes.mjs`: xuất bảng tư thế vẹt và bộ hình minh họa ra thư mục `thiet-ke/` để duyệt.
+- Vẹt Ớt: `python scripts/vet3d/dung.py` (cần `pip install bpy==5.3.1 scikit-image pillow`, Python 3.13) render từng bộ phận ra `app/assets/vet/`, rồi `node scripts/make-vet-anh.mjs` xuất ảnh tĩnh, icon app, ảnh email. Xem đủ trạng thái ở `/xem-hoat-anh?f=vet` khi chạy dev. Chi tiết: [docs/redesign/OT.md](docs/redesign/OT.md).

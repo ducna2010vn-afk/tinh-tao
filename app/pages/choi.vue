@@ -275,7 +275,7 @@ let endShown = false
 watch([over, phase], ([o, p]) => {
   if (!o || p !== 'result' || endShown) return
   endShown = true
-  setTimeout(() => (endMood.value = celebrate.value ? 'happy' : 'sad'), 650)
+  setTimeout(() => (endMood.value = celebrate.value ? 'cheer' : 'sad'), 650)
   countUp('a', lessonMode ? xpEarned.value : score.value, 900)
   countUp('b', accuracy.value, 1040)
 })
@@ -377,7 +377,7 @@ function gotAdvice(a: string) {
         <i v-if="celebrate" class="rays" aria-hidden="true" />
         <img class="be" :src="`/art/be/${sky}${night ? '-dem' : ''}.webp`" alt="">
         <Art v-if="celebrate" name="cup" :size="132" class="cup" />
-        <Vet :mood="endMood" :size="celebrate ? 172 : 180" />
+        <Vet :mood="endMood" :size="celebrate ? 172 : 180" no-shadow />
       </div>
       <h1 class="e-title" :class="celebrate ? 'win' : 'lose'">{{ endTitle }}</h1>
       <p class="e-sub">{{ endSub }}</p>
@@ -441,7 +441,7 @@ function gotAdvice(a: string) {
       <div v-if="mode === 'vi-tien'" class="sub money"><span>{{ formatMoney(wallet) }}</span><span>Uy tín {{ trust }}</span></div>
 
       <main class="body" :class="{ solo: textOnly }" :style="footH ? { paddingBottom: `${footH + 12}px` } : undefined">
-        <div v-if="textOnly && wide" class="buddy" aria-hidden="true"><img :src="`/art/be/${sky}${night ? '-dem' : ''}.webp`" alt=""><Vet :mood="fb ? (fb.correct ? 'happy' : 'sad') : 'think'" :size="190" no-tap /></div>
+        <div v-if="textOnly && wide" class="buddy" aria-hidden="true"><img :src="`/art/be/${sky}${night ? '-dem' : ''}.webp`" alt=""><Vet :mood="fb ? (fb.correct ? 'happy' : 'sad') : 'think'" :size="190" no-tap no-shadow /></div>
         <Transition name="slide" mode="out-in">
           <component :is="comps[item.kind]" v-if="item" :key="`${(item as any).key ?? item.id}-${turn}`" ref="qref" :item="item" :locked="!!fb || busy" :paused="helping > 0 || !!raid || quitting" v-bind="item.kind === 'call' || item.kind === 'branch' ? { judge } : {}" @ready="ready = $event" @answer="onEmit" />
         </Transition>

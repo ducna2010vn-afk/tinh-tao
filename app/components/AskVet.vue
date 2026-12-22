@@ -11,7 +11,7 @@ const vet = computed(() => roomy.value || props.always)
 
 <template>
   <div class="ask" :class="{ 'qa-lead': vet, bare: !vet, roomy }" :style="{ '--vet': `${size}px` }">
-    <span v-if="vet" class="who"><img v-if="roomy" class="be" :src="`/art/be/${sky}${night ? '-dem' : ''}.webp`" alt=""><Vet :mood="(mood ?? 'lookRight') as any" :size="size" no-tap /></span>
+    <span v-if="vet" class="who"><img v-if="roomy" class="be" :src="`/art/be/${sky}${night ? '-dem' : ''}.webp`" alt=""><Vet :mood="(mood ?? 'lookRight') as any" :size="size" no-tap :no-shadow="roomy" /></span>
     <div class="say">
       <h2>{{ title }}</h2>
       <p v-if="ctx && vet" class="ctx">{{ ctx }}</p>

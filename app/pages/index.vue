@@ -158,7 +158,7 @@ const nodeLabel = (n: PathNode) => n.type === 'trum' ? 'Ải trùm cuối chươ
           <button v-if="c.n === activeChapter && vetAt[c.n - 1] === n.i" class="mascot" :class="side(n.i)" aria-label="Vẹt Ớt" @click.stop="cheer()">
             <Transition name="bubble"><span v-if="vetTalk" class="say">{{ vetTalk }}</span></Transition>
             <img class="be" :src="`/art/be/${c.n}${night ? '-dem' : ''}.webp`" alt="" loading="lazy">
-            <Vet :size="wide ? 118 : 96" :mood="vetMood ?? restMood(n.i)" no-tap />
+            <Vet :size="wide ? 128 : 104" :mood="vetMood ?? restMood(n.i)" no-tap no-shadow />
           </button>
           <PathScene v-else-if="decoOf(c.n, n.i)" class="deco" :class="side(n.i)" :name="decoOf(c.n, n.i)!" :size="decoSize" :style="{ '--fd': `${-n.i * 0.7}s` }" />
         </div>
