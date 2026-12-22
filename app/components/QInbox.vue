@@ -30,7 +30,7 @@ defineExpose({ reset: () => { choice.value = null } })
 
 <style scoped>
 @media (min-width: 900px) { .inbox .ctx { margin-bottom: 18px; } }
-.ctx { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 10px 12px; border-radius: 14px; background: var(--brand-soft); color: var(--brand); font-size: calc(15px * var(--k)); animation: rise 320ms var(--ease) both; }
+.ctx { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 10px 12px; border-radius: 14px; background: var(--brand-soft); color: var(--brand-ink); font-size: calc(15px * var(--k)); animation: rise 320ms var(--ease) both; }
 .ask { display: flex; flex-direction: column; gap: 12px; }
 .ask h2 { font-size: calc(var(--fs) + 3px); text-align: center; animation: rise 320ms var(--ease) 200ms both; }
 .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }

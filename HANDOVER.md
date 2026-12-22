@@ -1,5 +1,7 @@
 ## Chưa phát hành (nhánh `fix/dark-mode`): giữ chế độ tối sau khi tải lại
 - `htmlAttrs` trong `nuxt.config.ts` đặt cứng `data-mode="light"` nên đè lựa chọn đã lưu. Đã bỏ; `useStore.ts` tự đặt theo cài đặt (chưa chọn thì sáng).
+- Hết nháy sai màu lúc tải: script nhỏ trong `nuxt.config.ts` đặt `data-mode` trước khi vẽ.
+- Chữ màu thương hiệu dùng `--brand-ink` (nền tối thì sáng lên, theo `--ink-mix`); `--brand` chỉ cho nền và viền. `test/dark-mode.test.ts` giữ cả ba điều này.
 
 ## Bản v1.1.1 (2026-12-22): sửa kẹt "Đang ngoại tuyến"
 - `/api/session` lỗi khi máy vẫn báo có mạng (máy chủ chập chờn, lúc chuyển bản) làm thanh ngoại tuyến kẹt và chặn vào bài tới khi tải lại trang. `init()` ở `app/composables/useAccount.ts` giờ tự thử lại sau 10 giây và tắt thanh khi gọi được. Đã thử trên bản build: tắt máy chủ, tải lại, bật lại thì sau ≤ 10 giây vào bài được.

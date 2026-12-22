@@ -79,7 +79,7 @@ h1 { font-size: calc(26px * var(--k)); margin-bottom: 4px; }
 .facts { list-style: none; margin: 0 0 auto; padding: 0; display: flex; flex-direction: column; gap: 10px; font-weight: 700; }
 .facts li { display: flex; gap: 10px; padding: 12px; border-radius: 14px; background: var(--card); border: 2px solid var(--border); }
 .facts .icon { color: var(--green); margin-top: 2px; }
-.note { margin: 0 0 auto; padding: 14px; border-radius: 16px; background: var(--brand-soft); color: var(--brand); }
+.note { margin: 0 0 auto; padding: 14px; border-radius: 16px; background: var(--brand-soft); color: var(--brand-ink); }
 .step-enter-active, .step-leave-active { transition: opacity 200ms, transform 260ms var(--ease); }
 .step-enter-from { opacity: 0; transform: translateX(28px); }
 .step-leave-to { opacity: 0; transform: translateX(-20px); }

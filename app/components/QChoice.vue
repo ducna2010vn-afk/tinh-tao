@@ -48,7 +48,7 @@ defineExpose({ grade, response: () => ({ picked: picked.value }) })
 
 <style scoped>
 .prompt { margin: 0 0 18px; font-size: calc(var(--fs) + 2px); line-height: 1.45; animation: rise 320ms var(--ease) both; }
-.ctx { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 0; padding: 10px 12px; border-radius: 14px; background: var(--brand-soft); color: var(--brand); font-size: calc(15px * var(--k)); }
+.ctx { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 0; padding: 10px 12px; border-radius: 14px; background: var(--brand-soft); color: var(--brand-ink); font-size: calc(15px * var(--k)); }
 .ask { margin-top: 14px; }
 @media (max-width: 899px) { .qa:has(.qa-scene) .ask, .qa:has(.qa-scene) .ctx { margin: 0; } .qa:has(.qa-scene) .prompt { font-size: var(--fs); } .qa:has(.qa-scene) .card { padding: 10px 12px; } }
 .opts { display: flex; flex-direction: column; gap: 10px; }

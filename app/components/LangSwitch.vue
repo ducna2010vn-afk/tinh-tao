@@ -56,7 +56,7 @@ onBeforeUnmount(() => removeEventListener('pointerdown', close))
 .lang-btn:hover, .lang-btn[aria-expanded='true'] { border-color: color-mix(in srgb, var(--brand) 45%, var(--border)); }
 .lang-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--border); }
 .lang-btn b { font-weight: 900; font-size: calc(15px * var(--k)); letter-spacing: 0.02em; }
-.lang-btn svg { color: var(--brand); }
+.lang-btn svg { color: var(--brand-ink); }
 @media (max-width: 400px) { .lang-btn { padding: 0 9px; gap: 4px; } }
 @media (max-width: 379px) { .lang-btn svg { display: none; } .lang-btn { padding: 0 10px; min-width: 44px; justify-content: center; } }
 .lang-btn:focus-visible, .lang-menu button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
@@ -67,7 +67,7 @@ onBeforeUnmount(() => removeEventListener('pointerdown', close))
 .lang-menu button { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 10px; background: none; color: var(--heading); font: inherit; font-weight: 800; text-align: left; cursor: pointer; transition: background-color 120ms var(--ease); }
 .lang-menu button:hover { background: var(--surface); }
 .lang-menu .code { width: 30px; height: 22px; display: grid; place-items: center; border-radius: 6px; background: var(--surface); color: var(--text); font-size: 12px; font-weight: 900; letter-spacing: 0.04em; }
-.lang-menu .tick { margin-left: auto; color: var(--brand); }
+.lang-menu .tick { margin-left: auto; color: var(--brand-ink); }
 .lang-pop-enter-active, .lang-pop-leave-active { transition: opacity 160ms var(--ease), transform 160ms var(--ease); transform-origin: top right; }
 .lang-pop-enter-from, .lang-pop-leave-to { opacity: 0; transform: scale(0.96) translateY(-4px); }
 </style>

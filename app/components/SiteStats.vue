@@ -56,7 +56,7 @@ const fmt = (n: number) => n.toLocaleString('vi-VN')
 <style scoped>
 .stats { padding-block: 72px 48px; }
 .head { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin-bottom: 26px; }
-.head h2 { margin: 0; font-size: 42px; line-height: 1.1; color: var(--brand); letter-spacing: -0.5px; }
+.head h2 { margin: 0; font-size: 42px; line-height: 1.1; color: var(--brand-ink); letter-spacing: -0.5px; }
 .live { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: var(--surface); border: 2px solid var(--border); color: var(--muted); font-weight: 800; font-size: 14px; }
 .live i { width: 10px; height: 10px; border-radius: 50%; background: var(--faint); }
 .live.on i { background: var(--green); box-shadow: 0 0 0 0 color-mix(in srgb, var(--green) 60%, transparent); animation: ping 1.8s ease-out infinite; }

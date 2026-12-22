@@ -39,13 +39,13 @@ const meOutside = computed(() => data.value?.me && data.value.me.rank > data.val
 </template>
 
 <style scoped>
-.count { display: flex; align-items: center; gap: 12px; padding: 12px 16px; margin-bottom: 14px; border-radius: 16px; background: var(--brand-soft); border: 2px solid var(--brand); color: var(--brand); box-shadow: 0 3px 0 var(--brand); }
+.count { display: flex; align-items: center; gap: 12px; padding: 12px 16px; margin-bottom: 14px; border-radius: 16px; background: var(--brand-soft); border: 2px solid var(--brand); color: var(--brand-ink); box-shadow: 0 3px 0 var(--brand); }
 .count div { display: flex; flex-direction: column; }
 .count b { font-size: calc(24px * var(--k)); font-weight: 900; line-height: 1.1; color: var(--heading); font-variant-numeric: tabular-nums; }
 .count span { font-weight: 700; color: var(--muted); font-size: calc(14px * var(--k)); }
 .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 5px; border-radius: 16px; background: var(--surface); border: 2px solid var(--border); margin-bottom: 14px; }
 .seg button { font: inherit; font-weight: 900; padding: 10px; border: 0; border-radius: 12px; background: none; color: var(--muted); cursor: pointer; }
-.seg button.on { background: var(--card); color: var(--brand); box-shadow: 0 2px 0 var(--border); }
+.seg button.on { background: var(--card); color: var(--brand-ink); box-shadow: 0 2px 0 var(--border); }
 .login { width: 100%; margin-bottom: 14px; }
 .empty { display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--muted); text-align: center; padding: 24px 0; }
 .empty p { margin: 0; max-width: 32ch; }

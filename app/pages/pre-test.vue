@@ -241,7 +241,7 @@ h1 { margin: 6px 0 0; font-size: clamp(26px, 4vw, 38px); letter-spacing: -0.02em
 .muted { color: var(--muted); font-size: calc(15px * var(--k)); }
 .big { max-width: 420px; margin-top: 8px; }
 .facts { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 8px 0 0; padding: 0; }
-.facts li { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 16px; background: var(--card); border: 2px solid var(--border); box-shadow: 0 3px 0 var(--border); font-size: calc(16px * var(--k)); color: var(--brand); animation: pop 460ms var(--spr) calc(300ms + var(--i) * 110ms) both; }
+.facts li { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 16px; background: var(--card); border: 2px solid var(--border); box-shadow: 0 3px 0 var(--border); font-size: calc(16px * var(--k)); color: var(--brand-ink); animation: pop 460ms var(--spr) calc(300ms + var(--i) * 110ms) both; }
 .facts b { color: var(--heading); }
 .hint { margin: 4px 0 0; color: var(--muted); font-size: calc(15px * var(--k)); }
 @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(0.95); } }
@@ -249,7 +249,7 @@ h1 { margin: 6px 0 0; font-size: clamp(26px, 4vw, 38px); letter-spacing: -0.02em
 .medal { width: 120px; height: 120px; border-radius: 34px; display: grid; place-items: center; color: #fff; background: var(--hue); box-shadow: 0 8px 0 color-mix(in srgb, var(--hue) 65%, #000), 0 18px 36px -12px color-mix(in srgb, var(--hue) 70%, transparent);
   animation: medal 640ms var(--spr) 80ms both; }
 @keyframes medal { from { transform: translateY(-30px) rotate(-14deg) scale(0.95); opacity: 0; } 60% { opacity: 1; } }
-.partno { margin: 10px 0 0; font-weight: 900; color: var(--brand); font-size: calc(18px * var(--k)); animation: pop 420ms var(--spr) 260ms both; }
+.partno { margin: 10px 0 0; font-weight: 900; color: var(--brand-ink); font-size: calc(18px * var(--k)); animation: pop 420ms var(--spr) 260ms both; }
 .partno span { color: var(--faint); }
 .secard h1 { animation: pop 440ms var(--e) 340ms both; }
 .secard .sub { animation: pop 440ms var(--e) 420ms both; }
@@ -258,7 +258,7 @@ h1 { margin: 6px 0 0; font-size: clamp(26px, 4vw, 38px); letter-spacing: -0.02em
 .buddy { display: none; }
 @media (min-width: 1100px) { .buddy { display: block; position: absolute; right: calc(100% + 28px); top: 0; animation: pop 500ms var(--spr) both; } }
 .crumb-n { margin-left: 6px; opacity: 0.7; font-variant-numeric: tabular-nums; }
-.crumb { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--brand); font-weight: 900; font-size: calc(14px * var(--k)); }
+.crumb { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--brand-ink); font-weight: 900; font-size: calc(14px * var(--k)); }
 .qt { margin: 0; font-size: clamp(21px, 2.6vw, 28px); line-height: 1.35; white-space: pre-line; text-wrap: pretty; }
 .multi { align-self: flex-start; margin: -4px 0 0; padding: 4px 12px; border-radius: 999px; background: color-mix(in srgb, var(--gold) 22%, var(--card)); color: var(--gold-ink); font-weight: 800; font-size: calc(14px * var(--k)); }
 .opts { display: flex; flex-direction: column; gap: 12px; margin-top: 6px; }
@@ -279,9 +279,9 @@ h1 { margin: 6px 0 0; font-size: clamp(26px, 4vw, 38px); letter-spacing: -0.02em
 .dot:hover { transform: scale(1.08); }
 .dot.on { background: var(--brand); border-color: var(--brand); color: #fff; transform: scale(1.12); box-shadow: 0 0 0 6px color-mix(in srgb, var(--brand) 18%, transparent); }
 .ends { grid-column: 1 / -1; width: 100%; display: flex; justify-content: space-between; color: var(--muted); font-weight: 800; font-size: calc(14px * var(--k)); }
-.picked { grid-column: 1 / -1; min-height: 1.5em; margin: 4px 0 0; color: var(--brand); font-weight: 900; font-size: calc(18px * var(--k)); }
+.picked { grid-column: 1 / -1; min-height: 1.5em; margin: 4px 0 0; color: var(--brand-ink); font-weight: 900; font-size: calc(18px * var(--k)); }
 .nextbtn { align-self: center; }
-.linkbtn { align-self: center; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border: 0; border-radius: 12px; background: none; color: var(--brand); font: inherit; font-weight: 800; font-size: calc(15px * var(--k)); cursor: pointer; }
+.linkbtn { align-self: center; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border: 0; border-radius: 12px; background: none; color: var(--brand-ink); font: inherit; font-weight: 800; font-size: calc(15px * var(--k)); cursor: pointer; }
 .linkbtn:hover { background: var(--surface); }
 .err { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--red-soft); color: var(--red-ink); font-weight: 800; }
 .review { max-width: 760px; align-items: stretch; }

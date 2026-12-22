@@ -146,7 +146,7 @@ const nodeLabel = (n: PathNode) => n.type === 'trum' ? 'Ải trùm cuối chươ
 <style scoped>
 .home { min-height: 100dvh; max-width: 640px; margin: 0 auto; padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
 .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; padding: max(8px, env(safe-area-inset-top)) 16px 8px; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 2px solid var(--border); }
-.brand { text-decoration: none; display: flex; align-items: center; min-height: 44px; gap: 6px; margin-right: auto; color: var(--brand); font-size: calc(20px * var(--k)); font-weight: 900; }
+.brand { text-decoration: none; display: flex; align-items: center; min-height: 44px; gap: 6px; margin-right: auto; color: var(--brand-ink); font-size: calc(20px * var(--k)); font-weight: 900; }
 .unit { position: sticky; top: 58px; z-index: 4; margin: 12px 12px 0; padding: 12px 12px 14px 16px; border-radius: 18px; background: linear-gradient(135deg, color-mix(in srgb, var(--c) 78%, #fff) 0%, var(--c) 45%, color-mix(in srgb, var(--c) 88%, #000) 100%); color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.28), 0 5px 0 var(--lip), 0 14px 24px -16px var(--lip); overflow: hidden; }
 .unit::before, .unit::after { content: ''; position: absolute; border-radius: 50%; pointer-events: none; }
 .unit::before { inset: -60% -6% auto auto; width: 170px; height: 170px; background: radial-gradient(circle, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04) 70%); }
@@ -170,7 +170,7 @@ const nodeLabel = (n: PathNode) => n.type === 'trum' ? 'Ải trùm cuối chươ
 .divider::before, .divider::after { content: ''; flex: 1; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--border)); }
 .divider::after { transform: scaleX(-1); }
 .divider span { display: flex; flex-direction: column; align-items: center; padding: 6px 16px; border: 2px solid var(--border); border-radius: 14px; background: var(--card); box-shadow: 0 3px 0 var(--border); font-weight: 700; text-align: center; }
-.divider b { color: var(--c); font-size: calc(12px * var(--k)); letter-spacing: 0.8px; text-transform: uppercase; }
+.divider b { color: color-mix(in srgb, var(--c) var(--ink-mix), #fff); font-size: calc(12px * var(--k)); letter-spacing: 0.8px; text-transform: uppercase; }
 .slot { position: relative; display: flex; flex-direction: column; align-items: center; margin-bottom: 24px; transform: translateX(var(--x)); animation: nodeIn 480ms var(--spring) both; animation-delay: calc(var(--i) * 60ms); }
 .slot.open { z-index: 5; }
 .slot.cur:not(:first-of-type) { margin-top: 46px; }
@@ -189,7 +189,7 @@ const nodeLabel = (n: PathNode) => n.type === 'trum' ? 'Ải trùm cuối chươ
 .node.current::after { content: ''; position: absolute; inset: -11px; border-radius: 50%; border: 6px solid color-mix(in srgb, var(--c) 30%, transparent); animation: pulse 1.8s ease-in-out infinite; }
 @keyframes pulse { 50% { transform: scale(1.08); opacity: 0.4; } }
 
-.tip { position: absolute; bottom: calc(100% + 14px); padding: 8px 14px; border: 2px solid var(--border); border-radius: 14px; background: var(--card); color: var(--c); font-weight: 900; font-size: calc(15px * var(--k)); letter-spacing: 0.6px; white-space: nowrap; animation: bob 1.6s ease-in-out infinite; box-shadow: 0 3px 0 var(--border); }
+.tip { position: absolute; bottom: calc(100% + 14px); padding: 8px 14px; border: 2px solid var(--border); border-radius: 14px; background: var(--card); color: color-mix(in srgb, var(--c) var(--ink-mix), #fff); font-weight: 900; font-size: calc(15px * var(--k)); letter-spacing: 0.6px; white-space: nowrap; animation: bob 1.6s ease-in-out infinite; box-shadow: 0 3px 0 var(--border); }
 .tip::after { content: ''; position: absolute; left: 50%; top: 100%; width: 12px; height: 12px; background: var(--card); border: 2px solid var(--border); border-top: 0; border-left: 0; transform: translate(-50%, -6px) rotate(45deg); }
 @keyframes bob { 50% { transform: translateY(-6px); } }
 

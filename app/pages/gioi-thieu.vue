@@ -317,11 +317,11 @@ function toggle(e: MouseEvent) {
 </template>
 
 <style scoped>
-.gt { --w: 1040px; --accent: color-mix(in srgb, var(--brand) 60%, var(--heading)); background: var(--card); color: var(--text); overflow-x: clip; font-size: 17px; line-height: 1.6; }
+.gt { --w: 1040px; --accent: color-mix(in srgb, var(--brand-ink) 60%, var(--heading)); background: var(--card); color: var(--text); overflow-x: clip; font-size: 17px; line-height: 1.6; }
 .wrap { max-width: var(--w); margin: 0 auto; padding: 0 24px; }
 .top { position: sticky; top: 0; z-index: 20; background: var(--card); box-shadow: 0 2px 0 var(--border); padding-top: env(safe-area-inset-top); }
 .top .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; }
-.logo { display: flex; align-items: center; min-height: 44px; gap: 8px; font-size: 28px; font-weight: 900; color: var(--brand); letter-spacing: -0.5px; text-decoration: none; }
+.logo { display: flex; align-items: center; min-height: 44px; gap: 8px; font-size: 28px; font-weight: 900; color: var(--brand-ink); letter-spacing: -0.5px; text-decoration: none; }
 .logo img { transition: transform 300ms var(--spring); }
 .logo:hover img { transform: rotate(-12deg) scale(1.1); }
 .btn.small { width: auto; min-height: 44px; font-size: 13px; padding: 0 18px; }

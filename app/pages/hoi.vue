@@ -47,7 +47,7 @@ async function send() {
 header { display: flex; align-items: center; gap: 12px; }
 h1 { font-size: calc(20px * var(--k)); } header small { color: var(--muted); font-size: calc(13px * var(--k)); }
 h2 { font-size: calc(18px * var(--k)); margin-top: 8px; }
-.note { margin: 0; padding: 10px 12px; border-radius: 14px; background: var(--brand-soft); color: var(--brand); font-size: calc(15px * var(--k)); }
+.note { margin: 0; padding: 10px 12px; border-radius: 14px; background: var(--brand-soft); color: var(--brand-ink); font-size: calc(15px * var(--k)); }
 .callbox { border: 2px solid var(--border); border-radius: 18px; padding: 12px 14px; background: var(--card); }
 .callbox small { display: flex; gap: 6px; align-items: center; color: var(--muted); } .callbox p { margin: 6px 0 0; }
 .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .dim { opacity: 0.4; }

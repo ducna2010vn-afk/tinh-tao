@@ -153,7 +153,7 @@ function render(t: string) {
 .typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: dot 1s var(--e) infinite; } .typing i:nth-child(2) { animation-delay: 0.15s; } .typing i:nth-child(3) { animation-delay: 0.3s; }
 @keyframes dot { 0%, 60%, 100% { transform: translateY(0); opacity: 0.5; } 30% { transform: translateY(-5px); opacity: 1; } }
 .chips { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 4px; }
-.chip { border: 2px solid var(--border); background: var(--card); color: var(--brand); border-radius: 14px; padding: 7px 12px; font-weight: 800; font-size: calc(13px * var(--k)); cursor: pointer; text-align: left; animation: chip 380ms var(--e) both; animation-delay: calc(520ms + var(--i) * 70ms); transition: border-color 140ms, transform 120ms var(--e); }
+.chip { border: 2px solid var(--border); background: var(--card); color: var(--brand-ink); border-radius: 14px; padding: 7px 12px; font-weight: 800; font-size: calc(13px * var(--k)); cursor: pointer; text-align: left; animation: chip 380ms var(--e) both; animation-delay: calc(520ms + var(--i) * 70ms); transition: border-color 140ms, transform 120ms var(--e); }
 .chip:hover { border-color: var(--brand); } .chip:active { transform: scale(0.97); }
 @keyframes chip { from { opacity: 0; transform: translateX(12px); } }
 .compose { display: flex; align-items: flex-end; gap: 8px; padding: 8px 12px 4px; }

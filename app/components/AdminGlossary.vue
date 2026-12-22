@@ -119,7 +119,7 @@ const SECTIONS: { id: string; h: string; intro?: string; terms: Term[] }[] = [
 <style scoped>
 .gl { max-width: 860px; }
 .toc { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 18px; font-size: 14px; }
-.toc a { color: var(--brand); text-decoration: none; }
+.toc a { color: var(--brand-ink); text-decoration: none; }
 .sec { background: var(--card); border: 2px solid var(--border); border-radius: 16px; padding: 18px 20px; margin-bottom: 16px; scroll-margin-top: 16px; }
 h2 { font-size: 18px; margin: 0 0 10px; color: var(--heading); }
 .intro { margin: 0 0 12px; line-height: 1.6; }

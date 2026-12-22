@@ -35,7 +35,7 @@ const { user } = useAccount()
     background: var(--card); border-right: 2px solid var(--border);
   }
   .brand { text-decoration: none; display: flex; align-items: center; gap: 10px; padding: 4px 8px; }
-  .word { font-weight: 900; color: var(--brand); font-size: calc(26px * var(--k)); letter-spacing: -0.01em; }
+  .word { font-weight: 900; color: var(--brand-ink); font-size: calc(26px * var(--k)); letter-spacing: -0.01em; }
   .menu { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
   .item {
     display: flex; align-items: center; gap: 14px; height: 52px; padding: 0 16px;
@@ -45,9 +45,9 @@ const { user } = useAccount()
     transition: background-color 140ms, border-color 140ms, color 140ms;
   }
   .item:hover { background: var(--surface); }
-  .item.on { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); }
+  .item.on { background: var(--brand-soft); border-color: var(--brand); color: var(--brand-ink); }
   .foot { margin-top: auto; padding: 0 8px; }
   .who { color: var(--muted); font-size: calc(14px * var(--k)); font-weight: 700; text-decoration: none; }
-  .who:hover { color: var(--brand); }
+  .who:hover { color: var(--brand-ink); }
 }
 </style>

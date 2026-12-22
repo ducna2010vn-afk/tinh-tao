@@ -87,7 +87,7 @@ async function copy() {
 .sheet p { margin: 0 0 6px; color: var(--muted); font-weight: 700; }
 .steps { list-style: none; padding: 0; margin: 4px 0 8px; display: flex; flex-direction: column; gap: 10px; align-self: stretch; text-align: left; }
 .steps li { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 14px; background: var(--surface); font-weight: 700; color: var(--heading); }
-.steps svg { flex: none; color: var(--brand); }
+.steps svg { flex: none; color: var(--brand-ink); }
 .btn { align-self: stretch; }
 .later { min-height: 44px; border: 0; background: none; color: var(--muted); font: inherit; font-weight: 800; cursor: pointer; }
 .sheet-enter-active, .sheet-leave-active { transition: opacity 220ms; }

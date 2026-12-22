@@ -81,5 +81,5 @@ const clip = (s: string) => s.trim().length > 46 ? s.trim().slice(0, 44) + '…'
 .hit.slot-enter-active { transition: opacity 240ms var(--ease), transform 360ms var(--spring); }
 .hit.slot-enter-from { opacity: 0; transform: translateX(-12px) scale(0.96); }
 .slot-leave-active { display: none; }
-.ctx { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 12px; padding: 10px 12px; border-radius: 14px; background: var(--brand-soft); color: var(--brand); font-size: calc(15px * var(--k)); animation: rise 320ms var(--ease) 60ms both; }
+.ctx { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 12px; padding: 10px 12px; border-radius: 14px; background: var(--brand-soft); color: var(--brand-ink); font-size: calc(15px * var(--k)); animation: rise 320ms var(--ease) 60ms both; }
 </style>

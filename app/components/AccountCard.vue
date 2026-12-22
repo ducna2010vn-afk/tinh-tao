@@ -129,7 +129,7 @@ const initial = computed(() => (user.value?.name || '?').trim().charAt(0).toUppe
 .lead b { color: var(--heading); }
 .seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 14px; background: var(--surface); margin-bottom: 12px; }
 .seg button { position: relative; z-index: 1; border: 0; background: none; padding: 9px; min-height: 44px; font-weight: 900; color: var(--muted); cursor: pointer; transition: color 160ms var(--e); }
-.seg button.on { color: var(--brand); }
+.seg button.on { color: var(--brand-ink); }
 .slider { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 10px; background: var(--card); box-shadow: 0 2px 0 var(--border); transition: transform 300ms var(--e); }
 .slider.register { transform: translateX(100%); }
 .form { display: flex; flex-direction: column; gap: 10px; }
@@ -160,5 +160,5 @@ const initial = computed(() => (user.value?.name || '?').trim().charAt(0).toUppe
 .meter[data-s="3"] i { background: var(--brand); }
 .hint { margin: -6px 0 0; color: var(--muted); font-size: calc(13px * var(--k)); font-weight: 600; }
 .hint[data-s="1"] { color: var(--red-ink); }
-.hint[data-s="3"] { color: var(--brand); }
+.hint[data-s="3"] { color: var(--brand-ink); }
 </style>
