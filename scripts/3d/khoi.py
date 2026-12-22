@@ -30,7 +30,7 @@ def son(c, toi=None, sang=None, phat=False):
     k = (b, t, s, phat)
     if k in kit._mats: return kit._mats[k]
     m = bpy.data.materials.new(str(k)); N = m.node_tree.nodes; N.clear(); N.new('ShaderNodeOutputMaterial').name = 'ra'
-    for n, kind, v in (('mau', 'ShaderNodeEmission', lin(b)), ('toi', 'ShaderNodeEmission', lin(t)), ('chop', 'ShaderNodeEmission', lin(s or b)), ('nang', 'ShaderNodeEmission' if phat else 'ShaderNodeBsdfDiffuse', (.5,) * 3 + (1,) if phat else (1, 1, 1, 1))):
+    for n, kind, v in (('mau', 'ShaderNodeEmission', lin(b)), ('toi', 'ShaderNodeEmission', lin(t)), ('chop', 'ShaderNodeEmission', lin(s or b)), ('nang', 'ShaderNodeEmission' if phat else 'ShaderNodeBsdfDiffuse', (.5,) * 3 + (1,) if phat else (1, 1, 1, 1)), ('sang', 'ShaderNodeEmission', (1, 1, 1, 1) if phat else (0, 0, 0, 1))):
         x = N.new(kind); x.name = n; x.inputs['Color'].default_value = v
     kit._mats[k] = m
     return m
@@ -147,7 +147,9 @@ def ve(path, w, h=None, quality=90, K=2, bong=True, sang=.86, canh=0):
     c = s.cycles; c.device = 'GPU'; c.samples = int(os.environ.get('ART_SAMPLES', 24)); c.use_denoising = False; c.max_bounces = 0; c.filter_width = 1.2
     def lop(n, only=None):
         for m in kit._mats.values(): t = m.node_tree; t.links.new(t.nodes[n].outputs[0], t.nodes['ra'].inputs[0])
-        s.view_settings.view_transform = 'Raw' if n == 'nang' else 'Standard'
+        for o in s.objects:
+            if o.type == 'LIGHT': o.hide_render = o.data.type != (only or 'SUN')
+        s.view_settings.view_transform = 'Raw' if n in ('nang', 'sang') else 'Standard'
         r.resolution_x, r.resolution_y, r.resolution_percentage = w * K, h * K, 100; tmp = os.path.join(tempfile.gettempdir(), f've-{os.getpid()}.png'); r.filepath = tmp
         so = os.dup(1); null = os.open(os.devnull, os.O_WRONLY); os.dup2(null, 1)
         try: bpy.ops.render.render(write_still=True)
@@ -157,6 +159,12 @@ def ve(path, w, h=None, quality=90, K=2, bong=True, sang=.86, canh=0):
     mau, toi, chop, nang = lop('mau'), lop('toi'), lop('chop'), lop('nang')[..., 0]
     lit, hi = step(nang, .2), step(nang, sang)
     out = toi[..., :3] * (1 - lit) + (mau[..., :3] * (1 - hi) + chop[..., :3] * hi) * lit
+    if kit.NIGHT:  # nhuộm trăng, quầng đèn cắt hai bậc, vật tự sáng giữ nguyên màu; cùng công thức với kit.render
+        goc = out; am = np.clip((goc[..., :1] - goc[..., 2:3]) * 1.6, 0, 1); out = goc * (np.array(kit.MOON[0]) * (1 - am) + np.array(kit.MOON[1]) * am) + np.array((.02, .035, .09))
+        if any(o.type == 'LIGHT' and o.data.type == 'POINT' for o in s.objects):
+            c.samples *= 6; d = lop('nang', 'POINT')[..., 0]
+            for t, k in ((.12, .38), (.42, .62)): m = step(d, t) * k; out = out * (1 - m) + mau[..., :3] * (1, .9, .68) * m
+        g = lop('sang')[..., :1]; out = out * (1 - g) + goc * g
     im = Image.fromarray((np.clip(np.dstack([out, mau[..., 3]]), 0, 1) * 255).round().astype('uint8'), 'RGBA').resize((w, h), Image.LANCZOS)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     im.save(path, 'WEBP', quality=quality, method=6, alpha_quality=95)
