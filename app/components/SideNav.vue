@@ -50,8 +50,8 @@ const { user } = useAccount()
   .item.on .art { transform: scale(1.14); animation: nav-pop 460ms var(--spring); }
   @keyframes nav-pop { from { transform: scale(0.7) rotate(-14deg); } }
   .foot { margin-top: auto; padding: 0 10px; }
-  .who { display: flex; align-items: center; min-height: 44px; color: var(--muted); font-size: calc(17px * var(--k)); font-weight: 700; line-height: 1.35; }
-  a.who { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; text-decoration-color: var(--edge); }
+  .who { text-wrap: balance; display: flex; align-items: center; min-height: 44px; color: var(--muted); font-size: calc(17px * var(--k)); font-weight: 700; line-height: 1.35; }
+  a.who { text-wrap: balance; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; text-decoration-color: var(--edge); }
   a.who:hover { color: var(--brand-ink); }
 }
 </style>
