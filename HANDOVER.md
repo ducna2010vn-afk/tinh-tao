@@ -1,3 +1,6 @@
+## Bản v1.1.1 (2026-12-22): sửa kẹt "Đang ngoại tuyến"
+- `/api/session` lỗi khi máy vẫn báo có mạng (máy chủ chập chờn, lúc chuyển bản) làm thanh ngoại tuyến kẹt và chặn vào bài tới khi tải lại trang. `init()` ở `app/composables/useAccount.ts` giờ tự thử lại sau 10 giây và tắt thanh khi gọi được. Đã thử trên bản build: tắt máy chủ, tải lại, bật lại thì sau ≤ 10 giây vào bài được.
+
 ## Bản v1.1.0 (2026-12-22): spec 005 (sau cờ) + khảo sát SUS, đã push `main` và gắn tag
 - Trang `/khao-sat` (10 câu SUS 1–5, nguyên văn bản Việt của tác giả; có bản Anh trong `en.tay.json`), nút ở Hồ sơ, popup `SusPrompt` ở trang chính: sau lượt chơi thứ 3, "Để sau" hỏi lại sau 3 ngày, tối đa 3 lần, làm xong thì thôi. Mỗi người chơi (mã `player`, không cần đăng nhập) làm một lần; người chơi không thấy điểm, chỉ thấy lời cảm ơn.
 - Server: `POST /api/sus` lưu `sus:<player>` (409 nếu làm lại), admin tab SUS (`/api/admin/sus`), xuất `dang=sus` (sav/xlsx/csv). Chấm điểm ở `app/data/sus.ts`, test `test/sus.test.ts`. Popup không mở khi sheet khác (mời cài app) đang mở.

@@ -54,10 +54,14 @@ export function useAccount() {
     const r = await $fetch<Signed>('/api/session', { query: first ? { v: 1 } : {} }).catch((e) => {
       if (!e?.response || !navigator.onLine) {
         useState('offline').value = true
-        addEventListener('online', () => { ready.value = false; init() }, { once: true })
+        const again = () => { ready.value = false; init() }
+        // máy báo vẫn có mạng (chỉ máy chủ không tới được) thì sự kiện online không bao giờ đến: tự thử lại
+        if (navigator.onLine) setTimeout(again, 10_000)
+        else addEventListener('online', again, { once: true })
       }
       return { user: null } as Signed
     })
+    if (r.features) useState('offline').value = false
     setFeatures(r.features)
     user.value = r.user
     ready.value = true
