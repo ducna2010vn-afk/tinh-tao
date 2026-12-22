@@ -46,7 +46,7 @@ async function copy() {
 <template>
   <Teleport to="body">
     <Transition name="pop">
-      <Pop v-if="open" label="Đưa CyberSafe ra màn hình chính" art="vat/chat" @close="no">
+      <Pop v-if="open" label="Đưa CyberSafe ra màn hình chính" art="thuong/pop-cai-dat" @close="no">
         <h2>Đưa CyberSafe ra màn hình chính</h2>
         <template v-if="mode === 'android'">
           <p>Mở nhanh như một ứng dụng, không cần tải từ chợ ứng dụng.</p>

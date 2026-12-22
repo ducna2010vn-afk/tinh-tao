@@ -174,7 +174,7 @@ const nodeLabel = (n: PathNode) => n.type === 'trum' ? 'Ải trùm cuối chươ
     <InstallPrompt v-if="features.cai" />
     <SusPrompt />
     <Transition name="pop">
-      <Pop v-if="tipsFor" :label="`Phần ${tipsFor}: ${CHAPTERS[tipsFor - 1]!.title}`" :art="`vat/${HERO[tipsFor - 1]}`" @close="tipsFor = null">
+      <Pop v-if="tipsFor" :label="`Phần ${tipsFor}: ${CHAPTERS[tipsFor - 1]!.title}`" art="thuong/pop-meo" @close="tipsFor = null">
         <h2>Phần {{ tipsFor }}: {{ CHAPTERS[tipsFor - 1]!.title }}</h2>
         <ul class="tips"><li v-for="(t, i) in CHAPTERS[tipsFor - 1]!.tips" :key="i"><Icon name="check" :size="20" />{{ t }}</li></ul>
         <button class="btn" @click="tipsFor = null">Đã hiểu</button>

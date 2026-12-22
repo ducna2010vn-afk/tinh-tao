@@ -1,33 +1,33 @@
 <script setup lang="ts">
 const { state } = useStore()
 const modes = [
-  { id: 'mot-mang', icon: 'target', title: 'Một mạng', desc: 'Sai một lần là hết lượt.', color: 'var(--red)', lip: 'var(--red-lip)' },
-  { id: 'ba-mang', icon: 'heart', title: 'Ba mạng', desc: 'Có 3 tim, sai mất 1 tim.', color: 'var(--brand)', lip: 'var(--brand-lip)' },
-  { id: 'vi-tien', icon: 'wallet', title: 'Ví tiền và Uy tín', desc: 'Bỏ lọt lừa đảo thì mất tiền, nghi ngờ nhầm thì mất uy tín.', color: 'var(--gold)', lip: 'var(--gold-lip)' },
+  { id: 'mot-mang', title: 'Một mạng', desc: 'Sai một lần là hết lượt.' },
+  { id: 'ba-mang', title: 'Ba mạng', desc: 'Có 3 tim, sai mất 1 tim.' },
+  { id: 'vi-tien', title: 'Ví tiền và Uy tín', desc: 'Bỏ lọt lừa đảo thì mất tiền, nghi ngờ nhầm thì mất uy tín.' },
 ]
 </script>
 
 <template>
   <div class="page">
     <PageHead title="Thử thách" mood="determined" hi="Phá kỷ lục nào!">Chơi tới khi hết mạng. Càng đúng liên tiếp, điểm càng cao.</PageHead>
-    <NuxtLink class="mode review" :to="{ path: '/choi', query: { 'che-do': 'thich-ung' } }" style="--c: var(--brand); --lip: var(--brand-lip)">
-      <span class="ico" @pointerdown="bump"><Icon name="bolt" :size="30" /></span>
+    <NuxtLink class="mode review" :to="{ path: '/choi', query: { 'che-do': 'thich-ung' } }">
+      <span class="ico" @pointerdown="bump"><Art name="tt-thich-ung" :size="66" /></span>
       <span class="txt"><b>Luyện theo năng lực</b><small>10 câu, tập trung vào nhóm thủ đoạn bạn còn yếu nhất.</small></span>
       <span class="best"><Icon name="chev" :size="18" style="rotate: 180deg" /></span>
     </NuxtLink>
-    <NuxtLink v-if="state.wrong.length" class="mode review" :to="{ path: '/choi', query: { 'che-do': 'on-tap' } }" style="--c: var(--green); --lip: var(--green-lip)">
-      <span class="ico" @pointerdown="bump"><Icon name="target" :size="30" /></span>
+    <NuxtLink v-if="state.wrong.length" class="mode review" :to="{ path: '/choi', query: { 'che-do': 'on-tap' } }">
+      <span class="ico" @pointerdown="bump"><Art name="nv-on3" :size="66" /></span>
       <span class="txt"><b>Ôn câu sai</b><small>Làm lại {{ Math.min(state.wrong.length, 10) }} câu bạn từng sai. Đúng thì gạch khỏi danh sách.</small></span>
       <span class="best">{{ state.wrong.length }}</span>
     </NuxtLink>
     <div class="list stagger">
-      <NuxtLink v-for="(m, i) in modes" :key="m.id" class="mode" :to="{ path: '/choi', query: { 'che-do': m.id } }" :style="{ '--c': m.color, '--lip': m.lip, '--i': i }">
-        <span class="ico" @pointerdown="bump"><Icon :name="m.icon" :size="30" /></span>
+      <NuxtLink v-for="(m, i) in modes" :key="m.id" class="mode" :to="{ path: '/choi', query: { 'che-do': m.id } }" :style="{ '--i': i }">
+        <span class="ico" @pointerdown="bump"><Art :name="`tt-${m.id}`" :size="66" /></span>
         <span class="txt">
           <b>{{ m.title }}</b>
           <small>{{ m.desc }}</small>
         </span>
-        <span class="best"><Icon name="trophy" :size="18" />{{ state.best[m.id] ?? 0 }}</span>
+        <span class="best"><Art name="cup" :size="28" />{{ state.best[m.id] ?? 0 }}</span>
       </NuxtLink>
     </div>
   </div>
@@ -38,7 +38,7 @@ const modes = [
 .list { display: flex; flex-direction: column; gap: 14px; }
 .mode { background: var(--card); display: flex; align-items: center; gap: 14px; padding: 16px; border: 2px solid var(--border); border-radius: 18px; box-shadow: 0 4px 0 var(--border); text-decoration: none; color: inherit; transition: transform 100ms var(--ease), box-shadow 100ms; }
 .mode:active { transform: translateY(4px); box-shadow: none; }
-.ico { position: relative; flex: none; width: 58px; height: 58px; border-radius: 18px; background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--c) 65%, #fff), var(--c) 65%); box-shadow: 0 4px 0 var(--lip); display: grid; place-items: center; color: #fff; transition: transform 200ms var(--spring); }
+.ico { flex: none; transition: transform 200ms var(--spring); }
 .mode:hover .ico { transform: rotate(-6deg) scale(1.05); }
 .txt { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .txt b { color: var(--heading); font-size: calc(19px * var(--k)); }

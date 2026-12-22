@@ -14,7 +14,7 @@ const tip = computed(() => TIPS[Date.parse(today(Date.now())) / 864e5 % TIPS.len
       <StatChips />
     </div>
     <section v-if="!user && route.path !== '/ho-so'" class="box" style="--i: 1">
-      <img class="obj" src="/art/vat/vault.webp" alt="" width="108" height="108">
+      <img class="obj" src="/art/thuong/pop-tai-khoan.webp" alt="" width="128" height="112">
       <h3>Lưu tiến độ của bạn</h3>
       <p>Tạo tài khoản để lưu tiến độ trên mọi thiết bị và học theo lộ trình mở dần.</p>
       <NuxtLink class="btn" to="/ho-so">Tạo tài khoản</NuxtLink>

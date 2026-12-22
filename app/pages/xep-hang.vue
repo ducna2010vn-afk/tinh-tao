@@ -11,7 +11,7 @@ const meOutside = computed(() => data.value?.me && data.value.me.rank > data.val
   <div class="page">
     <PageHead title="Xếp hạng" mood="determined">Theo KN kiếm được. Top 3 tuần và tháng nhận quà.</PageHead>
     <div v-if="data?.players" class="count">
-      <Icon name="user" :size="26" />
+      <Art name="nguoichoi" :size="60" />
       <div><b>{{ data.players.toLocaleString('vi-VN') }}</b><span>người chơi đã tham gia</span></div>
     </div>
     <div class="seg" role="tablist">
@@ -22,18 +22,18 @@ const meOutside = computed(() => data.value?.me && data.value.me.rank > data.val
     <div v-else-if="!pending && !data?.top.length" class="empty"><Vet :size="96" mood="think" /><p>Chưa ai có KN trong kỳ này. Chơi một bài để đứng đầu bảng!</p></div>
     <ol v-else class="board stagger">
       <li v-for="(r, i) in data?.top ?? []" :key="i" class="row" :class="{ me: r.me, [`r${i + 1}`]: i < 3 }" :style="{ '--i': Math.min(i, 12) }">
-        <span class="rank"><Icon v-if="i < 3" name="trophy" :size="20" /><template v-else>{{ i + 1 }}</template></span>
+        <span class="rank"><Art v-if="i < 3" :name="`hang-${i + 1}`" :size="44" /><template v-else>{{ i + 1 }}</template></span>
         <span class="name"><span data-no-tr>{{ r.name }}</span><small v-if="r.me">Bạn</small></span>
-        <span class="xp"><Icon name="bolt" :size="16" />{{ r.xp }}</span>
+        <span class="xp"><Art name="bolt" :size="24" />{{ r.xp }}</span>
       </li>
       <li v-if="meOutside" class="row me gapped">
         <span class="rank">{{ data!.me!.rank }}</span>
         <span class="name"><span data-no-tr>{{ data!.me!.name }}</span><small>Bạn</small></span>
-        <span class="xp"><Icon name="bolt" :size="16" />{{ data!.me!.xp }}</span>
+        <span class="xp"><Art name="bolt" :size="24" />{{ data!.me!.xp }}</span>
       </li>
     </ol>
     <ul v-if="state.notes.length" class="notes">
-      <li v-for="n in [...state.notes].reverse().slice(0, 3)" :key="n.t"><Icon name="chest" :size="20" />{{ n.text }}</li>
+      <li v-for="n in [...state.notes].reverse().slice(0, 3)" :key="n.t"><Art name="chest" :size="36" />{{ n.text }}</li>
     </ul>
   </div>
 </template>
@@ -50,11 +50,11 @@ const meOutside = computed(() => data.value?.me && data.value.me.rank > data.val
 .empty { display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--muted); text-align: center; padding: 24px 0; }
 .empty p { margin: 0; max-width: 32ch; }
 .board { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.row { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 16px; background: var(--card); border: 2px solid var(--border); }
+.row { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 16px; background: var(--card); border: 2px solid var(--border); }
 .row.me { border-color: var(--brand); background: var(--brand-soft); }
 .row.gapped { margin-top: 10px; }
 .rank { font-weight: 900; color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; }
-.r1 .rank { color: #e0a100; } .r2 .rank { color: #94a3b8; } .r3 .rank { color: #c2703d; }
+.rank .art { margin: -6px auto; }
 .r1 { box-shadow: 0 4px 0 #f5c542; } .r2 { box-shadow: 0 4px 0 #cbd5e1; } .r3 { box-shadow: 0 4px 0 #e2a378; }
 .name { font-weight: 800; color: var(--heading); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .name small { margin-left: 8px; padding: 2px 8px; border-radius: 99px; background: var(--brand); color: #fff; font-size: 12px; }

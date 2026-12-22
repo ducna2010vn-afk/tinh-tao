@@ -479,20 +479,20 @@ function gotAdvice(a: string) {
     <Transition name="vetpop"><VetSay v-if="vetLine && !over && roomy && (textOnly || !stageVet)" :key="vetLine.text" class="vet-pop" :text="vetLine.text" :mood="vetLine.mood" /></Transition>
 
     <Transition name="pop">
-      <Pop v-if="helping === 1" key="1" label="Hỏi người thân" art="vat/family" mood="think" @close="helping = 0">
+      <Pop v-if="helping === 1" key="1" label="Hỏi người thân" art="thuong/pop-nguoi-than" mood="think" @close="helping = 0">
         <h2>Hỏi người thân</h2>
         <p>Gửi tình huống này cho con cháu, bạn bè qua Zalo. Đồng hồ đang dừng.</p>
         <button class="btn" @click="shareHelp"><Icon name="forward" :size="20" /> Gửi tình huống</button>
         <button class="btn ghost" @click="helping = 2">Đã hỏi trực tiếp</button>
       </Pop>
-      <Pop v-else-if="helping" key="2" label="Người thân bảo gì?" art="vat/chat" mood="think" @close="helping = 0">
+      <Pop v-else-if="helping" key="2" label="Người thân bảo gì?" art="thuong/pop-nguoi-than" mood="think" @close="helping = 0">
         <h2>Người thân bảo gì?</h2>
         <p>{{ copied ? 'Đã chép link, dán vào Zalo để gửi. ' : '' }}Bấm đúng lời khuyên bạn nhận được.</p>
         <button class="btn red" @click="gotAdvice('Lừa đảo')"><Icon name="warn" :size="20" /> Bảo là lừa đảo</button>
         <button class="btn green" @click="gotAdvice('An toàn')"><Icon name="shield" :size="20" /> Bảo là an toàn</button>
         <button class="btn ghost" @click="gotAdvice('Không liên lạc được')">Không liên lạc được</button>
       </Pop>
-      <Pop v-else-if="quitting" key="3" label="Thoát bài" art="vat/house" mood="sad" tone="hong" @close="quitting = false">
+      <Pop v-else-if="quitting" key="3" label="Thoát bài" art="thuong/pop-thoat" mood="sad" tone="hong" @close="quitting = false">
         <h2>Khoan đã, bạn muốn dừng?</h2>
         <p>Tiến độ của lượt này sẽ không được lưu.</p>
         <button class="btn" @click="quitting = false">Tiếp tục chơi</button>

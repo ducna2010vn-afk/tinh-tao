@@ -17,11 +17,9 @@ const TACTIC_POOL = [2, 3, 4, 5, 6]
 const mastery = computed(() => { void state.value.xp; return currentMastery() })
 const skills = computed(() => TACTIC_POOL.map(t => ({ t, name: TACTIC_LABEL[t as 1], L: mastery.value.L[t]!, n: mastery.value.n[t]! })))
 const weakest = computed(() => [...skills.value].filter(k => k.n > 0 && k.L < bktParams().mastered).sort((a, b) => a.L - b.L)[0])
-const TACTIC_ICON: Record<number, string> = { 2: 'verified', 3: 'wallet', 4: 'heart', 5: 'lock', 6: 'attach' }
 const MASTER = computed(() => bktParams().mastered)
 const skillState = (k: { t: number; L: number; n: number }) => !k.n ? 'none' : k.L >= MASTER.value ? 'ok' : k.t === weakest.value?.t ? 'weak' : 'go'
 const SKILL_TAG = { none: 'Chưa gặp', ok: 'Thành thạo', weak: 'Nên luyện', go: 'Đang luyện' } as const
-const lvTier = (l: number) => (l >= 50 ? 'legend' : l >= 30 ? 'gold' : l >= 10 ? 'silver' : 'bronze') as const
 const { user } = useAccount()
 const { data: badgeList } = useFetch<Badge[]>('/api/badges', { server: false, watch: [() => state.value.xp, user] })
 const badges = computed(() => {
@@ -53,7 +51,7 @@ const themes = [
 
     <section class="lvcard">
       <div class="lvtop">
-        <span class="lvbadge" @pointerdown="bump"><BadgeArt :id="`lv${info.level}`" :tier="lvTier(info.level)" :on="true" :size="92" /></span>
+        <span class="lvbadge" @pointerdown="bump"><BadgeArt :id="`lv${info.level}`" :on="true" :size="92" /></span>
         <div class="lvtext">
           <small>Level {{ info.level }}</small>
           <h2>{{ info.title }}</h2>
@@ -67,23 +65,23 @@ const themes = [
         <Vet class="me" :size="40" no-tap :style="{ left: at(info.level) + '%' }" />
         <span v-for="m in MAP" :key="m" class="stop" :class="{ passed: info.level >= m, next: m === info.mile && !info.max }" :style="{ left: at(m) + '%' }">
           <i v-if="m === 1"><Icon name="star" :size="15" /></i>
-          <BadgeArt v-else class="medal" :class="{ dim: info.level < m }" :id="`lv${m}`" :tier="lvTier(m)" :on="true" :size="40" />
+          <BadgeArt v-else class="medal" :class="{ dim: info.level < m }" :id="`lv${m}`" :on="true" :size="40" />
           <b>{{ m }}</b>
           <small>{{ m === 50 ? 'Tối đa' : titleOf(m) }}</small>
         </span>
       </div>
     </section>
     <div class="mini stagger">
-      <div class="tile fire" :class="{ lit: streakNow > 0 }" @click="bump" style="--i: 0"><span class="tico"><Icon name="flame" :size="20" /></span><b>{{ streakNow }}</b><small>Ngày liên tiếp</small></div>
-      <div class="tile book" @click="bump" style="--i: 1"><span class="tico"><Icon name="book" :size="20" /></span><b>{{ lessons }}<span>/{{ totalLessons }}</span></b><small>Bài đã xong</small></div>
-      <div class="tile cup" @click="bump" style="--i: 2"><span class="tico"><Icon name="trophy" :size="20" /></span><b>{{ Math.max(0, ...Object.values(state.best)) }}</b><small>Điểm cao nhất</small></div>
+      <div class="tile fire" :class="{ lit: streakNow > 0 }" @click="bump" style="--i: 0"><Art class="tico" :name="streakNow ? 'flame' : 'flameoff'" :size="46" /><b>{{ streakNow }}</b><small>Ngày liên tiếp</small></div>
+      <div class="tile book" @click="bump" style="--i: 1"><Art class="tico" name="nv-bai3" :size="46" /><b>{{ lessons }}<span>/{{ totalLessons }}</span></b><small>Bài đã xong</small></div>
+      <div class="tile cup" @click="bump" style="--i: 2"><Art class="tico" name="cup" :size="46" /><b>{{ Math.max(0, ...Object.values(state.best)) }}</b><small>Điểm cao nhất</small></div>
     </div>
 
     <h2>Năng lực nhận diện</h2>
     <p class="hint">Theo từng nhóm thủ đoạn. Vượt vạch là đã thành thạo.</p>
     <div class="skills stagger">
       <div v-for="(k, i) in skills" :key="k.t" class="sk" :class="skillState(k)" :style="{ '--i': i }">
-        <span class="sico"><Icon :name="TACTIC_ICON[k.t] ?? 'shield'" :size="20" /></span>
+        <Art class="sico" :name="`td-${k.t}`" :size="50" />
         <div class="smain">
           <div class="shead"><span class="sname">{{ k.name }}</span><span class="stag">{{ SKILL_TAG[skillState(k)] }}</span></div>
           <span class="meter" role="img" :aria-label="`${k.name}: ${k.n ? Math.round(k.L * 100) + '%' : 'chưa có dữ liệu'}`">
@@ -99,7 +97,7 @@ const themes = [
     <h2>Huy hiệu</h2>
     <div class="badge-wrap" :class="{ locked: !user }">
     <div class="badges" :inert="!user">
-      <button v-for="b in badges" :key="b.id" type="button" class="badge" :class="[b.tier, { on: b.on }]" :aria-label="`${b.name}${b.on ? ', đã đạt' : ''}`" @click="open = b"><BadgeArt :id="b.id" :tier="b.tier" :on="b.on" :size="68" /><small>{{ b.name }}</small></button>
+      <button v-for="b in badges" :key="b.id" type="button" class="badge" :class="[b.tier, { on: b.on }]" :aria-label="`${b.name}${b.on ? ', đã đạt' : ''}`" @click="open = b"><BadgeArt :id="b.id" :on="b.on" :size="76" /><small>{{ b.name }}</small></button>
     </div>
     <div v-if="!user" class="lockbox">
       <svg class="lk" viewBox="0 0 64 72" width="64" height="72" aria-hidden="true">
@@ -115,7 +113,7 @@ const themes = [
     </div>
     <Transition name="pop">
       <Pop v-if="open" :label="open.name" :tone="open.on ? 'vang' : 'tim'" :mood="open.on ? 'cheer' : 'determined'" @close="open = null">
-        <template #art><BadgeArt :id="open.id" :tier="open.tier" :on="open.on" :size="150" /></template>
+        <template #art><BadgeArt :id="open.id" :on="open.on" :size="164" /></template>
         <p class="tier" :class="open.tier">{{ TIER[open.tier] }}<span :class="{ ok: open.on }">{{ open.on ? 'Đã đạt' : 'Chưa đạt' }}</span></p>
         <h2>{{ open.name }}</h2>
         <p>{{ open.how }}</p>
@@ -209,7 +207,7 @@ h2 { font-size: calc(20px * var(--k)); margin: 26px 0 12px; }
   border: 2px solid color-mix(in srgb, var(--c2) 20%, var(--border)); box-shadow: 0 4px 0 color-mix(in srgb, var(--c2) 20%, var(--border));
   background: radial-gradient(120% 100% at 0% 0%, color-mix(in srgb, var(--c1) 16%, var(--card)), var(--card) 60%); transition: transform 120ms var(--ease); }
 .tile:active { transform: translateY(3px); }
-.tico { grid-row: span 2; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 13px; color: #fff; background: radial-gradient(circle at 30% 25%, var(--c1), var(--c2) 75%); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.15), inset 0 2px 0 rgba(255, 255, 255, 0.35), 0 3px 8px -3px var(--c2); }
+.tico { grid-row: span 2; }
 .tile b { font-size: calc(22px * var(--k)); font-weight: 900; line-height: 1.1; color: var(--ink); font-variant-numeric: tabular-nums; }
 .tile b span { font-size: 0.62em; color: var(--muted); }
 .tile small { color: var(--muted); font-weight: 700; font-size: calc(12px * var(--k)); line-height: 1.25; }
@@ -218,15 +216,14 @@ h2 { font-size: calc(20px * var(--k)); margin: 26px 0 12px; }
 :root[data-mode='dark'] .tile.fire.lit { --ink: #ffa14a; }
 .tile.cup { --c1: #ffe27a; --c2: #e99a00; --ink: var(--gold-ink); }
 .tile.fire:not(.lit) { --c1: #d7e0e6; --c2: #a9b7c1; --ink: var(--faint); }
-.tile.fire.lit .tico .icon { animation: tflick 1.4s ease-in-out infinite; transform-origin: 50% 90%; }
+.tile.fire.lit .tico { animation: tflick 1.4s ease-in-out infinite; transform-origin: 50% 90%; }
 @keyframes tflick { 50% { transform: scale(1.06, 1.14) rotate(-3deg); } }
 @media (max-width: 420px) { .tile { grid-template-columns: 1fr; text-align: center; justify-items: center; row-gap: 4px; } .tico { grid-row: auto; } }
 .hint { margin: -6px 0 12px; color: var(--muted); font-size: calc(14px * var(--k)); }
 .skills { display: flex; flex-direction: column; gap: 10px; }
 .sk { --c: var(--brand); --ink: var(--brand-ink); display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: var(--card); border: 2px solid var(--border); box-shadow: 0 3px 0 var(--border); }
 .sk.ok { --c: var(--green); --ink: var(--green-ink); } .sk.weak { --c: var(--red); --ink: var(--red-ink); border-color: color-mix(in srgb, var(--red) 40%, var(--border)); } .sk.none { --c: var(--faint); --ink: var(--muted); }
-.sico { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; color: #fff; background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--c) 60%, #fff), var(--c) 75%); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.15); }
-.sk.none .sico { background: var(--surface); color: var(--faint); box-shadow: none; }
+.sk.none .sico { filter: grayscale(1); opacity: 0.5; }
 .smain { min-width: 0; display: flex; flex-direction: column; gap: 7px; }
 .shead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .sname { color: var(--heading); font-weight: 800; font-size: calc(15px * var(--k)); line-height: 1.3; }

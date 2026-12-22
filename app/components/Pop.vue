@@ -33,7 +33,7 @@ onBeforeUnmount(() => (back as HTMLElement | null)?.focus?.({ preventScroll: tru
 .pop-sky i { position: absolute; width: 150px; aspect-ratio: 640 / 289; background: var(--cl); opacity: 0.75; -webkit-mask: var(--m) center / 100% 100% no-repeat; mask: var(--m) center / 100% 100% no-repeat; animation: pop-drift 700ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both; }
 .c1 { --m: url(/art/may/1.webp); --from: -90px; left: -26px; top: 22px; } .c2 { --m: url(/art/may/3.webp); --from: 90px; right: -34px; top: 10px; }
 @keyframes pop-drift { from { transform: translateX(var(--from)); opacity: 0; } }
-.pop-art { position: absolute; left: 50%; bottom: 14px; width: 168px; height: 168px; margin-left: -150px; display: grid; place-items: center; animation: pop-drop 560ms cubic-bezier(0.2, 1.3, 0.4, 1) 140ms both; }
+.pop-art { position: absolute; left: 50%; bottom: 10px; width: 196px; height: 172px; margin-left: -168px; display: grid; place-items: center; animation: pop-drop 560ms cubic-bezier(0.2, 1.3, 0.4, 1) 140ms both; }
 .pop-art img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
 @keyframes pop-drop { from { transform: translateY(-46px) rotate(-7deg) scale(0.86); opacity: 0; } }
 .pop-vet { position: absolute !important; left: 50%; bottom: 14px; margin-left: 4px; animation: pop-up 520ms cubic-bezier(0.2, 1.4, 0.4, 1) 240ms both; }

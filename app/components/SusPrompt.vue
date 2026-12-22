@@ -17,7 +17,7 @@ function go() { open.value = false; navigateTo('/khao-sat') }
 <template>
   <Teleport to="body">
     <Transition name="pop">
-      <Pop v-if="open" label="Bạn thấy CyberSafe thế nào?" art="vat/chat" tone="vang" @close="later">
+      <Pop v-if="open" label="Bạn thấy CyberSafe thế nào?" art="thuong/pop-khao-sat" tone="vang" @close="later">
         <h2>Bạn thấy CyberSafe thế nào?</h2>
         <p>Trả lời 10 câu ngắn, khoảng 2 phút, để giúp chúng mình làm app tốt hơn.</p>
         <button class="btn" @click="go">Làm khảo sát</button>

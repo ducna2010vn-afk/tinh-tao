@@ -19,18 +19,18 @@ const reset = computed(() => {
     <PageHead title="Hàng ngày" mood="happy">Nhiệm vụ mới sau <span>{{ reset }}</span>.</PageHead>
     <div class="list stagger">
       <NuxtLink v-for="(m, i) in list" :key="m.id" :to="GO[m.id] ?? '/'" class="quest" :class="{ done: m.done }" :style="{ '--i': i }">
-        <span class="ico"><Icon :name="m.done ? 'check' : 'target'" :size="26" /></span>
+        <span class="ico"><Art :name="`nv-${m.id}`" :size="58" /><Art v-if="m.done" class="ok" name="dung" :size="28" /></span>
         <span class="txt">
           <b>{{ m.text }}</b>
           <span class="bar"><span class="track"><span class="fill" :style="{ width: (m.cur / m.need) * 100 + '%' }" /></span><small>{{ m.cur }}/{{ m.need }}</small></span>
         </span>
-        <span class="xp"><Icon name="bolt" :size="18" />{{ m.xp }}</span>
+        <span class="xp"><Art name="bolt" :size="26" />{{ m.xp }}</span>
       </NuxtLink>
     </div>
     <div class="bonus" :class="{ done: all }">
-      <Icon name="chest" :size="28" />
+      <Art :name="all ? 'chestopen' : 'chest'" :size="56" />
       <span>{{ all ? 'Đã xong cả 5 nhiệm vụ hôm nay' : 'Xong cả 5 nhiệm vụ' }}</span>
-      <b><Icon name="bolt" :size="18" />{{ QUEST_ALL_XP }}</b>
+      <b><Art name="bolt" :size="26" />{{ QUEST_ALL_XP }}</b>
     </div>
   </div>
 </template>
@@ -39,8 +39,8 @@ const reset = computed(() => {
 .list { display: flex; flex-direction: column; gap: 12px; }
 .quest { display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: var(--card); border: 2px solid var(--border); border-radius: 18px; box-shadow: 0 4px 0 var(--border); text-decoration: none; color: inherit; transition: transform 100ms var(--ease), box-shadow 100ms; }
 .quest:active { transform: translateY(4px); box-shadow: none; }
-.ico { flex: none; width: 48px; height: 48px; border-radius: 15px; display: grid; place-items: center; color: #fff; background: var(--brand); box-shadow: 0 4px 0 var(--brand-lip); }
-.done .ico { background: var(--green); box-shadow: 0 4px 0 var(--green-lip); }
+.ico { position: relative; flex: none; }
+.ok { position: absolute; right: -6px; bottom: -4px; }
 .txt { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .txt b { color: var(--heading); font-size: calc(16px * var(--k)); }
 .bar { display: flex; align-items: center; gap: 8px; }
