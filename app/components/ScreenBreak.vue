@@ -177,7 +177,7 @@ onBeforeUnmount(() => { cancelAnimationFrame(raf); timers.forEach(clearTimeout);
 
 <style scoped>
 .break { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; pointer-events: none; }
-.break::before { content: ''; position: absolute; inset: 0; opacity: 0; background: radial-gradient(70% 60% at 50% 46%, rgba(20, 48, 58, 0.9), rgba(4, 12, 16, 0.96)); }
+.break::before { content: ''; position: absolute; inset: 0; opacity: 0; background: linear-gradient(180deg, #16203a 0, #2c3d61 55%, #56698f 100%); }
 .break.broken::before { animation: dim 480ms ease-out both; }
 @keyframes dim { to { opacity: 1; } }
 svg { position: absolute; inset: 0; width: 100%; height: 100%; }

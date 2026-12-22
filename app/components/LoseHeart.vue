@@ -1,6 +1,7 @@
 <script setup lang="ts">
 defineProps<{ text: string }>()
 const vet = ref(false)
+const wide = useMedia('(min-width: 900px) and (min-height: 620px)')
 let vt: ReturnType<typeof setTimeout> | undefined
 onMounted(() => { vt = setTimeout(() => (vet.value = true), 1900) })
 onBeforeUnmount(() => clearTimeout(vt))
@@ -12,6 +13,7 @@ const bits = Array.from({ length: 12 }, (_, i) => {
 
 <template>
   <div class="lose-card">
+    <i class="st a" /><i class="st b" /><i class="st c" />
     <div class="stage" aria-hidden="true">
       <i class="aura" />
       <i class="wave" />
@@ -19,12 +21,12 @@ const bits = Array.from({ length: 12 }, (_, i) => {
       <div class="bh"><img class="bh-l" src="/art/thuong/tim-trai.webp" alt=""><img class="bh-r" src="/art/thuong/tim-phai.webp" alt=""></div>
     </div>
     <h2>{{ text }}</h2>
-    <div class="lc-vet"><img class="cloud" src="/art/thuong/may-mua.webp" alt=""><Vet v-if="vet" mood="sad" :size="150" no-tap no-shadow /><span v-else class="vet-ph" /><img class="isle" src="/art/be/1-dem.webp" alt=""></div>
+    <div class="lc-vet"><img class="cloud" src="/art/thuong/may-mua.webp" alt=""><Vet v-if="vet" mood="sad" :size="wide ? 230 : 150" no-tap no-shadow /><span v-else class="vet-ph" /><img class="isle" src="/art/be/1-dem.webp" alt=""></div>
   </div>
 </template>
 
 <style scoped>
-.lose-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.lose-card { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
 .stage { position: relative; width: 190px; height: 190px; }
 .stage > i { position: absolute; left: 50%; top: 46%; pointer-events: none; }
 .aura { width: 330px; height: 330px; margin: -165px 0 0 -165px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 93, 86, 0.32) 0 62%, rgba(255, 93, 86, 0.15) 62.5% 99%, transparent); opacity: 0;
@@ -67,14 +69,19 @@ const bits = Array.from({ length: 12 }, (_, i) => {
 }
 .lose-card h2 { margin: 10px 0 0; color: #fff; font-size: calc(30px * var(--k));  animation: e-up 460ms var(--ease) 2450ms both; }
 .vet-ph { display: block; width: 150px; height: 150px; }
-.lc-vet { position: relative; width: 300px; height: 300px; }
-.lc-vet :deep(.vet), .vet-ph { position: absolute !important; z-index: 1; left: 50%; bottom: 118px; translate: -50% 0; }
-.isle { position: absolute; left: 0; bottom: 0; width: 100%; } .cloud { position: absolute; z-index: 2; left: 50%; top: 0; width: 170px; translate: -50% -16%; animation: hang 700ms cubic-bezier(0.2, 1.3, 0.4, 1) 2800ms both; }
+.lc-vet { --w: 300px; position: relative; width: var(--w); height: var(--w); }
+@media (min-width: 900px) and (min-height: 620px) { .lc-vet { --w: 460px; } .lose-card h2 { font-size: calc(46px * var(--k)); } }
+/* mây bão quanh màn */
+.st { position: fixed; z-index: -1; width: 62vmax; aspect-ratio: 640 / 289; background: #3b4d75; -webkit-mask: url(/art/may/1.webp) center / 100% 100%; mask: url(/art/may/1.webp) center / 100% 100%; animation: storm 1400ms var(--ease) 1300ms both; }
+.st.a { left: -26vmax; top: -8vmax; --f: -30vw; } .st.b { right: -30vmax; top: 4vmax; background: #33446a; --f: 30vw; } .st.c { left: 8vmax; bottom: -15vmax; width: 90vmax; background: #42557f; --f: 0; }
+@keyframes storm { from { transform: translateX(var(--f)) translateY(6vh); opacity: 0; } }
+.lc-vet :deep(.vet), .vet-ph { position: absolute !important; z-index: 1; left: 50%; bottom: calc(var(--w) * 0.39); translate: -50% 0; }
+.isle { position: absolute; left: 0; bottom: 0; width: 100%; } .cloud { position: absolute; z-index: 2; left: 50%; top: 0; width: 56%; translate: -50% -16%; animation: hang 700ms cubic-bezier(0.2, 1.3, 0.4, 1) 2800ms both; }
 @keyframes hang { from { transform: translateX(140px); opacity: 0; } }
 .lc-vet { animation: e-rise 600ms var(--ease) 2550ms both; }
 @keyframes e-up { from { opacity: 0; transform: translateY(14px); } }
 @media (prefers-reduced-motion: reduce) {
-  .bh, .bh-l, .bh-r, .aura, .wave, .bit, .cloud { animation: none; }
+  .bh, .bh-l, .bh-r, .aura, .wave, .bit, .cloud, .st { animation: none; }
   .bh { opacity: 1; } .bh-l { transform: translateX(-7px) rotate(-5deg); } .bh-r { transform: translateX(7px) rotate(5deg); } .wave, .bit { display: none; }
 }
 </style>

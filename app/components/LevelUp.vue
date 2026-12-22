@@ -5,7 +5,6 @@ const props = defineProps<{ result: Result }>()
 const emit = defineEmits<{ done: [] }>()
 const { play } = useSound()
 const { state } = useStore()
-const wide = useMedia('(min-width: 900px) and (min-height: 560px)')
 const mile = computed(() => MILESTONES.filter(m => props.result.from < m && props.result.to >= m).at(-1))
 const newTitle = computed(() => titleOf(props.result.to) !== titleOf(props.result.from))
 const info = computed(() => levelInfo(state.value.xp))
@@ -20,8 +19,8 @@ onBeforeUnmount(() => clearTimeout(t))
 </script>
 
 <template>
-  <RewardStage tone="rang" :tall="!!mile" :label="`Lên level ${result.to}, ${titleOf(result.to)}`">
-    <template #hero>
+  <RewardStage tone="rang" :label="`Lên level ${result.to}, ${titleOf(result.to)}`">
+    <template #hero="{ s }">
       <div v-for="(l, i) in nexts" :key="l" class="next" :class="`n${i}`"><img src="/art/be/1.webp" alt=""><b>{{ l }}</b></div>
       <img class="top" src="/art/thuong/dinh.webp" alt="">
       <div class="crest">
@@ -30,7 +29,7 @@ onBeforeUnmount(() => clearTimeout(t))
         <span class="so new"><img v-for="(d, i) in digits(result.to)" :key="i" :src="`/art/so/${d}.webp`" alt=""></span>
         <span ref="hero" class="band" :style="{ backgroundImage: `url(/art/thuong/bang-${tier}.webp)` }">{{ titleOf(result.to) }}</span>
       </div>
-      <Vet class="me" mood="cheer" :size="wide ? 250 : mile ? 120 : 148" no-shadow no-tap />
+      <Vet class="me" mood="cheer" :size="s * 0.33" no-shadow no-tap />
     </template>
     <h1>Lên level {{ result.to }}!</h1>
     <p v-if="newTitle" class="rank"><em>Mới</em>Danh hiệu {{ titleOf(result.to) }}</p>

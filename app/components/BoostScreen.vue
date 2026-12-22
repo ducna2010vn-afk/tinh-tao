@@ -3,7 +3,6 @@
 const emit = defineEmits<{ done: [] }>()
 const { play } = useSound()
 const { boostLeft, boostLabel } = useStore()
-const wide = useMedia('(min-width: 900px) and (min-height: 560px)')
 const hero = ref<HTMLElement | null>(null)
 const ts: ReturnType<typeof setTimeout>[] = []
 // [trên %, dài vw, dày px, giây một lượt, trễ]
@@ -20,11 +19,11 @@ onBeforeUnmount(() => ts.forEach(clearTimeout))
     <template #back>
       <div class="streaks"><i v-for="([y, w, h, s, d], i) in STREAKS" :key="i" :style="{ top: y + '%', width: w + 'vw', height: h + 'px', animationDuration: s + 's', animationDelay: d + 's' }" /></div>
     </template>
-    <template #hero>
+    <template #hero="{ s }">
       <i class="strike" />
       <div ref="hero" class="ride">
         <img class="x" src="/art/thuong/x2.webp" alt="">
-        <Vet mood="cheer" :size="wide ? 290 : 160" no-shadow no-tap />
+        <Vet mood="cheer" :size="s * 0.37" no-shadow no-tap />
       </div>
     </template>
     <template #front><i class="flash" /></template>

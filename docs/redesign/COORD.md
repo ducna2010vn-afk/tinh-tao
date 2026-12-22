@@ -126,3 +126,13 @@ Worktree `~/projects/cybersafe-assets`, tách từ a5984e4. Tôi chỉ thêm ả
 | `may-mua` | 700×420 | |
 | `may-nen` | 2400×520 | nối đầu đuôi được (`mask-repeat: repeat-x`), màu trắng, dùng làm mask |
 | `xu` | 960×160 | 6 khung 160², `steps(6)` |
+
+## 11. a22 (23/12, 04:00): mọi nhân vật đã phẳng, không còn Rive
+
+- Gộp dải `24e2527..25f01d3` của `redesign/duo-mascot` (đã gộp sẵn `redesign/duo` tới 81b8b67, không xung đột). Từng bước: 6d4ece9 người trong phim, 24a2be7 hải tặc và tàu, bd12b63 gỡ Rive, c67528c tóc sáng hơn và tài liệu, 25f01d3 đầu trang Học.
+- Cách tô: màu đặc, `Emission` với view transform `Standard`, không đèn. Chỗ `dot(pháp tuyến, (-.42, -.62, .66)) < -.02` nhân màu với một hệ số, cắt nét. Mã ở `scripts/vet3d/stage.py`. Hướng nắng của bạn `(-.62, -.62, .9)` gần trùng nên không cần chỉnh.
+- File chung có sửa: `nuxt.config.ts` (bỏ header `/scenes`, `/pirate.riv` và `wasm-unsafe-eval` trong CSP), `public/sw.js`, `package.json` và `package-lock.json` (gỡ `@rive-app/canvas-lite`, nhớ chạy `npm ci` sau khi gộp), `scripts/check-data.mjs`, `scripts/chup-man-che-do.mjs`.
+- Giao diện có sửa: `FilmPlayer.vue` (nền phim lấy từ `/art/dao/`), `PirateAttack.vue` (trời, biển phẳng), `index.vue` và `StatChips.vue` (vài dòng media query: bật cờ `en` thì nút ngôn ngữ tràn khỏi màn 390 px, giờ ẩn chữ CyberSafe khi thiếu chỗ).
+- Đã xoá `public/scenes`, `public/nguoi`, `public/pirate.*`, các `scripts/*riv*.mjs`. Đừng trỏ tới chúng nữa.
+- Dùng: `<FilmActor who pose talk paused>` với `who` là `be`, `teen`, `teen-nam`, `nguoi-lon`, `nguoi-lon-nu`, `ba`; `<PirateShip mood>`. Chi tiết ở `docs/redesign/OT.md`.
+- Kiểm trên 25f01d3: test 104/104, `npm run check`, build, link đều qua; `chup-man.mjs` bật cả ba cờ: 12 trang × 10 cỡ, 0 lỗi.

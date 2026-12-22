@@ -586,7 +586,7 @@ function gotAdvice(a: string) {
 @keyframes cup { from { transform: translateY(-150px) rotate(18deg); opacity: 0; } }
 .e-main { display: contents; }
 .end { align-items: center; gap: 12px; padding-top: max(28px, env(safe-area-inset-top)); }
-.e-main > * { width: 100%; max-width: 560px; }
+.e-main > * { position: relative; z-index: 1; width: 100%; max-width: 560px; }
 .ticket ~ *, .ticket { order: 2; }
 .e-scene { align-self: flex-start; }
 .e-title { position: relative; font-size: calc(38px * var(--k)); line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; animation: e-up 420ms var(--ease) 620ms both; }
@@ -595,7 +595,7 @@ function gotAdvice(a: string) {
 @keyframes e-up { from { opacity: 0; transform: translateY(12px); } }
 .e-late { animation: e-up 420ms var(--ease) 1350ms both; }
 .reason { margin: 0; }
-.confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+.confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .confetti img { position: absolute; top: -50px; left: var(--x); width: var(--s); animation: fall 3.4s cubic-bezier(0.3, 0.2, 0.6, 1) var(--d) both, waft 0.85s ease-in-out infinite alternate; }
 @keyframes fall { from { transform: translateY(0) rotate(0); } 80% { opacity: 1; } to { transform: translateY(96vh) rotate(var(--r)); opacity: 0; } }
 @keyframes waft { from { translate: calc(var(--w) * -1) 0; } to { translate: var(--w) 0; } }
