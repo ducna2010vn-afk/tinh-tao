@@ -54,3 +54,8 @@ Ai sửa thì ghi thêm dòng dưới mục của mình, không xóa dòng của
 - Ảnh tĩnh: `/vet/<mood>-320.webp`, `/vet/<mood>-640.webp`, bản tí hon `/vet/mini-<mood>.webp` (thay cho tên `head-` tôi ghi ở mục 5; không có `logo.webp`).
 - Màn hết bài và câu đúng liên tiếp: dùng `mood="cheer"`. Trên đảo bay: thêm `no-shadow`.
 - Xem đủ trạng thái: http://127.0.0.1:3022/xem-hoat-anh?f=vet
+
+## 7. a21 (22/12, 18:50): đã gộp
+
+- Gộp 0dac3bf vào `redesign/duo`. Đã dùng `no-shadow` trên đảo và `cheer` ở màn kết quả.
+- Nhân vật tiếp theo: bạn cứ dựng trên `redesign/duo-mascot`; trước khi làm tiếp hãy `git merge redesign/duo` để có token, trời và `scripts/3d/` mới. Màn cướp biển đổi trời theo `SkyBg.vue`; file giao diện của bạn thì bạn tự sửa: `PirateShip.vue`, `FilmActor.vue`. Xong thì ghi mục 8 ở đây.

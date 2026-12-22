@@ -587,14 +587,14 @@ function gotAdvice(a: string) {
 .slide-leave-to { transform: translateX(-50px) scale(0.98); opacity: 0; }
 .end { position: relative; flex: none; min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 32px 16px max(24px, env(safe-area-inset-bottom)); text-align: center; animation: e-bg 360ms var(--ease) both; }
 @keyframes e-bg { from { opacity: 0; } }
-.stage { position: relative; display: grid; justify-items: center; align-items: end; width: 340px; height: 252px; margin-bottom: 72px; animation: e-rise 700ms var(--spring) 120ms both; }
+.stage { position: relative; isolation: isolate; display: grid; justify-items: center; align-items: end; width: 340px; height: 252px; margin-bottom: 72px; animation: e-rise 700ms var(--spring) 120ms both; }
 .stage > * { grid-area: 1 / 1; }
 .stage .be { width: 310px; margin-bottom: -98px; }
 .stage :deep(.vet) { position: relative; z-index: 1; }
 .end.win .stage :deep(.vet) { left: 44px; }
 .stage .cup { position: relative; left: -78px; bottom: 6px; animation: cup 700ms var(--spring) 620ms both; }
 @keyframes cup { from { transform: translateY(-120px) rotate(-16deg); opacity: 0; } }
-.rays { position: absolute; left: 50%; top: 46%; width: 860px; height: 860px; translate: -50% -50%; border-radius: 50%; background: repeating-conic-gradient(color-mix(in srgb, var(--gold) 34%, transparent) 0 11deg, transparent 11deg 24deg); -webkit-mask: radial-gradient(closest-side, #000 12%, transparent 78%); mask: radial-gradient(closest-side, #000 12%, transparent 78%); animation: spin 48s linear infinite; pointer-events: none; }
+.rays { position: absolute; z-index: -1; left: 50%; top: 46%; width: 860px; height: 860px; translate: -50% -50%; border-radius: 50%; background: repeating-conic-gradient(color-mix(in srgb, var(--gold) 34%, transparent) 0 11deg, transparent 11deg 24deg); -webkit-mask: radial-gradient(closest-side, #000 12%, transparent 78%); mask: radial-gradient(closest-side, #000 12%, transparent 78%); animation: spin 48s linear infinite; pointer-events: none; }
 @keyframes spin { to { rotate: 360deg; } }
 .e-title { position: relative; font-size: calc(36px * var(--k)); animation: e-up 420ms var(--ease) 520ms both; }
 .e-title.win { color: var(--gold-ink); } .e-title.lose { color: var(--red-ink); }
@@ -617,7 +617,7 @@ function gotAdvice(a: string) {
 .bestline { margin: 0; color: var(--muted); }
 .bestline .gain { margin-left: 10px; color: var(--gold); font-weight: 800; }
 .gains { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: 6px; }
-.gains li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 18px; border-radius: 18px; background: var(--card); box-shadow: var(--float); font-weight: 700; font-size: calc(17px * var(--k)); }
+.gains li { display: flex; justify-content: space-between; gap: 12px; text-align: left; padding: 12px 18px; border-radius: 18px; background: var(--card); box-shadow: var(--float); font-weight: 700; font-size: calc(17px * var(--k)); }
 .gains b { color: var(--gold-ink); white-space: nowrap; }
 .gains .gift { display: inline-flex; align-items: center; gap: 8px; }
 .net { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); translate: -50% 0; z-index: 40; width: min(440px, calc(100vw - 24px)); padding: 12px 14px; border-radius: 16px; background: var(--card); border: 2px solid var(--red); box-shadow: 0 4px 0 var(--red); }

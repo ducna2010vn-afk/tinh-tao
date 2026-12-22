@@ -40,7 +40,8 @@ const NEAR = [[1, -4, 22, 320, 46], [3, 82, 44, 360, 54], [2, 6, 92, 380, 50], [
 @keyframes up { to { transform: translateY(var(--up)); } }
 .field .moon { right: 25%; top: 42vh; width: clamp(64px, 9vw, 132px); animation: none; filter: drop-shadow(0 0 36px rgba(255, 226, 150, 0.45)); }
 /* màn chơi: trăng nép góc trên, không nằm sau chữ */
-.play .moon { right: 5%; top: 11vh; width: clamp(48px, 7vw, 96px); }
+.play .moon { right: 2%; top: 11vh; width: 5.4vw; }
+@media (max-width: 899px) { .play .moon { display: none; } }
 .stars { position: absolute; inset: 0; background-image: radial-gradient(1.6px 1.6px at 24px 38px, #fff, transparent), radial-gradient(1.2px 1.2px at 130px 92px, #cfe0ff, transparent), radial-gradient(2px 2px at 212px 168px, #fff, transparent), radial-gradient(1.2px 1.2px at 74px 214px, #ffe9b8, transparent), radial-gradient(1.4px 1.4px at 268px 24px, #dfe8ff, transparent); background-size: 300px 260px; opacity: 0.7; }
 .stars.two { background-size: 410px 340px; background-position: 90px 60px; animation: twinkle 4s ease-in-out infinite alternate; }
 @keyframes twinkle { from { opacity: 0.15; } to { opacity: 0.9; } }

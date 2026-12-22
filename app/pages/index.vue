@@ -306,6 +306,7 @@ const nodeLabel = (n: PathNode) => n.type === 'trum' ? 'Ải trùm cuối chươ
 .sheet-enter-from .sheet, .sheet-leave-to .sheet { transform: translateY(40px); }
 @media (max-width: 479px) { .unit-art { right: 92px; bottom: 34px; width: 74px; height: 74px; } .pips { gap: 3px; margin-right: 4px; } .unit h2 { font-size: calc(25px * var(--k)); } }
 :root[data-size='xl'] .unit-art { display: none; }
+@media (max-width: 480px) { :root[data-size='xl'] .brand b, :root[data-size='lg'] .brand b { display: none; } }
 @media (max-width: 379px) { .top { gap: 6px; padding-inline: 10px; } .brand { min-width: 44px; } .brand b { display: none; } }
 @media (min-width: 1024px) { .brand { visibility: hidden; } }
 @media (min-width: 1200px) {

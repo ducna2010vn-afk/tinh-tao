@@ -174,7 +174,7 @@ def be(only=()):
     for i, (g, s, a, b) in enumerate(GRASS):
         for night in (False, True):
             reset(night); island(1.15, g, s, seed=60 + i, depth=.95); bush((-.8, .2, 0), .9, a); flower((.72, -.5, 0), 'white', .15); flower((-.55, -.72, 0), 'gold', .13); flower((.86, -.3, 0), 'red' if i != 3 else 'violet', .12)
-            lights(); fit(21, pad=1.02); render(f'{kit.OUT}/be/{i + 1}{"-dem" if night else ""}.webp', 360, 240)
+            lights(); fit(21, pad=1.02); render(f'{kit.OUT}/be/{i + 1}{"-dem" if night else ""}.webp', 680, 453)
 def san(only=()):
     for i, (g, s, a, b) in enumerate(GRASS):
         for night in (False, True):

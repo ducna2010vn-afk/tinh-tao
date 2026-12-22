@@ -35,7 +35,7 @@ const { user } = useAccount()
     background: var(--card); border-radius: 32px; box-shadow: var(--float);
   }
   .brand { text-decoration: none; display: flex; align-items: center; gap: 8px; padding: 0 6px; border-radius: 16px; }
-  .word { font-weight: 900; color: var(--brand-ink); font-size: calc(27px * var(--k)); letter-spacing: -0.01em; }
+  .word { font-weight: 900; color: var(--brand-ink); font-size: 27px; letter-spacing: -0.01em; }
   .menu { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
   .item {
     position: relative; display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 0 14px;
@@ -51,7 +51,7 @@ const { user } = useAccount()
   @keyframes nav-pop { from { transform: scale(0.7) rotate(-14deg); } }
   .foot { margin-top: auto; padding: 0 10px; }
   .who { text-wrap: balance; display: flex; align-items: center; min-height: 44px; color: var(--muted); font-size: calc(17px * var(--k)); font-weight: 700; line-height: 1.35; }
-  a.who { text-wrap: balance; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; text-decoration-color: var(--edge); }
+  a.who { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; text-decoration-color: var(--edge); }
   a.who:hover { color: var(--brand-ink); }
 }
 </style>

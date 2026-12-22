@@ -2,41 +2,35 @@
 
 Bắt đầu khi người dùng duyệt mẫu. Đọc [DESIGN.md](DESIGN.md) trước, nhất là mục 1 (luật chất liệu), 2 (màu), 3 (chữ) và 7 (người lớn tuổi).
 
-## Đã xong ở giai đoạn 1
+## Đã xong ở mẫu (vòng 1 và 2)
 
-Token, nút, thẻ, thanh trái, thanh dưới, khung phải, chuỗi ngày và kinh nghiệm, cửa sổ Hỏi Ớt, màn Học, khung màn chơi, dạng câu `QHotspot` và `QChoice`, khung điện thoại, Ớt, 24 cảnh, bốn nhân vật, tàu cướp biển. Các màn khác đã ăn theo token mới nhưng bố cục, gradient và chữ nhỏ vẫn cũ.
+Token ngày và đêm, nút, thẻ, bầu trời, thanh trái, thanh dưới, khung phải, chuỗi ngày và kinh nghiệm, cửa sổ Hỏi Ớt, màn Học, đủ năm dạng câu, tấm chấm, màn chuỗi ngày, màn kết quả, 24 đảo, nút lộ trình và icon 3D, Ớt 3D. Các màn khác đã ăn theo token và bầu trời mới nhưng bố cục, gradient và chữ nhỏ vẫn cũ.
+
+Dùng lại khi làm các gói: `Art.vue` (icon 3D), `AskVet.vue` (Ớt hỏi trong bong bóng), `burst()` (văng hình), `useNight()` (chọn ảnh ngày hay đêm), bộ dựng `scripts/3d/`.
 
 ## Luật chung cho mọi gói
 
 1. Mỗi gói một worktree, nhánh `redesign/duo-gN` tách từ `redesign/duo`. Chỉ sửa file trong cột "Được sửa". Cần sửa file ngoài cột thì ghi vào báo cáo, G7 làm.
 2. Không ai ngoài G7 đụng: `app/assets/main.css`, `Art.vue`, `Icon.vue`, `course.ts`, `app/locales/`, `scripts/`, `public/`, `HANDOVER.md`. Chuỗi tiếng Việt mới kèm bản tiếng Anh thì ghi vào báo cáo.
 3. Chỉ sửa giao diện. Không đổi cách chấm, cách tính KN, cách chọn câu, sự kiện gửi đi, tên API.
-4. Dùng `.btn`, `.card` có sẵn. Bỏ mọi `linear-gradient`, `radial-gradient`, `blur()`, `text-transform: uppercase` trong file của mình, trừ hình giả giao diện app thật.
+4. Dùng `.btn`, `.card`, bóng `--float` có sẵn. Bỏ mọi `linear-gradient`, `radial-gradient` trang trí, `blur()`, `text-transform: uppercase` trong file của mình, trừ hình giả giao diện app thật.
 5. Chữ đọc từ 16 px, chữ phụ từ 14 px, nhân `--k`. Chữ trắng trên màu phần học, nút xanh, nút đỏ từ 19 px đậm.
 6. Xong gói khi đủ: `npm test` qua; `npm run check` qua; `node scripts/chup-man.mjs --chi <trang của gói>` 0 lỗi; ảnh trước và sau ở điện thoại, máy tính, Sáng, Tối; chạy thử với cỡ chữ "Rất lớn" và "giảm chuyển động". Commit trên nhánh của gói, không push.
 
 ## Các gói
 
-G1 đến G6 không chung file nên chạy song song được. G7 chạy cuối, một người.
+G2 đến G6 không chung file nên chạy song song được. G7 chạy cuối, một người.
 
-### G1. Các dạng câu còn lại (mức vừa)
+### G1. Các dạng câu còn lại: đã xong trong mẫu vòng 2
 
-| Được sửa | Việc |
-|---|---|
-| `QInbox.vue` | Đưa lời hỏi vào bong bóng của Ớt như `QHotspot`. Khung bối cảnh là khung đọc, không đáy |
-| `QOrder.vue` | Ô xếp thứ tự có đáy, số thứ tự to. Giữ cách chạm lần lượt, không đổi sang kéo thả |
-| `QCall.vue`, `CallScreen.vue` | Màn gọi giữ giống điện thoại thật. Bốn câu trả lời thành `.card`, chữ 18 px. Thanh "Áp lực" dùng `--flame`, có chữ kèm. Bỏ dải mờ nền |
-
-Mẫu để theo: `QHotspot.vue` và `QChoice.vue` (không sửa). Thử `/choi?bai=1-0`, `/choi?bai=1-2`, `/choi?bai=1-4`.
-
-### G2. Trong lượt và kết thúc lượt (mức vừa, gói to nhất)
+### G2. Phần thưởng trong lượt (mức vừa)
 
 | Được sửa | Việc |
 |---|---|
-| `choi.vue`, phần sau câu cuối | Ghi "Đúng 8/10 câu" thay phần trăm. Một nút chính "Tiếp tục", các việc khác là chữ bấm được. `.stat small` từ 12 px viết hoa lên 16 px thường. Lỗi mạng thì hiện câu dễ hiểu kèm nút "Thử lại", không in lỗi kỹ thuật |
-| `choi.vue`, tấm chấm | Thêm nút "Nghe" dùng phần đọc giọng sẵn có. Tấm không được che nút trả lời |
-| `StreakFire.vue`, `LevelUp.vue`, `BoostScreen.vue`, `BoostChip.vue`, `BoostIcon.vue`, `LoseHeart.vue`, `CelebrateSky.vue` | Nền một màu, hình phẳng có phần cắt sẫm, bỏ gradient và chữ bóng |
-| `PirateAttack.vue`, `PirateShip.vue` | Bỏ gradient biển trời. Trên điện thoại tin nhắn không bị cảnh cướp biển che |
+| `choi.vue`, phần sau câu cuối | Ghi "Đúng 8/10 câu" thay phần trăm. Lỗi mạng thì hiện câu dễ hiểu, không in lỗi kỹ thuật |
+| `choi.vue`, tấm chấm | Thêm nút "Nghe" dùng phần đọc giọng sẵn có |
+| `StreakFire.vue`, `LevelUp.vue`, `BoostScreen.vue`, `BoostChip.vue`, `BoostIcon.vue`, `LoseHeart.vue`, `CelebrateSky.vue` | Khiên cấp độ, thuốc tăng tốc, trái tim vỡ dựng 3D bằng `scripts/3d/`; nền là bầu trời chung |
+| `PirateAttack.vue`, `PirateShip.vue` | Biển trời theo bộ trời chung. Trên điện thoại tin nhắn không bị cảnh cướp biển che |
 
 Đây là gói duy nhất được mở `choi.vue`. Phần `<script>` chỉ sửa chỗ hiển thị.
 
@@ -44,7 +38,7 @@ Mẫu để theo: `QHotspot.vue` và `QChoice.vue` (không sửa). Thử `/choi?
 
 | Được sửa | Việc |
 |---|---|
-| `thu-thach.vue`, `hang-ngay.vue`, `xep-hang.vue`, `PageHead.vue` | Ô vào chơi có đáy. Nhiệm vụ chỉ để đọc thì bỏ đáy. Thanh tiến độ cao 14 px. Ba hạng đầu có bục. Bảng trống có Ớt và một nút "Học một bài". Lấp nửa dưới đang trống trên máy tính bằng cỡ chữ và khoảng cách rộng hơn, không thêm nội dung |
+| `thu-thach.vue`, `hang-ngay.vue`, `xep-hang.vue`, `PageHead.vue` | Thay icon phẳng bằng `Art.vue`. Ô vào chơi có đáy. Nhiệm vụ chỉ để đọc thì bỏ đáy. Thanh tiến độ cao 14 px. Ba hạng đầu có bục. Bảng trống có Ớt và một nút "Học một bài". Lấp nửa dưới đang trống trên máy tính bằng cỡ chữ và khoảng cách rộng hơn, không thêm nội dung |
 
 `PageHead.vue` dùng chung với `ho-so.vue` và `khao-sat.vue`: giữ nguyên tên thuộc tính.
 
@@ -74,9 +68,9 @@ Không đổi câu chữ và thứ tự câu trong bảng khảo sát SUS (`khao
 
 ### G7. Gộp và hoàn thiện (mức vừa, chạy cuối)
 
-1. Gộp G1 đến G6, sửa các yêu cầu ngoài cột.
+1. Gộp G2 đến G6, sửa các yêu cầu ngoài cột.
 2. `index.vue`: nút nổi "Về bài đang học" khi cuộn xa; bấm bài khóa thì nêu tên bài cần làm trước kèm nút "Tới bài đó".
-3. `make-icons.mjs`, `public/icon*`: vẽ lại icon app theo Ớt mới; `theme-color` trong `nuxt.config.ts` khớp `--brand`.
+3. Icon app đã theo Ớt mới; `theme-color` trong `nuxt.config.ts` khớp `--brand`.
 4. `OfflineBar.vue`, `NoteToast.vue`, bản tiếng Anh, chạy đủ 13 trang × 10 cỡ, thử Safari thật.
 5. Cập nhật `HANDOVER.md` và [quy định giao diện](../_shared/giao-dien.md).
 
