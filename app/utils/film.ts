@@ -1,3 +1,5 @@
+import type { Who } from './nguoiRig'
+
 export const BEAT_IDS = ['mo', 'toi', 'soi', 'chon', 'nho'] as const
 export type BeatId = (typeof BEAT_IDS)[number]
 export type PhoneBeat =
@@ -10,7 +12,7 @@ export type Beat = {
 }
 export type Film = {
   id: string; v: number; chapter: number; src: string[]
-  cast: { who: 'be' | 'teen' | 'nguoi-lon' | 'ba'; name: string }
+  cast: { who: Who; name: string }
   scene?: string; beats: Beat[]; nho: string
 }
 export type Timeline = { start: number; end: number }[]

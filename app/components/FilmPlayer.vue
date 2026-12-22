@@ -2,7 +2,7 @@
 import { hasVi, trAsync, useT } from '~/composables/useT'
 import { BEAT_IDS, MARK_MS, MS_PER_WORD, beatLen, phoneAt, words, type Film } from '~/utils/film'
 import { CHAPTERS, type Item } from '~/utils/course'
-import { NGUOI_POSES } from '~/components/FilmActor.vue'
+import { NGUOI_POSES } from '~/utils/nguoiRig'
 import type { LensRect } from '~/components/FilmLens.vue'
 import { SPEEDS, useFilm } from '~/composables/useFilm'
 
@@ -209,7 +209,7 @@ const BEAT_NAME: Record<string, string> = { mo: 'Mở đầu', toi: 'Tin tới',
 
     <div class="stage" @pointerdown="down" @pointerup="up" @pointercancel="cancel" @pointerleave="cancel" @contextmenu.prevent>
       <div ref="cam" class="cam">
-        <img v-if="film.scene" class="scene" :src="`/scenes/${film.scene}.svg`" alt="" draggable="false">
+        <img v-if="film.scene" class="scene" :src="`/art/dao/${film.scene}.webp`" alt="" draggable="false">
         <FilmActor class="cast" :who="film.cast.who" :pose="pose" :talk="talking" :paused="!playing || id === 'nho' || (showPhone && narrow)" />
       </div>
 
