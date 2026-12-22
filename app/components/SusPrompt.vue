@@ -4,10 +4,12 @@ const { state } = useStore()
 const open = ref(false)
 onMounted(() => setTimeout(() => {
   const s = state.value.settings.sus
-  if (!shouldAskSus(s, Date.now())) return
+  // Lời mời cài app (InstallPrompt) hay sheet khác đang mở thì để lần sau, không tính một lần hỏi.
+  if (!shouldAskSus(s, Date.now()) || document.querySelector('[aria-modal="true"]')) return
   s!.asks++
   s!.next = Date.now() + SUS_GAP_MS
   open.value = true
+  nextTick(() => document.querySelector<HTMLElement>('#sus-h ~ .btn')?.focus())
 }, 1500))
 const later = () => (open.value = false)
 function go() { open.value = false; navigateTo('/khao-sat') }

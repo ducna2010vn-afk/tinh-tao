@@ -10,6 +10,6 @@ export async function saveSus(player: string, answers: unknown, lang: string): P
   return rec
 }
 export async function loadSus(): Promise<SusRec[]> {
-  const keys = (await st().getKeys('sus')).sort()
+  const keys = (await st().getKeys('sus')).filter(k => k.startsWith('sus:')).sort()
   return (await getMany<SusRec>(keys)).filter((r): r is SusRec => !!r).sort((a, b) => a.t.localeCompare(b.t))
 }
