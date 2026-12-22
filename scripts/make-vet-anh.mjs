@@ -22,7 +22,7 @@ const shot = (mood, px, view, opt = {}, type = 'image/webp') => page.evaluate(({
   if (opt.bg) { g.fillStyle = opt.bg; g.beginPath(); g.roundRect(0, 0, px * 2, px * 2, px * 2 * (opt.round ?? 0)); g.fill() }
   g.setTransform(k, 0, 0, k, -view[0] * k, -view[1] * k); V.vetDraw(g, img, V.atlas, V.vetState(mood, 1), 1, opt)
   const [b, h] = draw(px); h.drawImage(a, 0, 0, px, px)
-  return b.toDataURL(type, 0.86).split(',')[1]
+  return b.toDataURL(type, px > 200 ? 0.93 : 1).split(',')[1]
 }, { mood, px, view, opt, type }).then(s => Buffer.from(s, 'base64'))
 const save = (name, buf) => { writeFileSync(new URL(name, name.startsWith('public/') ? root : out), buf); return buf.length }
 

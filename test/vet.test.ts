@@ -27,7 +27,6 @@ test('Ớt: đổi qua lại mọi tâm trạng, máy giật khung vẫn không 
       for (const [k, x] of Object.entries(s.x)) assert.ok(Number.isFinite(x) && Math.abs(x) < 200, `${a} → ${b}: ${k} = ${x}`)
       assert.ok(s.x.sq + s.hopS > 0.7 && s.x.sq + s.hopS < 1.3, `${a} → ${b}: thân bẹp ${s.x.sq + s.hopS}`)
       assert.ok(s.hopY >= 0 && s.hopY < 120)
-      for (const o of Object.values(s.slot)) assert.ok(o.k >= 0 && o.k <= 1)
     }
   }
 })

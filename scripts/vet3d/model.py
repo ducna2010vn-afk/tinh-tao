@@ -2,9 +2,9 @@
 import numpy as np
 from sdf import *
 
-RED, DEEP, CORAL, ORANGE, YELLOW, BLUE, CREAM, DARK = map(lin, ('#e8291f', '#b81a22', '#fb5a35', '#ff8a2b', '#ffc021', '#129bf0', '#fff4e6', '#4a2330'))
+RED, YELLOW, BLUE, CREAM, DARK = map(lin, ('#e8291f', '#ffc021', '#129bf0', '#fff4e6', '#4a2330'))
 GREEN = lin('#2fa84a')
-IVORY, HORN, TOE = map(lin, ('#ffd98c', '#f0a637', '#ffa21f'))
+HORN, JAW, TOE, EYE = map(lin, ('#ffb938', '#e8912a', '#ffa21f', '#2b151b'))
 
 # ---------- đầu (gốc: tâm đầu) ----------
 def sym(p):
@@ -26,12 +26,6 @@ def mask2(x, z):
 def mask(p):
     return smax(smax(head(p) - 0.045, mask2(p[..., 0], p[..., 2]), 0.07), p[..., 1] + 0.25, 0.02)
 
-def head_col(v):
-    m = mask2(v[:, 0], v[:, 2]) + 0.6 * step01(-0.5, 0.2, v[:, 1])
-    c = mix(CORAL, RED, step01(0.0, 0.20, m))
-    c = mix(c, CORAL, 0.6 * step01(1.10, 1.30, np.abs(v[:, 0])) * step01(0.1, -0.2, v[:, 2]))
-    return mix(c, DEEP, 0.45 * step01(-0.55, -1.05, v[:, 2]))
-
 def surf_y(fn, x, z):
     """y của mặt trước tại (x, z)."""
     y = np.linspace(-2, 0, 2001); d = fn(np.stack([np.full_like(y, x), y, np.full_like(y, z)], -1).astype(np.float32))
@@ -49,9 +43,6 @@ BEAK = [(0, -0.78, -0.25, .30), (0, -1.05, -0.22, .335), (0, -1.30, -0.32, .285)
 def beak(p):
     d = sweep(p, BEAK, 10, (1.08, 1, 1))
     return smax(d, -ell(sym(p), (0.13, -1.34, -0.05), (0.04, 0.09, 0.032)), 0.03)
-
-def beak_col(v):
-    return mix(IVORY, HORN, step01(-0.35, -0.67, v[:, 2]))
 
 def jaw(p):
     """Mỏ dưới: lòng chảo, mép cong lên thành nụ cười. Gốc ở khớp (0, -0.72, -0.40)."""
@@ -120,9 +111,6 @@ def belly2(x, z):
 
 def belly(p):
     return smax(smax(body(p) - 0.035, belly2(p[..., 0], p[..., 2]), 0.06), p[..., 1] + 0.2, 0.02)
-
-def body_col(v):
-    return mix(RED, DEEP, 0.5 * step01(0.55, 0.05, v[:, 2]))
 
 def scarf(p):
     ring = np.sqrt((np.hypot(p[..., 0] / 1.0, p[..., 1] / 0.92) - 0.60) ** 2 + ((p[..., 2] - 1.66 - 0.10 * p[..., 1]) * 1.0) ** 2) - 0.15
