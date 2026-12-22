@@ -43,7 +43,7 @@ def nut(only=()):
     jobs += [('trum', ('#ffbe14', 'crown', '#fff8e0', '#e08a00')), ('khoa', ('#dfe7ee', 'lock', '#a9b8c6', '#bccad6')), ('khoa-dem', ('#33475a', 'lock', '#8093a6', '#22313f'))]
     for n, a in jobs:
         if only and n not in only: continue
-        reset(False); button(*a); lights(.92); camera(2.36, (0, 0, .24), 57); render(f'{kit.OUT}/nut/{n}.webp', 320)
+        reset(False); button(*a); lights(); camera(2.36, (0, 0, .24), 57); render(f'{kit.OUT}/nut/{n}.webp', 320)
 
 # ---------- icon ----------
 def flame2(s=1): return [(x * s, y * s) for x, y in smooth2([(0, -.72), (.42, -.66), (.62, -.3), (.56, .08), (.36, .3), (.3, .1), (.16, .36), (.02, .86), (-.2, .5), (-.5, .2), (-.62, -.24), (-.42, -.64)], 3)]
@@ -148,24 +148,25 @@ BIG = {'flame': 420, 'heart': 256, 'chest': 320, 'chestopen': 320, 'chestlock': 
 def icon(only=()):
     for n, f in ICONS.items():
         if only and n not in only: continue
-        reset(False); f(); lights(.95); fit(13, pad=1.03); render(f'{kit.OUT}/icon/{n}.webp', BIG.get(n, 192))
+        reset(False); f(); lights(); fit(13, pad=1.03); render(f'{kit.OUT}/icon/{n}.webp', BIG.get(n, 192))
 
 # ---------- mây ----------
 def may(only=()):
     from PIL import Image, ImageOps
-    for i, s in enumerate((3, 8, 14)):
-        reset(False); m = mat('white', .7, coat=0); cloud((0, 0, 0), 1, m, s)
-        if i: cloud((.95 if i == 1 else -.98, .1, -.08), .62, m, s + 1)
-        lights(.94); r = fit(8, pad=1.04); p = f'{kit.OUT}/may/{i + 1}.webp'; render(p, 640, round(640 / r), quality=78)
-        im = Image.open(p).convert('RGBA'); g = ImageOps.autocontrast(im.convert('L'), cutoff=1, mask=im.getchannel('A').point(lambda v: 255 if v > 250 else 0))
-        n = ImageOps.colorize(g, '#1b2947', '#4d6496', '#33456f').convert('RGBA'); n.putalpha(im.getchannel('A')); n.save(p.replace('.webp', '-dem.webp'), 'WEBP', quality=74, method=6)
+    for i, seed in enumerate((3, 8, 14)):
+        reset(False); cloud((0, 0, 0), 1, 'white', seed)
+        if i: cloud((.95 if i == 1 else -.98, .1, -.08), .62, 'white', seed + 1)
+        lights(False); r = fit(8, pad=1.04); p = f'{kit.OUT}/may/{i + 1}.webp'; render(p, 640, round(640 / r))
+        im = Image.open(p).convert('RGBA'); al = im.getchannel('A'); g = ImageOps.autocontrast(im.convert('L'), cutoff=1, mask=al.point(lambda v: 255 if v > 250 else 0))
+        for ten, dam, nhat in (('', '#e3edfb', '#ffffff'), ('-dem', '#2b3c66', '#40558a')):
+            n = ImageOps.colorize(g, dam, nhat).convert('RGBA'); n.putalpha(al); n.save(p.replace('.webp', ten + '.webp'), 'WEBP', quality=84, method=6)
 
 # ---------- vật rời lấy từ các đảo ----------
 def vat(only=()):
     kit.BARE = True
     for n in only or ('house', 'bank', 'gift', 'family', 'chat', 'gold', 'vault'):
         for night in (False, True):
-            reset(night); getattr(scenes, n)(); lights(.95); fit(16); render(f"{kit.OUT}/vat/{n}{'-dem' if night else ''}.webp", 400)
+            reset(night); getattr(scenes, n)(); lights(); fit(16); render(f"{kit.OUT}/vat/{n}{'-dem' if night else ''}.webp", 400)
     kit.BARE = False
 
 # ---------- bệ của Ớt và sân khấu đặt điện thoại ----------

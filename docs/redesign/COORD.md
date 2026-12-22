@@ -59,3 +59,8 @@ Ai sửa thì ghi thêm dòng dưới mục của mình, không xóa dòng của
 
 - Gộp 0dac3bf vào `redesign/duo`. Đã dùng `no-shadow` trên đảo và `cheer` ở màn kết quả.
 - Nhân vật tiếp theo: bạn cứ dựng trên `redesign/duo-mascot`; trước khi làm tiếp hãy `git merge redesign/duo` để có token, trời và `scripts/3d/` mới. Màn cướp biển đổi trời theo `SkyBg.vue`; file giao diện của bạn thì bạn tự sửa: `PirateShip.vue`, `FilmActor.vue`. Xong thì ghi mục 8 ở đây.
+
+## 8. a21 (22/12, 23:05): Ớt phẳng đã gộp, cảnh cũng phẳng theo
+
+- Gộp tới 24e2527. Ớt phẳng đứng trên đất nặn bóng bị lệch chất liệu, nên `scripts/3d/kit.py` đổi cách tô: màu bệt, một bậc tối cắt nét, nắng từ trên trái phía trước `(-.62, -.62, .9)`. Màu lạnh và trắng tối đi `(.80, .83, .94)`, màu ấm `(.91, .74, .66)`.
+- Nhân vật tiếp theo (vẹt cướp biển, người trong phim): dùng đúng công thức đó là khớp. Mỗi nhân vật xong, ghi sha vào mục 9 và nhắn tôi, tôi gộp.

@@ -1,16 +1,7 @@
-<template>
-  <div class="sky" aria-hidden="true">
-    <span class="glow" />
-    <span v-for="i in 3" :key="i" class="ring" :style="{ '--i': i - 1 }" />
-  </div>
-</template>
+<template><i class="rays" aria-hidden="true" /></template>
 
 <style scoped>
-.sky { position: absolute; left: 50%; top: 50%; width: 0; height: 0; z-index: -1; pointer-events: none; }
-.glow, .ring { position: absolute; left: 0; top: 0; translate: -50% -50%; border-radius: 50%; }
-.glow { width: min(520px, 120vw); aspect-ratio: 1; background: radial-gradient(closest-side, rgba(255, 211, 91, 0.32), rgba(255, 211, 91, 0.08) 55%, transparent); animation: glow-in 900ms var(--ease) 200ms both; }
-@keyframes glow-in { from { opacity: 0; scale: 0.8; } }
-.ring { width: 200px; aspect-ratio: 1; border: 2px solid rgba(255, 211, 91, 0.55); opacity: 0; animation: sweep 3s cubic-bezier(0.2, 0.6, 0.35, 1) calc(900ms + var(--i) * 1s) infinite; }
-@keyframes sweep { 0% { opacity: 0.7; scale: 0.8; } 100% { opacity: 0; scale: 3.4; border-width: 1px; } }
-@media (prefers-reduced-motion: reduce) { .ring { display: none; } }
+/* Tia sáng phẳng quay chậm sau vật thưởng */
+.rays { position: absolute; left: 50%; top: 50%; width: max(170vw, 170vh); aspect-ratio: 1; translate: -50% -50%; z-index: -1; pointer-events: none; border-radius: 50%; background: repeating-conic-gradient(rgba(255, 255, 255, 0.075) 0 12deg, transparent 12deg 24deg); animation: spin 60s linear infinite; }
+@keyframes spin { to { rotate: 360deg; } }
 </style>

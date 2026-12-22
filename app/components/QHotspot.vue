@@ -80,7 +80,7 @@ const clip = (s: string) => s.trim().length > 46 ? s.trim().slice(0, 44) + '…'
 .log .slot { border: 2.5px dashed var(--edge); background: color-mix(in srgb, var(--card) 45%, transparent); color: var(--muted); font-weight: 700; }
 .slot .n { background: var(--card); box-shadow: inset 0 2px 3px var(--sh); }
 .log .hit { background: var(--card); box-shadow: inset 0 0 0 2.5px var(--gold), var(--float); }
-.hit .n { background: radial-gradient(circle at 32% 22%, #ffe07a, var(--gold) 62%); box-shadow: 0 4px 0 var(--gold-lip); margin-bottom: 4px; color: #4a3000; }
+.hit .n { background: var(--gold); box-shadow: 0 4px 0 var(--gold-lip); margin-bottom: 4px; color: #4a3000; }
 .hit q { font-weight: 800; color: var(--heading); quotes: none; overflow-wrap: anywhere; }
 .hit small { display: block; margin-top: 2px; color: var(--text); font-size: calc(17px * var(--k)); }
 .log .ok { background: var(--green-soft); box-shadow: inset 0 0 0 2.5px var(--green), var(--float); }
