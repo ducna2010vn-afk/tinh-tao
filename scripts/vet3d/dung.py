@@ -22,27 +22,30 @@ def scene(**k):
     clear()
     R = S.build(.028, **k); R['skull'] = [R['headm'], R['mask'], R['lines']]; R['trunk'] = [R['body'], R['belly'], R['scarf'], R['badge']]; return R
 
-S.reset(PX, SMP)
-for v, k in VIEWS.items():
-    R = scene(**k); shot(f'head.{v}', R['skull']); shot(f'crest.{v}', [R['crestN']], R['skull']); shot(f'beak.{v}', [R['beak']], R['skull'])
-    info[v] = dict(eyeL=at(R['eyeL']), eyeR=at(R['eyeR']), browL=at(R['browL']), browR=at(R['browR']), crest=at(R['calyx']))
-    for s in 'LR': shot(f'ball{s}.{v}', [R['eye' + s]], R['skull']); shot(f'brow{s}.{v}', [R['brow' + s]], R['skull'])
-    if v == 'y0':
-        info.update(neck=at((0, 0, 1.78)), foot=at((0, -.3, 0)), hip=at((0.25, .5, .5)), L=at(R['wingL']), R=at(R['wingR'])); a, b = at((0, 0, 2)), at((1, 0, 2)); info['unit'] = round(b[0] - a[0], 1)
-        shot('body', R['trunk']); shot('feet', [R['feet']], R['trunk']); shot('tail', [R['tailN']])
-    for m in ('shut', 'happy'):
-        if m == 'happy' and v in ('d', 'y27', 'y-27'): continue
-        R = scene(eye=m, **k)
-        for s in 'LR': shot(f'{m}{s}.{v}', [R['eye' + s]], R['skull'])
-    for j, jk in {**JAW, **JAW_EXTRA.get(v, {})}.items():
-        R = scene(**k, **jk); shot(f'jaw.{v}.{j}', [R['jaw']], R['skull'])
-    if v in LID:
-        n, l = LID[v]; R = scene(lid=l, **k)
-        for s in 'LR': shot(f'lid{s}.{n}', [R['lid' + s]], R['skull'])
-for w, k in WING.items():
-    R = scene(**k); slim(R)
-    for s in ('R' if w == 'chin' else 'LR'): shot(f'wing{s}.{w}', [R['wing' + s]], [] if w == 'chin' else R['trunk'])
-clear(); shot('zed', [S.part('zed', S.M.zed, (-.3, -.12, -.3), (.3, .12, .3), S.mat('zed', S.lin('#6aa8ff'), None), None, (0, -1, 2), step=.012)])
+def bird(scene):
+    """Cắt đủ lớp cho một con vẹt. scene(**k) dựng nó và trả cây khớp."""
+    S.reset(PX, SMP); sprites.clear(); info.clear()
+    for v, k in VIEWS.items():
+        R = scene(**k); shot(f'head.{v}', R['skull']); shot(f'crest.{v}', [R['crestN']], R['skull']); shot(f'beak.{v}', [R['beak']], R['skull'])
+        info[v] = dict(eyeL=at(R['eyeL']), eyeR=at(R['eyeR']), browL=at(R['browL']), browR=at(R['browR']), crest=at(R['calyx']))
+        for s in 'LR': shot(f'ball{s}.{v}', [R['eye' + s]], R['skull']); shot(f'brow{s}.{v}', [R['brow' + s]], R['skull'])
+        if v == 'y0':
+            info.update(neck=at((0, 0, 1.78)), foot=at((0, -.3, 0)), hip=at((0.25, .5, .5)), L=at(R['wingL']), R=at(R['wingR'])); a, b = at((0, 0, 2)), at((1, 0, 2)); info['unit'] = round(b[0] - a[0], 1)
+            shot('body', R['trunk']); shot('feet', [R['feet']], R['trunk']); shot('tail', [R['tailN']])
+        for m in ('shut', 'happy'):
+            if m == 'happy' and v in ('d', 'y27', 'y-27'): continue
+            R = scene(eye=m, **k)
+            for s in 'LR': shot(f'{m}{s}.{v}', [R['eye' + s]], R['skull'])
+        for j, jk in {**JAW, **JAW_EXTRA.get(v, {})}.items():
+            R = scene(**k, **jk); shot(f'jaw.{v}.{j}', [R['jaw']], R['skull'])
+        if v in LID:
+            n, l = LID[v]; R = scene(lid=l, **k)
+            for s in 'LR': shot(f'lid{s}.{n}', [R['lid' + s]], R['skull'])
+    for w, k in WING.items():
+        R = scene(**k); slim(R)
+        for s in ('R' if w == 'chin' else 'LR'): shot(f'wing{s}.{w}', [R['wing' + s]], [] if w == 'chin' else R['trunk'])
 
-pos, sheet = pack(f'{OUT}/atlas-640', half=f'{OUT}/atlas-320'); sheet.save('/tmp/vet3d-atlas.png')
-dump(f'{OUT}/atlas.json', px=PX, info=info, sprites=pos)
+if __name__ == '__main__':
+    bird(scene); clear(); shot('zed', [S.part('zed', S.M.zed, (-.3, -.12, -.3), (.3, .12, .3), S.mat('zed', S.lin('#6aa8ff'), None), None, (0, -1, 2), step=.012)])
+    pos, sheet = pack(f'{OUT}/atlas-640', half=f'{OUT}/atlas-320'); sheet.save('/tmp/vet3d-atlas.png')
+    dump(f'{OUT}/atlas.json', px=PX, info=info, sprites=pos)

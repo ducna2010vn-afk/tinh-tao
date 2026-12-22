@@ -34,17 +34,22 @@ def mat(name, rgb=None, shade=(.62, .52, .60)):
     if rgb is None: c = N.new('ShaderNodeVertexColor'); c.layer_name = 'Col'
     else: c = N.new('ShaderNodeRGB'); c.outputs[0].default_value = (*rgb, 1)
     if shade is None: L.new(c.outputs[0], em.inputs[0]); return m
-    g = N.new('ShaderNodeNewGeometry'); d = N.new('ShaderNodeVectorMath'); d.operation = 'DOT_PRODUCT'; d.inputs[1].default_value = Vector(LIGHT).normalized(); L.new(g.outputs['Normal'], d.inputs[0])
+    g = N.new('ShaderNodeAttribute'); g.attribute_name = 'huong'; w = N.new('ShaderNodeVectorTransform'); w.vector_type = 'NORMAL'; w.convert_from, w.convert_to = 'OBJECT', 'WORLD'; L.new(g.outputs['Vector'], w.inputs[0]); d = N.new('ShaderNodeVectorMath'); d.operation = 'DOT_PRODUCT'; d.inputs[1].default_value = Vector(LIGHT).normalized(); L.new(w.outputs[0], d.inputs[0])
     t = N.new('ShaderNodeMath'); t.operation = 'LESS_THAN'; t.inputs[1].default_value = CUT; L.new(d.outputs['Value'], t.inputs[0])
     x = N.new('ShaderNodeMix'); x.data_type = 'RGBA'; x.blend_type = 'MULTIPLY'; L.new(t.outputs[0], x.inputs['Factor']); L.new(c.outputs[0], x.inputs[6]); x.inputs[7].default_value = (*shade, 1); L.new(x.outputs[2], em.inputs[0])
     return m
 
+def slope(fn, v, e=.07):
+    """Hướng mặt lấy từ chính hàm khoảng cách, đo rộng tay để bỏ qua gợn nhỏ."""
+    n = np.stack([fn(v + d) - fn(v - d) for d in np.eye(3, dtype=np.float32) * e], -1); return n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-9)
+
 _cache = {}
 def part(name, fn, lo, hi, material, parent=None, loc=(0, 0, 0), step=0.025, color=None, warp=None):
-    if name not in _cache: _cache[name] = mesh(fn, lo, hi, step, color)
-    v, f, c = _cache[name]
-    if warp: v = warp(v)
+    if name not in _cache: v, f, c = mesh(fn, lo, hi, step, color); _cache[name] = v, f, c, slope(fn, v.astype(np.float32))
+    v, f, c, n = _cache[name]
+    if warp: w = warp(v); n = warp(v + n * .01) - w; v = w
     me = bpy.data.meshes.new(name); me.from_pydata(v.tolist(), [], f.tolist()); me.polygons.foreach_set('use_smooth', [True] * len(f))
+    me.attributes.new('huong', 'FLOAT_VECTOR', 'POINT').data.foreach_set('vector', n.astype(np.float32).ravel())
     if c is not None:
         a = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT'); a.data.foreach_set('color', np.hstack([c, np.ones((len(c), 1))]).astype(np.float32).ravel())
     me.materials.append(material); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
