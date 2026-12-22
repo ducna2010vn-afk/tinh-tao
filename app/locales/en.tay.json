@@ -1870,5 +1870,7 @@
  "Trả lời {#} câu ngắn, khoảng {#} phút, để giúp chúng mình làm app tốt hơn.": "Answer {#} short questions (about {#} minutes) to help us make the app better.",
  "Làm khảo sát": "Take the survey",
  "Bạn đã làm khảo sát này rồi": "You have already taken this survey",
- "Cần trả lời đủ {#} câu, mỗi câu {#}–{#}": "Please answer all {#} questions, {#}–{#} each"
+ "Cần trả lời đủ {#} câu, mỗi câu {#}–{#}": "Please answer all {#} questions, {#}–{#} each",
+ "Công an cấp huyện (quận/huyện) đã bỏ từ {#} – xưng như vậy là dấu hiệu giả.": "District-level police were abolished in {#}, so anyone claiming to be from them is a sign of a scam.",
+ "Công an cấp huyện (quận/huyện) đã bỏ từ {#}, xưng 'công an quận' là dấu hiệu giả.": "District-level police were abolished in {#}, so claiming to be 'district police' is a sign of a scam."
 }

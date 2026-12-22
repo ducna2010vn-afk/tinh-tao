@@ -81,7 +81,7 @@ import { formatMoney as money } from './course.ts'
       gen(R) {
         const e = R.pick(ELDERS), w = R.pick(WARDS), quan = R.chance(0.5);
         const fd = `vneid-${R.pick(["capnhat", "dinhdanh", "hotro"])}.${tld(R)}/app.apk`;
-        const unit = quan ? { cue: `Công an quận ${R.pick(["Đông Hải", "Tân Lập", "An Phú"])}`, why: "Công an cấp huyện (quận/huyện) đã bỏ từ 2025 – xưng như vậy là dấu hiệu giả. (Kiểm tra lại quy định khi phát hành.)" }
+        const unit = quan ? { cue: `Công an quận ${R.pick(["Đông Hải", "Tân Lập", "An Phú"])}`, why: "Công an cấp huyện (quận/huyện) đã bỏ từ 2025 – xưng như vậy là dấu hiệu giả." }
           : { decoy: `Công an ${w}`, why: "Đúng tên xã/phường không chứng minh gì: kẻ gian dễ dàng biết thông tin này." };
         return {
           ch: "zalo", sender: `Cán bộ ${R.pick(["Hùng", "Dũng", "Quân"])} – Công an`,
