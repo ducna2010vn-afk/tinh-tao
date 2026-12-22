@@ -146,6 +146,21 @@ Giữ nét `currentColor` cho nút chức năng nhỏ (quay lại, đóng, dấu
 
 **Nhóm 5, xong ở ef7b362: nút đường học** (`public/art/nut/`, đủ 39 tên cũ, 320², cùng máy ảnh). `trum` đổi nền đỏ sang chàm để quả ớt trên vương miện không chìm.
 
+**Nhóm 6, xong ở 63f529d: cảnh đầu popup** (`public/art/thuong/`, 480×420, vật nằm sát đáy, 23 đến 39 KB): `pop-khao-sat`, `pop-cai-dat`, `pop-meo`, `pop-nguoi-than`, `pop-thoat`, `pop-tai-khoan`. Nền trong, dùng chung cho ngày và đêm. Khung `.pop-art` 168×168 đang `contain` nên ảnh chỉ cao 147 px; nới rộng lên khoảng 200×175 thì đẹp hơn.
+
+**Nhóm 7, xong ở 3e95b34: trò Gác cổng** (`public/art/cong/`), thay SVG và CSS trong `games/GameGate.vue`. Mẫu ghép có sẵn CSS: `docs/redesign/mau/cong.html` (`?dem=1`, `?mo=1`, `?chay=1`).
+
+| File | Cỡ gốc | Cách đặt |
+|---|---|---|
+| `xe-{sedan,suv,pickup,van,scooter,bus}-{1..5}` | 640×400 | màu 1 đỏ, 2 lam, 3 vàng, 4 lục, 5 tím; `COLORS` đổi thành số 1 đến 5 |
+| `banh` | 128² | tâm bánh ở dọc 76%, ngang 26,2% và 76,2% (`scooter`: 35,7% và 72,6%); rộng 16,6% xe, `scooter` 13% |
+| `tram`, `tram-truoc` | 420×560 | hai lớp cùng khung, Ớt đặt giữa: ngang 27–73%, chân ở dọc 74% |
+| `tru`, `can` | 160×320, 960×80 | trục quay của `can` ở (96%, 50%), đặt vào chỗ (62%, 28%) của `tru` |
+| `pho`, `pho-dem` | 1600×440 | `repeat-x`, ghép khít hai đầu |
+| `duong`, `duong-dem` | 1200×340 | `repeat-x`; vạch lặp mỗi 200 px gốc nên chạy một bước là 200/340 chiều cao |
+
+Cuộc gọi video ở `CallScreen.vue`: không cần ảnh mới, dùng luôn `<FilmActor who="nguoi-lon" talk>` của a22 thay cho SVG mặt người, giữ lớp mờ. Ổ khóa `.lk` ở `ho-so`: `icon/khoa.webp`. `BoostIcon`: `thuong/x2`, `x3`, `freeze`. `LoseHeart`: `thuong/tim-trai`, `tim-phai`. Kính lúp ở `Landing`: `icon/kinhlup.webp`.
+
 ## 11. a22 (23/12, 04:00): mọi nhân vật đã phẳng, không còn Rive
 
 - Gộp dải `24e2527..25f01d3` của `redesign/duo-mascot` (đã gộp sẵn `redesign/duo` tới 81b8b67, không xung đột). Từng bước: 6d4ece9 người trong phim, 24a2be7 hải tặc và tàu, bd12b63 gỡ Rive, c67528c tóc sáng hơn và tài liệu, 25f01d3 đầu trang Học.

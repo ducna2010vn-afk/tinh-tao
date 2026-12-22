@@ -82,7 +82,7 @@ const CLOUDS = [[2, 29, 3, 11, 1], [1, 78, 7, 12, 1], [3, 44, 3, 10, 1], [3, 88,
   -webkit-mask: var(--wave) 0 0 / 480px 48px repeat-x, linear-gradient(#000, #000) 0 100% / 100% calc(100% - 47px) no-repeat; mask: var(--wave) 0 0 / 480px 48px repeat-x, linear-gradient(#000, #000) 0 100% / 100% calc(100% - 47px) no-repeat; }
 :is(.bien, .giong) .b2 { height: calc(100% + 18px); animation-duration: 1200ms, 6s; animation-direction: normal, reverse; }
 @keyframes tide { to { translate: 480px 0; } }
-@keyframes bank { from { transform: translateY(-60vh); opacity: 0; } }
+@keyframes bank { from { transform: translateY(48vh); } }
 
 .say { position: relative; padding: 0 22px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .act { position: relative; width: 100%; max-width: 460px; margin: 0 auto; padding: 22px 18px max(24px, env(safe-area-inset-bottom)); display: grid; gap: 12px; animation: rs-up 460ms var(--in) var(--act, 1500ms) both; }

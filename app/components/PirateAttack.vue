@@ -147,7 +147,8 @@ const finish = () => emit('done', { won: !!result.value?.won })
 .me.small { right: 7%; bottom: 15%; }
 @keyframes hop { from { transform: translate(80%, -60%); opacity: 0; } }
 .bonus { display: inline-flex; align-items: center; gap: 6px; padding: 6px 18px 6px 10px; border-radius: 999px; background: #fff0bf; color: #6b4300 !important; font-weight: 900 !important; }
-.note { display: grid; gap: 6px; padding: 14px 18px; border-radius: 18px; background: color-mix(in srgb, var(--fg) 86%, transparent); text-align: left; }
+.note { display: grid; gap: 6px; padding: 14px 18px; border-radius: 18px; background: color-mix(in srgb, var(--fg) 86%, transparent); text-align: left; animation: note 520ms cubic-bezier(0.16, 1, 0.3, 1) 1100ms both; }
+@keyframes note { from { opacity: 0; transform: translateY(18px); } }
 .note p { text-wrap: pretty !important; } .note b { color: #ffd866; }
 @media (max-width: 899px) {
   .panel { padding: 12px; border-width: 5px; }
@@ -155,5 +156,5 @@ const finish = () => emit('done', { won: !!result.value?.won })
   .panel :deep(.qa-scene) { height: max(260px, calc(100dvh - 470px)); min-height: 0; flex: none; }
   .is-play .stage { width: min(120px, 32vw); padding-top: 6px; }
 }
-@media (prefers-reduced-motion: reduce) { .ship-wrap, .stage::before, .stage::after { animation: none; } .sky i, .cloud, .swell, .title, .foe, .isle, .me { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .ship-wrap, .stage::before, .stage::after { animation: none; } .sky i, .cloud, .swell, .title, .foe, .isle, .me, .note { animation: none !important; } }
 </style>
