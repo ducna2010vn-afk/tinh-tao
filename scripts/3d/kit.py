@@ -1,4 +1,4 @@
-"""Bộ dựng hình 3D đất nặn cho CyberSafe: vật liệu, khối cơ bản, đảo bay, đèn, máy ảnh, render.
+"""Bộ dựng tranh cho CyberSafe: khối 3D nhưng tô như tranh phẳng (màu bệt, một bậc bóng cắt nét), hợp với Ớt 2D.
 Chạy bằng Python có gói bpy (xem scripts/3d/README.md). Trục z hướng lên, máy ảnh nhìn từ phía -y."""
 import math, os, random, sys, tempfile
 import bpy, bmesh
@@ -22,26 +22,15 @@ def lin(h):
 NIGHT = False
 BARE = False  # True: bỏ đảo, cây, hoa, đèn; chỉ dựng vật chính
 _mats = {}
-def mat(color, rough=.42, glow=0, night_glow=None, metal=0, coat=.25, alpha=1):
-    """glow: độ phát sáng ban ngày; night_glow: ban đêm (cửa sổ, đèn)."""
+def mat(color, rough=.42, glow=0, night_glow=None, coat=.25):
+    """Màu bệt. glow từ .3 trở lên (ban đêm: night_glow) là vật tự sáng, không nhận bóng. rough, coat giữ lại cho lời gọi cũ, không dùng."""
     g = (night_glow if night_glow is not None else glow) if NIGHT else glow
-    key = (color, rough, g, metal, coat, alpha)
+    key = (color, g >= .3)
     if key in _mats: return _mats[key]
-    m = bpy.data.materials.new(str(key))
-    b = m.node_tree.nodes['Principled BSDF']
-    c = lin(color)
-    b.inputs['Base Color'].default_value = c
-    b.inputs['Roughness'].default_value = rough
-    b.inputs['Metallic'].default_value = metal
-    b.inputs['Coat Weight'].default_value = coat
-    b.inputs['Coat Roughness'].default_value = .28
-    b.inputs['Subsurface Weight'].default_value = 0 if metal or g else .22
-    b.inputs['Subsurface Radius'].default_value = (1, .55, .4)
-    b.inputs['Subsurface Scale'].default_value = .07
-    b.inputs['Alpha'].default_value = alpha
-    if g:
-        b.inputs['Emission Color'].default_value = c
-        b.inputs['Emission Strength'].default_value = g
+    m = bpy.data.materials.new(str(key)); N = m.node_tree.nodes; N.clear()
+    N.new('ShaderNodeOutputMaterial').name = 'ra'
+    for n, kind, c in (('mau', 'ShaderNodeEmission', lin(color)), ('nang', 'ShaderNodeEmission' if g >= .3 else 'ShaderNodeBsdfDiffuse', (1, 1, 1, 1)), ('sang', 'ShaderNodeEmission', (1, 1, 1, 1) if g >= .3 else (0, 0, 0, 1))):
+        x = N.new(kind); x.name = n; x.inputs['Color'].default_value = c
     _mats[key] = m
     return m
 
@@ -278,28 +267,18 @@ def reset(night=False):
     NIGHT = night; _parent = None; _mats.clear()
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
-def _area(loc, size, power, color, target=(0, 0, .3)):
-    l = bpy.data.lights.new('a', 'AREA'); l.shape = 'DISK'; l.size = size; l.energy = power; l.color = lin(color)[:3]
-    o = bpy.data.objects.new('a', l); o.location = loc; bpy.context.scene.collection.objects.link(o)
-    o.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
-    o.visible_camera = False
-    return o
-
 def lamp(loc, power=12, color='#ffc56b', r=.08):
     """Đèn nhỏ chỉ sáng ban đêm."""
     if not NIGHT: return
-    l = bpy.data.lights.new('p', 'POINT'); l.energy = power; l.color = lin(color)[:3]; l.shadow_soft_size = r
+    l = bpy.data.lights.new('p', 'POINT'); l.energy = power; l.color = lin(color)[:3]; l.shadow_soft_size = 0
     o = bpy.data.objects.new('p', l); bpy.context.scene.collection.objects.link(o); o.location = loc; o.parent = _parent; o.visible_camera = False
 
-def lights(k=1.0):
-    w = bpy.data.worlds.new('w'); bpy.context.scene.world = w
-    bg = w.node_tree.nodes['Background']
-    if NIGHT:
-        bg.inputs[0].default_value = lin('#6078cc'); bg.inputs[1].default_value = .62 * k
-        _area((-4.5, -4.5, 6), 3.2, 460 * k, '#c3d4ff'); _area((4.5, 3.5, 3.5), 3, 300 * k, '#8f7bff'); _area((0, -4, -4), 5, 210 * k, '#7a86ff')
-    else:
-        bg.inputs[0].default_value = lin('#dcebff'); bg.inputs[1].default_value = .86 * k
-        _area((-4.2, -5, 6.2), 3.4, 640 * k, '#fff3e0'); _area((5, 3.5, 4), 3.5, 330 * k, '#cfe4ff'); _area((0, -4, -4.5), 6, 130 * k, '#e6f2ff'); _area((2.5, -7.5, 2.2), 4, 150 * k, '#fff6ea')
+def lights(shadow=True):
+    """Một mặt trời (đêm: mặt trăng) từ trên trái phía trước, bóng cắt nét."""
+    w = bpy.data.worlds.new('w'); bpy.context.scene.world = w; w.node_tree.nodes['Background'].inputs[1].default_value = 0
+    l = bpy.data.lights.new('nang', 'SUN'); l.energy = math.pi; l.angle = 0; l.use_shadow = shadow
+    o = bpy.data.objects.new('nang', l); bpy.context.scene.collection.objects.link(o)
+    o.rotation_euler = (-Vector(SUN)).to_track_quat('-Z', 'Y').to_euler()
 
 def camera(width=3.9, center=(0, 0, .25), pitch=20, yaw=0, height=None):
     cam = bpy.data.cameras.new('cam'); cam.type = 'ORTHO'; cam.ortho_scale = max(width, height or 0)
@@ -325,22 +304,48 @@ def smooth2(pts, it=3):
     for _ in range(it): pts = [q for i in range(len(pts)) for a, b in ((Vector(pts[i]), Vector(pts[(i + 1) % len(pts)])),) for q in (tuple(a * .75 + b * .25), tuple(a * .25 + b * .75))]
     return pts
 
-def render(path, w, h=None, samples=None, quality=84):
-    from PIL import Image, ImageEnhance
-    samples = samples or int(os.environ.get('ART_SAMPLES', 128))
-    s = bpy.context.scene; r = s.render
-    r.engine = 'CYCLES'; r.film_transparent = True; r.resolution_x = w; r.resolution_y = h or w; r.resolution_percentage = 100
-    r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGBA'
-    p = bpy.context.preferences.addons['cycles'].preferences; p.compute_device_type = 'METAL'; p.get_devices()
-    for d in p.devices: d.use = d.type == 'METAL'
-    c = s.cycles; c.device = 'GPU'; c.samples = samples; c.use_denoising = True; c.max_bounces = 8; c.filter_width = 1.2
-    s.view_settings.view_transform = 'Khronos PBR Neutral'
+# Ba lượt vẽ rồi ghép: màu bệt; vùng nắng (cả bóng đổ) cắt thành một bậc; ban đêm thêm quầng đèn vàng cũng cắt nét
+SUN = (-.62, -.62, .9)
+SHADE = (.80, .83, .94), (.91, .74, .66)  # màu lạnh và trắng ngả xanh, màu ấm ngả nâu cam (vàng không thành ô liu)
+MOON = (.60, .63, .84), (.80, .64, .64)  # ánh trăng nhuộm màu lạnh và màu ấm
+def _pass(name, w, h, only=None):
+    import numpy as np
+    from PIL import Image
+    s = bpy.context.scene; r = s.render; r.resolution_x = w; r.resolution_y = h; r.resolution_percentage = 100
+    for m in _mats.values():
+        t = m.node_tree; t.links.new(t.nodes[name].outputs[0], t.nodes['ra'].inputs[0])
+    for o in s.objects:
+        if o.type == 'LIGHT': o.hide_render = o.data.type != only
+    s.view_settings.view_transform = 'Standard' if name == 'mau' else 'Raw'
     tmp = os.path.join(tempfile.gettempdir(), f'art-{os.getpid()}.png'); r.filepath = tmp
     so = os.dup(1); null = os.open(os.devnull, os.O_WRONLY); os.dup2(null, 1)
     try: bpy.ops.render.render(write_still=True)
     finally: os.dup2(so, 1); os.close(null); os.close(so)
+    im = np.asarray(Image.open(tmp).convert('RGBA'), dtype=float) / 255; os.remove(tmp)
+    return im
+
+def render(path, w, h=None, quality=88):
+    import numpy as np
+    from PIL import Image, ImageFilter
+    h = h or w; K = 2; s = bpy.context.scene; r = s.render
+    r.engine = 'CYCLES'; r.film_transparent = True; r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGBA'
+    p = bpy.context.preferences.addons['cycles'].preferences; p.compute_device_type = 'METAL'; p.get_devices()
+    for d in p.devices: d.use = d.type == 'METAL'
+    c = s.cycles; c.device = 'GPU'; c.samples = int(os.environ.get('ART_SAMPLES', 24)); c.use_denoising = False; c.max_bounces = 0; c.filter_width = 1.2
+    step = lambda v, t: np.clip((v - t) / .05 + .5, 0, 1)[..., None]
+    mau = _pass('mau', w * K, h * K); nang = _pass('nang', w * K, h * K, 'SUN')[..., 0]
+    rgb = mau[..., :3]; lit = step(nang, .2)
+    am = np.clip((rgb[..., :1] - rgb[..., 2:3]) * 1.6, 0, 1); pha = lambda c: np.array(c[0]) * (1 - am) + np.array(c[1]) * am
+    if NIGHT:
+        glow = _pass('sang', w * K, h * K)[..., :1]
+        toi = rgb * pha(MOON) + np.array((.02, .035, .09)); out = toi * lit + toi * (.76, .78, .92) * (1 - lit)
+        if any(o.type == 'LIGHT' and o.data.type == 'POINT' for o in s.objects):
+            c.samples *= 6  # nhiều đèn cùng lúc thì mỗi mẫu chỉ bắt được một đèn, ít mẫu là mép lấm tấm
+            den = np.asarray(Image.fromarray((_pass('nang', w * K, h * K, 'POINT')[..., 0] * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(2.5))) / 255
+            den = step(den, .30); out = out * (1 - den * .72) + rgb * (1, .88, .62) * den * .72
+        out = out * (1 - glow) + rgb * glow
+    else: out = rgb * lit + rgb * pha(SHADE) * (1 - lit)
+    im = Image.fromarray((np.clip(np.dstack([out, mau[..., 3]]), 0, 1) * 255).round().astype('uint8'), 'RGBA').resize((w, h), Image.LANCZOS)
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    im = Image.open(tmp); al = im.getchannel('A'); im = ImageEnhance.Color(im.convert('RGB')).enhance(1.0 if NIGHT else 1.1).convert('RGBA'); im.putalpha(al)
-    im.save(path, 'WEBP', quality=quality, method=6, alpha_quality=90)
-    os.remove(tmp)
+    im.save(path, 'WEBP', quality=quality, method=6, alpha_quality=95)
     print(os.path.relpath(path, OUT), f'{os.path.getsize(path) / 1024:.0f} KB', flush=True)
