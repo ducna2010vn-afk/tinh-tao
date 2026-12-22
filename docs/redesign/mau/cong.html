@@ -1,0 +1,23 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mẫu ghép: Gác cổng</title>
+<!-- Mẫu cho a21 chép CSS. ?dem=1 bản đêm, ?mo=1 thanh chắn mở, ?chay=1 xe chạy -->
+<style>
+:root { --a: url(/public/art/cong/pho.webp); --b: url(/public/art/cong/duong.webp); }
+.dem { --a: url(/public/art/cong/pho-dem.webp); --b: url(/public/art/cong/duong-dem.webp); }
+body { margin: 0; padding: 14px; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); background: #fff; } body:has(.dem) { background: #101a22; }
+.scene { position: relative; height: 250px; border-radius: 22px; overflow: hidden; background: linear-gradient(#8fd6ff, #d8f1ff 60%); } .dem.scene { background: linear-gradient(#132247, #2b4280 60%); }
+.pho { position: absolute; inset: auto 0 41%; height: 130px; background: var(--a) 30% 100% / auto 100% repeat-x; }
+.duong { position: absolute; inset: auto 0 0; height: 42%; background: var(--b) 0 0 / auto 100% repeat-x; }
+.chay .duong { animation: d .5s linear infinite; } @keyframes d { to { background-position-x: calc(-42cqh * 200 / 340); } } .scene { container-type: size; }
+.tram { position: absolute; right: 4px; bottom: 27%; width: 126px; aspect-ratio: 3 / 4; } .tram > img { position: absolute; inset: 0; width: 100%; } .tram .ot { inset: auto; left: 27%; bottom: 26%; width: 46%; }
+.chan { position: absolute; right: 118px; bottom: 23%; width: 34px; aspect-ratio: 1 / 2; z-index: 1; } /* sau xe, để không che mặt người lái */ .chan > img { width: 100%; display: block; }
+.chan .can { position: absolute; right: 38%; top: 28%; width: 186px; translate: 8% -50%; transform-origin: 96% 50%; transition: transform 420ms cubic-bezier(.2,.9,.3,1); } .mo .can { transform: rotate(80deg); }
+.xe { position: absolute; left: 4%; bottom: 4%; width: 190px; aspect-ratio: 8 / 5; z-index: 2; } .xe > img:first-child { width: 100%; display: block; }
+.banh { position: absolute; top: 76%; width: 16.6%; margin: -8.3% 0 0 -8.3%; } .banh.a { left: 26.2%; } .banh.b { left: 76.2%; } .scooter .banh { width: 13%; margin: -6.5% 0 0 -6.5%; } .scooter .a { left: 35.7%; } .scooter .b { left: 72.6%; }
+.chay .banh { animation: q .4s linear infinite; } @keyframes q { to { transform: rotate(1turn); } }
+</style><body><script>
+const q = new URLSearchParams(location.search), G = '/public/art/cong/'
+;['sedan-1', 'suv-2', 'pickup-3', 'van-4', 'scooter-5', 'bus-2'].forEach(x => document.body.insertAdjacentHTML('beforeend', `<div class="scene ${q.has('dem') ? 'dem' : ''} ${q.has('mo') ? 'mo' : ''} ${q.has('chay') ? 'chay' : ''}"><i class="pho"></i><i class="duong"></i>
+<div class="tram"><img src="${G}tram.webp"><img class="ot" src="/public/vet/happy-320.webp"><img src="${G}tram-truoc.webp"></div>
+<div class="chan"><img src="${G}tru.webp"><img class="can" src="${G}can.webp"></div>
+<div class="xe ${x.split('-')[0]}"><img src="${G}xe-${x}.webp"><img class="banh a" src="${G}banh.webp"><img class="banh b" src="${G}banh.webp"></div></div>`))
+</script></body></html>
