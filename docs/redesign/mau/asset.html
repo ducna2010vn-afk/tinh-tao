@@ -1,0 +1,27 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bảng asset CyberSafe</title>
+<!-- Mọi ảnh ở cỡ dùng thật. Mở qua python3 -m http.server ở gốc repo. ?dem=1: nền tối. ?nhom=1..4: chỉ một phần -->
+<style>
+body { margin: 0; padding: 26px 30px 40px; font: 700 13px/1.3 -apple-system, 'Segoe UI', sans-serif; background: #fff; color: #3a4a63; width: 1540px; box-sizing: border-box; } .dem { background: #101a22; color: #b9c8da; }
+h2 { font-size: 21px; margin: 26px 0 12px; color: #14233d; } .dem h2 { color: #f1f6fc; } h2 small { font-size: 14px; font-weight: 600; opacity: .7; margin-left: 8px; } h2:first-child { margin-top: 0; }
+.o { display: flex; flex-wrap: wrap; gap: 14px 16px; align-items: flex-end; } figure { margin: 0; display: grid; justify-items: center; gap: 5px; } figcaption { font-size: 11px; font-weight: 600; opacity: .75; } img { display: block; } .xe { position: relative; } .xe i { position: absolute; top: 76%; width: 16.6%; aspect-ratio: 1; margin: -8.3% 0 0 -8.3%; background: url(/public/art/cong/banh.webp) 0 0 / 100%; left: 26.2%; } .xe i + i { left: 76.2%; } .xe.sc i { width: 13%; margin: -6.5% 0 0 -6.5%; left: 35.7%; } .xe.sc i + i { left: 72.6%; }
+.troi { background: #bfe6ff; border-radius: 18px; padding: 16px; } .dem .troi { background: #1b2f55; } .brand { background: #1a55c4; border-radius: 18px; padding: 16px; color: #dce9ff; }
+</style><body><script>
+const q = new URLSearchParams(location.search), D = q.has('dem') ? '-dem' : '', N = q.get('nhom'); if (D) document.body.className = 'dem'
+const n = (p, a, b) => Array.from({ length: b - a + 1 }, (_, i) => p + (a + i))
+const NHOM = [
+  [1, 'Khiên danh hiệu', 'màn Lên level, 210 px', 210, 'thuong', n('huy-', 1, 5), 'brand'],
+  [1, 'Băng tên và chữ số', '170 px, cao 62 px', 170, 'thuong', n('bang-', 1, 5), 'brand'], [1, '', '', 48, 'so', n('', 0, 9), 'brand'],
+  [1, 'Vật phẩm, hào quang, mảnh văng', '×2, ×3, đóng băng chuỗi', 190, 'thuong', ['x2', 'x3', 'freeze', 'hao-quang'], 'brand'], [1, '', '', 48, 'giay', ['long-do', 'long-vang', 'long-xanh', 'xoan-do', 'xoan-vang', 'xoan-luc', 'sao', 'ot'], 'brand'],
+  [2, 'Cảnh và đồ màn thưởng', '', 260, 'thuong', ['dinh', 'lua-trai', 'ruong-dong', 'ruong-mo', 'cup-to'], 'troi'], [2, '', '', 120, 'thuong', ['co', 'lua', 'den-sang', 'den-tat', 'sao-day', 'sao-rong', 'tim-trai', 'tim-phai', 'tim-bang', 'may-mua'], 'troi'],
+  [2, 'Cảnh đầu popup', '240 px', 240, 'thuong', ['khao-sat', 'cai-dat', 'meo', 'nguoi-than', 'thoat', 'tai-khoan'].map(x => 'pop-' + x), 'troi'],
+  [3, 'Icon điều hướng và chỉ số', '64 px', 64, 'icon', ['home', 'dich', 'podium', 'user', 'book', 'calendar', 'chat', 'bulb', 'bolt', 'flame', 'flameoff', 'heart', 'heartoff', 'coin', 'sao', 'cup', 'trang', 'dongho', 'dung', 'sai', 'kinhlup', 'chest', 'chestopen', 'chestlock', 'chestlockdem']],
+  [3, 'Icon mới', '64 px', 64, 'icon', ['khien', 'khoa', 'canhbao', 'dienthoai', 'goi', 'thu', 'phim', 'loa', 'mat', 'banhrang', 'diacau', 'matmang', 'qua', 'dongcat', 'vuongmien', 'nguoichoi']],
+  [3, 'Nhiệm vụ, thử thách, thủ đoạn, hạng', '64 px', 64, 'icon', [...'bai1 bai3 thach hoanhao dung20 moi10 on3 chuoi8 nangluc diem300'.split(' ').map(x => 'nv-' + x), ...['thich-ung', 'mot-mang', 'ba-mang', 'vi-tien'].map(x => 'tt-' + x), ...n('td-', 2, 6), ...n('hang-', 1, 3)]],
+  [3, 'Cùng bộ ở cỡ nhỏ', '28 px, như trong danh sách', 28, 'icon', ['home', 'dich', 'podium', 'user', 'bolt', 'flame', 'heart', 'coin', 'chest', 'khien', 'khoa', 'canhbao', 'thu', 'phim', 'loa', 'mat', 'nv-bai1', 'nv-thach', 'nv-on3', 'tt-vi-tien', 'td-2', 'td-3', 'td-4', 'td-5', 'td-6']],
+  [3, 'Huy hiệu hồ sơ', '120 px', 120, 'hieu', ['first', 'streak3', 'ten', 'boss', 'streak7', 'eye', ...n('master', 2, 6), 'legend', ...[10, 20, 30, 40, 50].map(x => 'lv' + x)]],
+  [4, 'Nút đường học', '92 px', 92, 'nut', [...n('', 1, 6).flatMap(i => ['letter', 'search', 'bubble', 'phone', 'check', 'star'].map(g => i + '-' + g)), 'trum', 'khoa' + D]],
+  [4, 'Xe ở trò Gác cổng', '190 px, bánh ghép rời', 190, 'cong', ['sedan', 'suv', 'pickup', 'van', 'scooter', 'bus'].flatMap((x, i) => [`xe-${x}-${i % 5 + 1}`, `xe-${x}-${(i + 2) % 5 + 1}`]), 'troi'],
+  [4, 'Trạm gác, thanh chắn, bánh, phố, đường', '', 150, 'cong', ['tram', 'tram-truoc', 'tru', 'can', 'banh'], 'troi'], [4, '', '', 700, 'cong', ['pho' + D, 'duong' + D], 'troi'],
+]
+for (const [k, ten, chu, co, muc, anh, nen] of NHOM) if (!N || N == k) document.body.insertAdjacentHTML('beforeend', `${ten ? `<h2>${ten}<small>${chu}</small></h2>` : '<div style="height:14px"></div>'}<div class="o ${nen || ''}">${anh.map(a => `<figure><div class="${a.startsWith('xe-') ? 'xe' : ''} ${a.includes('scooter') ? 'sc' : ''}"><img src="/public/art/${muc}/${a}.webp" width="${co}" alt="">${a.startsWith('xe-') ? '<i></i><i></i>' : ''}</div><figcaption>${a}</figcaption></figure>`).join('')}</div>`)
+</script></body></html>
