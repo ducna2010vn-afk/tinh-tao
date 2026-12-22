@@ -26,8 +26,11 @@ const HERO = ['house', 'bank', 'gift', 'family', 'chat', 'gold']
 // Đảo nằm ở ba khúc cua (chỗ rộng nhất); Ớt đứng ở khúc giữa, khúc giữa còn lại là đảo thứ tư khi màn rộng
 const DECO_AT = computed(() => (NODES.value.length > 6 ? [2, 6, 10] : [2, 5]))
 const VET_AT = computed(() => (NODES.value.length > 6 ? [4, 8] : [4]))
-const vetPick = CHAPTERS.map(() => Math.random())
-const vetAt = computed(() => vetPick.map(r => VET_AT.value[Math.floor(r * VET_AT.value.length)]!))
+// Ớt đứng ở khúc giữa gần bài đang học nhất để luôn nằm trong màn
+const vetAt = computed(() => CHAPTERS.map(c => {
+  const at = NODES.value.findIndex((_, i) => status(`${c.n}-${i}`) === 'current')
+  return VET_AT.value.reduce((a, b) => Math.abs(b - at) < Math.abs(a - at) ? b : a)
+}))
 const decoOf = (c: number, i: number) => {
   const k = DECO_AT.value.indexOf(i)
   if (k >= 0) return SCENES[c - 1]![k]!
@@ -83,8 +86,10 @@ const sections = ref<HTMLElement[]>([])
 onMounted(() => {
   if (!state.value.profile) return
   if (!sessionStorage.getItem('tt-hi')) { sessionStorage.setItem('tt-hi', '1'); setTimeout(() => cheer(streakNow.value ? `Chuỗi ${streakNow.value} ngày, giữ lửa nhé!` : 'Chào bạn! Học một bài nhé!'), 600) }
+  const inView = new Set<number>() // cuộn ngược lên: phần dưới rời dải nhìn thì trả về phần trên, dù phần trên không bắn sự kiện mới
   const io = new IntersectionObserver(es => {
-    for (const e of es) if (e.isIntersecting) activeChapter.value = Number((e.target as HTMLElement).dataset.ch)
+    for (const e of es) inView[e.isIntersecting ? 'add' : 'delete'](Number((e.target as HTMLElement).dataset.ch))
+    if (inView.size) activeChapter.value = Math.max(...inView)
   }, { rootMargin: '-140px 0px -60% 0px' })
   sections.value.forEach(s => io.observe(s))
   const cur = document.querySelector<HTMLElement>('.node.current')
@@ -301,7 +306,11 @@ const nodeLabel = (n: PathNode) => n.type === 'trum' ? 'Ải trùm cuối chươ
 .sheet-enter-from .sheet, .sheet-leave-to .sheet { transform: translateY(40px); }
 @media (max-width: 479px) { .unit-art { right: 92px; bottom: 34px; width: 74px; height: 74px; } .pips { gap: 3px; margin-right: 4px; } .unit h2 { font-size: calc(25px * var(--k)); } }
 :root[data-size='xl'] .unit-art { display: none; }
+@media (max-width: 480px) { :root[data-size='xl'] .brand b, :root[data-size='lg'] .brand b { display: none; } }
 @media (max-width: 379px) { .top { gap: 6px; padding-inline: 10px; } .brand { min-width: 44px; } .brand b { display: none; } }
 @media (min-width: 1024px) { .brand { visibility: hidden; } }
-@media (min-width: 1200px) { .top { display: none; } .unit-wrap { top: 0; padding-top: 24px; } }
+@media (min-width: 1200px) {
+  .top { display: none; } .unit-wrap { top: 0; padding-top: 24px; }
+  .unit-wrap::before { inset: 0 -70px -10px; -webkit-mask: linear-gradient(90deg, transparent, #000 110px calc(100% - 110px), transparent); mask: linear-gradient(90deg, transparent, #000 110px calc(100% - 110px), transparent); }
+}
 </style>

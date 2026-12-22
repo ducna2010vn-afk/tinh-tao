@@ -1,13 +1,16 @@
-# Thiết kế CyberSafe, bản có đáy
+# Thiết kế CyberSafe: thế giới trên trời của Ớt
 
-Trạng thái: mẫu chờ duyệt (22/12/2026), nhánh `redesign/duo`. Đã dựng thật: màn Học, màn chơi dạng "Chạm vào chỗ đáng ngờ", token, nút, thẻ, linh vật, tranh cảnh. Phần còn lại ở [PLAN.md](PLAN.md).
+Trạng thái: mẫu vòng 2, chờ duyệt (22/12/2026), nhánh `redesign/duo`. Đã dựng thật: màn Học, màn chơi với đủ năm dạng câu, chuỗi ngày, màn kết quả, thanh điều hướng, khung phải. Phần còn lại ở [PLAN.md](PLAN.md). Ớt có tài liệu riêng: [OT.md](OT.md).
+
+Ý chính: người chơi đi trên con đường giữa trời, mỗi chủ đề lừa đảo là một hòn đảo đất nặn. Chế độ Tối là ban đêm ở cùng chỗ đó: cửa sổ sáng đèn, có trăng sao.
 
 | | Sáng | Tối |
 |---|---|---|
 | Học, máy tính | ![Học, máy tính, sáng](anh/hoc-pc-sang.jpg) | ![Học, máy tính, tối](anh/hoc-pc-toi.jpg) |
 | Học, điện thoại | ![Học, điện thoại, sáng](anh/hoc-dt-sang.jpg) | ![Học, điện thoại, tối](anh/hoc-dt-toi.jpg) |
-| Chơi, máy tính | ![Chơi, đã chọn một dấu hiệu](anh/choi-pc-sang.jpg) | ![Chơi, sau khi chấm](anh/choi-pc-toi-sai.jpg) |
-| Chơi, điện thoại | ![Chơi, trả lời đúng](anh/choi-dt-sang-dung.jpg) | ![Chơi, đã chọn một dấu hiệu](anh/choi-dt-toi.jpg) |
+| Chơi, máy tính | ![Chơi, đã chọn dấu hiệu](anh/choi-pc-sang.jpg) | ![Chơi, sau khi chấm](anh/choi-pc-toi-sai.jpg) |
+| Chơi, điện thoại | ![Chơi, trả lời đúng](anh/choi-dt-sang-dung.jpg) | ![Chơi, đã chọn dấu hiệu](anh/choi-dt-toi.jpg) |
+| Kết quả | ![Kết quả, sáng](anh/ket-qua-pc-sang.jpg) | ![Kết quả, tối](anh/ket-qua-pc-toi.jpg) |
 
 ## 1. Một luật chất liệu
 
@@ -17,17 +20,17 @@ Trạng thái: mẫu chờ duyệt (22/12/2026), nhánh `redesign/duo`. Đã d�
 
 | Thứ | Đáy | Bo góc |
 |---|---|---|
-| Nút chính `.btn` | 5 px | 16 px |
-| Thẻ chọn `.card` | 4 px | 18 px |
-| Nút tròn trên lộ trình `.node` | 8 px | tròn |
-| Khung đọc (khung bên phải, bong bóng lời Ớt, danh sách dấu hiệu) | không có, chỉ viền 2 px | 18 đến 20 px |
-| Nền màu báo tin (Mẹo hôm nay, tấm chấm điểm) | không có, không viền | 18 px |
+| Nút chính `.btn` | 6 px | 20 px |
+| Thẻ chọn `.card` | 5 px | 20 px |
+| Nút tròn trên lộ trình | đúc 3D, dày thật | tròn |
+| Khung đọc (khung bên phải, bong bóng lời Ớt, thẻ kết quả) | không có; nổi bằng bóng mềm `--float` | 22 đến 26 px |
+| Nền màu báo tin (Mẹo hôm nay, tấm chấm điểm) | không có | 24 đến 30 px |
 
-Mặt màu là một màu đặc. Không dùng gradient, kính mờ, bóng nhòe hay hạt nhiễu. Bên trong khung điện thoại giả lập thì theo giao diện thật của app nhắn tin, nên thanh đầu Zalo vẫn có dải màu.
+Mặt nút có một vệt sáng 1,5 px ở mép trên (`--lit`) như ánh sáng từ trên xuống, cùng hướng đèn của tranh 3D. Bóng mềm chỉ dành cho thứ để đọc và cho đảo. Không dùng kính mờ hay hạt nhiễu.
 
 ## 2. Màu
 
-Khai trong [main.css](../../app/assets/main.css). Nền trắng (tối: xanh đen `#101a22`) dùng chung cho cả bốn bảng màu; bảng màu chỉ đổi `--brand`.
+Khai trong [main.css](../../app/assets/main.css). Thẻ trắng (tối: xanh đêm `#1a2745` trên nền `#0f1930`) dùng chung cho cả bốn bảng màu; bảng màu chỉ đổi `--brand`.
 
 | Vai | Token | Giá trị |
 |---|---|---|
@@ -36,17 +39,19 @@ Khai trong [main.css](../../app/assets/main.css). Nền trắng (tối: xanh đe
 | Sáu phần học | `--c1` … `--c6` | `#1f82f2` `#00a087` `#e86600` `#e8468f` `#9255f0` `#3f9f12` |
 | Đúng, sai, vàng | `--green` `--red` `--gold` | `#2f9f22` `#e93f3f` `#ffc21a`, kèm `-lip` `-soft` `-ink` |
 | Đáy | `*-lip` | mặt pha 22 đến 26% đen |
+| Trời | `--sa` (trên), `--sb` (dưới) | mỗi phần học một màu, ngày và đêm; [SkyBg.vue](../../app/components/SkyBg.vue) gắn `data-sky`, `data-night` lên `html` |
 
-Màu phần học đi theo người chơi vào bài: thanh tiến độ trong bài dùng màu của phần đó.
+Màu phần học đi theo người chơi vào bài: bầu trời, đảo đặt điện thoại và thanh tiến độ dùng màu của phần đó.
 
 Độ tương phản, tính từ mã màu (công thức WCAG 2.1):
 
 | Cặp | Sáng | Tối | Cần |
 |---|---|---|---|
-| Chữ thường trên nền trang | 11,67 | 14,60 | 4,5 |
-| Chữ phụ `--muted`, thấp nhất trên mọi nền | 5,47 | 7,04 | 4,5 |
-| Tên phần học, thấp nhất trong sáu màu | 4,88 | 9,98 | 4,5 |
-| Chữ xanh, đỏ, vàng (`-ink`), thấp nhất | 4,77 | 7,66 | 4,5 |
+| Chữ thường trên thẻ | 11,67 | 12,34 | 4,5 |
+| Chữ phụ `--muted` trên thẻ và nền phụ, thấp nhất | 5,47 | 6,61 | 4,5 |
+| Chữ thường nằm thẳng trên trời, thấp nhất sáu phần | 9,25 | 7,40 | 4,5 |
+| Chữ phụ nằm thẳng trên trời, thấp nhất sáu phần | 4,75 | 4,69 | 4,5 |
+| Chữ xanh, đỏ, vàng (`-ink`) trên nền nhạt cùng màu, thấp nhất | 5,51 | 7,29 | 4,5 |
 | Chữ trắng trên bốn màu `--brand` | 4,60 đến 5,17 | như sáng | 4,5 |
 | Chữ trắng trên màu phần học, nút xanh, nút đỏ | 3,29 đến 4,39 | như sáng | 3 (chữ to) |
 
@@ -60,30 +65,32 @@ M PLUS Rounded 1c (Google Fonts, giấy phép OFL, đủ dấu tiếng Việt), 
 - Nút 19 px đậm 800. Tên phần 26 px đậm 900.
 - Viết hoa đầu câu. Không viết hoa cả cụm: chữ hoa có dấu khó đọc.
 - Số đổi liên tục dùng `tabular-nums`.
-- Chữ nhỏ nhất trên hai màn đã làm là 14 px (nhãn thanh dưới của điện thoại, dòng phụ trong khung chat). Màn 320 px thu nhãn thanh dưới còn 11 px để đủ năm mục. Khung điện thoại giả lập theo cỡ của app thật. Các màn chưa làm còn 10 đến 14 px, đã ghi vào PLAN.
+- Chữ đọc trong màn chơi và màn kết quả từ 16 px. Nhãn thanh dưới của điện thoại là 14 px. Màn 320 px thu nhãn thanh dưới còn 11 px để đủ năm mục. Khung điện thoại giả lập theo cỡ của app thật. Các màn chưa làm còn 10 đến 14 px, đã ghi vào PLAN.
 
-## 4. Tranh và linh vật
+## 4. Tranh 3D và linh vật
 
-Tất cả vẽ bằng mã trong `scripts/`, không lấy tài nguyên của Duolingo hay của ai khác.
+Tất cả dựng bằng mã trong `scripts/`, không lấy tài nguyên của Duolingo hay của ai khác. Cách dựng: [scripts/3d/README.md](../../scripts/3d/README.md).
 
-- **Ớt** vẽ theo vẹt đỏ Nam Mỹ (scarlet macaw): đỏ, vàng, xanh trên cánh. Mỗi vùng màn hình chỉ có một Ớt.
-- **24 cảnh, bốn nhân vật, tàu cướp biển**: màu đặc, phần dưới cắt ngang một màu sẫm hơn, cùng ý với đáy nút.
-- **Icon màu** `Art.vue` cho thanh điều hướng, tim, chuỗi ngày, kinh nghiệm, rương. **Icon một nét** `Icon.vue` cho hành động trong nút.
-- Nút trên lộ trình mang icon theo dạng bài: phong bì (thật hay lừa), kính lúp (tìm dấu hiệu), bong bóng (nhắn tin), điện thoại (cuộc gọi), vương miện vàng (ải trùm).
-
-Sửa hình thì sửa file trong `scripts/` rồi chạy lại, không sửa tay file trong `public/`.
+- **24 đảo** của lộ trình: nhà, hòm thư, ngân hàng, cây ATM, tiệm tạp hóa, trường học... mỗi đảo có bản ngày và bản đêm.
+- **Nút lộ trình** là đồng xu đất nặn theo màu phần, mang icon dạng bài: phong bì (thật hay lừa), kính lúp (tìm dấu hiệu), bong bóng (nhắn tin), điện thoại (cuộc gọi), vương miện vàng (ải trùm). Hai mốc giữa phần là rương.
+- **Icon màu** `Art.vue` (điều hướng, tim, lửa, tia sét, huy hiệu, cúp) là ảnh 3D. **Icon một nét** `Icon.vue` cho hành động trong nút.
+- **Ớt** đứng trên mỏm đất và hỏi câu hỏi trong bong bóng ([AskVet.vue](../../app/components/AskVet.vue)). Mỗi vùng màn hình chỉ có một Ớt.
+- Tranh là ảnh WebP nền trong, cả bộ 2,4 MB; mỗi màn chỉ tải hình đang thấy. Không chạy 3D trên máy người chơi, nên điện thoại cũ vẫn mượt.
 
 ## 5. Bố cục
 
 **Học** giữ nguyên bố cục cũ: thanh trái, lộ trình ở giữa, khung phải. Đổi chất liệu và thêm:
 
 - Dải tên phần dính dưới đầu trang, có 12 vạch tiến độ và nút "Mẹo".
-- Đường nối giữa các nút. Đoạn đã qua có màu.
+- Đường ống nối các nút, đoạn đã qua có màu. Giữa hai phần có cổng: vật tượng trưng đậu trên mây, tên và chủ đề của phần sau.
+- Trời đổi màu dần khi cuộn sang phần khác, mây gần và mây xa trôi lệch tốc độ.
 - Nút đang học to hơn, có vòng sáng và nhãn "Bắt đầu".
 
 **Chơi**: máy tính chia hai cột, điện thoại xếp dọc.
 
-1. Chưa chọn: Ớt nói yêu cầu, đếm 0/3.
+Trên máy tính rộng, điện thoại đứng trên một hòn đảo theo màu phần học; Ớt đứng cạnh, hỏi trong bong bóng.
+
+1. Chưa chọn: ô trống viền đứt cho biết có mấy dấu hiệu; điện thoại đếm 0/3.
 2. Đã chọn: chỗ chạm được tô vàng và đánh số; danh sách bên phải ghi lại đúng số đó.
 3. Đã chấm: chỗ đúng xanh, bỏ sót gạch vàng, chọn nhầm đỏ và gạch ngang. Mỗi dấu hiệu có một dòng giải thích. Trên điện thoại, khung máy thu lại còn tin nhắn để nhường chỗ cho lời giải thích.
 
@@ -93,12 +100,16 @@ Màn thấp (điện thoại xoay ngang, máy 320 px) bỏ thanh trạng thái v
 
 | Lúc | Gì | Bao lâu |
 |---|---|---|
-| Bấm | lún hết đáy | 90 ms |
-| Đổi trạng thái thẻ | màu viền, nền | 140 ms |
-| Vào màn | trồi lên 14 px, lần lượt cách nhau 55 ms | 380 ms |
-| Chấm | nền tấm kết quả đổi màu, Ớt đổi nét mặt | 160 ms |
+| Bấm nút | lún hết đáy | 90 ms |
+| Chạm đảo | đảo nhún, văng xu hoặc tim | 520 ms |
+| Cuộn sang phần khác | trời đổi màu | 900 ms |
+| Vào bài, ra bài | máy quay lướt xuyên mây | 1.100 ms |
+| Chọn dấu hiệu | bút dạ quét vàng, đoạn chữ bay sang danh sách | 300 và 420 ms |
+| Chấm | huy hiệu xoay vào chỗ, văng giấy màu khi đúng; từng dấu hiệu hiện lần lượt cách nhau 110 ms | 620 ms |
+| Tiến độ | thanh chạy có đà, một vệt sáng lướt qua | 700 ms |
+| Kết quả | cúp rơi xuống cạnh Ớt, ba thẻ nảy lên | 700 ms |
 
-Vị trí và kích thước chỉ động bằng `transform`, `opacity`. Hiệu ứng khi rê chuột chỉ chạy trên máy có chuột. Máy bật "giảm chuyển động" thì mọi chuyển động còn 1 ms.
+Vị trí và kích thước động bằng `transform`, `translate`, `scale`, `opacity`; hai chỗ khác là vệt bút dạ (`background-size`) và thanh tiến độ (`width`). Máy bật "giảm chuyển động" thì mọi chuyển động còn 1 ms, không văng, không bay.
 
 ## 7. Cho người lớn tuổi
 
@@ -112,20 +123,22 @@ Vị trí và kích thước chỉ động bằng `transform`, `opacity`. Hiệu
 ## 8. Không làm
 
 - Không lấy con cú, nhân vật, icon, âm thanh, font hay mã màu xanh lá của Duolingo.
+- Không vẽ tay hình 3D mới bằng công cụ khác: thêm vào `scripts/3d/` để cùng đèn, cùng vật liệu.
 - Không thêm đáy cho thứ không bấm được. Không bỏ đáy của thứ bấm được.
 - Không thêm màu ngoài token. Cần màu mới thì thêm token và thêm vào test.
 - Không thêm thư viện UI. App chạy Vue, các bộ Bklit, Watermelon, Kokonut là React.
 
-## 9. Nguồn đã dùng
+## 9. Nguồn đã xem
 
-| Nguồn | Dùng vào đâu |
+Xem trang thật bằng trình duyệt rồi chụp lại, chỉ lấy ý, không lấy hình.
+
+| Nguồn | Lấy ý gì |
 |---|---|
-| Skill `design-web` (mục Duolingo, inspiration, assets) | hướng chất liệu, danh sách font, số đo đáy và bo góc |
-| Skill `ux-principles`, `impeccable` (craft-floor) | cỡ chạm, thời lượng, một nút chính mỗi màn |
-| Skill `make-interfaces-feel-better` | bo góc đồng tâm, `tabular-nums`, `text-wrap`, không `transition: all`. Không theo "bóng thay viền" và "co 0.96 khi bấm" vì trái luật có đáy |
-| Skill `awwwards-auteur-director` | chỉ đọc; hướng điện ảnh, WebGL không hợp app cho người lớn tuổi |
-| MCP `getdesign` | đọc phần xem trước của Todoist và Replit, không mở bản trả phí |
-| MCP `mobbin`, `refero` | đăng nhập được nhưng tìm kiếm đòi gói trả phí, nên không có ảnh tham khảo từ đây |
-| `60fps` | trả phí, không dùng |
-| Tìm web về lộ trình và màn phản hồi của Duolingo | chỉ đọc tóm tắt kết quả tìm kiếm, dùng làm ý, không coi là số đo chính thức |
-| Bklit, Watermelon, img2threejs, text-animations, clone-website | không dùng: React hoặc không có việc cần đến |
+| Finch, Khan Academy Kids | trời, mặt trời, đồi làm nền cho nhân vật |
+| Mimo, Airbnb (thanh điều hướng 3D), 3dicons.co | icon và vật nhỏ bằng đất nặn |
+| Dribbble: Roman Klčo (đảo bay), Oleg (núi đất nặn), Annie Rudisill (giao diện đất nặn) | đảo bay, ánh sáng mềm |
+| Duolingo (trang chủ, bài blog về lộ trình), Brilliant, Headspace | nút có đáy, lộ trình, nhịp thưởng |
+| 60fps (phần mở miễn phí), Elevate, Yousician, Family, Amie, !Boring | cách chuyển động và vi tương tác |
+| MCP `awwwards` | tìm kiếm trang đoạt giải, không có mẫu nào dùng thẳng |
+| MCP `mobbin`, `refero`, `getdesign` | vòng 1: tìm kiếm mobbin và refero đòi gói trả phí, getdesign chỉ xem phần xem trước. Vòng 2: phiên làm việc bị đòi đăng nhập nên không dùng |
+| Skill `design-web`, `ux-principles`, `make-interfaces-feel-better` | cỡ chạm, thời lượng, bo góc đồng tâm |
