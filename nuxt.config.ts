@@ -38,7 +38,7 @@ export default defineNuxtConfig({
   runtimeConfig: { features: '', aiOff: '', signupClosed: '', benchToken: '', adminPassword: '', sessionPassword: '', geminiApiKey: '', geminiModel: 'gemini-3.5-flash-lite', geminiChatModel: '', geminiFallbackModel: 'gemini-3.1-flash-lite', trustProxy: '', resendKey: '', mailFrom: 'CyberSafe <ma@example.com>', siteUrl: 'https://cybersafe.ai4education.tech' },
   app: {
     head: {
-      htmlAttrs: { lang: 'vi', 'data-mode': 'light' },
+      htmlAttrs: { lang: 'vi' },
       title: 'CyberSafe: luyện mắt nhìn ra lừa đảo',
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
