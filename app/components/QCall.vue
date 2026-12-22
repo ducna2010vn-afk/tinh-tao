@@ -87,7 +87,7 @@ async function choose(i: number) {
 .timer { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; font-size: calc(17px * var(--k)); color: var(--muted); }
 .plabel { font-weight: 900; padding: 5px 14px; border-radius: 999px; background: var(--card); box-shadow: var(--float); transition: background-color 300ms, color 300ms; white-space: nowrap; }
 .ptrack { position: relative; flex: 1; height: 20px; border-radius: 10px; background: color-mix(in srgb, var(--card) 72%, var(--edge)); box-shadow: inset 0 3px 5px var(--sh); overflow: hidden; }
-.pfill { position: absolute; inset: 3px auto 3px 3px; max-width: calc(100% - 6px); border-radius: 7px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 55%) var(--gold); transition: width 200ms linear, background-color 400ms; }
+.pfill { position: absolute; inset: 3px auto 3px 3px; max-width: calc(100% - 6px); border-radius: 7px; background: var(--gold); transition: width 200ms linear, background-color 400ms; }
 .hot .pfill { background-color: var(--red); }
 .timer b { min-width: 42px; text-align: right; color: var(--heading); font-variant-numeric: tabular-nums; }
 .hot .plabel { background: var(--red-soft); color: var(--red-ink); animation: throb 0.7s ease-in-out infinite; }

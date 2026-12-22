@@ -194,7 +194,7 @@ const nodeLabel = (n: PathNode) => n.type === 'trum' ? 'Ải trùm cuối chươ
 .unit-wrap { position: sticky; top: var(--top-h); z-index: 4; padding: 2px 12px 14px; }
 .unit-wrap::before { content: ''; position: absolute; z-index: -1; inset: 0 0 -10px; background: linear-gradient(var(--sa) 78%, transparent); -webkit-mask: linear-gradient(90deg, transparent, #000 20px calc(100% - 20px), transparent); mask: linear-gradient(90deg, transparent, #000 20px calc(100% - 20px), transparent); }
 .unit { position: relative; padding: 16px 14px 18px 22px; border-radius: 26px; color: #fff; display: flex; align-items: center; gap: 14px;
-  background: radial-gradient(120% 160% at 12% -30%, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0) 55%) var(--c);
+  background: linear-gradient(112deg, rgba(255, 255, 255, 0.09) 38%, transparent calc(38% + 1px)) var(--c);
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.38), inset 0 -3px 0 color-mix(in srgb, var(--lip) 45%, transparent), 0 16px 28px -14px color-mix(in srgb, var(--lip) 75%, transparent); }
 .unit-text { flex: 1; min-width: 0; position: relative; z-index: 1; }
 .unit small { display: block; font-size: calc(19px * var(--k)); line-height: 1.25; font-weight: 800; }
@@ -260,7 +260,7 @@ const nodeLabel = (n: PathNode) => n.type === 'trum' ? 'Ải trùm cuối chươ
 @keyframes bob { 50% { transform: translateY(-6px); } }
 
 .popover { position: absolute; top: calc(100% + 26px); left: 50%; translate: calc(-50% - var(--x)) 0; z-index: 3; width: min(350px, calc(100vw - 32px)); padding: 20px; border-radius: 26px; color: #fff; display: flex; flex-direction: column; gap: 6px; transform-origin: calc(50% + var(--x)) top;
-  background: radial-gradient(120% 120% at 12% -20%, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0) 55%) var(--c); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.34), 0 24px 40px -14px color-mix(in srgb, var(--lip) 80%, transparent); }
+  background: linear-gradient(112deg, rgba(255, 255, 255, 0.09) 38%, transparent calc(38% + 1px)) var(--c); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.34), 0 24px 40px -14px color-mix(in srgb, var(--lip) 80%, transparent); }
 .popover::before { content: ''; position: absolute; left: calc(50% + var(--x)); top: -9px; width: 24px; height: 24px; background: color-mix(in srgb, var(--c) 92%, #fff); transform: translateX(-50%) rotate(45deg); border-radius: 6px; z-index: -1; }
 .popover b { font-size: calc(23px * var(--k)); line-height: 1.25; font-weight: 900; }
 .popover p { margin: 0 0 12px; font-size: calc(19px * var(--k)); line-height: 1.4; font-weight: 700; }

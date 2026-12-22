@@ -535,7 +535,7 @@ function gotAdvice(a: string) {
 .x:hover { background: var(--surface); }
 .x:active { transform: translateY(5px); box-shadow: 0 0 0 var(--edge); }
 .track { position: relative; flex: 1; min-width: 80px; height: 26px; border-radius: 13px; background: color-mix(in srgb, var(--card) 72%, var(--edge)); box-shadow: inset 0 3px 5px var(--sh), 0 1.5px 0 var(--lit); overflow: hidden; }
-.fill { position: absolute; inset: 4px auto 4px 4px; max-width: calc(100% - 8px); min-width: 22px; border-radius: 10px; overflow: hidden; background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 55%) var(--c, var(--brand)); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.13); transition: width 700ms var(--spring); }
+.fill { position: absolute; inset: 4px auto 4px 4px; max-width: calc(100% - 8px); min-width: 22px; border-radius: 10px; overflow: hidden; background: var(--c, var(--brand)); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.13); transition: width 700ms var(--spring); }
 .sheen { position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.75) 50%, transparent 70%); transform: translateX(-110%); animation: sheen 900ms var(--ease) 260ms both; }
 @keyframes sheen { to { transform: translateX(110%); } }
 .fill::before { content: ''; position: absolute; left: 8px; right: 8px; top: 3px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.5); }
