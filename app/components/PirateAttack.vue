@@ -114,7 +114,9 @@ const finish = () => emit('done', { won: !!result.value?.won })
 @keyframes tide-f { to { background-position: -240px 0, 0 23px; } }
 .ship-wrap { position: relative; z-index: 1; width: 100%; animation: sail-in 2.3s cubic-bezier(0.16, 1, 0.3, 1) both; }
 @keyframes sail-in { from { transform: translateX(110vw) rotate(-4deg); } 70% { transform: translateX(-2%) rotate(1.5deg); } to { transform: none; } }
-.is-play .stage, .is-end .stage { width: min(380px, 70vw); }
+.is-play .stage { width: min(230px, 70vw); }
+.panel :deep(.qa-scene) { height: min(58dvh, 560px); padding: 0; place-items: center; }
+.panel :deep(.qa-scene)::before { content: none; }
 /* ba lớp sóng gần, càng gần càng sẫm */
 .swell { position: absolute; left: -480px; right: -480px; bottom: 0; z-index: 2; background: var(--w); pointer-events: none; animation: roll 8s linear infinite;
   --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 24'%3E%3Cpath d='M0 6 C40 6 80 18 120 18 C160 18 200 6 240 6 V24 H0 Z'/%3E%3C/svg%3E");

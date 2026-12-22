@@ -4,9 +4,9 @@ Bắt đầu khi người dùng duyệt mẫu. Đọc [DESIGN.md](DESIGN.md) tr�
 
 ## Đã xong ở mẫu (vòng 1 và 2)
 
-Token ngày và đêm, nút, thẻ, bầu trời, thanh trái, thanh dưới, khung phải, chuỗi ngày và kinh nghiệm, cửa sổ Hỏi Ớt, màn Học, đủ năm dạng câu, tấm chấm, màn chuỗi ngày, màn kết quả, 24 đảo, nút lộ trình, icon, màn lên cấp, màn nhân đôi KN, Ớt phẳng. Các màn khác đã ăn theo token và bầu trời mới nhưng bố cục, gradient và chữ nhỏ vẫn cũ.
+Token ngày và đêm, nút, thẻ, bầu trời, thanh trái, thanh dưới, khung phải, chuỗi ngày và kinh nghiệm, cửa sổ Hỏi Ớt, màn Học, đủ năm dạng câu, tấm chấm, màn chuỗi ngày, màn kết quả, 24 đảo, nút lộ trình, icon, màn lên cấp, màn nhân đôi KN, hết tim, sửa sai, rương giải lao, trận hải tặc, trò Gác cổng, mọi popup (`Pop.vue`), icon của Thử thách, Hàng ngày, Xếp hạng, huy hiệu Hồ sơ, Ớt và mọi nhân vật phẳng. Các màn khác đã ăn theo token và bầu trời mới nhưng bố cục, gradient và chữ nhỏ vẫn cũ.
 
-Dùng lại khi làm các gói: `Art.vue` (icon màu), `AskVet.vue` (Ớt hỏi trong bong bóng), `burst()` (văng hình), `useNight()` (chọn ảnh ngày hay đêm), bộ dựng `scripts/3d/`.
+Dùng lại khi làm các gói: `Art.vue` (icon màu), `AskVet.vue` (Ớt hỏi trong bong bóng), `burst()` (văng hình), `RewardStage.vue` (cảnh thưởng), `Pop.vue` (popup), `Chest.vue` (rương), `useNight()` (chọn ảnh ngày hay đêm), bộ dựng `scripts/3d/`.
 
 ## Luật chung cho mọi gói
 
@@ -29,8 +29,6 @@ G2 đến G6 không chung file nên chạy song song được. G7 chạy cuối,
 |---|---|
 | `choi.vue`, phần sau câu cuối | Ghi "Đúng 8/10 câu" thay phần trăm. Lỗi mạng thì hiện câu dễ hiểu, không in lỗi kỹ thuật |
 | `choi.vue`, tấm chấm | Thêm nút "Nghe" dùng phần đọc giọng sẵn có |
-| `StreakFire.vue`, `BoostChip.vue`, `BoostIcon.vue`, `LoseHeart.vue` | Thuốc tăng tốc, trái tim vỡ dựng lại bằng `scripts/3d/`, bỏ gradient |
-| `PirateAttack.vue`, `PirateShip.vue` | Biển trời theo bộ trời chung. Trên điện thoại tin nhắn không bị cảnh cướp biển che |
 
 Đây là gói duy nhất được mở `choi.vue`. Phần `<script>` chỉ sửa chỗ hiển thị.
 
@@ -38,7 +36,7 @@ G2 đến G6 không chung file nên chạy song song được. G7 chạy cuối,
 
 | Được sửa | Việc |
 |---|---|
-| `thu-thach.vue`, `hang-ngay.vue`, `xep-hang.vue`, `PageHead.vue` | Thay icon phẳng bằng `Art.vue`. Ô vào chơi có đáy. Nhiệm vụ chỉ để đọc thì bỏ đáy. Thanh tiến độ cao 14 px. Ba hạng đầu có bục. Bảng trống có Ớt và một nút "Học một bài". Lấp nửa dưới đang trống trên máy tính bằng cỡ chữ và khoảng cách rộng hơn, không thêm nội dung |
+| `thu-thach.vue`, `hang-ngay.vue`, `xep-hang.vue`, `PageHead.vue` | Icon đã thay xong. Ô vào chơi có đáy. Nhiệm vụ chỉ để đọc thì bỏ đáy. Thanh tiến độ cao 14 px. Ba hạng đầu có bục. Bảng trống có Ớt và một nút "Học một bài". Lấp nửa dưới đang trống trên máy tính bằng cỡ chữ và khoảng cách rộng hơn, không thêm nội dung |
 
 `PageHead.vue` dùng chung với `ho-so.vue` và `khao-sat.vue`: giữ nguyên tên thuộc tính.
 
@@ -46,9 +44,9 @@ G2 đến G6 không chung file nên chạy song song được. G7 chạy cuối,
 
 | Được sửa | Việc |
 |---|---|
-| `ho-so.vue`, `BadgeArt.vue` | Thẻ cấp độ một màu `--brand`, bỏ 12 gradient. Huy hiệu phẳng, chưa đạt thì xám kèm điều kiện đạt. Chữ 10 đến 14 px nâng lên 16 |
+| `ho-so.vue`, `BadgeArt.vue` | Thẻ cấp độ một màu `--brand`, bỏ 12 gradient. Huy hiệu đã thay xong. Chữ 10 đến 14 px nâng lên 16 |
 | `AccountCard.vue`, `khao-sat.vue`, `hoi.vue` | Ô nhập cao 56 px, nhãn 17 px, lỗi nằm ngay dưới ô |
-| `InstallPrompt.vue`, `LangSwitch.vue`, `SusPrompt.vue` | Hộp nhắc cùng kiểu hộp "Mẹo" ở màn Học |
+| `InstallPrompt.vue`, `LangSwitch.vue`, `SusPrompt.vue` | `InstallPrompt`, `SusPrompt` đã xong; còn `LangSwitch` |
 
 Không đổi câu chữ và thứ tự câu trong bảng khảo sát SUS (`khao-sat.vue`).
 

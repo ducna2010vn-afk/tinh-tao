@@ -72,7 +72,7 @@ const CLOUDS = [[2, 29, 3, 11, 1], [1, 78, 7, 12, 1], [3, 44, 3, 10, 1], [3, 88,
 @keyframes turn { to { rotate: 360deg; } }
 /* mây tiền cảnh ôm theo chiều cao lời. Mặt nạ hai mảnh: mép mây ở trên, phần đặc kéo xuống đáy */
 .low { position: relative; margin-top: auto; }
-.bank { --bw: max(104%, 940px); position: absolute; left: 50%; bottom: 0; width: var(--bw); height: calc(100% + 74px); margin-left: calc(var(--bw) / -2); background: var(--t); animation: bank 1200ms var(--in) both;
+.bank { --bw: max(104%, 940px); position: absolute; left: 50%; bottom: 0; width: var(--bw); height: calc(100% + 94px); margin-left: calc(var(--bw) / -2); background: var(--t); animation: bank 1200ms var(--in) both;
   -webkit-mask: var(--m) 0 0 / 100% auto no-repeat, linear-gradient(#000, #000) 0 100% / 100% calc(100% - 200px) no-repeat; mask: var(--m) 0 0 / 100% auto no-repeat, linear-gradient(#000, #000) 0 100% / 100% calc(100% - 200px) no-repeat; }
 .b1 { --t: var(--mid); --m: url(/art/thuong/may-1.webp); translate: calc(var(--px) * -34px) 0; }
 .b2 { --t: var(--fg); --m: url(/art/thuong/may-2.webp); translate: calc(var(--px) * -48px) 0; height: calc(100% + 6px); animation-delay: 60ms; }

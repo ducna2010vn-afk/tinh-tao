@@ -1,6 +1,6 @@
 # Thiết kế CyberSafe: thế giới trên trời của Ớt
 
-Trạng thái: mẫu vòng 2, chờ duyệt (22/12/2026), nhánh `redesign/duo`. Đã dựng thật: màn Học, màn chơi với đủ năm dạng câu, chuỗi ngày, màn kết quả, thanh điều hướng, khung phải. Phần còn lại ở [PLAN.md](PLAN.md). Ớt có tài liệu riêng: [OT.md](OT.md).
+Trạng thái: mẫu vòng 2, chờ duyệt (23/12/2026), nhánh `redesign/duo`. Đã dựng thật: màn Học, màn chơi với đủ năm dạng câu, mọi màn thưởng, kết quả và popup, trò Gác cổng, trận hải tặc, thanh điều hướng, khung phải. Phần còn lại ở [PLAN.md](PLAN.md). Ớt có tài liệu riêng: [OT.md](OT.md).
 
 Ý chính: người chơi đi trên con đường giữa trời, mỗi chủ đề lừa đảo là một hòn đảo. Mọi hình vẽ một kiểu: khối đơn giản, màu bệt, đúng một mảng tối cắt nét, không bóng loáng. Chế độ Tối là ban đêm ở cùng chỗ đó: cửa sổ sáng đèn, có trăng sao.
 
@@ -11,6 +11,16 @@ Trạng thái: mẫu vòng 2, chờ duyệt (22/12/2026), nhánh `redesign/duo`.
 | Chơi, máy tính | ![Chơi, đã chọn dấu hiệu](anh/choi-pc-sang.jpg) | ![Chơi, sau khi chấm](anh/choi-pc-toi-sai.jpg) |
 | Chơi, điện thoại | ![Chơi, trả lời đúng](anh/choi-dt-sang-dung.jpg) | ![Chơi, đã chọn dấu hiệu](anh/choi-dt-toi.jpg) |
 | Kết quả | ![Kết quả, sáng](anh/ket-qua-pc-sang.jpg) | ![Kết quả, tối](anh/ket-qua-pc-toi.jpg) |
+
+Màn thưởng, kết quả, hải tặc (máy tính trên, điện thoại dưới):
+
+![Các màn thưởng trên máy tính](anh/thuong-pc.jpg)
+
+![Các màn thưởng trên điện thoại](anh/thuong-dt.jpg)
+
+Popup:
+
+![Các popup trên điện thoại](anh/popup-dt.jpg)
 
 ## 1. Một luật chất liệu
 
@@ -77,7 +87,7 @@ Người dùng muốn hướng 2D (22/12). Tranh dựng bằng khối 3D để h
 - **Nút lộ trình** là đồng xu theo màu phần, mang icon dạng bài: phong bì (thật hay lừa), kính lúp (tìm dấu hiệu), bong bóng (nhắn tin), điện thoại (cuộc gọi), vương miện vàng (ải trùm). Hai mốc giữa phần là rương.
 - **Icon màu** `Art.vue` (điều hướng, tim, lửa, tia sét, huy hiệu, cúp) cùng kiểu tranh. **Icon một nét** `Icon.vue` cho hành động trong nút.
 - **Ớt** đứng trên mỏm đất và hỏi câu hỏi trong bong bóng ([AskVet.vue](../../app/components/AskVet.vue)). Mỗi vùng màn hình chỉ có một Ớt.
-- Tranh là ảnh WebP nền trong, cả bộ 3,4 MB; mỗi màn chỉ tải hình đang thấy. Không chạy 3D trên máy người chơi.
+- Tranh là ảnh WebP nền trong, cả bộ 6,4 MB; mỗi màn chỉ tải hình đang thấy. Không chạy 3D trên máy người chơi.
 
 ## 5. Bố cục
 
@@ -98,6 +108,19 @@ Trên máy tính rộng, điện thoại đứng trên một hòn đảo theo m�
 
 Màn thấp (điện thoại xoay ngang, máy 320 px) bỏ thanh trạng thái và ô nhập giả để dành chỗ cho tin nhắn.
 
+### Màn thưởng và màn chen giữa
+
+Người dùng chê bản đầu (22/12): "rất phèn, ai slop, asset đơn giản". Bản đó xếp khiên, chữ, nút dọc giữa màn trên nền tia sáng. Từ nay:
+
+1. Mỗi màn là **một cảnh có chuyện**, dựng trong [RewardStage.vue](../../app/components/RewardStage.vue): trời, mây xa, vòng lông vẹt, vật chính trên đảo hoặc trên biển, Ớt có mặt trong cảnh, rồi mây hoặc sóng tiền cảnh. Không xếp dọc giữa màn trên tia sáng.
+2. Máy tính: lời bên trái, cảnh bên phải. Điện thoại: cảnh ở trên, lời và nút nằm trên dải mây dưới.
+3. Cảnh là hình vuông tự co theo phần trời mà lời để lại, nên cỡ chữ "Rất lớn" hay lời dài không đè lên hình.
+4. Mỗi loại một tông: lên level là ban ngày (`rang`), nhân KN là đêm tím có sét (`chop`), chuỗi ngày là lửa trại lúc hoàng hôn (`hoang`), rương là ngọc (`kho`), chưa đạt là trời mưa (`mua`), thắng hải tặc là biển bình minh (`bien`), thua là biển đêm (`giong`). Các tông này giữ nguyên ở chế độ Tối.
+5. Nhịp chung: mây trôi xuống như máy quay đi lên (0 đến 1,1 giây), vật chính rơi vào chỗ (từ 0,3 giây), văng lông vẹt và ruy băng lúc chạm, lời hiện (1 giây), nút hiện (1,5 giây).
+6. Con số và danh hiệu ghép từ ảnh chữ số nổi `art/so/` và dải băng `art/thuong/bang-*`.
+
+Màn kết quả của bài học dùng cảnh của phần đang học và một tấm phiếu có răng cưa ghi KN, độ chính xác, thời gian. Popup dùng chung [Pop.vue](../../app/components/Pop.vue): tấm giấy có cảnh ở đầu, vật và Ớt nhô khỏi mép trên; bong bóng chuỗi ngày và KN trên đầu trang có dải minh họa cùng họ. Popup "Nộp bài" của trang pre-test không đổi, vì trang đó đang dùng cho thực nghiệm.
+
 ## 6. Chuyển động
 
 | Lúc | Gì | Bao lâu |
@@ -109,7 +132,9 @@ Màn thấp (điện thoại xoay ngang, máy 320 px) bỏ thanh trạng thái v
 | Chọn dấu hiệu | bút dạ quét vàng, đoạn chữ bay sang danh sách | 300 và 420 ms |
 | Chấm | huy hiệu xoay vào chỗ, văng giấy màu khi đúng; từng dấu hiệu hiện lần lượt cách nhau 110 ms | 620 ms |
 | Tiến độ | thanh chạy có đà, một vệt sáng lướt qua | 700 ms |
-| Kết quả | cúp rơi xuống cạnh Ớt, ba thẻ nảy lên | 700 ms |
+| Kết quả | đảo trồi lên, nhà rồi Ớt rơi xuống, cúp rơi cạnh Ớt, phiếu in từng dòng, đóng dấu | 1.800 ms |
+| Lên level | khiên cũ rơi xuống bệ, văng giấy, số lật sang level mới | 1.800 ms |
+| Rương | rơi, rung, bật nắp, văng xu | 1.750 ms |
 
 Vị trí và kích thước động bằng `transform`, `translate`, `scale`, `opacity`; hai chỗ khác là vệt bút dạ (`background-size`) và thanh tiến độ (`width`). Máy bật "giảm chuyển động" thì mọi chuyển động còn 1 ms, không văng, không bay.
 
@@ -139,8 +164,9 @@ Xem trang thật bằng trình duyệt rồi chụp lại, chỉ lấy ý, khôn
 | Finch, Khan Academy Kids | trời, mặt trời, đồi làm nền cho nhân vật |
 | Mimo, Airbnb (thanh điều hướng 3D), 3dicons.co | icon và vật nhỏ có khối |
 | Dribbble: Roman Klčo (đảo bay), Oleg (núi), Annie Rudisill (giao diện có khối) | đảo bay, bố cục cảnh |
+| Dribbble, tìm "level up screen", "victory screen game ui", "streak screen", "reward popup game": Phich (Level Up, khiên có cánh), Re2deer (sao và dải băng), Kris Anfalova (xong bài) | màn thưởng có cảnh, vật thưởng to, dải băng danh hiệu |
 | Duolingo (trang chủ, bài blog về lộ trình), Brilliant, Headspace | nút có đáy, lộ trình, nhịp thưởng |
 | 60fps (phần mở miễn phí), Elevate, Yousician, Family, Amie, !Boring | cách chuyển động và vi tương tác |
 | MCP `awwwards` | tìm kiếm trang đoạt giải, không có mẫu nào dùng thẳng |
-| MCP `mobbin`, `refero`, `getdesign` | vòng 1: tìm kiếm mobbin và refero đòi gói trả phí, getdesign chỉ xem phần xem trước. Vòng 2: phiên làm việc bị đòi đăng nhập nên không dùng |
+| MCP `mobbin`, `refero`, `getdesign` | vòng 1: tìm kiếm mobbin và refero đòi gói trả phí, getdesign chỉ xem phần xem trước. Vòng 2, gồm cả đợt màn thưởng: phiên làm việc này vẫn bị đòi đăng nhập nên không dùng |
 | Skill `design-web`, `ux-principles`, `make-interfaces-feel-better` | cỡ chạm, thời lượng, bo góc đồng tâm |

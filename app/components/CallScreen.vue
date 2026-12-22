@@ -89,7 +89,8 @@ const KEYS = [['micoff', 'tắt tiếng'], ['keypad', 'bàn phím'], ['audio', '
 .kb { width: calc(52 * var(--px)); height: calc(52 * var(--px)); border-radius: 50%; background: rgba(255, 255, 255, 0.13); display: grid; place-items: center; }
 .hang { flex: none; width: calc(58 * var(--px)); height: calc(58 * var(--px)); border-radius: 50%; background: #ff3b30; display: grid; place-items: center; margin-top: calc(14 * var(--px)); margin-bottom: calc(24 * var(--px)); }
 .home { position: absolute; bottom: calc(7 * var(--px)); left: 50%; width: 35%; height: calc(5 * var(--px)); border-radius: 3px; background: #fff; transform: translateX(-50%); }
-.feed { position: absolute; left: 50%; top: 12%; width: 92%; transform: translateX(-50%); filter: blur(5px) saturate(0.8); opacity: 0.85; animation: glitch 2.6s steps(1) infinite; }
+.feed :deep(.actor) { display: block; width: 100%; }
+.feed { position: absolute; left: 50%; top: 34%; width: 124%; transform: translateX(-50%); filter: blur(2.5px) saturate(0.85); opacity: 0.9; animation: glitch 2.6s steps(1) infinite; }
 .video > :not(.feed):not(.home) { position: relative; }
 @keyframes glitch { 0%, 100% { opacity: 0.85; } 38% { opacity: 0.6; transform: translateX(-47%); } 41% { opacity: 0.85; transform: translateX(-50%); } 77% { opacity: 0.55; } 80% { opacity: 0.85; } }
 @media (prefers-reduced-motion: reduce) { .feed { animation: none; } }

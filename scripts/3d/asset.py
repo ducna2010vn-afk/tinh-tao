@@ -161,7 +161,7 @@ def _trang(p, muc, mo=0):
     from PIL import Image
     a = np.asarray(Image.open(p).convert('RGBA'), dtype=float); al = a[..., 0] / 255 * a[..., 3] * muc
     if mo: h, w = al.shape; y, x = np.mgrid[:h, :w]; al *= np.clip((1 - np.hypot(x / w * 2 - 1, y / h * 2 - 1)) * 1.9, 0, 1)  # nhạt dần ra mép
-    o = np.full(a.shape, 255.); o[..., 3] = al; Image.fromarray(o.round().astype('uint8'), 'RGBA').save(p, 'WEBP', quality=82, method=6, alpha_quality=80); print('  ->', os.path.getsize(p) // 1024, 'KB')
+    o = np.full(a.shape, 255.); o[..., 3] = al; Image.fromarray(o.round().astype('uint8'), 'RGBA').save(p, 'WEBP', quality=82, method=6, alpha_quality=70); print('  ->', os.path.getsize(p) // 1024, 'KB')
 def nen(only=()):
     from PIL import Image
     def co(n): return not only or n in only
