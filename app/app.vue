@@ -3,6 +3,7 @@ const TABS = NAV.map(i => i.to)
 const route = useRoute()
 const { state } = useStore()
 const tab = computed(() => TABS.includes(route.path) && !!state.value.profile)
+const skyOn = computed(() => tab.value || route.path === '/choi')
 const name = ref('fade')
 const { play } = useSound()
 onMounted(() => document.addEventListener('pointerdown', e => {
@@ -16,6 +17,7 @@ useRouter().beforeEach((to, from) => {
 
 <template>
   <NuxtRouteAnnouncer />
+  <SkyBg v-if="skyOn" />
   <div class="shell" :class="{ tab }">
     <NuxtPage :transition="{ name, mode: 'out-in' }" />
   </div>

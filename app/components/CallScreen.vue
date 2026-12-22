@@ -70,7 +70,7 @@ const KEYS = [['micoff', 'tắt tiếng'], ['keypad', 'bàn phím'], ['audio', '
 </template>
 
 <style scoped>
-.device { --px: calc(100cqw / 346); width: min(100%, calc(var(--phone-max, 310px) - 54px * 402 / 699)); aspect-ratio: 402 / 699; container-type: size; margin-inline: auto; position: relative; border: 10px solid #0c0c0d; border-radius: 46px; color: #fff; padding: 0 18px; display: flex; flex-direction: column; align-items: center; overflow: hidden; font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', 'Nunito', sans-serif;
+.device { --px: calc(100cqw / 346); width: min(100%, calc(var(--phone-max, 310px) - 54px * 402 / 699)); aspect-ratio: 402 / 699; container-type: size; margin-inline: auto; position: relative; border: 9px solid #0c0c0d; border-radius: 48px; box-shadow: var(--phone-edge); color: #fff; padding: 0 18px; display: flex; flex-direction: column; align-items: center; overflow: hidden; font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', 'Nunito', sans-serif;
   background: radial-gradient(70% 34% at 12% 68%, rgba(40, 78, 96, 0.75), transparent 70%), radial-gradient(90% 40% at 70% 96%, rgba(120, 74, 42, 0.85), transparent 72%), radial-gradient(60% 30% at 80% 62%, rgba(60, 66, 52, 0.6), transparent 70%), linear-gradient(#161616 0 38%, #1d1f1f);
   box-shadow: 0 0 0 2px #3a3d40, 0 22px 40px -22px rgba(0, 0, 0, 0.7); animation: slideUp 420ms var(--ease) both; }
 .status { align-self: stretch; display: flex; justify-content: space-between; align-items: center; padding: calc(10 * var(--px)) calc(6 * var(--px)) 0; font-size: calc(15 * var(--px)); font-weight: 600; }

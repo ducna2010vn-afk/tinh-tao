@@ -1,26 +1,14 @@
 <script setup lang="ts">
-// Biểu tượng nhiều màu; biểu tượng một màu ở Icon.vue. Hình tĩnh do ta vẽ nên dùng v-html an toàn.
-const A: Record<string, [string, string]> = {
-  home: ['0 0 32 32', '<path d="M6 15 16 6l10 9v11a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z" fill="#ffe0ad"/><path d="M6 25h20v1a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z" fill="#f0bb70"/><path d="M12.500 21a3.500 3.500 0 0 1 7 0v8h-7z" fill="#2b7fff"/><path d="M14 3.600a3.200 3.200 0 0 1 4 0l11.200 9.300a2.200 2.200 0 0 1-2.800 3.400L16 7.700 5.600 16.300a2.200 2.200 0 0 1-2.800-3.400z" fill="#ff4d42"/>'],
-  bolt: ['0 0 32 32', '<path d="M18.700 2.700c1-1.200 2.900-.3 2.600 1.200L19.700 12H25c1.400 0 2.100 1.600 1.200 2.600L14.400 29.300c-1 1.200-2.900.3-2.600-1.200L13.400 19H7.100c-1.400 0-2.100-1.600-1.200-2.600z" fill="#ffc21a"/><path d="M26.200 14.600 14.400 29.300c-1 1.200-2.900.3-2.600-1.200L13.400 19h7.100z" fill="#f79a0a"/>'],
-  calendar: ['0 0 32 32', '<rect x="3.500" y="6" width="25" height="23" rx="5.500" fill="#b9c9d6"/><rect x="3.500" y="6" width="25" height="20" rx="5.500" fill="#e9f0f6"/><path d="M3.500 13v-1.500A5.500 5.500 0 0 1 9 6h14a5.500 5.500 0 0 1 5.500 5.500V13z" fill="#ff4d42"/><rect x="8.700" y="2.700" width="3.600" height="7" rx="1.800" fill="#7d92a3"/><rect x="19.700" y="2.700" width="3.600" height="7" rx="1.800" fill="#7d92a3"/><path d="m11 19 3.400 3.400L21 16" fill="none" stroke="#2b7fff" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"/>'],
-  podium: ['0 0 32 32', '<path d="M2.500 17.500A2.500 2.500 0 0 1 5 15h7v14H5a2.500 2.500 0 0 1-2.500-2.500z" fill="#2b7fff"/><path d="M20 19h7a2.500 2.500 0 0 1 2.500 2.500v5A2.500 2.500 0 0 1 27 29h-7z" fill="#ff8a1f"/><path d="M11 9.500A2.500 2.500 0 0 1 13.500 7h5A2.500 2.500 0 0 1 21 9.500V29H11z" fill="#ffc21a"/><path d="m16 11 1.300 2.600 2.900.4-2.100 2 .5 2.900-2.600-1.400-2.600 1.400.5-2.900-2.100-2 2.900-.4z" fill="#fff"/>'],
-  user: ['0 0 32 32', '<path d="M3.500 27.500C3.500 21 9 17 16 17s12.500 4 12.500 10.500c0 1-.7 1.500-1.500 1.500H5c-.8 0-1.500-.5-1.500-1.500z" fill="#8a4fe8"/><path d="M12 15h8v4.500a4 4 0 0 1-8 0z" fill="#f0b27c"/><circle cx="16" cy="10" r="7.500" fill="#ffcf9e"/><path d="M8.500 10.500C8 5 11.500 2 16 2s8 3 7.500 8.500C21 10 18.500 8.500 17.500 6.500 15.500 9 12 10.300 8.500 10.500z" fill="#5a3a26"/>'],
-  flame: ['0 0 32 32', '<path d="M17 1.800c.8 5.400 8.500 8.700 8.500 17.400a9.500 9.500 0 0 1-19 0c0-4.200 2-7 4.300-9 .2 2.600 1.300 4.300 2.900 5C13.300 10.500 14 5.300 17 1.800z" fill="#ff8a1f"/><path d="M16 28.700a5.300 5.300 0 0 1-5.300-5.300c0-3.200 2.700-4.800 4.200-7.900 2.700 2.600 6.400 4.700 6.400 7.900a5.300 5.300 0 0 1-5.300 5.300z" fill="#ffd23f"/>'],
-  heart: ['0 0 32 32', '<path d="M16 28.500S2.500 20.800 2.500 11.700A7.200 7.200 0 0 1 16 8.200a7.200 7.200 0 0 1 13.500 3.500c0 9.100-13.500 16.800-13.500 16.800z" fill="#ff4d42"/><path d="M7 11.500c.2-1.900 1.400-3.200 3.100-3.400" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2.600" stroke-linecap="round"/>'],
-  bulb: ['0 0 32 32', '<path d="M16 2a10.500 10.500 0 0 0-6.300 18.900c1.200.9 1.900 2 1.900 3.600h8.800c0-1.600.7-2.700 1.900-3.600A10.500 10.500 0 0 0 16 2z" fill="#ffb70f"/><path d="M11.600 24.500h8.800v2.300a3.200 3.200 0 0 1-3.200 3.200h-2.400a3.200 3.200 0 0 1-3.200-3.200z" fill="#8da1b1"/><path d="M10.300 12.500A5.800 5.800 0 0 1 15 7" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/>'],
-  chat: ['0 0 32 32', '<path d="M7.500 3.500h17a5.500 5.500 0 0 1 5.500 5.500v8.500a5.500 5.500 0 0 1-5.500 5.500H15l-6.600 5.700A1.200 1.200 0 0 1 6.400 27.800V23A5.500 5.500 0 0 1 2 17.500V9a5.500 5.500 0 0 1 5.500-5.500z" fill="#2b7fff"/><g fill="#fff"><circle cx="9.500" cy="13.300" r="2.200"/><circle cx="16" cy="13.300" r="2.200"/><circle cx="22.500" cy="13.300" r="2.200"/></g>'],
-  book: ['0 0 32 32', '<path d="M4 7.500C8 5.500 12.500 5.500 16 8v19c-3.500-2.500-8-2.500-12-.5z" fill="#fff"/><path d="M28 7.500C24 5.500 19.500 5.500 16 8v19c3.500-2.500 8-2.500 12-.5z" fill="#ffffffc4"/>'],
-  chest: ['0 0 88 80', '<path d="M6 36V28C6 15 15 7 28 7h32c13 0 22 8 22 21v8z" fill="#ff9226"/><path d="M6 31h76v5H6z" fill="#cc6508"/><path d="M6 36h76v27a10 10 0 0 1-10 10H16A10 10 0 0 1 6 63z" fill="#ffa63f"/><path d="M6 60h76v4a10 10 0 0 1-10 10H16A10 10 0 0 1 6 64z" fill="#cc6508"/><path d="M17 9.500c3-1.700 6.500-2.500 10-2.500v67h-10zM71 9.500C68 7.800 64.500 7 61 7v67h10z" fill="#ffd23f"/><path d="M17 60h10v14H17zM61 60h10v14H61z" fill="#dd9500"/><rect x="34" y="28" width="20" height="24" rx="7" fill="#fff6d6"/><circle cx="44" cy="38" r="3.800" fill="#7a4a00"/><path d="M42.400 39h3.200l1.200 7h-5.600z" fill="#7a4a00"/>'],
-}
-defineProps<{ name: string; size?: number }>()
+// Icon 3D, dựng bằng scripts/3d/icons.py
+const props = defineProps<{ name: string; size?: number }>()
+const night = useNight()
+const src = computed(() => `/art/icon/${props.name === 'chestlock' && night.value ? 'chestlockdem' : props.name}.webp`)
 </script>
 
 <template>
-  <!-- eslint-disable-next-line vue/no-v-html -->
-  <svg :width="size ?? 32" :height="size ?? 32" :viewBox="A[name]![0]" aria-hidden="true" class="art" v-html="A[name]![1]" />
+  <img class="art" :src="src" :width="size ?? 32" :height="size ?? 32" alt="" draggable="false" decoding="async">
 </template>
 
 <style scoped>
-.art { flex: none; display: block; }
+.art { display: block; flex: none; object-fit: contain; user-select: none; -webkit-user-select: none; }
 </style>

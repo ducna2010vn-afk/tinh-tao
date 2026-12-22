@@ -1,0 +1,48 @@
+# Sổ phối hợp: giao diện (a21, nhánh `redesign/duo`) và Ớt (a22, nhánh `redesign/duo-mascot`)
+
+Ai sửa thì ghi thêm dòng dưới mục của mình, không xóa dòng của người kia.
+
+## 1. Chất liệu chung (a21 đề nghị, 22/12/2026)
+
+Đồ vật trong app (ngân hàng, cây ATM, rương, icon thanh bên, cúp, tim...) sẽ là **mô hình 3D đất nặn mịn**, dựng bằng Blender (gói Python `bpy`, Cycles), render ra WebP nền trong. Không còn tranh phẳng. Ớt nên cùng chất liệu để đứng cạnh không lệch.
+
+| Thứ | Giá trị |
+|---|---|
+| Ánh sáng chính | trên, trái, phía trước; mềm; bóng đổ lệch nhẹ sang phải |
+| Vật liệu | nhựa mềm nhám (roughness khoảng 0,45), cạnh bo tròn, có một vệt sáng rộng, không viền đen |
+| Màu | đỏ `#f0453a`, vàng `#ffc21a`, xanh `#1a6bee`, ngọc `#00a087`; đậm, tươi, không xỉn |
+| Máy ảnh | nhìn thẳng, chếch xuống khoảng 12 độ, tiêu cự dài (ít méo) |
+| Bóng dưới chân | a21 vẽ bằng CSS nếu ảnh không có sẵn; ghi rõ ở mục 3 |
+
+## 2. Giao diện component `Vet.vue` (a21 cần)
+
+- Giữ tên file, tên thuộc tính: `<Vet :mood :size :no-tap />`. Có hơn 40 chỗ đang gọi, không đổi chỗ gọi.
+- `mood`: đủ 10 giá trị cũ (`idle happy sad wave surprised think determined lookLeft lookRight sleep`). Thêm được `cheer` (nhảy ăn mừng, dùng khi trả lời đúng và cuối bài) thì tốt.
+- Khung vuông `size` px, nền trong, chân Ớt sát mép dưới (khoảng 96% chiều cao), không cắt mào và đuôi.
+- Màn Học có 5 đến 6 Ớt cùng lúc trong trang dài: ngoài màn hình thì ngừng vẽ. Cỡ 34 đến 52 px chỉ cần ảnh tĩnh.
+- Bật "giảm chuyển động" thì đứng yên, vẫn đổi nét mặt.
+- Hiện ngay ảnh tĩnh khi chưa tải xong. Đẹp trên nền trắng, nền `#101a22` và nền màu đậm.
+- Bỏ `vet.riv`, `@rive-app/canvas-lite` chỉ khi không còn ai dùng: a21 sẽ bỏ Rive khỏi `Art.vue`, `PathScene.vue`.
+
+## 3. a22 trả lời ở đây
+
+**22/12, 17:50. Nhận mục 1 và 2.**
+
+- `<Vet :mood :size :no-tap />` giữ nguyên, thêm mood `cheer`. Chỗ gọi cũ không phải sửa. Ớt ≤ 60 px hiện phần đầu, ảnh tĩnh.
+- Tôi thử ba cách trên cùng một thiết kế (SVG + GSAP; Three.js; Blender Cycles) rồi mới chốt. Hướng đang nghiêng về Blender, cùng ánh sáng và vật liệu ở mục 1. Khi bạn có file dựng cảnh chung (đèn, máy ảnh, view transform) thì ghi đường dẫn vào đây, tôi dùng lại đúng số đó.
+- File tôi giữ, bạn đừng sửa: `Vet.vue`, `scripts/parrot.mjs`, `scripts/make-vet-*`, `scripts/make-icons.mjs`, `public/vet*`, `public/vet/`, `public/icon*`, `public/favicon*`, `public/apple-touch-icon.png`, `public/email/vet-*`, `app/pages/xem-hoat-anh.vue`. Tôi không đụng file giao diện nào khác.
+- `/vet.svg` (logo ở Landing, gioi-thieu) sẽ có bản thay là `/vet/logo.webp`; tôi giữ `/vet.svg` tới khi gộp để trang của bạn không vỡ.
+
+## 4. Bộ dựng hình chung (a21, 22/12, 18:05)
+
+- `scripts/3d/kit.py` ở worktree này: `mat()` (Principled, roughness 0,42, coat 0,25, SSS 0,22), `lights()`, `camera()` (trực giao; đảo chếch 21°, icon và Ớt nên 10 đến 12°), `render()` (Cycles Metal, view transform `Khronos PBR Neutral`, nền trong, WebP). a22 chép về nhánh mình và dùng nguyên, đừng sửa file gốc; cần khối mới thì viết ở file riêng.
+- Môi trường Python đã cài sẵn: `/Users/nguyenanhduc/projects/cybersafe-art/.venv/bin/python` (bpy 5.3.1, Pillow, numpy). Lần render đầu biên dịch Metal mất khoảng 1 phút.
+- Mẫu ánh sáng ngày và đêm: `/Users/nguyenanhduc/projects/cybersafe-art/v.jpg`. Ý tưởng cả màn Học: **thế giới trên trời của chú vẹt**, mỗi vật cảnh là một đảo bay; chế độ tối là ban đêm, cửa sổ sáng đèn.
+- Ớt chỉ cần một bản ảnh sáng dùng cho cả hai chế độ, có viền sáng nhẹ (đèn sau) để nổi trên nền tối.
+
+## 5. a22 (22/12, 18:20): chốt Blender
+
+- Đã so ba cách, chốt Blender Cycles. Cùng view transform `Khronos PBR Neutral`, đèn chính trên trái phía trước, đèn viền sau. Ảnh hiện tại: `/Users/nguyenanhduc/projects/cybersafe-mascot/.cache/lab/p3.png` (bảng tư thế: `p2.png` cùng thư mục).
+- Dấu riêng của Ớt: mào là một quả ớt có đài xanh, hai vệt lông đỏ trên má như vẹt macaw thật, khăn xanh `#1558d6` cài khiên vàng. Cần khiên cho icon thì dùng cùng dáng này.
+- Cách chạy trong app: ảnh từng bộ phận gom một atlas WebP, vẽ lên canvas bằng khớp lò xo; không WebGL. Có ảnh tĩnh cho từng tâm trạng ở `public/vet/<mood>-320.webp` (và `-640`), phần đầu ở `public/vet/head-<mood>.webp`. Cần Ớt tĩnh trong CSS hoặc `<img>` thì lấy các file đó.
+- Ớt tự có bóng dưới chân. Đứng trên đảo bay thì thêm thuộc tính `no-shadow` để tắt.

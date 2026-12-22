@@ -5,6 +5,7 @@ const emit = defineEmits<{ ready: [boolean] }>()
 
 const order = props.item.options!.map((_, i) => i)
 if (order.length > 2) order.sort(() => Math.random() - 0.5)
+const roomy = useMedia('(min-width: 900px) and (min-height: 600px)')
 const picked = ref<number | null>(null)
 const result = ref<boolean | null>(null)
 
@@ -28,8 +29,8 @@ defineExpose({ grade, response: () => ({ picked: picked.value }) })
     </div>
     <div class="qa-side">
     <template v-if="item.scene">
-      <p v-if="item.scene.ctx" class="ctx qa-lead"><Icon name="book" :size="18" /> {{ item.scene.ctx }}</p>
-      <h2 class="prompt ask">{{ item.scene.ask }}</h2>
+      <p v-if="item.scene.ctx && !roomy" class="ctx qa-lead"><Icon name="book" :size="18" /> {{ item.scene.ctx }}</p>
+      <AskVet :title="item.scene.ask" :ctx="item.scene.ctx" :mood="result === null ? (picked === null ? 'think' : 'determined') : result ? 'happy' : 'sad'" />
     </template>
     <h2 v-else class="prompt">{{ item.prompt }}</h2>
     <div class="opts stagger" :class="{ two: item.options!.length === 2 }">
@@ -47,17 +48,16 @@ defineExpose({ grade, response: () => ({ picked: picked.value }) })
 </template>
 
 <style scoped>
-.prompt { margin: 0 0 18px; font-size: calc(23px * var(--k)); line-height: 1.35; animation: rise 320ms var(--ease) both; }
-.ctx { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0 0; padding: 12px 14px; border-radius: 16px; background: var(--brand-soft); color: var(--brand-ink); font-size: calc(17px * var(--k)); line-height: 1.4; }
-.ask { margin-top: 14px; }
-.opts { display: flex; flex-direction: column; gap: 8px; }
+.prompt { margin: 0 0 20px; font-size: calc(26px * var(--k)); line-height: 1.35; animation: rise 320ms var(--ease) both; }
+.ctx { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0 0; padding: 12px 14px; border-radius: 20px; background: var(--card); box-shadow: var(--float); color: var(--brand-ink); font-size: calc(17px * var(--k)); line-height: 1.4; }
+.opts { display: flex; flex-direction: column; gap: 12px; }
 .opts.two { flex-direction: row; }
 .opts.two .card { justify-content: center; text-align: center; }
 .opts.two .num { display: none; }
 .card { min-height: 64px; font-weight: 700; line-height: 1.35; }
-.num { flex: none; width: 36px; height: 36px; border-radius: 11px; background: var(--surface); color: var(--muted); font-weight: 900; display: grid; place-items: center; font-size: calc(18px * var(--k)); transition: background-color 140ms, color 140ms; }
-.on .num { background: var(--brand); color: #fff; }
+.num { flex: none; width: 42px; height: 42px; border-radius: 14px; background: var(--surface); color: var(--muted); font-weight: 900; display: grid; place-items: center; font-size: calc(18px * var(--k)); transition: background-color 140ms, color 140ms; }
+.on .num { background: var(--brand); color: #fff; animation: pop 320ms var(--spring); }
 .ok .num { background: var(--green); color: #fff; }
 .bad .num { background: var(--red); color: #fff; }
-@media (max-width: 899px) { .qa:has(.qa-scene) .ask, .qa:has(.qa-scene) .ctx { margin: 0; } .qa:has(.qa-scene) .prompt { font-size: calc(20px * var(--k)); } .qa:has(.qa-scene) .card { min-height: 56px; padding: 8px 12px; } }
+@media (max-width: 899px) { .ctx { margin: 0; } .qa:has(.qa-scene) .card { min-height: 56px; padding: 8px 12px; } }
 </style>

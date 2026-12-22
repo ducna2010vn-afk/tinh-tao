@@ -108,6 +108,11 @@ const over = ref<null | 'win' | 'lose'>(null)
 const lostReason = ref('')
 const qref = ref<any>(null)
 const hurt = ref(0)
+const sky = useState('sky', () => 1)
+sky.value = lessonMode && mode === 'bai' ? chapter.n : 1
+const night = useNight()
+const medalEl = ref<HTMLElement | null>(null)
+watch(fb, v => { if (v?.correct) nextTick(() => medalEl.value && burst(medalEl.value, ['sao', 'var(--gold)', 'var(--c1)', 'var(--c4)', 'var(--c2)', 'var(--c5)'], { n: 18, r: 1.35, spread: 2.9, size: 28 })) })
 
 const comps: Record<Item['kind'], any> = { choice: QChoice, order: QOrder, hotspot: QHotspot, inbox: QInbox, call: QCall, branch: QCall }
 const textOnly = computed(() => item.value?.kind === 'order' || (item.value?.kind === 'choice' && !item.value.scene))
@@ -296,9 +301,9 @@ const endedAt = ref(0)
 const minutes = computed(() => mmss(Math.round((endedAt.value - startedAt) / 1000)))
 const newBest = computed(() => !lessonMode && score.value > 0 && score.value > startBest)
 const endStats = computed(() => [
-  { cls: 'gold', label: lessonMode && reward.value ? (reward.value.mult > 1 ? `KN ×${reward.value.mult}` : 'Tổng KN') : 'Điểm', icon: lessonMode && reward.value ? 'bolt' : 'trophy', v: shown.a },
-  { cls: 'green', label: 'Chính xác', icon: 'target', v: `${shown.b}%` },
-  { cls: 'brand', label: 'Thời gian', icon: 'clock', v: minutes.value },
+  { cls: 'gold', art: lessonMode && reward.value ? 'bolt' : 'cup', label: lessonMode && reward.value ? (reward.value.mult > 1 ? `KN ×${reward.value.mult}` : 'Tổng KN') : 'Điểm', v: shown.a },
+  { cls: 'green', art: 'dich', label: 'Chính xác', v: `${shown.b}%` },
+  { cls: 'brand', art: 'dongho', label: 'Thời gian', v: minutes.value },
 ])
 const celebrate = computed(() => over.value === 'win' || newBest.value)
 const CONFETTI = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)', 'var(--gold)']
@@ -313,6 +318,7 @@ const again = () => router.replace({ query: { ...route.query, lan: String(Date.n
 const redeem = () => router.push({ path: '/choi', query: { 'che-do': 'sua-sai', tu: runId, ...(lesson ? { bai: lesson } : {}) } })
 const showWrong = ref(false)
 const wide = useMedia('(min-width: 1100px)')
+const stageVet = useMedia('(min-width: 900px) and (min-height: 600px)') // Ớt đã đứng sẵn cạnh câu hỏi
 const roomy = useMedia('(min-width: 700px) and (min-height: 501px)')
 const footEl = ref<HTMLElement | null>(null)
 const footH = ref(0)
@@ -349,15 +355,10 @@ function gotAdvice(a: string) {
 </script>
 
 <template>
-  <div ref="playerEl" class="player" :class="{ play: !over || phase === 'shatter' }" :style="lesson ? { '--c': chapter.color } : undefined">
+  <div ref="playerEl" class="player" :class="{ play: !over || phase === 'shatter' }" :style="{ '--c': lesson ? chapter.color : undefined, '--san': `url(/art/san/${sky}${night ? '-dem' : ''}.webp)` }">
     <div v-if="over && phase === 'streak'" class="streak">
       <div class="flame">
-        <svg viewBox="0 0 120 150" width="132" height="165" aria-hidden="true">
-          <defs><linearGradient id="fl-out" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e8400c" /><stop offset="1" stop-color="#ff9a1f" /></linearGradient></defs>
-          <path class="fl f1" d="M60 146C27 146 8 123 8 96c0-25 16-41 26-58 3 12 9 19 16 22C48 36 56 15 74 4c-3 20 9 33 21 49 10 13 17 26 17 43 0 28-20 50-52 50z" fill="url(#fl-out)" />
-          <path class="fl f2" d="M60 146c-21 0-34-14-34-33 0-17 11-28 19-40 2 9 6 14 11 16 0-15 6-28 18-37-2 14 6 24 14 35 6 9 9 17 9 27 0 18-15 32-37 32z" fill="#ffc23d" />
-          <path class="fl f3" d="M60 146c-11 0-18-8-18-18 0-9 6-16 11-23 2 5 4 8 8 9 0-8 3-14 9-19-1 8 3 13 7 19 3 4 4 8 4 13 0 11-9 19-21 19z" fill="#fff4cf" />
-        </svg>
+        <Art name="flame" :size="210" />
         <span class="spark s1" /><span class="spark s2" /><span class="spark s3" />
       </div>
       <b class="count">{{ streakNow }}</b>
@@ -372,14 +373,20 @@ function gotAdvice(a: string) {
       <div v-if="celebrate" class="confetti" aria-hidden="true">
         <i v-for="k in 28" :key="k" :style="{ '--x': `${(k * 37) % 100}%`, '--d': `${500 + (k % 7) * 90}ms`, '--r': `${k * 47}deg`, background: CONFETTI[k % CONFETTI.length] }" />
       </div>
-      <div class="stage"><Vet :mood="endMood" :size="150" /></div>
+      <div class="stage">
+        <i v-if="celebrate" class="rays" aria-hidden="true" />
+        <img class="be" :src="`/art/be/${sky}${night ? '-dem' : ''}.webp`" alt="">
+        <Art v-if="celebrate" name="cup" :size="132" class="cup" />
+        <Vet :mood="endMood" :size="celebrate ? 172 : 180" />
+      </div>
       <h1 class="e-title" :class="celebrate ? 'win' : 'lose'">{{ endTitle }}</h1>
       <p class="e-sub">{{ endSub }}</p>
       <p v-if="mode === 'vi-tien'" class="reason e-sub">{{ lostReason }}</p>
       <div class="stats">
         <div v-for="(st, i) in endStats" :key="st.cls" class="stat" :class="st.cls" :style="{ '--i': i }">
+          <Art :name="st.art" :size="64" />
+          <b>{{ st.v }}</b>
           <small>{{ st.label }}</small>
-          <div class="sv"><span class="si"><Icon :name="st.icon" :size="18" /></span><b>{{ st.v }}</b></div>
         </div>
       </div>
       <p v-if="!lessonMode" class="bestline e-late">Kỷ lục: {{ Math.max(best, score) }} điểm<span v-if="reward" class="gain">+{{ reward.xp }} KN</span></p>
@@ -389,15 +396,7 @@ function gotAdvice(a: string) {
         <li v-for="(it, i) in reward.items" :key="i"><span class="gift"><BoostIcon :kind="it" :size="26" />Quà</span><b>{{ ITEM_NAME[it] }}</b></li>
       </ul>
       <div v-if="canRedeem" class="redeem e-late">
-        <svg class="rd-art" viewBox="0 0 64 64" aria-hidden="true">
-          <defs>
-            <linearGradient id="rd-h" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a7a" /><stop offset="1" stop-color="#e5372c" /></linearGradient>
-            <linearGradient id="rd-a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a" /><stop offset="1" stop-color="#f0a01a" /></linearGradient>
-          </defs>
-          <g class="rd-ring"><path d="M32 6a26 26 0 1 1-24.2 16.5" fill="none" stroke="url(#rd-a)" stroke-width="6" stroke-linecap="round" /><path d="M2.5 14.5 7.8 22.6l8.8-4.2" fill="none" stroke="url(#rd-a)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" /></g>
-          <path class="rd-heart" d="M32 47.5c-9.5-6.3-15-11.6-15-18 0-4.4 3.3-7.5 7.3-7.5 3.2 0 5.7 1.8 7.7 4.6 2-2.8 4.5-4.6 7.7-4.6 4 0 7.3 3.1 7.3 7.5 0 6.4-5.5 11.7-15 18z" fill="url(#rd-h)" />
-          <path d="M22.5 27.5c.8-1.8 2.3-2.8 4-2.8" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.4" stroke-linecap="round" />
-        </svg>
+        <Art name="heart" :size="68" class="rd-art" />
         <div class="rd-text"><b>Sửa sai</b><span>{{ redeemSub }}</span></div>
         <button class="btn gold rd-go" @click="redeem">Sửa {{ reward!.redeem }} câu</button>
       </div>
@@ -427,9 +426,9 @@ function gotAdvice(a: string) {
           <span class="meter"><Icon name="wallet" :size="16" class="gold-i" /><span class="track"><span class="fill gold" :style="{ width: (wallet / 50_000_000) * 100 + '%' }" /></span></span>
           <span class="meter"><Icon name="shield" :size="16" class="brand-i" /><span class="track"><span class="fill brandf" :style="{ width: trust + '%' }" /></span></span>
         </div>
-        <div v-else class="track"><span class="fill" :style="{ width: Math.max(progress * 100, 4) + '%' }" /></div>
+        <div v-else class="track"><span class="fill" :style="{ width: Math.max(progress * 100, 5) + '%' }"><i :key="progress" class="sheen" /></span></div>
         <span v-if="mode === 'vi-tien'" class="score"><Icon name="trophy" :size="20" />{{ score }}</span>
-        <span v-else :key="hurt" class="hearts" :class="{ low: hearts === 1, hit: hurt }"><Art name="heart" :size="30" />{{ hearts }}</span>
+        <span v-else :key="hurt" class="hearts" :class="{ low: hearts === 1, hit: hurt }"><Art name="heart" :size="38" />{{ hearts }}</span>
         <BoostChip />
         <button v-if="canHelp" class="helpbtn" aria-label="Gọi người thân" @click="helping = 1"><Icon name="phone" :size="20" /><span>Hỏi người thân</span><b>{{ helpLeft }}</b></button>
       </header>
@@ -442,7 +441,7 @@ function gotAdvice(a: string) {
       <div v-if="mode === 'vi-tien'" class="sub money"><span>{{ formatMoney(wallet) }}</span><span>Uy tín {{ trust }}</span></div>
 
       <main class="body" :class="{ solo: textOnly }" :style="footH ? { paddingBottom: `${footH + 12}px` } : undefined">
-        <div v-if="textOnly && wide" class="buddy" aria-hidden="true"><Vet :mood="fb ? (fb.correct ? 'happy' : 'sad') : 'think'" :size="170" no-tap /></div>
+        <div v-if="textOnly && wide" class="buddy" aria-hidden="true"><img :src="`/art/be/${sky}${night ? '-dem' : ''}.webp`" alt=""><Vet :mood="fb ? (fb.correct ? 'happy' : 'sad') : 'think'" :size="190" no-tap /></div>
         <Transition name="slide" mode="out-in">
           <component :is="comps[item.kind]" v-if="item" :key="`${(item as any).key ?? item.id}-${turn}`" ref="qref" :item="item" :locked="!!fb || busy" :paused="helping > 0 || !!raid || quitting" v-bind="item.kind === 'call' || item.kind === 'branch' ? { judge } : {}" @ready="ready = $event" @answer="onEmit" />
         </Transition>
@@ -452,7 +451,7 @@ function gotAdvice(a: string) {
       <footer v-if="fb || needsCheck" ref="footEl" class="foot" :class="fb && (fb.correct ? 'ok' : 'bad')">
         <Transition name="sheet">
           <div v-if="fb" class="fb" role="status">
-            <span class="badge"><Icon :name="fb.correct ? 'check' : 'close'" :size="36" /></span>
+            <span ref="medalEl" class="badge"><Art :name="fb.correct ? 'dung' : 'sai'" :size="78" /></span>
             <div>
               <h2>{{ fb.title }}</h2>
               <p>{{ fb.text }}</p>
@@ -482,7 +481,7 @@ function gotAdvice(a: string) {
       </Transition>
     </Teleport>
 
-    <Transition name="vetpop"><VetSay v-if="vetLine && !over && roomy && item?.kind !== 'hotspot'" :key="vetLine.text" class="vet-pop" :text="vetLine.text" :mood="vetLine.mood" /></Transition>
+    <Transition name="vetpop"><VetSay v-if="vetLine && !over && roomy && (textOnly || !stageVet)" :key="vetLine.text" class="vet-pop" :text="vetLine.text" :mood="vetLine.mood" /></Transition>
 
     <Transition name="modal">
       <div v-if="helping" class="modal" @click.self="helping = 0">
@@ -530,20 +529,22 @@ function gotAdvice(a: string) {
   .player.play :deep(.qa-side .btn) { min-height: 60px; }
   .player.play :deep(.qa .prompt) { font-size: calc(24px * var(--k)); line-height: 1.3; }
 }
-.bar { display: flex; align-items: center; gap: 14px; padding: max(12px, env(safe-area-inset-top)) 16px 10px; }
-.x { flex: none; border: 0; border-radius: 14px; background: none; color: var(--muted); cursor: pointer; padding: 0; width: 48px; height: 48px; margin-left: -8px; place-items: center; display: grid; transition: background-color 120ms, transform 90ms var(--ease); }
+.bar { display: flex; align-items: center; gap: 14px; padding: max(14px, env(safe-area-inset-top)) 16px 12px; }
+.x { flex: none; border: 0; border-radius: 18px; background: var(--card); box-shadow: inset 0 1.5px 0 var(--lit), 0 5px 0 var(--edge), 0 12px 16px -10px var(--sh); margin-bottom: 5px; color: var(--muted); cursor: pointer; padding: 0; width: 50px; height: 50px; place-items: center; display: grid; transition: background-color 120ms, transform 90ms var(--ease), box-shadow 90ms var(--ease); }
 .x .icon { stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
 .x:hover { background: var(--surface); }
-.x:active { transform: scale(0.96); }
-.track { position: relative; flex: 1; min-width: 80px; height: 20px; border-radius: 10px; background: var(--locked); overflow: hidden; }
-.fill { position: absolute; inset: 0 auto 0 0; min-width: 20px; border-radius: 10px; background: var(--c, var(--brand)); transition: width 500ms var(--ease); }
-.fill::before { content: ''; position: absolute; left: 9px; right: 9px; top: 5px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.36); }
+.x:active { transform: translateY(5px); box-shadow: 0 0 0 var(--edge); }
+.track { position: relative; flex: 1; min-width: 80px; height: 26px; border-radius: 13px; background: color-mix(in srgb, var(--card) 72%, var(--edge)); box-shadow: inset 0 3px 5px var(--sh), 0 1.5px 0 var(--lit); overflow: hidden; }
+.fill { position: absolute; inset: 4px auto 4px 4px; max-width: calc(100% - 8px); min-width: 22px; border-radius: 10px; overflow: hidden; background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 55%) var(--c, var(--brand)); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.13); transition: width 700ms var(--spring); }
+.sheen { position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.75) 50%, transparent 70%); transform: translateX(-110%); animation: sheen 900ms var(--ease) 260ms both; }
+@keyframes sheen { to { transform: translateX(110%); } }
+.fill::before { content: ''; position: absolute; left: 8px; right: 8px; top: 3px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.5); }
 .fill.gold { background: var(--gold); } .fill.brandf { background: var(--brand); }
 .meters { flex: 1; display: flex; flex-direction: column; gap: 6px; }
 .meter { display: flex; align-items: center; gap: 6px; }
-.meter .track { height: 12px; }
+.meter .track { height: 16px; }
 .gold-i { color: var(--gold-ink); } .brand-i { color: var(--brand-ink); }
-.hearts { display: inline-flex; align-items: center; gap: 6px; color: var(--red-ink); font-weight: 900; font-size: calc(22px * var(--k)); font-variant-numeric: tabular-nums; }
+.hearts { display: inline-flex; align-items: center; gap: 5px; color: var(--red-ink); font-weight: 900; font-size: calc(24px * var(--k)); font-variant-numeric: tabular-nums; }
 .hearts.hit .art { animation: hurt 600ms var(--ease); }
 .hearts.low .art { animation: beat 0.9s ease-in-out infinite; }
 @keyframes hurt { 20% { transform: scale(1.35); } 40% { transform: scale(0.85) rotate(-12deg); } 60% { transform: rotate(10deg); } }
@@ -559,36 +560,45 @@ function gotAdvice(a: string) {
 .body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 10px 16px max(14px, env(safe-area-inset-bottom)); }
 .body > * { flex: 1; }
 
-.foot { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 14px 16px max(12px, env(safe-area-inset-bottom)); border-top: 2px solid var(--border); background: var(--bg); transition: background-color 160ms var(--ease), border-color 160ms; }
-.foot.ok { background: var(--green-soft); border-color: transparent; }
-.foot.bad { background: var(--red-soft); border-color: transparent; }
+.foot { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 14px 16px max(12px, env(safe-area-inset-bottom)); border-radius: 30px 30px 0 0; background: var(--card); box-shadow: 0 -1px 0 var(--lit), 0 -14px 34px -16px var(--sh); transition: background-color 200ms var(--ease); }
+.foot.ok { background: var(--green-soft); }
+.foot.bad { background: var(--red-soft); }
 .fb { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 14px; }
-.badge { flex: none; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--red); color: #fff; animation: pop 280ms var(--ease); }
-.badge .icon { stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
-.ok .badge { background: var(--green); }
+.badge { position: relative; flex: none; display: grid; margin: -30px 0 0 -4px; animation: medal 620ms var(--spring) both; }
+@keyframes medal { from { transform: scale(0.2) rotate(-90deg); opacity: 0; } }
+.bad .badge { animation-name: medal-bad; }
+@keyframes medal-bad { from { transform: scale(1.7); opacity: 0; } }
 .ok h2 { color: var(--green-ink); } .bad h2 { color: var(--red-ink); }
-.fb h2 { font-size: calc(24px * var(--k)); }
+.fb h2 { font-size: calc(26px * var(--k)); }
 .fb p { margin: 2px 0 0; color: var(--text); font-size: calc(18px * var(--k)); line-height: 1.4; }
 @media (min-width: 900px) {
   .foot { display: flex; align-items: center; justify-content: flex-end; gap: 32px; min-height: 124px; padding-inline: max(40px, calc(50% - 560px)); }
-  .foot .btn { flex: none; width: 280px; min-height: 64px; }
+  .foot .btn { flex: none; width: 290px; min-height: 66px; font-size: calc(21px * var(--k)); }
+  .badge { margin-top: -44px; }
+  .badge .art { width: 104px; height: 104px; }
   .fb { flex: 1; margin: 0; align-items: center; }
 }
 .sheet-enter-active { transition: transform 260ms var(--ease), opacity 160ms; }
-.sheet-enter-from { transform: translateY(24px); opacity: 0; }
+.sheet-enter-from { transform: translateY(34px); opacity: 0; }
 
 .slide-enter-active { transition: transform 300ms var(--ease), opacity 220ms; }
 .slide-leave-active { transition: transform 180ms var(--ease), opacity 160ms; }
-.slide-enter-from { transform: translateX(36px); opacity: 0; }
-.slide-leave-to { transform: translateX(-36px); opacity: 0; }
+.slide-enter-from { transform: translateX(60px) scale(0.98); opacity: 0; }
+.slide-leave-to { transform: translateX(-50px) scale(0.98); opacity: 0; }
 .end { position: relative; flex: none; min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 32px 16px max(24px, env(safe-area-inset-bottom)); text-align: center; animation: e-bg 360ms var(--ease) both; }
 @keyframes e-bg { from { opacity: 0; } }
-.stage { position: relative; display: grid; place-items: center; width: 210px; height: 190px; margin-bottom: 4px; animation: e-rise 640ms var(--ease) 120ms both; }
-.stage::before { content: ''; position: absolute; inset: 18px 14px 6px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--gold) 26%, transparent), transparent); }
-.end.lose .stage::before { background: radial-gradient(closest-side, color-mix(in srgb, var(--brand) 20%, transparent), transparent); }
-.e-title { font-size: calc(28px * var(--k)); animation: e-up 420ms var(--ease) 520ms both; }
+.stage { position: relative; display: grid; justify-items: center; align-items: end; width: 340px; height: 252px; margin-bottom: 58px; animation: e-rise 700ms var(--spring) 120ms both; }
+.stage > * { grid-area: 1 / 1; }
+.stage .be { width: 310px; margin-bottom: -98px; }
+.stage :deep(.vet) { position: relative; z-index: 1; }
+.end.win .stage :deep(.vet) { left: 44px; }
+.stage .cup { position: relative; left: -78px; bottom: 6px; animation: cup 700ms var(--spring) 620ms both; }
+@keyframes cup { from { transform: translateY(-120px) rotate(-16deg); opacity: 0; } }
+.rays { position: absolute; left: 50%; top: 46%; width: 860px; height: 860px; translate: -50% -50%; border-radius: 50%; background: repeating-conic-gradient(color-mix(in srgb, var(--gold) 34%, transparent) 0 11deg, transparent 11deg 24deg); -webkit-mask: radial-gradient(closest-side, #000 12%, transparent 78%); mask: radial-gradient(closest-side, #000 12%, transparent 78%); animation: spin 48s linear infinite; pointer-events: none; }
+@keyframes spin { to { rotate: 360deg; } }
+.e-title { position: relative; font-size: calc(36px * var(--k)); animation: e-up 420ms var(--ease) 520ms both; }
 .e-title.win { color: var(--gold-ink); } .e-title.lose { color: var(--red-ink); }
-.e-sub { margin: -4px 0 0; color: var(--muted); max-width: 320px; animation: e-up 420ms var(--ease) 640ms both; }
+.e-sub { margin: -4px 0 0; color: var(--muted); max-width: 420px; font-size: calc(19px * var(--k)); animation: e-up 420ms var(--ease) 640ms both; }
 @keyframes e-up { from { opacity: 0; transform: translateY(12px); } }
 .e-late { animation: e-up 420ms var(--ease) 1250ms both; }
 .reason { margin: 0; color: var(--muted); }
@@ -597,22 +607,17 @@ function gotAdvice(a: string) {
 .saving p { margin: 0; animation: e-up 420ms var(--ease) 300ms both; }
 .confetti i { position: absolute; top: -12px; left: var(--x); width: 9px; height: 14px; border-radius: 3px; animation: fall 1.9s var(--ease) var(--d) both; }
 @keyframes fall { from { transform: translateY(0) rotate(0); opacity: 1; } to { transform: translateY(70vh) rotate(var(--r)); opacity: 0; } }
-.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; margin-top: 8px; }
-.stats .stat { animation: e-card 460ms var(--ease) both; animation-delay: calc(820ms + var(--i) * 140ms); }
-@keyframes e-card { from { opacity: 0; transform: translateY(18px) scale(0.96); } }
-.stat { --lip: color-mix(in srgb, var(--c) 72%, #000); display: flex; flex-direction: column; padding: 0 3px 3px; border-radius: 18px; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 82%, #fff), var(--c) 42%); box-shadow: 0 4px 0 var(--lip), 0 14px 22px -16px var(--lip); }
-.stat small { position: relative; padding: 6px 0 5px; color: #fff; font-size: calc(12px * var(--k)); font-weight: 900; text-transform: uppercase; letter-spacing: 0.7px; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.18); }
-.sv { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 6px 13px; border-radius: 15px; background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--c) 10%, var(--card)), var(--card) 70%); box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--c) 12%, transparent); }
-.si { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 65%, #fff), var(--c) 65%); box-shadow: 0 2px 0 var(--lip); }
-.sv b { color: color-mix(in srgb, var(--c) var(--ink-mix), #fff); font-size: calc(21px * var(--k)); font-variant-numeric: tabular-nums; line-height: 1; }
-.stat.gold { --c: #e7a812; } .stat.gold .sv b { color: var(--gold-ink); }
-.stat.green { --c: var(--green); } .stat.green .sv b { color: var(--green-ink); }
-.stat.brand { --c: var(--brand); }
-@media (max-width: 380px) { .si { display: none; } }
+.stats { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%; margin-top: 34px; }
+.stat { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0 6px 14px; border-radius: 24px; background: var(--card); box-shadow: var(--float); animation: e-card 560ms var(--spring) both; animation-delay: calc(820ms + var(--i) * 130ms); }
+@keyframes e-card { from { opacity: 0; transform: translateY(34px) scale(0.9); } }
+.stat .art { margin-top: -26px; filter: drop-shadow(0 8px 7px var(--sh)); }
+.stat b { color: var(--heading); font-size: calc(26px * var(--k)); font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.stat.gold b { color: var(--gold-ink); } .stat.green b { color: var(--green-ink); } .stat.brand b { color: var(--brand-ink); }
+.stat small { color: var(--muted); font-size: calc(16px * var(--k)); font-weight: 700; }
 .bestline { margin: 0; color: var(--muted); }
 .bestline .gain { margin-left: 10px; color: var(--gold); font-weight: 800; }
 .gains { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: 6px; }
-.gains li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 14px; border: 2px solid var(--border); border-radius: 14px; background: var(--card); font-weight: 700; font-size: calc(15px * var(--k)); }
+.gains li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 18px; border-radius: 18px; background: var(--card); box-shadow: var(--float); font-weight: 700; font-size: calc(17px * var(--k)); }
 .gains b { color: var(--gold-ink); white-space: nowrap; }
 .gains .gift { display: inline-flex; align-items: center; gap: 8px; }
 .net { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); translate: -50% 0; z-index: 40; width: min(440px, calc(100vw - 24px)); padding: 12px 14px; border-radius: 16px; background: var(--card); border: 2px solid var(--red); box-shadow: 0 4px 0 var(--red); }
@@ -622,18 +627,14 @@ function gotAdvice(a: string) {
 .save-err { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; border-radius: 14px; background: color-mix(in srgb, var(--red) 12%, var(--card)); color: var(--red-ink); font-weight: 800; }
 .save-err span { flex: 1; }
 .save-err button { flex: none; min-height: 36px; padding: 0 14px; border: 2px solid currentColor; border-radius: 12px; background: none; color: inherit; font-weight: 900; cursor: pointer; }
-.redeem { width: 100%; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px 14px; padding: 14px; text-align: left; border: 2px solid color-mix(in srgb, var(--gold) 55%, var(--border)); border-radius: 20px; background: linear-gradient(160deg, color-mix(in srgb, var(--gold) 16%, var(--card)), var(--card) 70%); box-shadow: 0 4px 0 color-mix(in srgb, var(--gold) 45%, var(--border)); }
-.rd-art { width: 58px; height: 58px; filter: drop-shadow(0 3px 0 rgba(160, 90, 0, 0.2)); }
-.rd-ring { transform-origin: 32px 32px; animation: rd-spin 2.8s cubic-bezier(0.6, 0, 0.3, 1) 1.6s infinite; }
-@keyframes rd-spin { 0%, 55% { transform: rotate(0); } 85%, 100% { transform: rotate(-360deg); } }
-.rd-heart { transform-origin: 32px 36px; animation: rd-beat 2.8s ease-in-out 1.6s infinite; }
-@keyframes rd-beat { 0%, 70%, 100% { transform: scale(1); } 78% { transform: scale(1.14); } 86% { transform: scale(0.97); } }
+.redeem { width: 100%; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px 14px; padding: 14px; text-align: left; border-radius: 26px; background: var(--card); box-shadow: inset 0 0 0 2.5px var(--gold), var(--float); }
+.rd-art { animation: beat 1.6s ease-in-out 1.6s infinite; }
 .rd-text { display: flex; flex-direction: column; gap: 2px; }
 .rd-text b { color: var(--gold-ink); font-size: calc(18px * var(--k)); }
-.rd-text span { color: var(--muted); font-size: calc(14px * var(--k)); font-weight: 700; line-height: 1.4; }
+.rd-text span { color: var(--muted); font-size: calc(17px * var(--k)); font-weight: 700; line-height: 1.4; }
 .rd-go { grid-column: 1 / -1; }
-.mistakes { width: 100%; text-align: left; border: 2px solid var(--border); border-radius: 18px; background: var(--card); box-shadow: 0 3px 0 var(--border); overflow: hidden; }
-.mk-head { width: 100%; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 0; background: none; color: var(--text); font: inherit; font-weight: 900; font-size: calc(16px * var(--k)); cursor: pointer; text-align: left; }
+.mistakes { width: 100%; text-align: left; border-radius: 24px; background: var(--card); box-shadow: var(--float); overflow: hidden; }
+.mk-head { width: 100%; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 0; background: none; color: var(--text); font: inherit; font-weight: 900; font-size: calc(18px * var(--k)); min-height: 56px; cursor: pointer; text-align: left; }
 .mk-head > span:nth-child(2) { flex: 1; }
 .mk-n { min-width: 28px; height: 28px; padding: 0 6px; border-radius: 99px; display: grid; place-items: center; background: color-mix(in srgb, var(--red) 14%, var(--card)); color: var(--red-ink); font-size: calc(14px * var(--k)); }
 .mk-chev { color: var(--muted); transform: rotate(90deg); transition: transform 240ms var(--ease); }
@@ -645,12 +646,12 @@ function gotAdvice(a: string) {
 .mk-body li { display: flex; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--surface); border-left: 4px solid var(--red); }
 .mistakes.open li { animation: e-up 320ms var(--ease) both; animation-delay: calc(var(--i) * 50ms); }
 .mk-x { flex: none; width: 22px; height: 22px; margin-top: 1px; border-radius: 50%; display: grid; place-items: center; background: var(--red); color: #fff; }
-.mk-body b { display: block; color: var(--red-ink); font-size: calc(13px * var(--k)); text-transform: uppercase; letter-spacing: 0.4px; }
-.mk-body p { margin: 2px 0 0; font-weight: 600; font-size: calc(15px * var(--k)); line-height: 1.45; }
+.mk-body b { display: block; color: var(--red-ink); font-size: calc(17px * var(--k)); }
+.mk-body p { margin: 2px 0 0; font-weight: 600; font-size: calc(17px * var(--k)); line-height: 1.45; }
 .end-actions { width: 100%; display: flex; flex-direction: column; gap: 12px; margin-top: auto; animation: e-up 380ms var(--ease) 1400ms both; }
 
-.modal { position: fixed; inset: 0; background: rgba(13, 24, 33, 0.6); display: flex; align-items: flex-end; z-index: 10; }
-.modal .sheet { width: 100%; max-width: 640px; margin: 0 auto; background: var(--card); border-radius: 28px 28px 0 0; padding: 24px 20px max(20px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.modal { position: fixed; inset: 0; background: rgba(12, 26, 58, 0.55); display: flex; align-items: flex-end; z-index: 10; }
+.modal .sheet { width: 100%; max-width: 640px; margin: 0 auto; background: var(--card); border-radius: 32px 32px 0 0; box-shadow: var(--float); padding: 24px 20px max(20px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
 .modal h2 { font-size: calc(24px * var(--k)); }
 .modal p { margin: 0 0 8px; color: var(--muted); }
 @media (min-width: 700px) { .modal { align-items: center; } .modal .sheet { max-width: 480px; border-radius: 28px; padding: 28px; } }
@@ -666,37 +667,35 @@ function gotAdvice(a: string) {
 .streak { --flame-ink: #c2410c; }
 @media (prefers-color-scheme: dark) { :root:not([data-mode='light']) .streak { --flame-ink: #ffa14a; } }
 :root[data-mode='dark'] .streak { --flame-ink: #ffa14a; }
-.flame { position: relative; filter: drop-shadow(0 10px 26px rgba(255, 110, 0, 0.45)); animation: ignite 700ms var(--spring) both; }
-.flame svg { display: block; overflow: visible; }
-.fl { transform-box: fill-box; transform-origin: 50% 100%; }
-.f1 { animation: sway 1.6s ease-in-out 700ms infinite; }
-.f2 { animation: sway 1.15s ease-in-out 700ms infinite reverse; }
-.f3 { animation: lick 0.9s ease-in-out 700ms infinite; }
+.flame { position: relative; filter: drop-shadow(0 18px 34px rgba(255, 110, 0, 0.5)); animation: ignite 800ms var(--spring) both; }
+.flame .art { transform-origin: 50% 92%; animation: sway 1.5s ease-in-out 700ms infinite; }
 @keyframes ignite { from { transform: translateY(36px) scale(0.6); opacity: 0; } }
 @keyframes sway { 50% { transform: scale(0.97, 1.05) skewX(-3deg); } }
-@keyframes lick { 50% { transform: scale(1.06, 0.92); } }
 .spark { position: absolute; bottom: 40%; left: 50%; width: 8px; height: 8px; border-radius: 50%; background: #ffd35b; animation: spark 1.4s ease-out infinite; }
 .s2 { animation-delay: 0.45s; margin-left: -24px; } .s3 { animation-delay: 0.9s; margin-left: 20px; }
 @keyframes spark { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-110px); opacity: 0; } }
-.count { font-size: calc(64px * var(--k)); line-height: 1; color: var(--flame-ink); font-variant-numeric: tabular-nums; font-weight: 900; animation: pop 500ms var(--spring) 300ms both; }
-.streak h1 { color: var(--flame-ink); font-size: calc(26px * var(--k)); }
-.week { display: flex; gap: 6px; margin: 8px 0 4px; }
-.week span { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: calc(12px * var(--k)); color: var(--muted); animation: rise 360ms var(--ease) both; animation-delay: calc(500ms + var(--i) * 60ms); }
-.week i { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--locked); color: #fff; }
+.count { font-size: calc(84px * var(--k)); line-height: 1; color: var(--flame-ink); font-variant-numeric: tabular-nums; font-weight: 900; animation: pop 500ms var(--spring) 300ms both; }
+.streak h1 { color: var(--flame-ink); font-size: calc(30px * var(--k)); }
+.week { display: flex; gap: 8px; margin: 14px 0 8px; padding: 16px 18px; border-radius: 26px; background: var(--card); box-shadow: var(--float); }
+.week span { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: calc(16px * var(--k)); font-weight: 700; color: var(--muted); animation: rise 360ms var(--ease) both; animation-delay: calc(500ms + var(--i) * 60ms); }
+.week i { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--locked); color: #fff; }
 .week .on i { background: #ea580c; }
 .week .today { color: var(--flame-ink); font-weight: 900; }
 .streak .btn { margin-top: auto; }
+.flame { margin-top: auto; }
 .body > .advice { flex: none; }
 .advice { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 12px 0 0; padding: 10px 12px; border-radius: 14px; background: var(--brand-soft); color: var(--brand-ink); font-size: calc(15px * var(--k)); }
-.helpbtn { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 12px; border: 2px solid var(--border); border-radius: 14px; background: var(--card); color: var(--brand-ink); font-weight: 800; font-size: calc(18px * var(--k)); cursor: pointer; box-shadow: 0 4px 0 var(--border); margin-bottom: 4px; transition: transform 90ms var(--ease), box-shadow 90ms var(--ease); }
-.helpbtn:active { transform: translateY(4px); box-shadow: 0 0 0 var(--border); }
+.helpbtn { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 50px; padding: 0 14px; border: 0; border-radius: 18px; background: var(--card); color: var(--brand-ink); font-weight: 800; font-size: calc(18px * var(--k)); cursor: pointer; box-shadow: inset 0 1.5px 0 var(--lit), 0 5px 0 var(--edge), 0 12px 16px -10px var(--sh); margin-bottom: 5px; transition: transform 90ms var(--ease), box-shadow 90ms var(--ease); }
+.helpbtn:active { transform: translateY(5px); box-shadow: 0 0 0 var(--edge); }
 .helpbtn b { min-width: 26px; height: 26px; border-radius: 9px; display: grid; place-items: center; background: var(--brand); color: #fff; font-size: 17px; }
 @media (max-width: 599px) { .helpbtn span { display: none; } .helpbtn { padding: 0 8px; } }
 .under { display: contents; }
 .buddy { display: none; }
 @media (min-width: 1100px) {
   .body.solo { position: relative; }
-  .buddy { display: block; position: absolute; left: max(0px, calc(50% - 560px)); top: 50%; translate: 0 -60%; pointer-events: none; animation: buddy-in 520ms var(--spring) both; }
+  .buddy { display: grid; justify-items: center; position: absolute; left: max(0px, calc(50% - 640px)); top: 50%; translate: 0 -60%; pointer-events: none; animation: buddy-in 520ms var(--spring) both; }
+  .buddy > * { grid-area: 1 / 1; align-self: end; position: relative; }
+  .buddy img { width: 256px; margin-bottom: -88px; }
   .body.solo > :deep(.qa) { padding-left: 120px; }
 }
 @keyframes buddy-in { from { opacity: 0; transform: translateX(-20px) scale(0.95); } }

@@ -104,7 +104,7 @@ function render(t: string) {
 </template>
 
 <style scoped>
-.vchat { --e: var(--ease); position: fixed; right: 0; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 20; pointer-events: none; }
+.vchat { --e: var(--ease); position: fixed; right: 0; bottom: calc(104px + env(safe-area-inset-bottom)); z-index: 20; pointer-events: none; }
 .vchat > * { pointer-events: auto; }
 .ask { position: absolute; right: 12px; bottom: 4px; display: flex; align-items: center; gap: 10px; height: 64px; padding: 0 12px; border: 2px solid var(--edge); border-radius: 22px; background: var(--card); color: var(--heading); font: inherit; font-weight: 800; font-size: calc(19px * var(--k)); white-space: nowrap; cursor: pointer; box-shadow: 0 5px 0 var(--edge); transition: transform 90ms var(--e), box-shadow 90ms var(--e), opacity 160ms; touch-action: manipulation; }
 @media (hover: hover) { .ask:hover { background: var(--surface); } }
@@ -112,7 +112,7 @@ function render(t: string) {
 .lbl { display: none; }
 @media (min-width: 700px) { .ask { padding: 0 20px; right: 24px; } .lbl { display: block; } }
 .open .ask { opacity: 0; pointer-events: none; }
-.panel { position: fixed; right: 10px; left: 10px; bottom: calc(92px + env(safe-area-inset-bottom)); height: min(68vh, 540px); display: flex; flex-direction: column; background: var(--card); border: 2px solid var(--edge); border-radius: 24px; transform-origin: 100% 85%; }
+.panel { position: fixed; right: 10px; left: 10px; bottom: calc(104px + env(safe-area-inset-bottom)); height: min(68vh, 540px); display: flex; flex-direction: column; background: var(--card); border: 2px solid var(--edge); border-radius: 24px; transform-origin: 100% 85%; }
 @media (min-width: 640px) { .panel { left: auto; width: 380px; right: 20px; } }
 .perch { position: absolute; top: -16px; left: 10px; z-index: 2; pointer-events: auto; }
 .head { display: flex; align-items: center; gap: 2px; min-height: 72px; padding: 10px 8px 10px 90px; border-bottom: 2px solid var(--border); }

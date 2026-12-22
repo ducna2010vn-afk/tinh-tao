@@ -60,8 +60,9 @@ function cls(r: Region) {
 const zt = ref<HTMLElement | null>(null)
 watch(() => [props.before?.length, props.item.message], () => nextTick(() => { if (zt.value && props.before?.length) zt.value.scrollTop = zt.value.scrollHeight }), { immediate: true })
 const tap = (r: Region) => props.tappable && !props.graded && emit('tap', r.id)
+const order = computed(() => [head.value, ...(from.value ? [from.value] : []), ...body.value, ...(cta.value ? [cta.value] : [])].filter(r => r.type === 'cue' || props.selected?.has(r.id)).map(r => r.id))
 const attr = (r: Region) => ({
-  class: cls(r), 'data-region': r.id, 'data-n': props.tappable && !props.graded && props.selected?.has(r.id) ? [...props.selected].indexOf(r.id) + 1 : undefined, 'data-no-tr': enText.value && r.id !== 'sender' && r.id !== 'from' && r.id !== 'cta' ? '' : undefined, ...(props.tappable ? { role: 'button', tabindex: 0 } : {}),
+  class: cls(r), style: props.graded ? { '--g': order.value.indexOf(r.id) } : undefined, 'data-region': r.id, 'data-n': props.tappable && !props.graded && props.selected?.has(r.id) ? [...props.selected].indexOf(r.id) + 1 : undefined, 'data-no-tr': enText.value && r.id !== 'sender' && r.id !== 'from' && r.id !== 'cta' ? '' : undefined, ...(props.tappable ? { role: 'button', tabindex: 0 } : {}),
   onClick: () => tap(r), onKeydown: (e: KeyboardEvent) => { if (e.key === 'Enter') { e.preventDefault(); tap(r) } },
 })
 </script>
@@ -152,8 +153,9 @@ const attr = (r: Region) => ({
 </template>
 
 <style scoped>
-.phone { --ink: #111; position: relative; display: flex; flex-direction: column; width: min(100%, var(--phone-max, 310px)); aspect-ratio: 402 / 699; margin-inline: auto; border: 10px solid var(--frame, #22303a); border-radius: 44px; overflow: hidden; background: #fff; color: var(--ink); font-family: -apple-system, 'Nunito', system-ui, sans-serif; font-weight: 500; animation: slideUp 420ms var(--ease) both; }
+.phone { --ink: #111; position: relative; display: flex; flex-direction: column; width: min(100%, var(--phone-max, 310px)); aspect-ratio: 402 / 699; margin-inline: auto; border: 9px solid var(--frame, #16202b); border-radius: 48px; overflow: hidden; box-shadow: var(--phone-edge); background: #fff; color: var(--ink); font-family: -apple-system, 'Nunito', system-ui, sans-serif; font-weight: 500; animation: slideUp 420ms var(--ease) both; }
 .status { display: flex; align-items: center; justify-content: space-between; padding: 8px 18px 4px; font-size: calc(13px * var(--k)); font-weight: 700; }
+.phone::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(118deg, rgba(255, 255, 255, 0.16) 0 17%, rgba(255, 255, 255, 0.05) 17.2% 29%, transparent 29.2%); }
 .island { width: 84px; height: 22px; border-radius: 12px; background: #000; }
 .sys { display: flex; gap: 4px; align-items: center; }
 .home { position: absolute; bottom: 6px; left: 50%; width: 110px; height: 4px; border-radius: 2px; background: rgba(0, 0, 0, 0.35); transform: translateX(-50%); }
@@ -211,17 +213,18 @@ u { color: #0a5cc4; text-decoration-thickness: 1.5px; }
 .nhead time { margin-left: auto; color: #6b7280; font-weight: 500; }
 .nhead { display: flex; align-items: center; gap: 6px; color: #1a73e8; font-size: calc(13px * var(--k)); font-weight: 700; margin-bottom: 6px; }
 .tappable .t { cursor: pointer; border-radius: 4px; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-color 160ms var(--ease), box-shadow 160ms; }
-.t.on { background: #ffdc6b; color: #17242f; box-shadow: 0 0 0 3px #ffdc6b; animation: mark 200ms var(--ease); }
-.t.on[data-n]::before { content: attr(data-n); display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; margin-right: 0.3em; border-radius: 0.45em; background: #4a3000; color: #fff; font: 900 0.82em / 1 var(--font); vertical-align: 0.08em; }
-@keyframes mark { from { box-shadow: 0 0 0 8px #ffdc6b00; } }
-.t.hit { background: #c8f2b6; color: #17242f; box-shadow: 0 0 0 3px #c8f2b6; }
-.t.miss { box-shadow: inset 0 -4px 0 #ffc21a; animation: blinkMiss 700ms ease-in-out 2; }
+.t.on { color: #17242f; background: linear-gradient(#ffd84f, #ffd84f) no-repeat 0 / 100% 100%; box-shadow: 0 0 0 3px #ffd84f; border-radius: 6px; animation: mark 300ms cubic-bezier(0.65, 0, 0.35, 1); }
+.t.on[data-n]::before { content: attr(data-n); display: inline-grid; place-items: center; width: 1.55em; height: 1.55em; margin-right: 0.3em; border-radius: 0.5em; background: #4a3000; color: #fff; font: 900 0.82em / 1 var(--font); vertical-align: 0.08em; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); animation: stamp 380ms cubic-bezier(0.34, 1.56, 0.64, 1) 120ms both; }
+@keyframes mark { from { background-size: 0 100%; box-shadow: 0 0 0 3px #ffd84f00; } 60% { box-shadow: 0 0 0 3px #ffd84f00; } }
+@keyframes stamp { from { transform: scale(2.2) rotate(-24deg); opacity: 0; } }
+.t.hit { color: #17242f; background: linear-gradient(#bff0a9, #bff0a9) no-repeat 0 / 100% 100%; box-shadow: 0 0 0 3px #bff0a9; animation: mark-ok 340ms cubic-bezier(0.65, 0, 0.35, 1) calc(var(--g, 0) * 110ms) both; }
+@keyframes mark-ok { from { background-size: 0 100%; background-color: #ffd84f; } }
+.t.miss { border-radius: 6px; box-shadow: inset 0 -4px 0 #ffb800; background: linear-gradient(#fff0b3, #fff0b3) no-repeat 0 / 100% 100%; animation: blinkMiss 420ms cubic-bezier(0.65, 0, 0.35, 1) calc(var(--g, 0) * 110ms + 360ms) both; }
 .t.wrong { background: #ffd3cf; color: #17242f; box-shadow: 0 0 0 3px #ffd3cf; text-decoration: line-through #b3201f; }
 .phone header .t.name { min-width: 44px; min-height: 44px; padding: 12px 8px; margin-inline: -8px; line-height: 1.4; border-radius: 16px; background-clip: content-box; box-shadow: none; }
-@keyframes blinkMiss { 50% { background: #ffe9a6; } }
-:root[data-mode='dark'] .phone { --frame: #46596a; }
+@keyframes blinkMiss { from { background-size: 0 100%; box-shadow: inset 0 -4px 0 #ffb80000; } }
 @container (max-height: 420px) {
-  .phone { width: min(100%, 480px); height: 100%; aspect-ratio: auto; border-width: 6px; border-radius: 28px; }
+  .phone { width: min(100%, 480px); height: 100%; aspect-ratio: auto; border-width: 5px; border-radius: 30px; }
   .status, .home, .phone > footer { display: none; }
 }
 </style>

@@ -28,6 +28,7 @@ export default defineNuxtConfig({
     },
     '/api/**': { headers: { 'Cache-Control': 'no-store' } },
     '/sw.js': { headers: { 'Cache-Control': 'no-cache' } },
+    '/art/**': { headers: { 'Cache-Control': 'public, max-age=86400, stale-while-revalidate=604800' } },
     '/scenes/**': { headers: { 'Cache-Control': 'public, max-age=86400, stale-while-revalidate=604800' } },
     '/avatars/**': { headers: { 'Cache-Control': 'public, max-age=86400, stale-while-revalidate=604800' } },
     '/email/**': { headers: { 'Cache-Control': 'public, max-age=86400, stale-while-revalidate=604800' } },

@@ -22,25 +22,40 @@ const SCENES = [
   ['house', 'mailbox', 'tv', 'router'], ['bank', 'atm', 'vault', 'piggy'], ['scooter', 'cart', 'shop', 'gift'],
   ['family', 'school', 'videocall', 'cake'], ['laptop', 'padlock', 'chat', 'profile'], ['chart', 'gold', 'briefcase', 'register'],
 ]
-const DECO_AT = computed(() => (NODES.value.length > 6 ? [1, 4, 8, 11] : [0, 1, 3, 5]))
-const VET_AT = computed(() => (NODES.value.length > 6 ? [3, 6, 9] : [1, 3, 5]))
+const HERO = ['house', 'bank', 'gift', 'family', 'chat', 'gold']
+// Đảo nằm ở ba khúc cua (chỗ rộng nhất); Ớt đứng ở khúc giữa, khúc giữa còn lại là đảo thứ tư khi màn rộng
+const DECO_AT = computed(() => (NODES.value.length > 6 ? [2, 6, 10] : [2, 5]))
+const VET_AT = computed(() => (NODES.value.length > 6 ? [4, 8] : [4]))
 const vetPick = CHAPTERS.map(() => Math.random())
 const vetAt = computed(() => vetPick.map(r => VET_AT.value[Math.floor(r * VET_AT.value.length)]!))
-const decoOf = (c: number, i: number) => { const k = DECO_AT.value.indexOf(i); return k < 0 ? null : SCENES[c - 1]![k]! }
+const decoOf = (c: number, i: number) => {
+  const k = DECO_AT.value.indexOf(i)
+  if (k >= 0) return SCENES[c - 1]![k]!
+  return wide.value && VET_AT.value.includes(i) && vetAt.value[c - 1] !== i ? SCENES[c - 1]![3]! : null
+}
 // Đường nối hai nút liền nhau: khoảng cách khớp với .slot trong CSS
-const SLOT = 84, GAP = 30, CUR = 62
+const SLOT = 88, GAP = 40, CUR = 66
 const road = (nodes: PathNode[], i: number) => {
   const dx = offset(i + 1) - offset(i), dy = SLOT + GAP + (status(nodes[i + 1]!.id) === 'current' ? CUR : 0)
   return `M0 0C0 ${dy / 2} ${dx} ${dy / 2} ${dx} ${dy}`
 }
-const side = (i: number) => offset(i) > 0 || (offset(i) === 0 && i % 4 === 0) ? 'l' : 'r'
+const side = (i: number) => offset(i) > 0 || (offset(i) === 0 && i % 8 === 4) ? 'l' : 'r'
 
 const wide = useMedia('(min-width: 700px)')
-const decoSize = computed(() => (wide.value ? 156 : 128))
+const decoSize = computed(() => (wide.value ? 262 : 178))
+const night = useNight()
+const sky = useState('sky', () => 1)
+const coin = (n: PathNode) => {
+  const st = status(n.id)
+  if (st === 'locked') return night.value ? 'khoa-dem' : 'khoa'
+  return n.type === 'trum' ? 'trum' : `${n.chapter}-${st === 'done' ? 'check' : iconOf(n)}`
+}
+const chest = (n: PathNode) => { const st = status(n.id); return st === 'done' ? 'chestopen' : st === 'locked' ? 'chestlock' : 'chest' }
 
 const open = ref<string | null>(null)
 const tipsFor = ref<number | null>(null)
 const activeChapter = ref(1)
+watchEffect(() => { sky.value = activeChapter.value })
 const vetTalk = ref('')
 const vetMood = ref<Mood | null>(null)
 const restMood = (i: number): Mood => (state.value.xp > 0 && !streakNow.value ? 'sleep' : side(i) === 'l' ? 'lookRight' : 'lookLeft')
@@ -95,32 +110,37 @@ const nodeLabel = (n: PathNode) => n.type === 'trum' ? 'Ải trùm cuối chươ
     <div class="unit-wrap">
       <Transition name="unit" mode="out-in">
         <div :key="ch.n" class="unit" :style="{ '--c': ch.color, '--lip': ch.lip }">
+          <img class="unit-art" :src="`/art/vat/${HERO[ch.n - 1]}.webp`" alt="" decoding="async">
           <div class="unit-text">
             <small>Phần {{ ch.n }}<span class="unit-n">{{ chDone }}/{{ NODES.length }}</span></small>
             <h2>{{ ch.title }}</h2>
             <span class="pips" role="img" :aria-label="`Đã xong ${chDone} trên ${NODES.length} nút`"><i v-for="k in NODES.length" :key="k" :class="{ on: k <= chDone }" /></span>
           </div>
           <button v-if="features.phim && ch.n <= 6" class="guide" aria-label="Xem phim bài học" @click.stop="router.push({ path: '/phim', query: { c: ch.n } })"><Icon name="video" :size="26" /></button>
-          <button class="guide" aria-label="Mẹo của chương" @click.stop="tipsFor = ch.n"><Art name="book" :size="30" /><span>Mẹo</span></button>
+          <button class="guide" aria-label="Mẹo của chương" @click.stop="tipsFor = ch.n"><Art name="book" :size="36" /><span>Mẹo</span></button>
         </div>
       </Transition>
     </div>
 
     <main class="path">
       <section v-for="c in CHAPTERS" :key="c.n" ref="sections" :data-ch="c.n" class="chapter" :style="{ '--c': c.color, '--lip': c.lip }">
-        <div v-if="c.n > 1" class="divider"><span><b>Phần {{ c.n }}</b>{{ c.sub }}</span></div>
+        <header v-if="c.n > 1" class="gate">
+          <span class="gate-art" aria-hidden="true"><img class="cl" :src="`/art/may/${(c.n % 3) + 1}${night ? '-dem' : ''}.webp`" alt="" loading="lazy"><img class="ob" :src="`/art/vat/${HERO[c.n - 1]}${night ? '-dem' : ''}.webp`" alt="" loading="lazy"></span>
+          <b>Phần {{ c.n }}</b><span>{{ c.sub }}</span>
+        </header>
         <div
           v-for="n in path[c.n - 1]" :key="n.i" class="slot" :class="{ open: open === n.id, cur: status(n.id) === 'current' }"
           :style="{ '--x': `${offset(n.i)}px`, '--i': n.i }"
         >
-          <svg v-if="n.i < NODES.length - 1" class="road" :class="{ on: status(n.id) === 'done' }" aria-hidden="true"><path :d="road(path[c.n - 1]!, n.i)" /></svg>
+          <svg v-if="n.i < NODES.length - 1" class="road" :class="{ on: status(n.id) === 'done' }" aria-hidden="true"><path v-for="k in ['lip', 'top', 'shine']" :key="k" :class="k" pathLength="1" :d="road(path[c.n - 1]!, n.i)" /></svg>
+          <span v-if="status(n.id) === 'current'" class="halo" aria-hidden="true"><i /><i /></span>
           <button v-if="status(n.id) === 'current'" class="tip" tabindex="-1" @click.stop="tap(n.id)">{{ state.done[n.id] ? 'Ôn lại' : 'Bắt đầu' }}</button>
           <button
             class="node" :class="[status(n.id), n.type]" :aria-label="nodeLabel(n)" :aria-expanded="open === n.id"
             @click.stop="tap(n.id)"
           >
-            <Art v-if="n.type === 'ruong'" name="chest" :size="88" />
-            <Icon v-else :name="status(n.id) === 'locked' ? 'lock' : status(n.id) === 'done' && n.type === 'bai' ? 'check' : iconOf(n)" :size="38" />
+            <Art v-if="n.type === 'ruong'" :name="chest(n)" :size="104" />
+            <img v-else class="coin" :src="`/art/nut/${coin(n)}.webp`" alt="" draggable="false" decoding="async" :loading="n.chapter === activeChapter ? 'eager' : 'lazy'">
           </button>
           <Transition name="pop-card">
             <div v-if="open === n.id" class="popover" @click.stop>
@@ -137,9 +157,10 @@ const nodeLabel = (n: PathNode) => n.type === 'trum' ? 'Ải trùm cuối chươ
           </Transition>
           <button v-if="c.n === activeChapter && vetAt[c.n - 1] === n.i" class="mascot" :class="side(n.i)" aria-label="Vẹt Ớt" @click.stop="cheer()">
             <Transition name="bubble"><span v-if="vetTalk" class="say">{{ vetTalk }}</span></Transition>
-            <Vet :size="124" :mood="vetMood ?? restMood(n.i)" no-tap />
+            <img class="be" :src="`/art/be/${c.n}${night ? '-dem' : ''}.webp`" alt="" loading="lazy">
+            <Vet :size="wide ? 118 : 96" :mood="vetMood ?? restMood(n.i)" no-tap />
           </button>
-          <PathScene v-else-if="decoOf(c.n, n.i)" class="deco" :class="side(n.i)" :name="decoOf(c.n, n.i)!" :size="decoSize" />
+          <PathScene v-else-if="decoOf(c.n, n.i)" class="deco" :class="side(n.i)" :name="decoOf(c.n, n.i)!" :size="decoSize" :style="{ '--fd': `${-n.i * 0.7}s` }" />
         </div>
       </section>
     </main>
@@ -160,102 +181,126 @@ const nodeLabel = (n: PathNode) => n.type === 'trum' ? 'Ải trùm cuối chươ
 </template>
 
 <style scoped>
-.home { min-height: 100dvh; max-width: 640px; margin: 0 auto; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
-.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; height: var(--top-h); padding: env(safe-area-inset-top) 16px 0; background: var(--bg); }
+.home { min-height: 100dvh; max-width: 640px; margin: 0 auto; padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+/* thanh đầu và banner dính cùng màu với đỉnh trời, mép mờ dần để đảo trôi vào dưới */
+.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; height: var(--top-h); padding: env(safe-area-inset-top) 14px 0; background: var(--sa); }
 .brand { text-decoration: none; display: flex; align-items: center; min-height: 44px; gap: 8px; margin-right: auto; color: var(--brand-ink); font-size: calc(22px * var(--k)); font-weight: 900; }
 
-.unit-wrap { position: sticky; top: var(--top-h); z-index: 4; padding: 0 12px 8px; }
-.unit-wrap::before { content: ''; position: absolute; z-index: -1; inset: 0 0 2px; background: var(--bg); }
-.unit { padding: 14px 14px 16px 20px; border-radius: 20px; background: var(--c); color: #fff; display: flex; align-items: center; gap: 14px; }
-.unit-text { flex: 1; min-width: 0; }
+.unit-wrap { position: sticky; top: var(--top-h); z-index: 4; padding: 2px 12px 14px; }
+.unit-wrap::before { content: ''; position: absolute; z-index: -1; inset: 0 0 -10px; background: linear-gradient(var(--sa) 78%, transparent); -webkit-mask: linear-gradient(90deg, transparent, #000 20px calc(100% - 20px), transparent); mask: linear-gradient(90deg, transparent, #000 20px calc(100% - 20px), transparent); }
+.unit { position: relative; padding: 16px 14px 18px 22px; border-radius: 26px; color: #fff; display: flex; align-items: center; gap: 14px;
+  background: radial-gradient(120% 160% at 12% -30%, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0) 55%) var(--c);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.38), inset 0 -3px 0 color-mix(in srgb, var(--lip) 45%, transparent), 0 16px 28px -14px color-mix(in srgb, var(--lip) 75%, transparent); }
+.unit-text { flex: 1; min-width: 0; position: relative; z-index: 1; }
 .unit small { display: block; font-size: calc(19px * var(--k)); line-height: 1.25; font-weight: 800; }
 .unit-n { margin-left: 12px; font-variant-numeric: tabular-nums; }
-.unit h2 { color: #fff; font-size: calc(26px * var(--k)); line-height: 1.2; }
-.pips { display: flex; gap: 4px; margin-top: 10px; max-width: 360px; }
-.pips i { flex: 1; height: 10px; border-radius: 5px; background: rgba(0, 0, 0, 0.24); transition: background-color 300ms var(--ease); }
-.pips i.on { background: #fff; }
-.guide { flex: none; border: 0; background: var(--lip); color: #fff; border-radius: 14px; min-width: 64px; min-height: 64px; padding: 6px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; cursor: pointer; font-size: calc(19px * var(--k)); line-height: 1.2; font-weight: 800; box-shadow: 0 4px 0 color-mix(in srgb, var(--lip) 72%, #000); margin-bottom: 4px; transition: transform 90ms var(--ease), box-shadow 90ms var(--ease); }
-.guide:active { transform: translateY(4px); box-shadow: 0 0 0 transparent; }
-.unit-enter-active, .unit-leave-active { transition: opacity 180ms, transform 240ms var(--ease); }
-.unit-enter-from { opacity: 0; transform: translateY(10px); }
+.unit h2 { color: #fff; font-size: calc(28px * var(--k)); line-height: 1.2; }
+.unit-art { position: absolute; right: 104px; bottom: 12px; width: 118px; height: 118px; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 10px 10px rgba(0, 0, 0, 0.18)); animation: hop 560ms var(--spring) 120ms both; }
+@keyframes hop { from { opacity: 0; transform: translateY(26px) scale(0.8, 0.7); transform-origin: 50% 100%; } }
+.pips { display: flex; gap: 5px; margin-top: 11px; max-width: 330px; }
+.pips i { flex: 1; height: 11px; border-radius: 6px; background: rgba(0, 0, 0, 0.22); box-shadow: inset 0 2px 2px rgba(0, 0, 0, 0.14); transition: background-color 300ms var(--ease); }
+.pips i.on { background: #fff; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.14); }
+.guide { position: relative; z-index: 1; flex: none; border: 0; background: var(--lip); color: #fff; border-radius: 18px; min-width: 72px; min-height: 72px; padding: 6px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; cursor: pointer; font-size: calc(19px * var(--k)); line-height: 1.2; font-weight: 800; box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.22), 0 5px 0 color-mix(in srgb, var(--lip) 70%, #000); margin-bottom: 5px; transition: transform 90ms var(--ease), box-shadow 90ms var(--ease); }
+.guide .art { margin-top: -8px; transition: transform 260ms var(--spring); }
+.guide:hover .art { transform: translateY(-3px) rotate(-6deg) scale(1.08); }
+.guide:active { transform: translateY(5px); box-shadow: 0 0 0 transparent; }
+.unit-enter-active, .unit-leave-active { transition: opacity 180ms, transform 260ms var(--ease); }
+.unit-enter-from { opacity: 0; transform: translateY(12px) scale(0.98); }
 .unit-leave-to { opacity: 0; transform: translateY(-6px); }
 
 .path { padding: 8px 0 24px; overflow-x: clip; }
-.chapter { position: relative; display: flex; flex-direction: column; align-items: center; padding-top: 76px; }
-.chapter + .chapter { padding-top: 24px; }
-.divider { width: calc(100% - 32px); display: flex; align-items: center; gap: 16px; margin: 12px 0 76px; color: var(--muted); font-size: calc(18px * var(--k)); }
-.divider::before, .divider::after { content: ''; flex: 1 0 20px; height: 4px; border-radius: 2px; background: var(--road); }
-.divider span { display: flex; flex-direction: column; text-align: center; text-wrap: balance; }
-.divider b { color: color-mix(in srgb, var(--c) var(--ink-mix), var(--ink-to)); font-size: calc(22px * var(--k)); font-weight: 900; }
+.chapter { position: relative; display: flex; flex-direction: column; align-items: center; padding-top: 80px; }
+.chapter + .chapter { padding-top: 36px; }
+.gate { display: flex; flex-direction: column; align-items: center; width: min(420px, calc(100% - 32px)); margin: 8px 0 84px; text-align: center; text-wrap: balance; color: var(--text); font-size: calc(18px * var(--k)); font-weight: 700; line-height: 1.4; }
+.gate b { color: color-mix(in srgb, var(--c) var(--ink-mix), var(--ink-to)); font-size: calc(28px * var(--k)); font-weight: 900; line-height: 1.2; }
+.gate-art { position: relative; width: 300px; height: 210px; margin-bottom: 10px; }
+.gate-art .cl { position: absolute; left: 0; bottom: 0; width: 100%; }
+.gate-art .ob { position: absolute; left: 50%; bottom: 52px; width: 156px; height: 156px; object-fit: contain; object-position: 50% 100%; translate: -50% 0; animation: sit 5s ease-in-out infinite alternate; }
+@keyframes sit { from { transform: translateY(-3px); } to { transform: translateY(5px); } }
 
-.slot { position: relative; display: grid; place-items: center; height: 84px; margin-bottom: 30px; transform: translateX(var(--x)); animation: nodeIn 420ms var(--ease) both; animation-delay: calc(var(--i) * 40ms); }
+.slot { position: relative; display: grid; place-items: center; height: 88px; margin-bottom: 40px; transform: translateX(var(--x)); animation: nodeIn 480ms var(--ease) both; animation-delay: calc(var(--i) * 40ms); }
 .slot.open { z-index: 5; }
-.slot.cur:not(:first-child) { margin-top: 62px; }
-@keyframes nodeIn { from { opacity: 0; transform: translateX(var(--x)) translateY(14px); } }
+.slot.cur:not(:first-child) { margin-top: 66px; }
+@keyframes nodeIn { from { opacity: 0; transform: translateX(var(--x)) translateY(18px) scale(0.9); } }
 .road { position: absolute; left: 50%; top: 50%; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
-.road path { fill: none; stroke: var(--road); stroke-width: 20; stroke-linecap: round; }
-.road.on path { stroke: color-mix(in srgb, var(--c) 34%, var(--bg)); }
+.road path { fill: none; stroke-linecap: round; }
+.road .lip { stroke: var(--road-lip); stroke-width: 32; transform: translateY(8px); }
+.road .top { stroke: var(--road); stroke-width: 32; }
+.road .shine { stroke: var(--lit); stroke-width: 7; transform: translate(-7px, -2px); }
+.road.on .lip { stroke: color-mix(in srgb, var(--c) 62%, var(--road-lip)); }
+.road.on .top { stroke: color-mix(in srgb, var(--c) 42%, var(--road)); }
+.road.on .shine { stroke: rgba(255, 255, 255, 0.34); }
+.road.on path { stroke-dasharray: 1; animation: draw 700ms var(--ease) calc(var(--i) * 40ms + 160ms) both; }
+@keyframes draw { from { stroke-dashoffset: 1; } }
 
-.node { --face: var(--c); --base: var(--lip); --ink: #fff; position: relative; width: 86px; height: 76px; margin-bottom: 8px; padding: 0; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center; background: var(--face); color: var(--ink); box-shadow: 0 8px 0 var(--base); transition: transform 90ms var(--ease), box-shadow 90ms var(--ease); touch-action: manipulation; }
-.node::before { content: ''; position: absolute; inset: 7px 9px 9px; border-radius: 50%; border: 5px solid transparent; border-top-color: rgba(255, 255, 255, 0.38); transform: rotate(-32deg); }
-.node:active { transform: translateY(8px); box-shadow: 0 0 0 var(--base); }
-.node.locked { --face: var(--locked); --base: var(--locked-lip); --ink: var(--locked-ink); }
-.node.locked::before { border-top-color: color-mix(in srgb, var(--locked) 40%, var(--card)); }
-.node.trum { width: 98px; height: 84px; }
-.node.trum:not(.locked) { --face: var(--gold); --base: var(--gold-lip); --ink: #8a4b00; }
-.node.trum:not(.locked)::before { border-top-color: rgba(255, 255, 255, 0.7); }
-.node.current::after { content: ''; position: absolute; inset: -14px -14px -22px; border-radius: 50%; border: 7px solid color-mix(in srgb, var(--face) 30%, var(--bg)); transition: transform 90ms var(--ease); }
-.node.current:active::after { transform: translateY(-8px); }
-.node.ruong { width: 88px; height: 80px; border-radius: 18px; background: none; box-shadow: none; margin: 0; }
-.node.ruong::before { display: none; }
-.node.ruong:active { transform: translateY(3px); }
-.node.ruong.locked .art { filter: grayscale(1) contrast(0.42) brightness(1.42); }
-:root[data-mode='dark'] .node.ruong.locked .art { filter: grayscale(1) contrast(0.4) brightness(0.55); }
+.node { position: relative; z-index: 1; width: 104px; height: 96px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; display: grid; place-items: center; touch-action: manipulation; }
+.node > * { transition: transform 260ms var(--spring); transform-origin: 50% 88%; }
+.coin { width: 104px; height: 104px; margin-top: -4px; filter: drop-shadow(0 9px 7px color-mix(in srgb, var(--lip) 34%, transparent)); user-select: none; -webkit-user-select: none; }
+.locked .coin { filter: drop-shadow(0 9px 7px var(--sh)); }
+.trum .coin { width: 122px; height: 122px; margin: -13px; }
+@media (hover: hover) { .node:hover > * { transform: translateY(-4px) scale(1.03); } }
+.node:active > * { transform: scale(1.05, 0.86); transition-duration: 90ms; }
+.node.current .coin { animation: breathe 2.6s ease-in-out infinite; }
+@keyframes breathe { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
+.node.ruong .art { filter: drop-shadow(0 9px 7px var(--sh)); }
 .node.ruong.current .art { animation: wiggle 2.4s ease-in-out infinite; }
-@keyframes wiggle { 0%, 72%, 100% { transform: rotate(0); } 79% { transform: rotate(-7deg); } 87% { transform: rotate(7deg); } }
+@keyframes wiggle { 0%, 72%, 100% { rotate: 0deg; } 79% { rotate: -7deg; } 87% { rotate: 7deg; } }
+.halo { position: absolute; left: 50%; top: 54%; width: 142px; height: 122px; translate: -50% -50%; pointer-events: none; }
+.halo i { position: absolute; inset: 0; border-radius: 50%; border: 8px solid color-mix(in srgb, var(--c) 46%, var(--sb)); background: color-mix(in srgb, var(--c) 16%, var(--sb)); }
+.halo i + i { border-width: 5px; background: none; animation: wave 2.6s ease-out infinite; }
+@keyframes wave { from { transform: scale(0.96); opacity: 0.9; } 75%, to { transform: scale(1.42); opacity: 0; } }
 
-.tip { position: absolute; z-index: 1; bottom: calc(100% + 16px); padding: 9px 18px; border: 2px solid var(--edge); border-radius: 14px; background: var(--card); color: color-mix(in srgb, var(--c) var(--ink-mix), var(--ink-to)); font: inherit; font-weight: 900; font-size: calc(20px * var(--k)); line-height: 1.2; white-space: nowrap; cursor: pointer; animation: bob 1.8s ease-in-out infinite; }
-.tip::after { content: ''; position: absolute; left: 50%; top: 100%; width: 14px; height: 14px; background: var(--card); border: 2px solid var(--edge); border-top: 0; border-left: 0; border-bottom-right-radius: 4px; transform: translate(-50%, -7px) rotate(45deg); }
-@keyframes bob { 50% { transform: translateY(-5px); } }
+.tip { position: absolute; z-index: 3; bottom: calc(100% + 20px); padding: 10px 20px; border: 0; border-radius: 18px; background: var(--card); color: color-mix(in srgb, var(--c) var(--ink-mix), var(--ink-to)); font: inherit; font-weight: 900; font-size: calc(21px * var(--k)); line-height: 1.2; white-space: nowrap; cursor: pointer; box-shadow: inset 0 1.5px 0 var(--lit), 0 5px 0 color-mix(in srgb, var(--c) 45%, var(--edge)), 0 16px 20px -8px var(--sh); animation: bob 1.9s ease-in-out infinite; }
+.tip::after { content: ''; position: absolute; left: 50%; top: calc(100% + 4px); width: 26px; height: 12px; background: color-mix(in srgb, var(--c) 45%, var(--edge)); clip-path: polygon(0 0, 100% 0, 58% 82%, 50% 100%, 42% 82%); translate: -50% 0; }
+@keyframes bob { 50% { transform: translateY(-6px); } }
 
-.popover { position: absolute; top: calc(100% + 18px); left: 50%; translate: calc(-50% - var(--x)) 0; z-index: 3; width: min(340px, calc(100vw - 32px)); padding: 18px; border-radius: 20px; background: var(--c); color: #fff; display: flex; flex-direction: column; gap: 6px; transform-origin: calc(50% + var(--x)) top; }
-.popover::before { content: ''; position: absolute; left: calc(50% + var(--x)); top: -8px; width: 20px; height: 20px; background: var(--c); transform: translateX(-50%) rotate(45deg); border-radius: 4px; }
-.popover b { font-size: calc(22px * var(--k)); line-height: 1.25; font-weight: 900; }
-.popover p { margin: 0 0 10px; font-size: calc(19px * var(--k)); line-height: 1.4; font-weight: 700; }
-.popover .btn { --c: #fff; --lip: rgba(0, 0, 0, 0.26); --ink: #17242f; background: #fff; }
-.popover .btn:hover:not(:disabled) { background: #fff; }
+.popover { position: absolute; top: calc(100% + 26px); left: 50%; translate: calc(-50% - var(--x)) 0; z-index: 3; width: min(350px, calc(100vw - 32px)); padding: 20px; border-radius: 26px; color: #fff; display: flex; flex-direction: column; gap: 6px; transform-origin: calc(50% + var(--x)) top;
+  background: radial-gradient(120% 120% at 12% -20%, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0) 55%) var(--c); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.34), 0 24px 40px -14px color-mix(in srgb, var(--lip) 80%, transparent); }
+.popover::before { content: ''; position: absolute; left: calc(50% + var(--x)); top: -9px; width: 24px; height: 24px; background: color-mix(in srgb, var(--c) 92%, #fff); transform: translateX(-50%) rotate(45deg); border-radius: 6px; z-index: -1; }
+.popover b { font-size: calc(23px * var(--k)); line-height: 1.25; font-weight: 900; }
+.popover p { margin: 0 0 12px; font-size: calc(19px * var(--k)); line-height: 1.4; font-weight: 700; }
+.popover .btn { --c: #fff; --lip: color-mix(in srgb, #000 30%, transparent); --ink: #17242f; }
+.popover .btn:hover:not(:disabled) { background-color: #fff; }
 .popover .btn:disabled { background: rgba(0, 0, 0, 0.2); --ink: #fff; box-shadow: none; }
-.pop-card-enter-active { transition: transform 220ms var(--ease), opacity 140ms; }
+.pop-card-enter-active { transition: transform 320ms var(--spring), opacity 140ms; }
 .pop-card-leave-active { transition: transform 110ms var(--ease), opacity 100ms; }
-.pop-card-enter-from, .pop-card-leave-to { opacity: 0; transform: scale(0.95) translateY(-6px); }
+.pop-card-enter-from, .pop-card-leave-to { opacity: 0; transform: scale(0.86) translateY(-10px); }
 
-.mascot { position: absolute; top: -26px; z-index: 1; border: 0; background: none; padding: 0; cursor: pointer; border-radius: 24px; }
-.mascot.r { left: calc(100% + 26px); } .mascot.l { right: calc(100% + 26px); }
-.deco { position: absolute; top: 50%; translate: 0 -56%; animation: rise 420ms var(--ease) both; animation-delay: calc(var(--i) * 60ms + 160ms); }
-.deco.r { left: calc(100% + 30px); } .deco.l { right: calc(100% + 30px); }
-.say { position: absolute; bottom: calc(100% - 2px); right: 0; width: max-content; max-width: min(200px, 46vw); padding: 10px 14px; pointer-events: none; z-index: 2; border: 2px solid var(--edge); border-radius: 16px; background: var(--card); color: var(--text); font-size: calc(18px * var(--k)); line-height: 1.35; font-weight: 700; text-align: left; transform-origin: bottom right; }
-.mascot.r .say { right: auto; left: 0; transform-origin: bottom left; }
+.mascot { position: absolute; top: 50%; translate: 0 -62%; z-index: 1; width: 132px; border: 0; background: none; padding: 0; cursor: pointer; border-radius: 24px; display: grid; justify-items: center; }
+.mascot > * { grid-area: 1 / 1; }
+.mascot .be { width: 100%; align-self: end; margin-bottom: -46px; }
+.mascot :deep(.vet) { position: relative; z-index: 1; align-self: end; }
+@media (max-width: 379px) { .mascot { scale: 0.7; } .mascot.l { transform-origin: 100% 60%; } .mascot.r { transform-origin: 0 60%; } }
+.mascot.r { left: calc(100% + 2px); } .mascot.l { right: calc(100% + 2px); }
+.deco { position: absolute; top: 50%; translate: 0 -54%; }
+.deco.r { left: calc(100% + 2px); } .deco.l { right: calc(100% + 2px); }
+.say { position: absolute; bottom: calc(100% + 4px); right: 0; width: max-content; max-width: min(220px, 52vw); padding: 12px 16px; pointer-events: none; z-index: 2; border-radius: 20px; background: var(--card); color: var(--text); box-shadow: var(--float); font-size: calc(18px * var(--k)); line-height: 1.35; font-weight: 700; text-align: left; transform-origin: bottom right; }
+.mascot.r .say { right: 0; }
+.mascot.l .say { right: auto; left: 0; transform-origin: bottom left; }
 @media (min-width: 700px) {
-  .say { bottom: 52%; right: calc(100% + 2px); }
-  .mascot.r .say { left: calc(100% + 2px); right: auto; }
+  .mascot { width: 186px; }
+  .mascot .be { margin-bottom: -60px; }
+  .mascot.r, .deco.r { left: calc(100% + 18px); } .mascot.l, .deco.l { right: calc(100% + 18px); }
 }
-.bubble-enter-active { transition: transform 260ms var(--ease) 120ms, opacity 200ms var(--ease) 120ms; }
+.bubble-enter-active { transition: transform 320ms var(--spring) 120ms, opacity 200ms var(--ease) 120ms; }
 .bubble-leave-active { transition: transform 160ms var(--ease), opacity 140ms; }
-.bubble-enter-from { transform: scale(0.95) translateY(6px); opacity: 0; }
+.bubble-enter-from { transform: scale(0.8) translateY(10px); opacity: 0; }
 .bubble-leave-to { transform: translateY(-4px); opacity: 0; }
 
-.modal { position: fixed; inset: 0; z-index: 20; background: rgba(13, 24, 33, 0.6); display: flex; align-items: flex-end; }
-.modal .sheet { width: 100%; max-width: 640px; margin: 0 auto; background: var(--card); border-radius: 28px 28px 0 0; padding: 22px 20px max(22px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.modal { position: fixed; inset: 0; z-index: 20; background: rgba(12, 26, 58, 0.55); display: flex; align-items: flex-end; }
+.modal .sheet { width: 100%; max-width: 640px; margin: 0 auto; background: var(--card); border-radius: 32px 32px 0 0; box-shadow: var(--float); padding: 22px 20px max(22px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
 .modal h2 { font-size: calc(24px * var(--k)); }
 .modal ul { list-style: none; padding: 0; margin: 10px 0 18px; display: flex; flex-direction: column; gap: 14px; align-self: stretch; text-align: left; }
 .modal li { display: flex; gap: 12px; align-items: flex-start; font-weight: 500; }
 .modal li .icon { box-sizing: border-box; width: 28px; height: 28px; padding: 4px; border-radius: 50%; background: var(--green); color: #fff; stroke: currentColor; stroke-width: 2; }
-@media (min-width: 700px) { .modal { align-items: center; } .modal .sheet { max-width: 520px; border-radius: 28px; padding: 28px; } }
+@media (min-width: 700px) { .modal { align-items: center; } .modal .sheet { max-width: 520px; border-radius: 32px; padding: 30px; } }
 .sheet-enter-active, .sheet-leave-active { transition: opacity 180ms; }
 .sheet-enter-active .sheet { transition: transform 300ms var(--ease); }
 .sheet-leave-active .sheet { transition: transform 160ms var(--ease); }
 .sheet-enter-from, .sheet-leave-to { opacity: 0; }
 .sheet-enter-from .sheet, .sheet-leave-to .sheet { transform: translateY(40px); }
+@media (max-width: 479px) { .unit-art { right: 92px; bottom: 34px; width: 74px; height: 74px; } .pips { gap: 3px; margin-right: 4px; } .unit h2 { font-size: calc(25px * var(--k)); } }
+:root[data-size='xl'] .unit-art { display: none; }
 @media (max-width: 379px) { .top { gap: 6px; padding-inline: 10px; } .brand { min-width: 44px; } .brand b { display: none; } }
 @media (min-width: 1024px) { .brand { visibility: hidden; } }
 @media (min-width: 1200px) { .top { display: none; } .unit-wrap { top: 0; padding-top: 24px; } }

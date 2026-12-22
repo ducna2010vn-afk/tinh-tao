@@ -48,12 +48,12 @@ defineExpose({ grade, response: () => ({ order: chosen.value }) })
 </template>
 
 <style scoped>
-.prompt { margin: 0 0 14px; font-size: calc(var(--fs) + 2px); line-height: 1.45; animation: rise 320ms var(--ease) both; }
-.answer { list-style: none; margin: 0 0 16px; padding: 10px; min-height: 120px; border: 2px dashed var(--border); border-radius: 16px; display: flex; flex-direction: column; gap: 8px; }
-.hint { color: var(--faint); margin: auto; text-align: center; font-size: calc(15px * var(--k)); }
-.step { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--brand); color: #fff; display: grid; place-items: center; font-size: calc(14px * var(--k)); }
+.prompt { margin: 0 0 14px; font-size: calc(24px * var(--k)); line-height: 1.4; animation: rise 320ms var(--ease) both; }
+.answer { list-style: none; margin: 0 0 16px; padding: 14px; min-height: 130px; border: 2.5px dashed var(--edge); border-radius: 26px; background: color-mix(in srgb, var(--card) 45%, transparent); display: flex; flex-direction: column; gap: 10px; }
+.hint { color: var(--muted); margin: auto; text-align: center; font-size: calc(17px * var(--k)); }
+.step { flex: none; width: 36px; height: 36px; border-radius: 12px; background: var(--brand); color: #fff; display: grid; place-items: center; font-weight: 900; font-size: calc(18px * var(--k)); animation: pop 320ms var(--spring); }
 .pick { padding: 10px 12px; }
-.pool { position: relative; display: flex; flex-direction: column; gap: 8px; }
+.pool { position: relative; display: flex; flex-direction: column; gap: 10px; }
 .pool .card { padding: 10px 14px; font-size: calc(var(--fs) - 1px); }
 .chip-enter-active, .chip-leave-active { transition: transform 200ms var(--ease), opacity 200ms; }
 .chip-move { transition: transform 240ms var(--ease); }

@@ -57,7 +57,7 @@ onBeforeUnmount(() => { document.removeEventListener('pointerdown', away); remov
 <template>
   <span ref="root" class="chips" @click.stop>
     <span class="wrap">
-      <button type="button" ref="fireBtn" class="stat fire" :class="{ off: !streakNow, on: open === 'fire', nudge: hint === 'fire' }" :aria-expanded="open === 'fire'" :aria-label="`${streakNow} ngày liên tiếp`" @pointerdown="bump" @click="toggle('fire')"><Art name="flame" :size="28" /><b>{{ streakNow }}</b></button>
+      <button type="button" ref="fireBtn" class="stat fire" :class="{ off: !streakNow, on: open === 'fire', nudge: hint === 'fire' }" :aria-expanded="open === 'fire'" :aria-label="`${streakNow} ngày liên tiếp`" @pointerdown="bump" @click="toggle('fire')"><Art :name="streakNow ? 'flame' : 'flameoff'" :size="34" /><b>{{ streakNow }}</b></button>
       <Teleport to="body"><Transition name="bub">
         <div v-if="open === 'fire'" class="bubble" :style="{ top: pos.top + 'px', left: pos.left + 'px', '--ax': pos.ax + 'px' }" role="dialog" aria-label="Chuỗi ngày">
           <p class="head"><Icon name="flame" :size="20" class="f" /><b>{{ streakNow }} ngày liên tiếp</b></p>
@@ -72,7 +72,7 @@ onBeforeUnmount(() => { document.removeEventListener('pointerdown', away); remov
       </Transition></Teleport>
     </span>
     <span class="wrap">
-      <button type="button" ref="xpBtn" class="stat xp" :class="{ on: open === 'xp', nudge: hint === 'xp' }" :aria-expanded="open === 'xp'" :aria-label="`${state.xp} kinh nghiệm`" @pointerdown="bump" @click="toggle('xp')"><Art name="bolt" :size="28" /><b>{{ state.xp }}</b></button>
+      <button type="button" ref="xpBtn" class="stat xp" :class="{ on: open === 'xp', nudge: hint === 'xp' }" :aria-expanded="open === 'xp'" :aria-label="`${state.xp} kinh nghiệm`" @pointerdown="bump" @click="toggle('xp')"><Art name="bolt" :size="34" /><b>{{ state.xp }}</b></button>
       <Teleport to="body"><Transition name="bub">
         <div v-if="open === 'xp'" class="bubble" :style="{ top: pos.top + 'px', left: pos.left + 'px', '--ax': pos.ax + 'px' }" role="dialog" aria-label="Kinh nghiệm và tăng KN">
           <p class="head"><b>Level {{ info.level }}</b><span>{{ info.title }}</span></p>
@@ -101,18 +101,21 @@ onBeforeUnmount(() => { document.removeEventListener('pointerdown', away); remov
 <style scoped>
 .chips { display: inline-flex; align-items: center; gap: 10px; }
 .stat { --ink: var(--text);
-  display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 14px 0 8px; font: inherit; cursor: pointer;
-  border: 2px solid var(--border); border-radius: 14px; background: var(--card); box-shadow: 0 4px 0 var(--border); margin-bottom: 4px;
+  display: inline-flex; align-items: center; gap: 4px; min-height: 50px; padding: 0 15px 0 8px; font: inherit; cursor: pointer;
+  border: 0; border-radius: 18px; background: var(--card); box-shadow: inset 0 1.5px 0 var(--lit), 0 5px 0 var(--edge), 0 12px 16px -10px var(--sh); margin-bottom: 5px;
   transition: transform 90ms var(--ease), box-shadow 90ms var(--ease), background-color 140ms; }
 .stat:hover, .stat.on { background: var(--surface); }
-.stat:active { transform: translateY(4px); box-shadow: 0 0 0 var(--border); }
+.stat:active { transform: translateY(5px); box-shadow: 0 0 0 var(--edge); }
+.stat .art { margin: -4px 0; transition: transform 320ms var(--spring); }
+.stat:hover .art { transform: scale(1.14) rotate(-6deg); }
+.fire:not(.off) .art { transform-origin: 50% 90%; animation: flick 1.5s ease-in-out infinite; }
+@keyframes flick { 0%, 100% { transform: scale(1) rotate(-1.5deg); } 40% { transform: scale(0.97, 1.06) rotate(1.5deg); } 70% { transform: scale(1.03, 0.97); } }
 .stat b { font-weight: 900; font-size: calc(20px * var(--k)); color: var(--ink); font-variant-numeric: tabular-nums; }
 .xp { --ink: var(--gold-ink); }
 .fire { --ink: var(--flame-ink); }
 .fire.off { --ink: var(--muted); }
-.fire.off .art { filter: grayscale(1); opacity: 0.5; }
-.bubble { position: fixed; z-index: 30; width: min(300px, calc(100vw - 32px)); padding: 14px; border-radius: 20px; background: var(--card); border: 2px solid var(--edge); color: var(--text); font-size: calc(17px * var(--k)); text-align: left; }
-.bubble::before { content: ''; position: absolute; top: -9px; left: var(--ax); width: 14px; height: 14px; background: var(--card); border-left: 2px solid var(--edge); border-top: 2px solid var(--edge); rotate: 45deg; }
+.bubble { position: fixed; z-index: 30; width: min(300px, calc(100vw - 32px)); padding: 14px; border-radius: 24px; background: var(--card); box-shadow: var(--float), 0 20px 44px -12px var(--sh); color: var(--text); font-size: calc(17px * var(--k)); text-align: left; }
+.bubble::before { content: ''; position: absolute; top: -6px; left: var(--ax); width: 14px; height: 14px; background: var(--card); border-top-left-radius: 4px; rotate: 45deg; }
 .head { display: flex; align-items: baseline; gap: 8px; margin: 0 0 10px; }
 .head b { font-size: calc(18px * var(--k)); }
 .head span { color: var(--muted); font-weight: 700; }
@@ -131,7 +134,7 @@ onBeforeUnmount(() => { document.removeEventListener('pointerdown', away); remov
 .err { margin: 8px 0 0; color: var(--red-ink); font-weight: 700; }
 .remind { position: fixed; z-index: 30; width: min(240px, calc(100vw - 32px)); display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; border: 2px solid var(--gold); background: var(--card); color: var(--text); font: inherit; font-weight: 700; font-size: calc(17px * var(--k)); text-align: left; cursor: pointer; }
 .remind::before { content: ''; position: absolute; top: -9px; left: var(--ax); width: 14px; height: 14px; background: var(--card); border-left: 2px solid var(--gold); border-top: 2px solid var(--gold); rotate: 45deg; }
-.stat.nudge { animation: nudge 900ms ease-in-out 3; border-color: var(--gold); background: var(--card); }
+.stat.nudge { animation: nudge 900ms ease-in-out 3; background: var(--gold-soft); }
 @keyframes nudge { 20% { transform: rotate(-10deg) scale(1.08); } 40% { transform: rotate(8deg) scale(1.08); } 60% { transform: rotate(-4deg); } }
 .bub-enter-active { transition: opacity 180ms, transform 260ms cubic-bezier(0.34, 1.4, 0.64, 1); }
 .bub-leave-active { transition: opacity 140ms, transform 140ms; }
