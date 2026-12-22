@@ -355,46 +355,38 @@ function gotAdvice(a: string) {
 </script>
 
 <template>
-  <div ref="playerEl" class="player" :class="{ play: !over || phase === 'shatter' }" :style="{ '--c': lesson ? chapter.color : undefined, '--san': `url(/art/san/${sky}${night ? '-dem' : ''}.webp)` }">
-    <div v-if="over && phase === 'streak'" class="streak">
-      <div class="flame">
-        <Art name="flame" :size="210" />
-        <span class="spark s1" /><span class="spark s2" /><span class="spark s3" />
-      </div>
-      <b class="count">{{ streakNow }}</b>
-      <h1>ngày liên tiếp!</h1>
-      <div class="week"><span v-for="(w, i) in weekDays" :key="i" :class="{ on: w.on, today: w.today }" :style="{ '--i': i }"><i><Icon v-if="w.on" name="check" :size="16" /></i>{{ w.d }}</span></div>
-      <VetSay text="Giữ lửa ngày mai nhé!" />
-      <button class="btn gold shine" @click="afterStreak">Tiếp tục</button>
-    </div>
-
-    <div v-else-if="over && phase === 'wait'" class="saving" role="status"><Vet mood="think" :size="96" no-tap /><p>Đang lưu kết quả…</p></div>
+  <div ref="playerEl" class="player" :class="{ play: !over || phase === 'shatter', fin: over && phase === 'result' }" :style="{ '--c': lesson ? chapter.color : undefined, '--san': `url(/art/san/${sky}${night ? '-dem' : ''}.webp)` }">
+    <div v-if="over && (phase === 'wait' || phase === 'streak')" class="saving" role="status"><Vet mood="think" :size="96" no-tap /><p>Đang lưu kết quả…</p></div>
     <div v-else-if="over && phase === 'result'" class="end" :class="over">
       <div v-if="celebrate" class="confetti" aria-hidden="true">
         <i v-for="k in 28" :key="k" :style="{ '--x': `${(k * 37) % 100}%`, '--d': `${500 + (k % 7) * 90}ms`, '--r': `${k * 47}deg`, background: CONFETTI[k % CONFETTI.length] }" />
       </div>
-      <div class="stage">
-        <i v-if="celebrate" class="rays" aria-hidden="true" />
+      <div class="e-scene" aria-hidden="true">
+        <img class="e-hero" :src="`/art/vat/${HERO[sky - 1]}${night ? '-dem' : ''}.webp`" alt="">
         <img class="be" :src="`/art/be/${sky}${night ? '-dem' : ''}.webp`" alt="">
-        <Art v-if="celebrate" name="cup" :size="132" class="cup" />
-        <Vet :mood="endMood" :size="celebrate ? 172 : 180" no-shadow />
+        <Vet :mood="endMood" :size="stageVet ? 270 : 156" no-shadow />
+        <Art v-if="celebrate" name="cup" :size="stageVet ? 168 : 100" class="cup" />
       </div>
+      <div class="e-main">
       <h1 class="e-title" :class="celebrate ? 'win' : 'lose'">{{ endTitle }}</h1>
       <p class="e-sub">{{ endSub }}</p>
       <p v-if="mode === 'vi-tien'" class="reason e-sub">{{ lostReason }}</p>
-      <div class="stats">
-        <div v-for="(st, i) in endStats" :key="st.cls" class="stat" :class="st.cls" :style="{ '--i': i }">
-          <Art :name="st.art" :size="64" />
-          <b>{{ st.v }}</b>
-          <small>{{ st.label }}</small>
+      <div class="ticket">
+        <div class="stats">
+          <div v-for="(st, i) in endStats" :key="st.cls" class="stat" :class="st.cls" :style="{ '--i': i }">
+            <Art :name="st.art" :size="48" />
+            <b>{{ st.v }}</b>
+            <small>{{ st.label }}</small>
+          </div>
         </div>
+        <ul v-if="reward && (reward.parts.length > 1 || reward.items.length)" class="gains">
+          <li v-for="(g, i) in reward.parts" :key="g.label" :style="{ '--i': i }"><span>{{ g.label }}</span><i /><b>+{{ g.xp }} KN</b></li>
+          <li v-for="(it, i) in reward.items" :key="i" :style="{ '--i': reward.parts.length + i }"><span class="gift"><BoostIcon :kind="it" :size="26" />Quà</span><i /><b>{{ ITEM_NAME[it] }}</b></li>
+        </ul>
+        <Art v-if="celebrate" name="dung" :size="86" class="seal" />
       </div>
       <p v-if="!lessonMode" class="bestline e-late">Kỷ lục: {{ Math.max(best, score) }} điểm<span v-if="reward" class="gain">+{{ reward.xp }} KN</span></p>
       <p v-if="saveErr" class="save-err e-late"><Icon name="warn" :size="18" /><span>{{ saveErr }}</span><button type="button" :disabled="saving" @click="saveAgain">Lưu lại</button></p>
-      <ul v-if="reward && (reward.parts.length > 1 || reward.items.length)" class="gains e-late">
-        <li v-for="g in reward.parts" :key="g.label"><span>{{ g.label }}</span><b>+{{ g.xp }} KN</b></li>
-        <li v-for="(it, i) in reward.items" :key="i"><span class="gift"><BoostIcon :kind="it" :size="26" />Quà</span><b>{{ ITEM_NAME[it] }}</b></li>
-      </ul>
       <div v-if="canRedeem" class="redeem e-late">
         <Art name="heart" :size="68" class="rd-art" />
         <div class="rd-text"><b>Sửa sai</b><span>{{ redeemSub }}</span></div>
@@ -415,6 +407,7 @@ function gotAdvice(a: string) {
           <button v-else-if="lesson" class="btn shine" @click="router.push({ path: '/choi', query: { bai: lesson } })">Học lại bài</button>
           <button class="btn ghost" @click="leave">Về trang trước</button>
         </template>
+      </div>
       </div>
     </div>
 
@@ -470,6 +463,7 @@ function gotAdvice(a: string) {
       <div><button v-if="retryFn" class="btn" @click="netErr = ''; retryFn!()">Thử lại</button><button class="btn ghost" @click="leave">Thoát</button></div>
     </div>
     <PirateAttack v-if="raid" :run-id="runId" :load="raid.load" @done="endRaid" />
+    <Transition name="shatter-out"><StreakScreen v-if="over && phase === 'streak'" :streak="streakNow" :days="weekDays" @done="afterStreak" /></Transition>
     <Transition name="shatter-out"><BoostScreen v-if="over && phase === 'boost'" @done="afterBoost" /></Transition>
     <Transition name="shatter-out"><LevelUp v-if="over && phase === 'level' && reward" :result="reward" @done="phase = 'result'; play('done')" /></Transition>
 
@@ -585,41 +579,66 @@ function gotAdvice(a: string) {
 .slide-leave-active { transition: transform 180ms var(--ease), opacity 160ms; }
 .slide-enter-from { transform: translateX(60px) scale(0.98); opacity: 0; }
 .slide-leave-to { transform: translateX(-50px) scale(0.98); opacity: 0; }
-.end { position: relative; flex: none; min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 32px 16px max(24px, env(safe-area-inset-bottom)); text-align: center; animation: e-bg 360ms var(--ease) both; }
-@keyframes e-bg { from { opacity: 0; } }
-.stage { position: relative; isolation: isolate; display: grid; justify-items: center; align-items: end; width: 340px; height: 252px; margin-bottom: 72px; animation: e-rise 700ms var(--spring) 120ms both; }
-.stage > * { grid-area: 1 / 1; }
-.stage .be { width: 310px; margin-bottom: -98px; }
-.stage :deep(.vet) { position: relative; z-index: 1; }
-.end.win .stage :deep(.vet) { left: 44px; }
-.stage .cup { position: relative; left: -78px; bottom: 6px; animation: cup 700ms var(--spring) 620ms both; }
-@keyframes cup { from { transform: translateY(-120px) rotate(-16deg); opacity: 0; } }
-.rays { position: absolute; z-index: -1; left: 50%; top: 46%; width: 860px; height: 860px; translate: -50% -50%; border-radius: 50%; background: repeating-conic-gradient(color-mix(in srgb, var(--gold) 34%, transparent) 0 11deg, transparent 11deg 24deg); -webkit-mask: radial-gradient(closest-side, #000 12%, transparent 78%); mask: radial-gradient(closest-side, #000 12%, transparent 78%); animation: spin 48s linear infinite; pointer-events: none; }
-@keyframes spin { to { rotate: 360deg; } }
-.e-title { position: relative; font-size: calc(36px * var(--k)); animation: e-up 420ms var(--ease) 520ms both; }
-.e-title.win { color: var(--gold-ink); } .e-title.lose { color: var(--red-ink); }
-.e-sub { margin: -4px 0 0; color: var(--muted); max-width: 420px; font-size: calc(19px * var(--k)); animation: e-up 420ms var(--ease) 640ms both; }
+.end { position: relative; flex: none; min-height: 100%; display: flex; flex-direction: column; padding: 0 16px max(24px, env(safe-area-inset-bottom)); text-align: center; overflow-x: clip; }
+/* Cảnh tính theo bề ngang đảo --w: vật của phần học phía sau, Ớt và cúp phía trước; phiếu kết quả đè lên chân đảo */
+.e-scene { --w: min(108vw, 47dvh, 520px); position: relative; flex: none; order: 1; width: var(--w); height: calc(var(--w) * 0.93); margin: 0 0 calc(var(--w) * -0.17) calc(50% - var(--w) / 2); }
+.e-scene > * { position: absolute; }
+.e-scene .be { left: 0; width: 100%; bottom: 0; animation: s-be 760ms var(--ease) both; }
+.e-hero { width: 40%; left: 11%; bottom: 52%; z-index: 1; animation: s-hero 820ms var(--spring) 260ms both; }
+.e-scene :deep(.vet) { left: 60%; bottom: 44%; z-index: 2; translate: -50% 0; animation: s-vet 640ms var(--spring) 480ms both; }
+.e-scene .cup { left: 70%; bottom: 35%; z-index: 3; animation: cup 700ms var(--spring) 760ms both; }
+@keyframes s-be { from { transform: translateY(70%); opacity: 0; } }
+@keyframes s-hero { from { transform: translateY(60%) scale(0.7); opacity: 0; } }
+@keyframes s-vet { from { transform: translate(40%, -120%) rotate(18deg); opacity: 0; } 40% { opacity: 1; } }
+@keyframes cup { from { transform: translateY(-150px) rotate(18deg); opacity: 0; } }
+.e-main { display: contents; }
+.end { align-items: center; gap: 12px; padding-top: max(28px, env(safe-area-inset-top)); }
+.e-main > * { width: 100%; max-width: 560px; }
+.ticket ~ *, .ticket { order: 2; }
+.e-scene { align-self: flex-start; }
+.e-title { position: relative; font-size: calc(38px * var(--k)); line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; animation: e-up 420ms var(--ease) 620ms both; }
+.e-title.win { color: var(--heading); } .e-title.lose { color: var(--red-ink); }
+.e-sub { margin: -4px 0 0; color: var(--sky-muted, var(--muted)); max-width: 420px; font-size: calc(19px * var(--k)); animation: e-up 420ms var(--ease) 720ms both; }
 @keyframes e-up { from { opacity: 0; transform: translateY(12px); } }
-.e-late { animation: e-up 420ms var(--ease) 1250ms both; }
-.reason { margin: 0; color: var(--muted); }
-.confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-.saving { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--muted); font-weight: 800; }
-.saving p { margin: 0; animation: e-up 420ms var(--ease) 300ms both; }
+.e-late { animation: e-up 420ms var(--ease) 1350ms both; }
+.reason { margin: 0; }
+.confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
 .confetti i { position: absolute; top: -12px; left: var(--x); width: 9px; height: 14px; border-radius: 3px; animation: fall 1.9s var(--ease) var(--d) both; }
 @keyframes fall { from { transform: translateY(0) rotate(0); opacity: 1; } to { transform: translateY(70vh) rotate(var(--r)); opacity: 0; } }
-.stats { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%; margin-top: 34px; }
-.stat { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0 6px 14px; border-radius: 24px; background: var(--card); box-shadow: var(--float); animation: e-card 560ms var(--spring) both; animation-delay: calc(820ms + var(--i) * 130ms); }
-@keyframes e-card { from { opacity: 0; transform: translateY(34px) scale(0.9); } }
-.stat .art { margin-top: -26px; filter: drop-shadow(0 8px 7px var(--sh)); }
-.stat b { color: var(--heading); font-size: calc(26px * var(--k)); font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.15; }
+/* Phiếu kết quả: một tấm giấy có răng cưa, đường xé, con dấu */
+.ticket { --hole: 11px; position: relative; width: 100%; margin-top: 8px; filter: drop-shadow(0 10px 14px var(--sh)); animation: print 720ms var(--ease) 820ms both; }
+@keyframes print { from { opacity: 0; transform: translateY(46px) rotate(-1.5deg); clip-path: inset(0 -20px 88% -20px); } to { clip-path: inset(-60px -20px -40px -20px); } }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); padding: 18px 4px 16px; border-radius: 24px 24px 0 0; background: radial-gradient(circle at 0 100%, transparent var(--hole), var(--card) calc(var(--hole) + 0.6px)) 0 0 / 51% 100% no-repeat, radial-gradient(circle at 100% 100%, transparent var(--hole), var(--card) calc(var(--hole) + 0.6px)) 100% 0 / 51% 100% no-repeat; }
+.stats:last-child, .stats:has(+ .seal) { border-radius: 24px; background: var(--card); }
+.stat { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 0 4px; }
+.stat + .stat { border-left: 2px dashed var(--border); }
+.stat .art { animation: st-in 480ms var(--spring) calc(1040ms + var(--i) * 110ms) both; }
+@keyframes st-in { from { transform: scale(0.3) rotate(-20deg); opacity: 0; } }
+.stat b { color: var(--heading); font-size: calc(28px * var(--k)); font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.1; }
 .stat.gold b { color: var(--gold-ink); } .stat.green b { color: var(--green-ink); } .stat.brand b { color: var(--brand-ink); }
 .stat small { color: var(--muted); font-size: calc(16px * var(--k)); font-weight: 700; }
-.bestline { margin: 0; color: var(--muted); }
-.bestline .gain { margin-left: 10px; color: var(--gold); font-weight: 800; }
-.gains { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: 6px; }
-.gains li { display: flex; justify-content: space-between; gap: 12px; text-align: left; padding: 12px 18px; border-radius: 18px; background: var(--card); box-shadow: var(--float); font-weight: 700; font-size: calc(17px * var(--k)); }
+.gains { position: relative; list-style: none; margin: 0; padding: 18px 20px 20px; display: grid; gap: 11px; text-align: left; border-radius: 0 0 24px 24px; background: radial-gradient(circle at 0 0, transparent var(--hole), var(--card) calc(var(--hole) + 0.6px)) 0 0 / 51% 100% no-repeat, radial-gradient(circle at 100% 0, transparent var(--hole), var(--card) calc(var(--hole) + 0.6px)) 100% 0 / 51% 100% no-repeat; }
+.gains::before { content: ''; position: absolute; left: 18px; right: 18px; top: -1px; border-top: 2px dashed var(--border); }
+.gains li { display: flex; align-items: baseline; gap: 10px; font-weight: 700; font-size: calc(17px * var(--k)); line-height: 1.35; animation: e-up 360ms var(--ease) calc(1280ms + var(--i) * 90ms) both; }
+.gains li > i { flex: 1; min-width: 16px; border-bottom: 2.5px dotted var(--border); translate: 0 -4px; }
 .gains b { color: var(--gold-ink); white-space: nowrap; }
 .gains .gift { display: inline-flex; align-items: center; gap: 8px; }
+.seal { position: absolute; right: -14px; top: -40px; rotate: 12deg; animation: seal 420ms cubic-bezier(0.2, 1.3, 0.4, 1) 1750ms both; }
+@keyframes seal { from { transform: scale(2.6); opacity: 0; } 50% { opacity: 1; } }
+.bestline { margin: 0; color: var(--sky-muted, var(--muted)); }
+.bestline .gain { margin-left: 10px; color: var(--gold-ink); font-weight: 800; }
+@media (min-width: 900px) and (min-height: 600px) {
+  .player.fin { max-width: 1320px; }
+  .end { flex-direction: row-reverse; align-items: center; gap: 24px; padding: 28px 40px; text-align: left; }
+  .e-scene { --w: min(54vw, 78dvh, 740px); order: 0; margin: 0 auto; align-self: center; }
+  .e-main { display: flex; flex-direction: column; flex: 0 0 min(480px, 40%); align-items: flex-start; gap: 14px; }
+  .e-title { font-size: calc(clamp(44px, 4.2vw, 60px) * (0.5 + 0.5 * var(--k))); }
+  .e-sub { font-size: calc(21px * var(--k)); margin: 0; }
+  .end-actions { margin-top: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .e-scene > *, .e-scene :deep(.vet), .ticket, .stat .art, .gains li, .seal { animation: none; } .confetti { display: none; } }
+.saving { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--muted); font-weight: 800; }
+.saving p { margin: 0; animation: e-up 420ms var(--ease) 300ms both; }
 .net { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); translate: -50% 0; z-index: 40; width: min(440px, calc(100vw - 24px)); padding: 12px 14px; border-radius: 16px; background: var(--card); border: 2px solid var(--red); box-shadow: 0 4px 0 var(--red); }
 .net p { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; color: var(--red-ink); font-weight: 800; }
 .net div { display: flex; gap: 8px; }
@@ -663,27 +682,6 @@ function gotAdvice(a: string) {
 .modal-enter-from .sheet, .modal-leave-to .sheet { transform: translateY(40px); }
 .shatter-out-leave-active { transition: opacity 480ms var(--ease); }
 .shatter-out-leave-to { opacity: 0; }
-.streak { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 30px 18px max(24px, env(safe-area-inset-bottom)); text-align: center; }
-.streak { --flame-ink: #c2410c; }
-@media (prefers-color-scheme: dark) { :root:not([data-mode='light']) .streak { --flame-ink: #ffa14a; } }
-:root[data-mode='dark'] .streak { --flame-ink: #ffa14a; }
-.flame { position: relative; z-index: 0; animation: ignite 800ms var(--spring) both; }
-.flame::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 54%; width: 152%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 160, 50, 0.26) 0 71%, rgba(255, 160, 50, 0.13) 71.6% 99%, transparent); }
-.flame .art { transform-origin: 50% 92%; animation: sway 1.5s ease-in-out 700ms infinite; }
-@keyframes ignite { from { transform: translateY(36px) scale(0.6); opacity: 0; } }
-@keyframes sway { 50% { transform: scale(0.97, 1.05) skewX(-3deg); } }
-.spark { position: absolute; bottom: 40%; left: 50%; width: 8px; height: 8px; border-radius: 50%; background: #ffd35b; animation: spark 1.4s ease-out infinite; }
-.s2 { animation-delay: 0.45s; margin-left: -24px; } .s3 { animation-delay: 0.9s; margin-left: 20px; }
-@keyframes spark { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-110px); opacity: 0; } }
-.count { font-size: calc(84px * var(--k)); line-height: 1; color: var(--flame-ink); font-variant-numeric: tabular-nums; font-weight: 900; animation: pop 500ms var(--spring) 300ms both; }
-.streak h1 { color: var(--flame-ink); font-size: calc(30px * var(--k)); }
-.week { display: flex; gap: 8px; margin: 14px 0 8px; padding: 16px 18px; border-radius: 26px; background: var(--card); box-shadow: var(--float); }
-.week span { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: calc(16px * var(--k)); font-weight: 700; color: var(--muted); animation: rise 360ms var(--ease) both; animation-delay: calc(500ms + var(--i) * 60ms); }
-.week i { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--locked); color: #fff; }
-.week .on i { background: #ea580c; }
-.week .today { color: var(--flame-ink); font-weight: 900; }
-.streak .btn { margin-top: auto; }
-.flame { margin-top: auto; }
 .body > .advice { flex: none; }
 .advice { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 12px 0 0; padding: 10px 12px; border-radius: 14px; background: var(--brand-soft); color: var(--brand-ink); font-size: calc(15px * var(--k)); }
 .helpbtn { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 50px; padding: 0 14px; border: 0; border-radius: 18px; background: var(--card); color: var(--brand-ink); font-weight: 800; font-size: calc(18px * var(--k)); cursor: pointer; box-shadow: inset 0 1.5px 0 var(--lit), 0 5px 0 var(--edge), 0 12px 16px -10px var(--sh); margin-bottom: 5px; transition: transform 90ms var(--ease), box-shadow 90ms var(--ease); }

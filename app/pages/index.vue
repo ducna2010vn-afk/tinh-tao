@@ -22,7 +22,6 @@ const SCENES = [
   ['house', 'mailbox', 'tv', 'router'], ['bank', 'atm', 'vault', 'piggy'], ['scooter', 'cart', 'shop', 'gift'],
   ['family', 'school', 'videocall', 'cake'], ['laptop', 'padlock', 'chat', 'profile'], ['chart', 'gold', 'briefcase', 'register'],
 ]
-const HERO = ['house', 'bank', 'gift', 'family', 'chat', 'gold']
 // Đảo nằm ở ba khúc cua (chỗ rộng nhất); Ớt đứng ở khúc giữa, khúc giữa còn lại là đảo thứ tư khi màn rộng
 const DECO_AT = computed(() => (NODES.value.length > 6 ? [2, 6, 10] : [2, 5]))
 const VET_AT = computed(() => (NODES.value.length > 6 ? [4, 8] : [4]))

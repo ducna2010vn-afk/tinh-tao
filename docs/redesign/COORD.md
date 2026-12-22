@@ -94,3 +94,19 @@ Chung: ảnh webp nền trong, để ở `public/art/thuong/<tên>.webp`, nét v
 | 3 | `pop-nguoi-than` | điện thoại đang gọi, khung ảnh ông bà và cháu | 480×420 |
 | 3 | `pop-thoat` | cửa gỗ hé mở trên đảo nhỏ, biển chỉ đường | 480×420 |
 | 3 | `pop-tai-khoan` | két nhỏ mở, bên trong có lửa chuỗi ngày và huy hiệu | 480×420 |
+
+## 10. a23, người vẽ asset: icon và đồ thưởng, nhánh `redesign/duo-assets`
+
+Worktree `~/projects/cybersafe-assets`, tách từ a5984e4. Tôi chỉ thêm ảnh, mã dựng và tài liệu; màn hình là của a21. Gộp bằng `git merge redesign/duo-assets` lúc nào cũng được, từng nhóm đã commit xong ghi dưới đây.
+
+**Nhóm 1, xong ở 1ef1a8b và commit ngay sau (đổi tên `huy-*`): đồ thưởng cho màn Lên level và Nhân đôi KN** (thay SVG, CSS và `CelebrateSky`). Mẫu ghép sẵn, chép CSS từ đó: `docs/redesign/mau/thuong.html` (mở qua http, `?man=cap&n=18`, `?man=x2`, `?man=x3`, thêm `&brand=%2300806f` để thử màu chủ đề).
+
+| File trong `public/art/` | Cỡ gốc | Cỡ dùng | Ghi chú |
+|---|---|---|---|
+| `thuong/huy-1..5.webp` | 880² | 220 đến 430 px | khiên theo danh hiệu: `Math.min(5, Math.floor(level / 10) + 1)`; mặt khiên để trống cho số |
+| `so/0..9.webp` | 208×260 | cao 31% khiên, `top: 40.5%` | chữ số nổi, ghép bằng flex, `margin: 0 -4.2%` |
+| `thuong/bang-1..5.webp` | 900×270 | rộng 80% khiên | băng tên theo cùng bậc, chữ trắng 900 đặt lên trên (HTML, nên vẫn dịch được) |
+| `thuong/x2.webp`, `x3.webp`, `freeze.webp` | 800² | 200 đến 400 px | huy chương nhân KN, khối băng giữ lửa |
+| `thuong/hao-quang.webp` | 1400² | khoảng 2,5 lần vật thưởng | vòng lông vẹt trắng trong suốt, quay 90 giây một vòng, thay tia nắng |
+| `thuong/may-1..3.webp` | 1600×560 | chân màn | dùng làm `mask-image`, tô bằng `color-mix` của `--brand` |
+| `giay/{long-do,long-vang,long-xanh,xoan-do,xoan-vang,xoan-luc,sao,ot}.webp` | 128² | 28 đến 50 px | mảnh văng: thay chấm vuông ở `LevelUp`, `BoostScreen`, và `burst()` |
