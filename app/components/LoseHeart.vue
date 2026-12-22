@@ -84,4 +84,5 @@ const bits = Array.from({ length: 12 }, (_, i) => {
   .bh, .bh-l, .bh-r, .aura, .wave, .bit, .cloud, .st { animation: none; }
   .bh { opacity: 1; } .bh-l { transform: translateX(-7px) rotate(-5deg); } .bh-r { transform: translateX(7px) rotate(5deg); } .wave, .bit { display: none; }
 }
+@media (orientation: landscape) and (max-height: 500px) { .lc-vet { zoom: 0.62; } .lose-card h2 { margin: 0; } }
 </style>

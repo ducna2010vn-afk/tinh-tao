@@ -28,7 +28,7 @@ onBeforeUnmount(() => clearTimeout(ts))
 </script>
 
 <template>
-  <RewardStage tone="hoang" :fit="0.9" :drop="0.17" :label="`${streak} ngày liên tiếp`" style="--act: 1700ms">
+  <RewardStage tone="hoang" :fit="0.9" :drop="0.13" :head="74" :label="`${streak} ngày liên tiếp`" style="--act: 1700ms">
     <template #back><div class="stars" /></template>
     <template #hero="{ s }">
       <b class="num" :class="{ long: streak > 99 }">{{ streak }}</b>
@@ -78,6 +78,7 @@ onBeforeUnmount(() => clearTimeout(ts))
 .lamp.today.on i img { animation: light 520ms cubic-bezier(0.2, 1.6, 0.4, 1); }
 @keyframes light { from { scale: 0.6; } }
 .ember { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: #ffe08a; box-shadow: 0 0 0 6px rgba(255, 190, 90, 0.35), 0 0 0 13px rgba(255, 170, 70, 0.18); opacity: 0; }
-@media (min-width: 900px) and (min-height: 560px) { .rope { top: 2dvh; height: 5dvh; } .lamp { max-width: 92px; width: 5.6vw; } .lamp small { font-size: calc(18px * var(--k)); } }
+@media (min-width: 900px) and (min-height: 560px), (min-width: 640px) and (orientation: landscape) and (max-height: 559px) { .rope { top: 2dvh; height: 5dvh; } .lamp { max-width: 92px; width: 5.6vw; } .lamp small { font-size: calc(18px * var(--k)); } }
 @media (prefers-reduced-motion: reduce) { .num, .camp, .fire, .fire img, .rope, .lamp i { animation: none; } }
+@media (min-width: 640px) and (orientation: landscape) and (max-height: 559px) { .rope { left: 43%; } .lamp { width: 4.6vw; } }
 </style>

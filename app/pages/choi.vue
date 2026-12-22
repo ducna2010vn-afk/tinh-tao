@@ -318,6 +318,7 @@ const redeem = () => router.push({ path: '/choi', query: { 'che-do': 'sua-sai', 
 const showWrong = ref(false)
 const wide = useMedia('(min-width: 1100px)')
 const stageVet = useMedia('(min-width: 900px) and (min-height: 600px)') // Ớt đã đứng sẵn cạnh câu hỏi
+const flat = useMedia('(orientation: landscape) and (max-height: 599px)')
 const roomy = useMedia('(min-width: 700px) and (min-height: 501px)')
 const footEl = ref<HTMLElement | null>(null)
 const footH = ref(0)
@@ -364,7 +365,7 @@ function gotAdvice(a: string) {
         <img v-if="celebrate" class="e-ring" src="/art/thuong/hao-quang.webp" alt="">
         <img class="e-hero" :src="`/art/vat/${HERO[sky - 1]}${night ? '-dem' : ''}.webp`" alt="">
         <img class="be" :src="`/art/be/${sky}${night ? '-dem' : ''}.webp`" alt="">
-        <Vet :mood="endMood" :size="stageVet ? 270 : 156" no-shadow />
+        <Vet :mood="endMood" :size="stageVet ? 270 : flat ? 104 : 156" no-shadow />
         <img v-if="celebrate" class="cup" src="/art/thuong/cup-to.webp" alt="">
         <img v-else class="rain" src="/art/thuong/may-mua.webp" alt="">
       </div>
@@ -600,7 +601,7 @@ function gotAdvice(a: string) {
 @keyframes fall { from { transform: translateY(0) rotate(0); } 80% { opacity: 1; } to { transform: translateY(96vh) rotate(var(--r)); opacity: 0; } }
 @keyframes waft { from { translate: calc(var(--w) * -1) 0; } to { translate: var(--w) 0; } }
 .e-ring { left: 50%; top: 40%; width: 175%; translate: -50% -50%; animation: spin 90s linear infinite; }
-:root:not([data-night]) .e-ring { filter: brightness(0) invert(1) opacity(1.6); }
+.e-ring { filter: brightness(0) invert(1) opacity(1.6); } :root[data-night] .e-ring { filter: brightness(0) invert(1) opacity(0.45); }
 @keyframes spin { to { rotate: 360deg; } }
 /* Phiếu kết quả: một tấm giấy có răng cưa, đường xé, con dấu */
 .ticket { --hole: 11px; position: relative; width: 100%; margin-top: 8px; filter: drop-shadow(0 10px 14px var(--sh)); animation: print 720ms var(--ease) 820ms both; }
@@ -624,9 +625,9 @@ function gotAdvice(a: string) {
 @keyframes seal { from { transform: scale(2.6); opacity: 0; } 50% { opacity: 1; } }
 .bestline { margin: 0; color: var(--sky-muted, var(--muted)); }
 .bestline .gain { margin-left: 10px; color: var(--gold-ink); font-weight: 800; }
-@media (min-width: 900px) and (min-height: 600px) {
-  .player.fin { max-width: 1320px; }
-  .end { flex-direction: row-reverse; align-items: center; gap: 24px; padding: 28px 40px; text-align: left; }
+@media (min-width: 900px) and (min-height: 600px), (min-width: 640px) and (orientation: landscape) and (max-height: 599px) {
+  .player.fin { max-width: none; }
+  .end { flex-direction: row-reverse; align-items: center; gap: 24px; padding: 28px max(40px, calc(50vw - 620px)); text-align: left; }
   .e-scene { --w: min(54vw, 78dvh, 740px); order: 0; margin: 0 auto; align-self: center; }
   .e-main { display: flex; flex-direction: column; flex: 0 0 min(480px, 40%); align-items: flex-start; gap: 14px; }
   .e-title { font-size: calc(clamp(44px, 4.2vw, 60px) * (0.5 + 0.5 * var(--k))); }

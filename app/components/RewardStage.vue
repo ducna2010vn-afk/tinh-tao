@@ -1,16 +1,16 @@
 <script setup lang="ts">
 // Sân khấu của các màn thưởng: trời, mây xa, vật chính (slot hero, đặt theo % khung), mây tiền cảnh (tông bien, giong: sóng), rồi lời.
 // Điện thoại: lời nằm trên dải mây dưới. Máy tính: lời bên trái, cảnh bên phải.
-const props = withDefaults(defineProps<{ tone: 'rang' | 'chop' | 'hoang' | 'kho' | 'mua' | 'bien' | 'giong'; label: string; fit?: number; drop?: number }>(), { fit: 1, drop: 0 }) // fit: thu cảnh; drop: hạ tâm cảnh, tính theo cỡ cảnh
+const props = withDefaults(defineProps<{ tone: 'rang' | 'chop' | 'hoang' | 'kho' | 'mua' | 'bien' | 'giong'; label: string; fit?: number; drop?: number; head?: number }>(), { fit: 1, drop: 0, head: 0 }) // fit: thu cảnh; drop: hạ tâm cảnh, tính theo cỡ cảnh; head: chừa bấy nhiêu px trên cùng ở điện thoại
 const root = ref<HTMLElement | null>(null)
 const low = ref<HTMLElement | null>(null)
 // Cảnh là hình vuông cạnh s, vừa với phần trời mà lời để lại, nên chữ to hay lời dài cũng không đè lên nhau
 const s = ref(400), hy = ref(300)
 function measure() {
-  const w = innerWidth, h = innerHeight, wide = w >= 900 && h >= 560
-  const top = wide ? h * 0.94 : Math.max(h * 0.22, h - low.value!.offsetHeight + 26)
-  s.value = Math.round(props.fit * Math.min(w * (wide ? 0.56 : 1.16), top * (wide ? 0.9 : 1.04)))
-  hy.value = Math.round(top / 2 + s.value * props.drop)
+  const w = innerWidth, h = innerHeight, wide = h >= 560 ? w >= 900 : w >= 640 && w > h
+  const t0 = wide ? 0 : props.head, room = (wide ? h * 0.94 : low.value!.offsetTop + 26) - t0
+  s.value = Math.round(props.fit * Math.min(w * (wide ? 0.56 : 1.16), room * (wide ? 0.9 : 1.04)))
+  hy.value = Math.round(t0 + room / 2 + s.value * props.drop)
 }
 let ro: ResizeObserver | undefined
 onMounted(() => { measure(); ro = new ResizeObserver(measure); ro.observe(low.value!); addEventListener('resize', measure) })
@@ -71,7 +71,9 @@ const CLOUDS = [[2, 29, 3, 11, 1], [1, 78, 7, 12, 1], [3, 44, 3, 10, 1], [3, 88,
 .feathers { position: absolute; left: var(--hx, 50%); top: var(--hy); width: calc(var(--S) * 1.75); translate: -50% -50%; opacity: 0.85; animation: turn 90s linear infinite; }
 @keyframes turn { to { rotate: 360deg; } }
 /* mây tiền cảnh ôm theo chiều cao lời. Mặt nạ hai mảnh: mép mây ở trên, phần đặc kéo xuống đáy */
-.low { position: relative; margin-top: auto; }
+/* cảnh luôn còn ít nhất 34% chiều cao; lời dài hơn thì cuộn, nút dính đáy */
+.rs::before { content: ''; flex: 1 0 34dvh; }
+.low { position: relative; }
 .bank { --bw: max(104%, 940px); position: absolute; left: 50%; bottom: 0; width: var(--bw); height: calc(100% + 94px); margin-left: calc(var(--bw) / -2); background: var(--t); animation: bank 1200ms var(--in) both;
   -webkit-mask: var(--m) 0 0 / 100% auto no-repeat, linear-gradient(#000, #000) 0 100% / 100% calc(100% - 200px) no-repeat; mask: var(--m) 0 0 / 100% auto no-repeat, linear-gradient(#000, #000) 0 100% / 100% calc(100% - 200px) no-repeat; }
 .b1 { --t: var(--mid); --m: url(/art/thuong/may-1.webp); translate: calc(var(--px) * -34px) 0; }
@@ -85,21 +87,24 @@ const CLOUDS = [[2, 29, 3, 11, 1], [1, 78, 7, 12, 1], [3, 44, 3, 10, 1], [3, 88,
 @keyframes bank { from { transform: translateY(48vh); } }
 
 .say { position: relative; padding: 0 22px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.act { position: relative; width: 100%; max-width: 460px; margin: 0 auto; padding: 22px 18px max(24px, env(safe-area-inset-bottom)); display: grid; gap: 12px; animation: rs-up 460ms var(--in) var(--act, 1500ms) both; }
+.act { position: sticky; bottom: 0; width: 100%; max-width: 460px; margin: 0 auto; background: linear-gradient(transparent, var(--fg) 20px); padding: 22px 18px max(24px, env(safe-area-inset-bottom)); display: grid; gap: 12px; animation: rs-up 460ms var(--in) var(--act, 1500ms) both; }
 .say :deep(h1) { margin: 0; color: #fff; font-size: calc(40px * var(--k)); line-height: 1.08; letter-spacing: -0.025em; text-wrap: balance; animation: rs-up 520ms var(--in) 1000ms both; }
 .say :deep(p) { margin: 0; font-size: calc(19px * var(--k)); font-weight: 700; line-height: 1.4; color: rgba(255, 255, 255, 0.88); text-wrap: balance; animation: rs-up 520ms var(--in) 1100ms both; }
 @keyframes rs-up { from { opacity: 0; transform: translateY(18px); } }
 
-@media (min-width: 900px) and (min-height: 560px) {
+@media (min-width: 900px) and (min-height: 560px), (min-width: 640px) and (orientation: landscape) and (max-height: 559px) {
   .rs { --hx: 69%; text-align: left; padding: 24px 0 7dvh max(5vw, calc(50vw - 660px)); }
-  .low { display: contents; }
+  .rs::before { content: none; } .low { display: contents; }
   .rs .bank { height: 25dvh; } .rs .b2 { height: 20dvh; }
   .say { margin-top: auto; } .act { margin-bottom: auto !important; }
   .scene { background: linear-gradient(100deg, var(--a) 0, var(--a) 18%, transparent 62%), linear-gradient(180deg, var(--a) 0, var(--b) 40%, var(--c) 84%); }
   .say { align-items: flex-start; width: min(40vw, 540px); padding: 0; gap: 16px; }
-  .say :deep(h1) { font-size: calc(clamp(52px, 5.4vw, 84px) * (0.6 + 0.4 * var(--k))); }
+  .say :deep(h1) { font-size: calc(min(clamp(52px, 5.4vw, 84px), 12dvh) * (0.6 + 0.4 * var(--k))); }
   .say :deep(p) { font-size: calc(22px * var(--k)); }
-  .act { max-width: 380px; margin: 0; padding: 34px 0 0; }
+  .act { position: relative; max-width: 380px; margin: 0; padding: 34px 0 0; background: none; }
+}
+@media (min-width: 640px) and (orientation: landscape) and (max-height: 559px) { /* điện thoại xoay ngang */
+  .say { gap: 8px; } .say :deep(p) { font-size: calc(17px * var(--k)); } .act { max-width: 40vw; padding-top: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .halo, .feathers, .cl, .bank, .act, .say :deep(*) { animation: none; } }
 </style>
