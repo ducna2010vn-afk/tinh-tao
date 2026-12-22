@@ -52,10 +52,10 @@ def i_podium():
     for x, h, m, n in ((-.7, .78, ('#8fb0d6', '#6787b3'), '2'), (.7, .6, ('#ea8f4c', '#bd5f2c'), '3'), (0, 1.12, ('#ffc21a', '#ee8d08'), '1')):
         t = -.95; day_(tron([(x - .36, t), (x + .36, t), (x + .36, t + h), (x - .36, t + h)], .05), m, .0 if x else .1, .3, .05, .05); tam(rr(.8, .16, .06, 6, x, t + h), son(_hexsang(m[0], .4), m[0]), .06 if x else .16, .36, .04); chu(n, .36, son('#ffffff', '#ffffff'), .1 if x else .2, x, t + h * .5 - .04, .06, .01)
     tam(tron(star2(.42, .23), .06), son('#ffd23f', '#f5a50f', '#fff3a8'), .2, .2, .08, 0, .68, res=0)
-def mat_nguoi(ao, khan=None, kieu='be', toc=('#5a3a2c', '#3d261d')):
-    """Chân dung nửa người. kieu: be, ong (hói, ria, kính), ba (búi tóc, kính)."""
+def mat_nguoi(ao, khan=None, kieu='be', toc=('#5a3a2c', '#3d261d'), day_vai=-9):
+    """Chân dung nửa người. kieu: be, ong (hói, ria, kính), ba (búi tóc, kính). day_vai: cắt vai ở độ cao này (ngồi sau cửa kính)."""
     da_ = ('#ffcfa6', '#f0a878'); gia = kieu != 'be'
-    tam(tron(svg('M8 208 C8 150 44 128 100 128 C156 128 192 150 192 208 Z', .01, 100, 112, 14)[0], .06), son(*ao), 0, .3, .09)
+    tam(giao(tron(svg('M8 208 C8 150 44 128 100 128 C156 128 192 150 192 208 Z', .01, 100, 112, 14)[0], .06), rr(4, 9, 0, 1, 0, day_vai + 4.5))[0], son(*ao), 0, .3, .09)
     tam(rr(.4, .5, .14), son('#f2b184', '#dd9566'), .04, .2, .04, 0, -.36)
     if kieu == 'ong': tam(rr(1.5, .62, .3, 10, 0, .22), son(*toc), -.02, .2, .05)
     else: tam(gop(ring2(.78, 60, 0, .42), ring2(.3, 40, -.66, .2), ring2(.3, 40, .66, .2)), son(*toc), -.02, .2, .05)
