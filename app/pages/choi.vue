@@ -355,7 +355,7 @@ function gotAdvice(a: string) {
 
 <template>
   <div ref="playerEl" class="player" :class="{ play: !over || phase === 'shatter', fin: over && phase === 'result' }" :style="{ '--c': lesson ? chapter.color : undefined, '--san': `url(/art/san/${sky}${night ? '-dem' : ''}.webp)` }">
-    <div v-if="over && (phase === 'wait' || phase === 'streak')" class="saving" role="status"><Vet mood="think" :size="96" no-tap /><p>Đang lưu kết quả…</p></div>
+    <div v-if="over && (phase === 'wait' || phase === 'streak')" class="saving" role="status"><div class="sv"><img :src="`/art/be/${sky}${night ? '-dem' : ''}.webp`" alt=""><Vet mood="think" :size="150" no-tap no-shadow /></div><p>Đang lưu kết quả…</p></div>
     <div v-else-if="over && phase === 'result'" class="end" :class="over">
       <div v-if="celebrate" class="confetti" aria-hidden="true">
         <img v-for="k in 26" :key="k" :src="`/art/${GIAY[k % GIAY.length]}.webp`" alt="" :style="{ '--x': `${(k * 37) % 100}%`, '--d': `${900 + (k % 9) * 130}ms`, '--r': `${k * 47 - 500}deg`, '--s': `${22 + (k % 4) * 7}px`, '--w': `${(k % 2 ? 1 : -1) * (14 + (k % 5) * 9)}px` }">
@@ -365,7 +365,8 @@ function gotAdvice(a: string) {
         <img class="e-hero" :src="`/art/vat/${HERO[sky - 1]}${night ? '-dem' : ''}.webp`" alt="">
         <img class="be" :src="`/art/be/${sky}${night ? '-dem' : ''}.webp`" alt="">
         <Vet :mood="endMood" :size="stageVet ? 270 : 156" no-shadow />
-        <Art v-if="celebrate" name="cup" :size="stageVet ? 168 : 100" class="cup" />
+        <img v-if="celebrate" class="cup" src="/art/thuong/cup-to.webp" alt="">
+        <img v-else class="rain" src="/art/thuong/may-mua.webp" alt="">
       </div>
       <div class="e-main">
       <h1 class="e-title" :class="celebrate ? 'win' : 'lose'">{{ endTitle }}</h1>
@@ -388,7 +389,7 @@ function gotAdvice(a: string) {
       <p v-if="!lessonMode" class="bestline e-late">Kỷ lục: {{ Math.max(best, score) }} điểm<span v-if="reward" class="gain">+{{ reward.xp }} KN</span></p>
       <p v-if="saveErr" class="save-err e-late"><Icon name="warn" :size="18" /><span>{{ saveErr }}</span><button type="button" :disabled="saving" @click="saveAgain">Lưu lại</button></p>
       <div v-if="canRedeem" class="redeem e-late">
-        <Art name="heart" :size="68" class="rd-art" />
+        <img src="/art/thuong/tim-bang.webp" width="76" height="76" alt="" class="rd-art">
         <div class="rd-text"><b>Sửa sai</b><span>{{ redeemSub }}</span></div>
         <button class="btn gold rd-go" @click="redeem">Sửa {{ reward!.redeem }} câu</button>
       </div>
@@ -575,7 +576,10 @@ function gotAdvice(a: string) {
 .e-scene .be { left: 0; width: 100%; bottom: 0; animation: s-be 760ms var(--ease) both; }
 .e-hero { width: 40%; left: 11%; bottom: 52%; z-index: 1; animation: s-hero 820ms var(--spring) 260ms both; }
 .e-scene :deep(.vet) { left: 60%; bottom: 44%; z-index: 2; translate: -50% 0; animation: s-vet 640ms var(--spring) 480ms both; }
-.e-scene .cup { left: 70%; bottom: 35%; z-index: 3; animation: cup 700ms var(--spring) 760ms both; }
+.e-scene .rain { width: 40%; left: 41%; bottom: 75%; z-index: 1; animation: s-rain 700ms var(--ease) 700ms both, bobr 3.6s ease-in-out 1.4s infinite alternate; }
+@keyframes s-rain { from { transform: translateX(90%); opacity: 0; } }
+@keyframes bobr { to { transform: translateX(-10px); } }
+.e-scene .cup { width: 32%; left: 68%; bottom: 30%; z-index: 3; animation: cup 700ms var(--spring) 760ms both; }
 @keyframes s-be { from { transform: translateY(70%); opacity: 0; } }
 @keyframes s-hero { from { transform: translateY(60%) scale(0.7); opacity: 0; } }
 @keyframes s-vet { from { transform: translate(40%, -120%) rotate(18deg); opacity: 0; } 40% { opacity: 1; } }
@@ -631,7 +635,11 @@ function gotAdvice(a: string) {
 }
 @media (prefers-reduced-motion: reduce) { .e-scene > *, .e-scene :deep(.vet), .ticket, .stat .art, .gains li, .seal { animation: none; } .confetti { display: none; } }
 .saving { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--muted); font-weight: 800; }
-.saving p { margin: 0; animation: e-up 420ms var(--ease) 300ms both; }
+.sv { position: relative; width: 260px; margin-bottom: 12px; animation: bobv 2.6s ease-in-out infinite alternate; }
+.sv img { display: block; width: 100%; margin-top: 70px; }
+.sv :deep(.vet) { position: absolute; left: 50%; bottom: 55%; translate: -50% 0; }
+@keyframes bobv { to { transform: translateY(-10px); } }
+.saving p { margin: 0; font-size: calc(20px * var(--k)); color: var(--heading); animation: e-up 420ms var(--ease) 300ms both; }
 .net { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); translate: -50% 0; z-index: 40; width: min(440px, calc(100vw - 24px)); padding: 12px 14px; border-radius: 16px; background: var(--card); border: 2px solid var(--red); box-shadow: 0 4px 0 var(--red); }
 .net p { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; color: var(--red-ink); font-weight: 800; }
 .net div { display: flex; gap: 8px; }

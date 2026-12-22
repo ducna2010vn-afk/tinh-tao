@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Lên level: máy quay bay lên qua mây tới đảo cao hơn, khiên danh hiệu cắm xuống đảo, số lật, băng tên bung, Ớt đáp xuống
+// Lên level: máy quay bay lên qua mây tới đảo cao hơn, khiên danh hiệu cắm xuống bệ đá, số lật, băng tên bung, Ớt đáp xuống
 import { ITEM_NAME, MILESTONES, levelInfo, titleOf, type Result } from '~/utils/reward'
 const props = defineProps<{ result: Result }>()
 const emit = defineEmits<{ done: [] }>()
@@ -23,7 +23,7 @@ onBeforeUnmount(() => clearTimeout(t))
   <RewardStage tone="rang" :tall="!!mile" :label="`Lên level ${result.to}, ${titleOf(result.to)}`">
     <template #hero>
       <div v-for="(l, i) in nexts" :key="l" class="next" :class="`n${i}`"><img src="/art/be/1.webp" alt=""><b>{{ l }}</b></div>
-      <div class="top"><img src="/art/be/1.webp" alt=""></div>
+      <img class="top" src="/art/thuong/dinh.webp" alt="">
       <div class="crest">
         <img :src="`/art/thuong/huy-${tier}.webp`" alt="">
         <span class="so old"><img v-for="(d, i) in digits(result.from)" :key="i" :src="`/art/so/${d}.webp`" alt=""></span>
@@ -47,10 +47,9 @@ onBeforeUnmount(() => clearTimeout(t))
 </template>
 
 <style scoped>
-.top { position: absolute; left: 3%; right: 3%; bottom: -5%; animation: arrive 1100ms cubic-bezier(0.16, 1, 0.3, 1) both; }
-.top img { display: block; width: 100%; }
+.top { position: absolute; left: -2%; width: 104%; bottom: -17%; animation: arrive 1100ms cubic-bezier(0.16, 1, 0.3, 1) both; }
 @keyframes arrive { from { transform: translateY(-120vh); } }
-.crest { position: absolute; left: 5%; top: -4%; width: 80%; aspect-ratio: 1; transform-origin: 50% 92%; animation: plant 760ms cubic-bezier(0.3, 1.25, 0.4, 1) 520ms both; }
+.crest { position: absolute; left: 15%; top: -5%; width: 70%; aspect-ratio: 1; transform-origin: 50% 92%; animation: plant 760ms cubic-bezier(0.3, 1.25, 0.4, 1) 520ms both; }
 .crest > img { display: block; width: 100%; }
 @keyframes plant { 0% { transform: translateY(-130%) rotate(-9deg); } 58% { transform: none; } 70% { transform: scale(1.06, 0.93); } 100% { transform: none; } }
 .so { position: absolute; left: 0; right: 0; top: 40.5%; height: 31%; display: flex; justify-content: center; }
@@ -59,15 +58,15 @@ onBeforeUnmount(() => clearTimeout(t))
 .new { animation: flip 460ms cubic-bezier(0.2, 1.5, 0.4, 1) 1400ms both; }
 @keyframes out { to { transform: translateY(-16%) scaleY(0); opacity: 0; } }
 @keyframes flip { from { transform: translateY(16%) scale(1.5, 0); opacity: 0; } 30% { opacity: 1; } }
-.band { position: absolute; left: 8%; right: 8%; bottom: 1%; aspect-ratio: 900 / 270; display: grid; place-items: center; padding-bottom: 2.4%; background: center / 100% 100% no-repeat; font-weight: 900; font-size: min(calc(var(--S) * 0.068 * (0.7 + 0.3 * var(--k))), calc(var(--S) * 0.078)); letter-spacing: -0.01em; animation: unroll 520ms cubic-bezier(0.2, 1.35, 0.4, 1) 1060ms both; }
+.band { position: absolute; left: 4%; right: 4%; bottom: -3%; aspect-ratio: 900 / 270; display: grid; place-items: center; padding-bottom: 2.4%; background: center / 100% 100% no-repeat; font-weight: 900; font-size: min(calc(var(--S) * 0.064 * (0.7 + 0.3 * var(--k))), calc(var(--S) * 0.074)); letter-spacing: -0.01em; animation: unroll 520ms cubic-bezier(0.2, 1.35, 0.4, 1) 1060ms both; }
 @keyframes unroll { from { transform: scaleX(0.1); opacity: 0; } 25% { opacity: 1; } }
-.me { position: absolute !important; right: 6%; bottom: 17%; animation: land 700ms cubic-bezier(0.3, 1.3, 0.5, 1) 900ms both; }
+.me { position: absolute !important; right: 7%; bottom: 3%; animation: land 700ms cubic-bezier(0.3, 1.3, 0.5, 1) 900ms both; }
 @keyframes land { from { transform: translate(90%, -120%) rotate(24deg); opacity: 0; } 40% { opacity: 1; } }
 .next { position: absolute; display: grid; justify-items: center; animation: arrive 1500ms cubic-bezier(0.16, 1, 0.3, 1) both, bob 5s ease-in-out 1600ms infinite alternate; }
 .next img { width: 100%; }
 .next b { position: absolute; top: -8%; padding: 2px 12px; border-radius: 12px; background: #fff; color: #143a9c; font-size: calc(17px * var(--k)); font-weight: 900; }
 .n0 { right: 9%; top: -7%; width: 21%; } .n1 { right: 40%; top: -15%; width: 13%; animation-delay: 80ms, 1700ms; } .n1 b { font-size: calc(15px * var(--k)); top: -34%; }
-@media (min-width: 900px) and (min-height: 560px) { .me { right: 1%; bottom: 14%; } .n0 { right: -2%; top: 2%; } .n1 { right: 27%; top: -3%; } }
+@media (min-width: 900px) and (min-height: 560px) { .me { right: 4%; bottom: 5%; } .n0 { right: -2%; top: 2%; } .n1 { right: 27%; top: -3%; } }
 @keyframes bob { to { transform: translateY(-8px); } }
 
 .rank { display: inline-flex; align-items: center; gap: 10px; font-size: calc(24px * var(--k)) !important; font-weight: 900 !important; color: #ffd866 !important; }

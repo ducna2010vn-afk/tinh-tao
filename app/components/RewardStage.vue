@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Sân khấu của các màn thưởng: trời, mây xa, vật chính (slot hero, đặt theo % khung), mây tiền cảnh, rồi lời.
 // Điện thoại: lời nằm trên dải mây dưới. Máy tính: lời bên trái, cảnh bên phải.
-const props = defineProps<{ tone: 'rang' | 'chop' | 'hoang' | 'mua'; label: string; tall?: boolean }>() // tall: lời dài, cảnh nhường chỗ
+const props = defineProps<{ tone: 'rang' | 'chop' | 'hoang' | 'kho' | 'mua'; label: string; tall?: boolean }>() // tall: lời dài, cảnh nhường chỗ
 const root = ref<HTMLElement | null>(null)
 // rê chuột thì các lớp lệch nhau chút ít theo khoảng cách; máy chạm không có sự kiện này
 function look(e: PointerEvent) {
@@ -37,6 +37,7 @@ const CLOUDS = [[2, 29, 3, 11, 1], [1, 78, 7, 12, 1], [3, 44, 3, 10, 1], [3, 88,
 .rang { --a: #1746b8; --b: #2f7bf0; --c: #8fd0ff; --lite: #fff0bf; --ring: #ffffff; --mist: #ffffff; --mid: #2458cf; --fg: #143a9c; }
 .chop { --a: #1a0f52; --b: #3a1fa8; --c: #7a4dff; --lite: #a78bff; --ring: #b39bff; --mist: #8f74ff; --mid: #2c1a86; --fg: #1c1060; }
 .hoang { --a: #2a1546; --b: #7a2458; --c: #ff8a4a; --lite: #ffd98c; --ring: #ffc46b; --mist: #ff9d6b; --mid: #4d1d4c; --fg: #301238; }
+.kho { --a: #06394a; --b: #0b7f86; --c: #7be0c8; --lite: #ffe9a0; --ring: #e6fff4; --mist: #b8f5e4; --mid: #0a5a69; --fg: #063f4e; }
 .mua { --a: #26334d; --b: #45587a; --c: #8ea3bf; --lite: #b9c9de; --ring: #dbe6f3; --mist: #aebfd6; --mid: #34456a; --fg: #22304d; }
 
 .rs.tall { --S: min(92vw, 44dvh); --hy: 25dvh; --bh: 57dvh; }

@@ -34,15 +34,15 @@ onBeforeUnmount(() => clearTimeout(ts))
     <template #hero>
       <b class="num" :class="{ long: streak > 99 }">{{ streak }}</b>
       <div class="camp">
-        <img src="/art/be/3-dem.webp" alt="">
-        <div ref="fire" class="fire"><img src="/art/icon/flame.webp" alt=""></div>
-        <Vet mood="happy" :size="wide ? 230 : 140" no-shadow no-tap />
+        <img src="/art/thuong/lua-trai.webp" alt="">
+        <div ref="fire" class="fire"><img src="/art/thuong/lua.webp" alt=""></div>
+        <Vet mood="happy" :size="wide ? 210 : 126" no-shadow no-tap />
       </div>
     </template>
     <template #front>
       <div class="rope">
         <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M-6 -25C30 131 70 131 106 -25" vector-effect="non-scaling-stroke" /></svg>
-        <span v-for="(w, i) in days" :key="i" ref="lamps" class="lamp" :class="{ on: w.today ? lit : w.on, today: w.today }" :style="at(i)"><i><img :src="`/art/icon/${(w.today ? lit : w.on) ? 'flame' : 'flameoff'}.webp`" alt=""><small>{{ w.d }}</small></i></span>
+        <span v-for="(w, i) in days" :key="i" ref="lamps" class="lamp" :class="{ on: w.today ? lit : w.on, today: w.today }" :style="at(i)"><i><img :src="`/art/thuong/den-${(w.today ? lit : w.on) ? 'sang' : 'tat'}.webp`" alt=""><small>{{ w.d }}</small></i></span>
       </div>
       <i ref="ember" class="ember" />
     </template>
@@ -55,23 +55,23 @@ onBeforeUnmount(() => clearTimeout(ts))
 <style scoped>
 .lua { --S: min(108vw, 50dvh); --hy: 43dvh; --bh: 35dvh; }
 .stars { position: absolute; inset: 0 0 55%; background-image: radial-gradient(2px 2px at 24px 38px, #fff, transparent), radial-gradient(1.6px 1.6px at 130px 92px, #ffe0c4, transparent), radial-gradient(2.4px 2.4px at 212px 168px, #fff, transparent), radial-gradient(1.6px 1.6px at 74px 214px, #ffe9b8, transparent); background-size: 300px 260px; opacity: 0.6; }
-.num { position: absolute; left: 14%; right: 0; top: 1%; text-align: center; font-weight: 900; font-size: calc(var(--S) * 0.6); line-height: 0.8; letter-spacing: -0.06em; font-variant-numeric: tabular-nums; color: #fff0cc;
+.num { position: absolute; left: 0; right: 0; top: -2%; text-align: center; font-weight: 900; font-size: calc(var(--S) * 0.54); line-height: 0.8; letter-spacing: -0.06em; font-variant-numeric: tabular-nums; color: #fff0cc;
   text-shadow: 0 0.012em #f2a65a, 0 0.024em #f2a65a, 0 0.036em #f2a65a, 0 0.048em #d9793a, 0 0.06em #d9793a, 0 0.072em #d9793a, 0 0.084em #d9793a; animation: grow 820ms cubic-bezier(0.2, 1.35, 0.4, 1) 520ms both; }
 .num.long { font-size: calc(var(--S) * 0.44); top: 6%; left: 0; }
 @keyframes grow { from { transform: translateY(58%) scale(0.72); opacity: 0; } 30% { opacity: 1; } }
-.camp { position: absolute; left: 5%; right: 5%; bottom: 2%; animation: arrive 900ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.camp { position: absolute; left: -7%; right: -7%; bottom: -3%; animation: arrive 900ms cubic-bezier(0.16, 1, 0.3, 1) both; }
 .camp > img { display: block; width: 100%; }
 @keyframes arrive { from { transform: translateY(60%); opacity: 0; } }
-.fire { position: absolute; left: 9%; bottom: 50%; width: 36%; animation: ignite 700ms cubic-bezier(0.2, 1.35, 0.4, 1) 620ms both; transform-origin: 50% 92%; }
-.fire img { width: 100%; transform-origin: 50% 92%; animation: sway 1.4s ease-in-out infinite; }
+.fire { position: absolute; left: 38%; bottom: 45%; width: 25%; margin-left: -12.5%; animation: ignite 700ms cubic-bezier(0.2, 1.35, 0.4, 1) 620ms both; transform-origin: 50% 96%; }
+.fire img { display: block; width: 100%; transform-origin: 50% 96%; animation: sway 1.4s ease-in-out infinite; }
 @keyframes ignite { from { transform: scale(0.1); opacity: 0; } }
 @keyframes sway { 50% { transform: scale(0.97, 1.06) skewX(-3deg); } }
-.camp :deep(.vet) { position: absolute; right: 13%; bottom: 50%; }
+.camp :deep(.vet) { position: absolute; left: 64%; bottom: 33%; translate: -50% 0; }
 .rope { position: absolute; left: 1%; right: 1%; top: 5dvh; height: 5dvh; animation: hang 900ms cubic-bezier(0.16, 1, 0.3, 1) both; }
 @keyframes hang { from { transform: translateY(-30vh); } }
 .rope svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .rope path { fill: none; stroke: #1c0b2a; stroke-width: 3; }
-.lamp { position: absolute; translate: -50% -9%; width: 13vw; max-width: 58px; }
+.lamp { position: absolute; translate: -50% -2%; width: 13vw; max-width: 58px; }
 .lamp i { display: grid; justify-items: center; gap: 2px; font-style: normal; transform-origin: 50% 0; animation: swing 3.2s ease-in-out calc(var(--i) * -0.7s) infinite alternate; }
 @keyframes swing { from { rotate: -4deg; } to { rotate: 4deg; } }
 .lamp img { width: 100%; }
@@ -80,6 +80,6 @@ onBeforeUnmount(() => clearTimeout(ts))
 .lamp.today.on i img { animation: light 520ms cubic-bezier(0.2, 1.6, 0.4, 1); }
 @keyframes light { from { scale: 0.6; } }
 .ember { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: #ffe08a; box-shadow: 0 0 0 6px rgba(255, 190, 90, 0.35), 0 0 0 13px rgba(255, 170, 70, 0.18); opacity: 0; }
-@media (min-width: 900px) and (min-height: 560px) { .lua { --S: min(52vw, 72dvh); --hy: 57dvh; --bh: 22dvh; } .rope { top: 4dvh; height: 9dvh; } .lamp { max-width: 84px; width: 6vw; } .lamp small { font-size: calc(18px * var(--k)); } }
+@media (min-width: 900px) and (min-height: 560px) { .lua { --S: min(52vw, 72dvh); --hy: 57dvh; --bh: 22dvh; } .rope { top: 4dvh; height: 9dvh; } .lamp { max-width: 92px; width: 6.4vw; } .lamp small { font-size: calc(18px * var(--k)); } }
 @media (prefers-reduced-motion: reduce) { .num, .camp, .fire, .fire img, .rope, .lamp i { animation: none; } }
 </style>
