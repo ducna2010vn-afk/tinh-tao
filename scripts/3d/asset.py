@@ -298,10 +298,7 @@ def canh_thuong(only=()):
     J = dict(dinh=(lambda: dinh(), 0, 1200, 1100, 19, dict()), co=(co_level, 0, 520, 400, 6, {}), **{'lua-trai': (lua_trai, 1, 1200, 700, 19, {}), 'den-sang': (lambda: den(True), 0, 200, 280, 4, {}), 'den-tat': (lambda: den(False), 0, 200, 280, 4, {}), 'lua': (lambda: lua(1.0), 0, 420, 560, 0, dict(bong=False))})
     for n, (f, dem, w, h, p, kw) in J.items():
         if only and n not in only: continue
-        reset(bool(dem)); f(); r = vua(p); cam = bpy.context.scene.camera.data; o = bpy.context.scene.camera
-        # vật nằm sát đáy (đèn: sát đỉnh) khung w×h
-        W = cam.ortho_scale / 1.04; bw, bh = (W, W / r) if r > 1 else (W * r, W); s = max(bw / w, bh / h) * 1.015; cam.ortho_scale = s * max(w, h); du = (s * h - bh) / 2 * .98
-        o.location += o.matrix_world.to_3x3() @ Vector((0, -du if n.startswith('den') else du if n in ('dinh', 'lua-trai', 'lua') else 0, 0)); ve(f'{OUT}/thuong/{n}.webp', w, h, quality=86, **kw)
+        reset(bool(dem)); f(); vua_khung(w, h, p, 0, 1 if n.startswith('den') else -1 if n in ('dinh', 'lua-trai', 'lua') else 0); ve(f'{OUT}/thuong/{n}.webp', w, h, quality=86, **kw)
 # ---------- rương, cúp, sao, tim, xu, mây ----------
 def ruong(mo):
     W, D, H = 1.9, 1.2, .84; g1, g2, gd = son('#cf8140', '#9d5626'), son('#bd7034', '#8a4a20'), son('#6d3a1c', '#4d2712')

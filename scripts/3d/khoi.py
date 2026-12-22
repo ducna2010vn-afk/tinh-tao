@@ -136,6 +136,10 @@ def vua(pitch=8, yaw=0, pad=1.04):
         if o.type == 'FONT':  # kit.fit chỉ đo lưới và đường cong
             me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); n = bpy.data.objects.new('t', me); bpy.context.scene.collection.objects.link(n); n.parent = o.parent; n.matrix_local = o.matrix_local; bpy.data.objects.remove(o)
     return fit(pitch, yaw, pad)
+def vua_khung(w, h, pitch=8, yaw=0, neo=-1):
+    """Ôm vừa khít trong khung w×h. neo: -1 vật nằm sát đáy, 1 sát đỉnh, 0 ở giữa."""
+    r = vua(pitch, yaw); o = bpy.context.scene.camera; cam = o.data; W = cam.ortho_scale / 1.04; bw, bh = (W, W / r) if r > 1 else (W * r, W)
+    s = max(bw / w, bh / h) * 1.015; cam.ortho_scale = s * max(w, h); o.location += o.matrix_world.to_3x3() @ Vector((0, -neo * (s * h - bh) / 2 * .98, 0))
 def ve(path, w, h=None, quality=90, K=2, bong=True, sang=.86, canh=0):
     """Vẽ một hình. sang: ngưỡng bậc sáng của kim loại. canh: số bậc xoay màu (không dùng)."""
     import numpy as np
