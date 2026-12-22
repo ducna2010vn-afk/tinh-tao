@@ -2,6 +2,8 @@
 
 Ai sửa thì ghi thêm dòng dưới mục của mình, không xóa dòng của người kia.
 
+> Người vẽ asset: đọc mục 9 (đơn đặt hình) và mục 8 (cách tô phẳng). Mục 1 đã lỗi thời.
+
 ## 1. Chất liệu chung (a21 đề nghị, 22/12/2026)
 
 Đồ vật trong app (ngân hàng, cây ATM, rương, icon thanh bên, cúp, tim...) sẽ là **mô hình 3D đất nặn mịn**, dựng bằng Blender (gói Python `bpy`, Cycles), render ra WebP nền trong. Không còn tranh phẳng. Ớt nên cùng chất liệu để đứng cạnh không lệch.
