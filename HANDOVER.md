@@ -1,6 +1,7 @@
-## Khảo sát SUS (2026-12-21, nhánh `sus-survey`, chưa push/deploy)
+## Bản v1.1.0 (2026-12-22): spec 005 (sau cờ) + khảo sát SUS, đã push `main` và gắn tag
 - Trang `/khao-sat` (10 câu SUS 1–5, nguyên văn bản Việt của tác giả; có bản Anh trong `en.tay.json`), nút ở Hồ sơ, popup `SusPrompt` ở trang chính: sau lượt chơi thứ 3, "Để sau" hỏi lại sau 3 ngày, tối đa 3 lần, làm xong thì thôi. Mỗi người chơi (mã `player`, không cần đăng nhập) làm một lần; người chơi không thấy điểm, chỉ thấy lời cảm ơn.
-- Server: `POST /api/sus` lưu `sus:<player>` (409 nếu làm lại), admin tab SUS (`/api/admin/sus`), xuất `dang=sus` (sav/xlsx/csv). Chấm điểm ở `app/data/sus.ts`, test `test/sus.test.ts`.
+- Server: `POST /api/sus` lưu `sus:<player>` (409 nếu làm lại), admin tab SUS (`/api/admin/sus`), xuất `dang=sus` (sav/xlsx/csv). Chấm điểm ở `app/data/sus.ts`, test `test/sus.test.ts`. Popup không mở khi sheet khác (mời cài app) đang mở.
+- Trên QCV `NUXT_FEATURES` rỗng nên phim, tiếng Anh, mời cài app đang tắt; SUS chạy không cần cờ (bản Anh chỉ thấy khi bật `en`).
 
 # HANDOVER – CyberSafe (tinh-tao)
 
