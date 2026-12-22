@@ -57,6 +57,14 @@ test('bảng màu: chữ đạt AA, chữ trắng to trên nút và màu chươn
   }
 })
 
+test('bầu trời sáu phần học: chữ nằm thẳng trên trời đạt AA, ngày và đêm', () => {
+  const rules = [...css.matchAll(/(:root(?:\[data-night\])?)\[data-sky='\d'\] \{ --sa: (#\w+); --sb: (#\w+); \}/g)]
+  assert.equal(rules.length, 10) // phần 1 dùng màu gốc của :root
+  const light = vars(body(':root {')), dark = { ...light, ...vars(body(":root[data-mode='dark']")) }
+  const skies = [[light, light['--sa']!], [light, light['--sb']!], [dark, dark['--sa']!], [dark, dark['--sb']!], ...rules.flatMap(r => [r[2]!, r[3]!].map(h => [r[1]!.includes('night') ? dark : light, hex(h)] as const))] as const
+  for (const [v, sky] of skies) for (const ink of ['--text', '--heading', '--muted']) assert.ok(contrast(v[ink]!, sky) >= 4.5, `${ink} trên trời ${sky}: ${contrast(v[ink]!, sky).toFixed(2)}`)
+})
+
 test('giao diện: chữ dùng --brand-ink, --brand chỉ dành cho nền và viền', () => {
   for (const f of readdirSync(new URL('../app', import.meta.url), { recursive: true }) as string[]) {
     if (!/\.(vue|css)$/.test(f)) continue

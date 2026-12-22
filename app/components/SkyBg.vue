@@ -13,8 +13,8 @@ const NEAR = [[1, -4, 22, 320, 46], [3, 82, 44, 360, 54], [2, 6, 92, 380, 50], [
   <div class="sky" :class="{ night, play: $route.path === '/choi' }" aria-hidden="true">
     <i class="sun" />
     <template v-if="night"><i class="stars" /><i class="stars two" /></template>
+    <div v-if="night" class="field moon-f"><img class="moon" src="/art/icon/trang.webp" alt=""></div>
     <div v-for="(list, l) in [FAR, NEAR]" :key="l" class="field" :class="l ? 'near' : 'far'">
-      <img v-if="night && !l" class="moon" src="/art/icon/trang.webp" alt="">
       <img v-for="([n, x, y, w, t], i) in list" :key="i" :src="`/art/may/${n}${night ? '-dem' : ''}.webp`" alt="" decoding="async" :style="{ left: x + '%', top: y + 'vh', width: `clamp(${w! * 0.55}px, ${w! / 14}vw, ${w}px)`, animationDuration: t + 's' }">
     </div>
   </div>
@@ -25,12 +25,17 @@ const NEAR = [[1, -4, 22, 320, 46], [3, 82, 44, 360, 54], [2, 6, 92, 380, 50], [
 .sun { position: absolute; left: -12vmax; top: -22vmax; width: 70vmax; height: 70vmax; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0)); }
 .night .sun { opacity: 0.1; }
 .field { position: absolute; inset: 0 0 auto; height: 100vh; }
+/* vào bài: máy quay lướt xuyên mây tới trước; về lộ trình thì lùi lại */
+.field { transition: scale 1100ms var(--ease); }
+.play .far { scale: 1.12; } .play .near { scale: 1.4; }
 .field img { position: absolute; height: auto; animation: drift 60s ease-in-out infinite alternate; }
 .far { opacity: 0.75; }
+.night .field { opacity: 0.55; } /* mây đêm chìm xuống để chữ sáng đè lên vẫn rõ */
+.night .moon-f { opacity: 0.9; }
 @keyframes drift { from { transform: translateX(-34px); } to { transform: translateX(34px); } }
 @supports (animation-timeline: scroll()) {
   .field { animation: up linear both; animation-timeline: scroll(root block); }
-  .far { --up: -70vh; } .near { --up: -150vh; }
+  .far, .moon-f { --up: -70vh; } .near { --up: -150vh; }
 }
 @keyframes up { to { transform: translateY(var(--up)); } }
 .field .moon { right: 25%; top: 42vh; width: clamp(64px, 9vw, 132px); animation: none; filter: drop-shadow(0 0 36px rgba(255, 226, 150, 0.45)); }

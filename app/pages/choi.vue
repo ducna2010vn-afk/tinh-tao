@@ -587,7 +587,7 @@ function gotAdvice(a: string) {
 .slide-leave-to { transform: translateX(-50px) scale(0.98); opacity: 0; }
 .end { position: relative; flex: none; min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 32px 16px max(24px, env(safe-area-inset-bottom)); text-align: center; animation: e-bg 360ms var(--ease) both; }
 @keyframes e-bg { from { opacity: 0; } }
-.stage { position: relative; display: grid; justify-items: center; align-items: end; width: 340px; height: 252px; margin-bottom: 58px; animation: e-rise 700ms var(--spring) 120ms both; }
+.stage { position: relative; display: grid; justify-items: center; align-items: end; width: 340px; height: 252px; margin-bottom: 72px; animation: e-rise 700ms var(--spring) 120ms both; }
 .stage > * { grid-area: 1 / 1; }
 .stage .be { width: 310px; margin-bottom: -98px; }
 .stage :deep(.vet) { position: relative; z-index: 1; }

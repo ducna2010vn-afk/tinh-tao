@@ -55,7 +55,7 @@
 /* Bầu trời theo phần đang học: SkyBg.vue gắn data-sky lên html */
 :root { transition: --sa 900ms var(--ease), --sb 900ms var(--ease); }
 :root[data-sky='2'] { --sa: #ccf3e6; --sb: #f4fdfa; } :root[data-sky='3'] { --sa: #ffe7c8; --sb: #fffaf2; } :root[data-sky='4'] { --sa: #ffdeec; --sb: #fff7fb; }
-:root[data-sky='5'] { --sa: #e3daff; --sb: #faf8ff; } :root[data-sky='6'] { --sa: #dff5c8; --sb: #f9fdf3; }
+:root[data-sky='5'] { --sa: #e8e1ff; --sb: #faf8ff; } :root[data-sky='6'] { --sa: #dff5c8; --sb: #f9fdf3; }
 :root[data-night][data-sky='2'] { --sa: #0a2233; --sb: #17505a; } :root[data-night][data-sky='3'] { --sa: #1d1734; --sb: #5a3650; } :root[data-night][data-sky='4'] { --sa: #1e1238; --sb: #582b61; }
 :root[data-night][data-sky='5'] { --sa: #150f3a; --sb: #3d2f80; } :root[data-night][data-sky='6'] { --sa: #0c2230; --sb: #2a5148; }
 :root[data-size='lg'] { --ku: 1.15; }

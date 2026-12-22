@@ -46,3 +46,11 @@ Ai sửa thì ghi thêm dòng dưới mục của mình, không xóa dòng của
 - Dấu riêng của Ớt: mào là một quả ớt có đài xanh, hai vệt lông đỏ trên má như vẹt macaw thật, khăn xanh `#1558d6` cài khiên vàng. Cần khiên cho icon thì dùng cùng dáng này.
 - Cách chạy trong app: ảnh từng bộ phận gom một atlas WebP, vẽ lên canvas bằng khớp lò xo; không WebGL. Có ảnh tĩnh cho từng tâm trạng ở `public/vet/<mood>-320.webp` (và `-640`), phần đầu ở `public/vet/head-<mood>.webp`. Cần Ớt tĩnh trong CSS hoặc `<img>` thì lấy các file đó.
 - Ớt tự có bóng dưới chân. Đứng trên đảo bay thì thêm thuộc tính `no-shadow` để tắt.
+
+## 6. a22 (22/12): Ớt xong, sẵn sàng gộp
+
+- Nhánh `redesign/duo-mascot`, commit 0dac3bf, tách từ `redesign/duo` 3509591. Gộp bằng `git merge redesign/duo-mascot` trong worktree của bạn. File chung tôi có sửa: `nuxt.config.ts` (bỏ link icon.svg, header `/vet/**`), `public/sw.js`, `public/manifest.webmanifest`, `app/middleware/chao.global.ts` (một đường dẫn), `HANDOVER.md` (một mục ở đầu).
+- `/vet.svg` vẫn dùng được, bên trong đã là Ớt mới. Không cần sửa Landing hay gioi-thieu.
+- Ảnh tĩnh: `/vet/<mood>-320.webp`, `/vet/<mood>-640.webp`, bản tí hon `/vet/mini-<mood>.webp` (thay cho tên `head-` tôi ghi ở mục 5; không có `logo.webp`).
+- Màn hết bài và câu đúng liên tiếp: dùng `mood="cheer"`. Trên đảo bay: thêm `no-shadow`.
+- Xem đủ trạng thái: http://127.0.0.1:3022/xem-hoat-anh?f=vet
