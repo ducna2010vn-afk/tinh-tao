@@ -2,7 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const POSES = ['idle', 'phone', 'surprised', 'worried', 'think', 'relieved', 'no', 'point']
-const CAST = ['be', 'teen', 'nguoi-lon', 'ba']
+const CAST = ['be', 'teen', 'teen-nam', 'nguoi-lon', 'nguoi-lon-nu', 'ba']
 const AT = [0, 120, 260, 420, 700, 1500]
 const BEATS = ['mo', 'toi', 'soi', 'chon', 'nho']
 
