@@ -1,15 +1,17 @@
-## Chưa phát hành (nhánh `redesign/duo`): giao diện mới, mẫu vòng 2 chờ duyệt (2026-12-22)
+## Chưa phát hành (nhánh `redesign/duo`): giao diện mới, mẫu vòng 2 chờ duyệt (2026-12-23)
 - Vòng 1 người dùng khen đúng hướng, đòi đẹp hơn nữa; sau đó muốn nhân vật phẳng, 2D hơn. Vòng 2: "thế giới trên trời của Ớt", tranh màu bệt một bậc tối cắt nét, trời đổi màu theo phần học, chế độ Tối là ban đêm. Xong màn Học, đủ năm dạng câu, chuỗi ngày, lên cấp, nhân đôi KN, kết quả. Đọc [DESIGN.md](docs/redesign/DESIGN.md).
 - Tranh dựng bằng mã: [scripts/3d/README.md](scripts/3d/README.md), ra `public/art/`.
 - Mọi nhân vật (Ớt, sáu người trong phim, hải tặc và tàu) dựng lại bằng Blender, tô phẳng kiểu 2D; đã gỡ hẳn Rive, gói `@rive-app/canvas-lite` và `wasm-unsafe-eval` trong CSP. Hình, lệnh render, tư thế: [OT.md](docs/redesign/OT.md). Xem ở `/xem-hoat-anh?f=vet`, `?f=nguoi`, `?f=hai-tac` khi chạy dev; muốn xem phim thì thêm `NUXT_FEATURES=phim,nhi,en`, ép hải tặc ra thì `PIRATE_FORCE=1`.
 - Phim đổi diễn viên: Chị Mai thành `nguoi-lon-nu`, Minh và Hùng thành `teen-nam`; lời thoại không đổi.
+- Người dùng chê màn lên level và nhân đôi KN "phèn, ai slop" (22/12). Đã dựng lại mọi màn cùng loại thành cảnh: lên level, nhân KN, chuỗi ngày, kết quả thắng và thua, hết tim, đang lưu, rương giải lao, trận hải tặc, bảy popup, hai bong bóng chuỗi ngày và KN, trò Gác cổng. Dùng lại [RewardStage.vue](app/components/RewardStage.vue) (cảnh, bảy tông), [Pop.vue](app/components/Pop.vue) (popup), [Chest.vue](app/components/Chest.vue) (rương). Luật ở [DESIGN.md](docs/redesign/DESIGN.md) mục 5.
+- Popup "Nộp bài" của pre-test cố ý để nguyên vì trang đó đang chạy thực nghiệm.
 - Sửa kèm: cuộn ngược lên đầu lộ trình, dải tên phần không còn kẹt ở phần dưới.
 - Việc tiếp: người dùng duyệt mẫu, rồi làm các gói trong [PLAN.md](docs/redesign/PLAN.md).
 - Không phát hành trước khi Post-test xong (mặc định sau 05/01/2027): `main.css` dùng chung với trang pre-test.
 - Chạy thử: `NUXT_SESSION_PASSWORD=<chuỗi bất kỳ từ 32 ký tự> npx nuxt dev --port 3021`. Thiếu biến này thì `/api/session` báo 500.
 - Chưa thử: Safari thật, điện thoại thật.
 
-## Chưa phát hành (nhánh `redesign/duo-assets`): icon và asset dựng bằng Blender (2026-12-23)
+## Chưa phát hành (đã gộp vào `redesign/duo`): icon và asset dựng bằng Blender (2026-12-23)
 - Icon, huy hiệu, khiên cấp, đồ thưởng, cảnh popup và trò Gác cổng vẽ lại bằng Blender (nhánh `redesign/duo-assets`), bảng ảnh ở `docs/redesign/mau/asset.html`, tên và cách đặt ở [COORD.md](docs/redesign/COORD.md) mục 10. Thêm nhiệm vụ hay huy hiệu mới thì phải vẽ ảnh, `test/art.test.ts` nhắc. Nút chức năng nhỏ (đóng, quay lại, dấu tích) và icon trong điện thoại giả vẫn là nét `currentColor`.
 
 ## Chưa phát hành (nhánh `fix/dark-mode`): giữ chế độ tối sau khi tải lại

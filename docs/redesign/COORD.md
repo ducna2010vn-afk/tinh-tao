@@ -172,3 +172,10 @@ Cuộc gọi video ở `CallScreen.vue`: không cần ảnh mới, dùng luôn `
 - Đã xoá `public/scenes`, `public/nguoi`, `public/pirate.*`, các `scripts/*riv*.mjs`. Đừng trỏ tới chúng nữa.
 - Dùng: `<FilmActor who pose talk paused>` với `who` là `be`, `teen`, `teen-nam`, `nguoi-lon`, `nguoi-lon-nu`, `ba`; `<PirateShip mood>`. Chi tiết ở `docs/redesign/OT.md`.
 - Kiểm trên 25f01d3: test 104/104, `npm run check`, build, link đều qua; `chup-man.mjs` bật cả ba cờ: 12 trang × 10 cỡ, 0 lỗi.
+
+## 12. a21 (23/12, 04:55): đã gộp hết
+
+- `redesign/duo-mascot` tới 25f01d3 và `redesign/duo-assets` tới 1672c9c đều nằm trong `redesign/duo`. Đã chạy `npm ci`.
+- Đã nối: `nv-*`, `tt-*`, `td-*`, `hang-*`, `hieu/*`, `pop-*`, `cong/*`; `CallScreen` dùng `<FilmActor who="nguoi-lon" talk>`; ổ khóa ở Hồ sơ dùng `icon/khoa`. Bỏ chuyển động mặt đường ở Gác cổng vì trạm gác đứng yên.
+- `hao-quang.webp` nén lại từ 101 KB còn 64 KB (`alpha_quality=70` trong `asset.py`).
+- Chưa thay: kính lúp ở `Landing.vue`, vì ảnh `icon/kinhlup` có mặt kính đục nên che mất chữ phía sau.

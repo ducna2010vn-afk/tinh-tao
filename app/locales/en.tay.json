@@ -1871,5 +1871,17 @@
  "Trả lời {#} câu ngắn, khoảng {#} phút, để giúp chúng mình làm app tốt hơn.": "Answer {#} short questions (about {#} minutes) to help us make the app better.",
  "Làm khảo sát": "Take the survey",
  "Bạn đã làm khảo sát này rồi": "You have already taken this survey",
- "Cần trả lời đủ {#} câu, mỗi câu {#}–{#}": "Please answer all {#} questions, {#}–{#} each"
+ "Cần trả lời đủ {#} câu, mỗi câu {#}–{#}": "Please answer all {#} questions, {#}–{#} each",
+ "Lên level {#}!": "Level {#}!",
+ "Danh hiệu Tập sự": "Rookie title",
+ "Danh hiệu Cảnh giác": "Alert title",
+ "Danh hiệu Tinh tường": "Sharp-eyed title",
+ "Danh hiệu Chuyên gia": "Expert title",
+ "Danh hiệu Cao thủ": "Expert title",
+ "Trong {#} phút tới": "For the next {#} minutes",
+ "{#} ngày liên tiếp!": "{#}-day streak!",
+ "Đúng {#}/{#}.": "{#}/{#} correct.",
+ "Đúng {#}/{#}. Cần từ {#} sao để mở rương.": "{#}/{#} correct. You need {#} stars to open the chest.",
+ "×{#} KN": "×{#} XP",
+ "Quà mốc level {#}": "Level {#} rewards"
 }

@@ -87,7 +87,8 @@ const CLOUDS = [[2, 29, 3, 11, 1], [1, 78, 7, 12, 1], [3, 44, 3, 10, 1], [3, 88,
 @keyframes bank { from { transform: translateY(48vh); } }
 
 .say { position: relative; padding: 0 22px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.act { position: sticky; bottom: 0; width: 100%; max-width: 460px; margin: 0 auto; background: linear-gradient(transparent, var(--fg) 20px); padding: 22px 18px max(24px, env(safe-area-inset-bottom)); display: grid; gap: 12px; animation: rs-up 460ms var(--in) var(--act, 1500ms) both; }
+.act { position: sticky; bottom: 0; width: 100%; max-width: 460px; margin: 0 auto; padding: 22px 18px max(24px, env(safe-area-inset-bottom)); display: grid; gap: 12px; animation: rs-up 460ms var(--in) var(--act, 1500ms) both; }
+.act::before { content: ''; position: absolute; z-index: -1; inset: 0 -50vw; background: linear-gradient(transparent, var(--fg) 20px); }
 .say :deep(h1) { margin: 0; color: #fff; font-size: calc(40px * var(--k)); line-height: 1.08; letter-spacing: -0.025em; text-wrap: balance; animation: rs-up 520ms var(--in) 1000ms both; }
 .say :deep(p) { margin: 0; font-size: calc(19px * var(--k)); font-weight: 700; line-height: 1.4; color: rgba(255, 255, 255, 0.88); text-wrap: balance; animation: rs-up 520ms var(--in) 1100ms both; }
 @keyframes rs-up { from { opacity: 0; transform: translateY(18px); } }
@@ -101,7 +102,7 @@ const CLOUDS = [[2, 29, 3, 11, 1], [1, 78, 7, 12, 1], [3, 44, 3, 10, 1], [3, 88,
   .say { align-items: flex-start; width: min(40vw, 540px); padding: 0; gap: 16px; }
   .say :deep(h1) { font-size: calc(min(clamp(52px, 5.4vw, 84px), 12dvh) * (0.6 + 0.4 * var(--k))); }
   .say :deep(p) { font-size: calc(22px * var(--k)); }
-  .act { position: relative; max-width: 380px; margin: 0; padding: 34px 0 0; background: none; }
+  .act { position: relative; max-width: 380px; margin: 0; padding: 34px 0 0; } .act::before { content: none; }
 }
 @media (min-width: 640px) and (orientation: landscape) and (max-height: 559px) { /* điện thoại xoay ngang */
   .say { gap: 8px; } .say :deep(p) { font-size: calc(17px * var(--k)); } .act { max-width: 40vw; padding-top: 14px; }
