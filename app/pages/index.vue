@@ -187,7 +187,7 @@ const nodeLabel = (n: PathNode) => n.type === 'trum' ? 'Ải trùm cuối chươ
 .home { min-height: 100dvh; max-width: 640px; margin: 0 auto; padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
 /* thanh đầu và banner dính cùng màu với đỉnh trời, mép mờ dần để đảo trôi vào dưới */
 .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; height: var(--top-h); padding: env(safe-area-inset-top) 14px 0; background: var(--sa); }
-.brand { text-decoration: none; display: flex; align-items: center; min-height: 44px; gap: 8px; margin-right: auto; color: var(--brand-ink); font-size: calc(22px * var(--k)); font-weight: 900; }
+.brand { text-decoration: none; display: flex; align-items: center; min-width: 44px; min-height: 44px; gap: 8px; margin-right: auto; color: var(--brand-ink); font-size: calc(22px * var(--k)); font-weight: 900; }
 
 .unit-wrap { position: sticky; top: var(--top-h); z-index: 4; padding: 2px 12px 14px; }
 .unit-wrap::before { content: ''; position: absolute; z-index: -1; inset: 0 0 -10px; background: linear-gradient(var(--sa) 78%, transparent); -webkit-mask: linear-gradient(90deg, transparent, #000 20px calc(100% - 20px), transparent); mask: linear-gradient(90deg, transparent, #000 20px calc(100% - 20px), transparent); }
@@ -296,7 +296,8 @@ const nodeLabel = (n: PathNode) => n.type === 'trum' ? 'Ải trùm cuối chươ
 @media (max-width: 479px) { .unit-art { right: 92px; bottom: 34px; width: 74px; height: 74px; } .pips { gap: 3px; margin-right: 4px; } .unit h2 { font-size: calc(25px * var(--k)); } }
 :root[data-size='xl'] .unit-art { display: none; }
 @media (max-width: 480px) { :root[data-size='xl'] .brand b, :root[data-size='lg'] .brand b { display: none; } }
-@media (max-width: 379px) { .top { gap: 6px; padding-inline: 10px; } .brand { min-width: 44px; } .brand b { display: none; } }
+@media (max-width: 519px) { .top:has(.lang) .brand b { display: none; } }
+@media (max-width: 379px) { .top { gap: 6px; padding-inline: 10px; } .brand b { display: none; } }
 @media (min-width: 1024px) { .brand { visibility: hidden; } }
 @media (min-width: 1200px) {
   .top { display: none; } .unit-wrap { top: 0; padding-top: 24px; }
