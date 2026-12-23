@@ -44,8 +44,8 @@ const ngay = computed(() => Math.max(1, buoc.value))
 
 <style scoped>
 .ngay-c { --dai: 480; --b: 31vw; --d: min(25vw, 42vh); --v: 150px; }
-.ngay-c .loi { top: calc(68px + 5vh); bottom: auto; width: min(52vw, 760px); }
-.chuoi { display: flex; align-items: center; gap: 4px; margin-top: 2vh; height: clamp(64px, 11vh, 104px); font-size: clamp(22px, 2vw, 30px); } .chuoi img { height: 100%; width: auto; } .chuoi b { margin-left: 8px; font-weight: 900; }
+.ngay-c .loi { top: calc(68px + 5vh); bottom: auto; right: var(--mep); width: auto; }
+.chuoi { position: absolute; right: 0; top: 0; display: flex; align-items: center; gap: 4px; height: clamp(64px, 11vh, 104px); font-size: clamp(22px, 2vw, 30px); } .chuoi img { height: 100%; width: auto; } .chuoi b { margin-left: 8px; font-weight: 900; }
 .so { animation: nay 420ms var(--spring); } @keyframes nay { from { transform: scale(0.6) rotate(-12deg); } }
 .duong { left: 0; top: 62vh; width: 0; height: 0; z-index: 2; }
 .tram { position: absolute; width: var(--d); aspect-ratio: 1; translate: -50% -46%; }
@@ -61,7 +61,7 @@ const ngay = computed(() => Math.max(1, buoc.value))
 .xu { width: 54px; }
 .phim:not([data-chay]) .xu { display: none; }
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
-  .ngay-c { --b: 74vw; --d: min(68vw, 38vh); --v: 104px; } .ngay-c .loi { width: auto; top: calc(92px + env(safe-area-inset-top)); } .chuoi { justify-content: center; height: 10vh; }
+  .ngay-c { --b: 74vw; --d: min(68vw, 38vh); --v: 104px; } .ngay-c .loi { width: auto; top: calc(92px + env(safe-area-inset-top)); } .chuoi { position: static; margin-top: 2vh; justify-content: center; height: 10vh; }
   .duong { top: 66vh; } .cham { width: 13px; height: 9px; }
 }
 @media (max-aspect-ratio: 1/1) and (max-height: 700px) { .ngay-c .loi { top: 82px; } .chuoi { height: 52px; margin-top: 4px; } .duong { top: 70vh; } .ngay-c { --d: min(60vw, 34vh); --v: 84px; } .ot-y { scale: 0.8; transform-origin: 50% 100%; } }

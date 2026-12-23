@@ -5,7 +5,7 @@ const night = useNight()
 const el = ref<HTMLElement | null>(null)
 // chỗ của mặt trời và mặt trăng theo cảnh: [ngang vw, dọc vh, cỡ]. Mặt trời đi hết một ngày theo tay cuộn
 const NANG: Record<string, [number, number, number]> = { sang: [80, 17, 1], trua: [52, 4, 0.9], chieu: [76, 62, 1.7], dem: [84, 130, 1.7], rang: [72, 104, 1.5], rang2: [72, 74, 1.6], ngay: [84, 14, 1], ket: [50, 46, 2.6] }
-const TRANG: Record<string, [number, number, number]> = { sang: [84, 15, 1], trua: [70, 9, 1], chieu: [16, 26, 0.8], dem: [57, 17, 1.1], rang: [22, -30, 1], rang2: [22, -30, 1], ngay: [84, 14, 1], ket: [12, 24, 1.1] }
+const TRANG: Record<string, [number, number, number]> = { sang: [84, 15, 1], trua: [70, 9, 1], chieu: [88, 28, 0.8], dem: [57, 17, 1.1], rang: [22, -30, 1], rang2: [22, -30, 1], ngay: [84, 14, 1], ket: [12, 24, 1.1] }
 // màn đứng: chữ nằm nửa trên nên mặt trời, mặt trăng phải tránh ra
 const DOC: Record<string, [number, number, number]> = { sang: [88, 46, 0.8], trua: [90, 40, 0.8], dem: [13, innerHeight < 700 ? 49 : 37, 0.62], ngay: [94, 11, 0.6], ket: [50, 44, 2.1] }
 const DOC_TRANG = { ...DOC, chieu: [88, 41, 0.55] as [number, number, number], ket: [86, 47, 0.62] as [number, number, number] }

@@ -88,6 +88,6 @@ const mood = computed(() => (['think', 'think', 'surprised', 'surprised', 'deter
 }
 @media (max-aspect-ratio: 1/1) and (max-height: 700px) { .nh { width: 25vh; margin-left: -12.5vh; top: 43vh; } .ket { top: 96px; } }
 @media (max-height: 500px) and (orientation: landscape) { .that .loi { width: 74vw; margin-left: -37vw; top: 80px; } .nh { top: 34vh; } .that .loi p { display: none; } .ot { scale: 0.5; transform-origin: 0 100%; } .ket { top: 80px; } .tau { top: 30vh; } }
-.phim:not([data-chay]) .ket { top: auto; bottom: 11vh; } @media (max-width: 760px), (max-aspect-ratio: 1/1) { .phim:not([data-chay]) .ket { bottom: 17vh; } }
+.phim:not([data-chay]) .ket { top: auto; bottom: 11vh; } @media (max-width: 760px), (max-aspect-ratio: 1/1) { .phim:not([data-chay]) .ket { bottom: 15vh; } .phim:not([data-chay]) .duong-dan { top: 65vh; } }
 @media (prefers-reduced-motion: reduce) { .khung { height: 100vh !important; } }
 </style>
