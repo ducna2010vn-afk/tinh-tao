@@ -79,7 +79,7 @@ const KEYS = [['micoff', 'tắt tiếng'], ['keypad', 'bàn phím'], ['audio', '
 .live { width: 8px; height: 8px; border-radius: 50%; background: #30d158; animation: live 1.2s ease-in-out infinite; }
 @keyframes live { 50% { opacity: 0.3; } }
 .callwrap { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
-.replay { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 2px solid var(--border); border-radius: 999px; background: var(--card); color: var(--brand-ink); font: inherit; font-weight: 900; font-size: calc(15px * var(--k)); cursor: pointer; box-shadow: 0 3px 0 var(--border); transition: transform 120ms var(--ease); }
+.replay { position: relative; flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 2px solid var(--border); border-radius: 999px; background: var(--card); color: var(--brand-ink); font: inherit; font-weight: 900; font-size: calc(17px * var(--k)); cursor: pointer; box-shadow: 0 3px 0 var(--border); transition: transform 120ms var(--ease); }
 .replay:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--border); }
 .caption p { min-height: 0; margin: calc(6 * var(--px)) 0 0; font-weight: 500; line-height: 1.42; font-size: max(13.5px * var(--ku, 1), 17.5 * var(--px) * var(--ku, 1)); position: relative; max-height: calc(1.42em * 4); overflow-y: auto; scrollbar-width: none; }
 .caption p span { opacity: 0.28; transition: opacity 220ms var(--ease); }
