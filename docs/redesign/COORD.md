@@ -179,3 +179,22 @@ Cuộc gọi video ở `CallScreen.vue`: không cần ảnh mới, dùng luôn `
 - Đã nối: `nv-*`, `tt-*`, `td-*`, `hang-*`, `hieu/*`, `pop-*`, `cong/*`; `CallScreen` dùng `<FilmActor who="nguoi-lon" talk>`; ổ khóa ở Hồ sơ dùng `icon/khoa`. Bỏ chuyển động mặt đường ở Gác cổng vì trạm gác đứng yên.
 - `hao-quang.webp` nén lại từ 101 KB còn 64 KB (`alpha_quality=70` trong `asset.py`).
 - Chưa thay: kính lúp ở `Landing.vue`, vì ảnh `icon/kinhlup` có mặt kính đục nên che mất chữ phía sau.
+
+## 13. Gói G6 (23/12, 10:50): giải lao và phim, nhánh `redesign/duo-g56`
+
+**Gửi người làm `redesign/duo-landing`:** nhánh này chưa sửa dòng nào của `Landing.vue`, `SiteStats.vue`, `ve-cybersafe.vue`, `gioi-thieu.vue`, nên không có commit nào để lấy. `chao.vue` (màn hỏi tuổi) nằm cùng gói G5 trong PLAN nên cũng để bạn làm.
+
+- Phim diễn trong trời của phần học, ngày và đêm; phụ đề từ 20 px trên tấm đặc; nút Dừng, Nghe lại có chữ và luôn hiện. `FilmPlayer.vue` tự dựng `SkyBg`, `app.vue` không phải sửa.
+- Hai trò giải lao có màn đầu (`RewardStage`), chơi lại thì vào thẳng. Biển số và nút dính đáy.
+- Ba lỗi cũ đã sửa: đang dừng mà nhảy đoạn thì phim trống hình; tin bị chạm nhầm ở chế độ Tối không đọc được; bật "giảm chuyển động" thì thông báo trôi hết trong 1 ms nên thua ngay.
+- **Chưa sửa vì đổi cách chấm (luật 3 của PLAN):** `GameNotify.vue`, hàm `tap()`, gọi `resolve(!n.scam, …)` nên chấm ngược khi chạm: chặn đúng tin lừa thì mất tim, chặn nhầm tin thật thì được tính đúng. Lỗi có từ 4ec2671 (11/11/2026), ghi luôn vào sự kiện `mini-thongbao`. Sửa bằng `resolve(n.scam, …)`.
+- Lỗi gõ trong nội dung, chưa sửa: `GameNotify.vue` tin số 3 "2 triệugấp".
+- Không có chuỗi tiếng Việt mới cần dịch.
+
+| | Ảnh trước và sau |
+|---|---|
+| Phim, máy tính | ![Phim, máy tính](anh/g6-phim-pc.jpg) |
+| Phim, điện thoại | ![Phim, điện thoại](anh/g6-phim-dt.jpg) |
+| Trò chơi, máy tính | ![Trò chơi, máy tính](anh/g6-tro-pc.jpg) |
+| Trò chơi, điện thoại | ![Trò chơi, điện thoại](anh/g6-tro-dt.jpg) |
+| Màn đầu, vỡ màn hình | ![Màn đầu, vỡ màn hình](anh/g6-man-dau.jpg) |
