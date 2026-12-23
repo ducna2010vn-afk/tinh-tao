@@ -46,5 +46,5 @@ function skipped(sec: number, pct: number) { mark(Math.max(1, pct)); send({ pct,
 </template>
 
 <style scoped>
-.wait { position: fixed; inset: 0; background: color-mix(in srgb, var(--brand) 14%, #0b1416); }
+.wait { position: fixed; inset: 0; background: var(--sb); }
 </style>
