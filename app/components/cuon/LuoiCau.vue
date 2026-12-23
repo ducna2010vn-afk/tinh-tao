@@ -4,8 +4,8 @@ import { HOOKS } from '~/data/gioi-thieu'
 const small = useMedia(MAN_DOC)
 const el = ref<HTMLElement | null>(null)
 const N = HOOKS.length, DAU = 4, CHANG = 13.4 // lúc lưỡi đầu tới giữa, quãng giữa hai lưỡi
-const { buoc, gan } = useCuon(el, ({ tl, nho }) => {
-  const b = nho ? 100 : 42, giua = nho ? 50 : 58
+const { buoc, gan } = useCuon(el, ({ tl }) => {
+  const b = parseFloat(getComputedStyle(el.value!).getPropertyValue('--b')), giua = b > 60 ? 50 : 58 // khoảng cách giữa hai lưỡi lấy từ CSS, để cỡ màn nào cũng trượt hết bảy lưỡi
   // dừng ở mỗi lưỡi một đoạn cho kịp đọc, rồi mới sang lưỡi kế
   tl.fromTo('.day-ngang', { x: `${giua + b * 0.3}vw` }, { x: `${giua}vw`, duration: DAU, ease: 'power1.out' }, 0)
   for (let i = 1; i < N; i++) tl.to('.day-ngang', { x: `${giua - i * b}vw`, duration: CHANG * 0.52, ease: 'sine.inOut' }, DAU + CHANG * (i - 1) + CHANG * 0.48)
@@ -49,13 +49,14 @@ li { position: absolute; left: calc(var(--b) * var(--i)); top: 0; width: var(--t
 .phim[data-chay] .moc { transform-origin: 62% 88%; transition: transform 640ms cubic-bezier(0.34, 0.2, 0.3, 1.25); } .phim[data-chay] .dut .moc { transform: translateY(3vh) rotate(64deg); }
 .phim[data-chay] .day { transition: transform 420ms cubic-bezier(0.3, 0, 0.2, 1); } .phim[data-chay] .dut .day { transform: scaleY(0.24); }
 .ot { left: 2.5vw; bottom: 44vh; z-index: 5; }
-@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+@media (max-width: 760px) and (min-height: 501px), (max-aspect-ratio: 1/1) {
   .cau-c { --b: 100vw; --t: min(88vw, 560px); --h: 37vh; } .cau-c .loi { top: calc(92px + env(safe-area-inset-top)); }
   .treo { height: calc(100% - 39vh); } .the { top: calc(100% - 38vh); padding: 16px 18px 18px; }
   .ot { left: 4px; bottom: auto; top: calc(62vh - 100px); }
 }
 @media (max-aspect-ratio: 1/1) and (max-height: 700px) { .cau-c { --h: 26vh; } .cau-c .loi { top: 82px; } .cau-c .loi h3 { font-size: 25px; } .treo { height: calc(100% - 330px); } .the { top: calc(100% - 324px); } .ot { top: calc(100% - 420px); } }
-@media (max-height: 500px) and (orientation: landscape) { .cau-c { --b: 76vw; --t: 66vw; --h: 52vh; } .cau-c .loi { top: 78px; } .cau-c .loi h3 { font-size: 26px; } .treo { left: 12%; height: 84%; } .the { left: 26%; top: auto; bottom: 10px; padding: 12px 18px; } .ot { display: none; } }
+@media (max-height: 500px) and (orientation: landscape) { .cau-c { --b: 84vw; --t: 74vw; --h: 50vh; } .cau-c .loi { top: 78px; } .cau-c .loi h3 { font-size: 26px; } .treo { left: 12%; height: 84%; } .the { left: 35%; top: auto; bottom: 10px; padding: 12px 18px; } .ot { display: none; } }
+@media (max-height: 340px) and (orientation: landscape) { .cau-c .loi { width: 33vw; top: 74px; z-index: 0; } .cau-c .loi h3 { font-size: 20px; } .the { bottom: 6px; padding: 8px 16px 10px; } .the h4 { margin-bottom: 2px; } .the p { line-height: 1.28; font-size: 18px; } .nghi { margin-top: 6px !important; padding: 7px 12px; } }
 .phim:not([data-chay]) .khung { height: auto !important; min-height: 0; padding: 0 var(--mep) 40px; }
 .phim:not([data-chay]) .loi { position: static; text-align: left;  padding: 40px 0 16px; }
 .phim:not([data-chay]) .day-ngang { position: static; width: auto; height: auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px; }

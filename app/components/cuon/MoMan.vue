@@ -76,7 +76,7 @@ h1 { font-size: clamp(40px, 5.3vw, 86px); line-height: 1.06; letter-spacing: -0.
 .phu::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 34vh; background: linear-gradient(transparent, var(--trang) 85%); }
 .mep-may { display: none; z-index: 7; left: 0; right: 0; top: calc(100% - 2px); height: 22vh; background: var(--trang); -webkit-mask: url(/art/thuong/may-nen.webp) 50% 0 / auto 100% repeat-x; mask: url(/art/thuong/may-nen.webp) 50% 0 / auto 100% repeat-x; transform: scaleY(-1); }
 .phim[data-chay] .mep-may { display: block; }
-@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+@media (max-width: 760px) and (min-height: 501px), (max-aspect-ratio: 1/1) {
   .phim .loi-mo { width: auto; bottom: auto; }
   h1 { font-size: clamp(35px, 9.6vw, 74px); }
   .ctas { margin: 18px auto 0; gap: 8px; } .ctas .btn { min-height: 58px; }
@@ -88,5 +88,6 @@ h1 { font-size: clamp(40px, 5.3vw, 86px); line-height: 1.06; letter-spacing: -0.
   h1 { font-size: 34px; } .ctas { margin-top: 12px; gap: 6px; } .ctas .btn { min-height: 50px; font-size: 18px; }
   .lang { width: 58vw; right: -4vw; bottom: -14vh; } .ot { scale: 0.62; transform-origin: 50% 100%; }
 }
+@media (max-height: 340px) and (orientation: landscape) { h1 { font-size: 26px; } }
 @media (prefers-reduced-motion: reduce) { .khung { height: 100vh !important; } }
 </style>

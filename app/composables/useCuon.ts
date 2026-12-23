@@ -8,7 +8,7 @@ export interface Dung { gsap: typeof Gsap; tl: gsap.core.Timeline; nho: boolean 
 const load = () => Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(([a, b]) => { a.gsap.registerPlugin(b.ScrollTrigger); return { gsap: a.gsap, ScrollTrigger: b.ScrollTrigger } })
 let kho: ReturnType<typeof load> | undefined
 /** Màn đứng hoặc hẹp thì chữ trên, cảnh dưới. Trùng điều kiện @media trong cuon.css. */
-export const MAN_DOC = '(max-width: 760px), (max-aspect-ratio: 1/1)'
+export const MAN_DOC = '(max-width: 760px) and (min-height: 501px), (max-aspect-ratio: 1/1)'
 
 /** Timeline dài 100, chạy từ lúc cảnh chạm đỉnh màn hình tới lúc nhả ghim. buoc: số mốc đã đi qua. */
 export function useCuon(el: Ref<HTMLElement | null>, dung: (k: Dung) => void | (() => void), { moc = [] as number[], start = 'top top', end = 'bottom bottom' } = {}) {

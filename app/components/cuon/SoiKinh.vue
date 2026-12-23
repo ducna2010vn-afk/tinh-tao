@@ -78,7 +78,7 @@ const mood = computed(() => (['think', 'think', 'surprised', 'surprised', 'deter
 .ot { left: 3vw; bottom: 1.5vh; z-index: 8; }
 .mep { position: absolute; left: 0; right: 0; top: calc(100% - 2px); height: 24vh; background: #2b1138; -webkit-mask: url(/art/thuong/may-nen.webp) 50% 0 / auto 100% repeat-x; mask: url(/art/thuong/may-nen.webp) 50% 0 / auto 100% repeat-x; transform: scaleY(-1); visibility: hidden; pointer-events: none; } .mep.hien { visibility: visible; }
 .phim:not([data-chay]) .o, .phim:not([data-chay]) .kinh, .phim:not([data-chay]) .mep { display: none; }
-@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+@media (max-width: 760px) and (min-height: 501px), (max-aspect-ratio: 1/1) {
   .soi { --kd: min(54vw, 30vh); }
   .that .loi { left: 20px; right: 20px; width: auto; margin-inline: auto; }
   .nh { width: min(62vw, 31vh); margin-left: calc(min(62vw, 31vh) / -2); top: 36vh; } .tau { width: min(84vw, 44vh); margin-left: calc(min(84vw, 44vh) / -2); top: 32vh; }
@@ -86,8 +86,8 @@ const mood = computed(() => (['think', 'think', 'surprised', 'surprised', 'deter
   .nhan { left: 46%; top: calc(70vh - 7.5vw - 46px); } .mu { width: 90vw; } .m1 { left: -30vw; } .m2 { right: -36vw; top: 30vh; }
   .ot { left: 2vw; bottom: 4vh; } .ket { top: 17vh; }
 }
-@media (max-aspect-ratio: 1/1) and (max-height: 700px) { .nh { width: 25vh; margin-left: -12.5vh; top: 43vh; } .ket { top: 96px; } }
-@media (max-height: 500px) and (orientation: landscape) { .that .loi { width: 74vw; margin-left: -37vw; top: 80px; } .nh { top: 34vh; } .that .loi p { display: none; } .ot { scale: 0.5; transform-origin: 0 100%; } .ket { top: 80px; } .tau { top: 30vh; } }
-.phim:not([data-chay]) .ket { top: auto; bottom: 11vh; } @media (max-width: 760px), (max-aspect-ratio: 1/1) { .phim:not([data-chay]) .ket { bottom: 15vh; } .phim:not([data-chay]) .duong-dan { top: 65vh; } }
+@media (max-aspect-ratio: 1/1) and (max-height: 700px) { .nh { width: 21vh; margin-left: -10.5vh; top: 47vh; } .ket { top: 96px; } }
+@media (max-height: 500px) and (orientation: landscape) { .that .loi { width: 90vw; margin-left: -45vw; top: 76px; } .that .nh { display: none; } .ot { scale: 0.5; transform-origin: 0 100%; } .ket { top: 80px; } .tau { top: 30vh; } }
+.phim:not([data-chay]) .ket { top: auto; bottom: 11vh; } @media (max-width: 760px) and (min-height: 501px), (max-aspect-ratio: 1/1) { .phim:not([data-chay]) .ket { bottom: 15vh; } .phim:not([data-chay]) .duong-dan { top: 65vh; } }
 @media (prefers-reduced-motion: reduce) { .khung { height: 100vh !important; } }
 </style>
