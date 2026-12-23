@@ -67,7 +67,7 @@ const empty = computed(() => !pending.value && !data.value?.top.length)
 .r1 { animation-delay: 260ms; }
 .r2 { --m: #b9c8d8; --n: #93a6ba; --in: #22303d; --h: 98px; order: 1; animation-delay: 160ms; }
 .r3 { --m: #e2a070; --n: #bd7743; --in: #3d1c05; --h: 80px; order: 3; animation-delay: 60ms; }
-.podium .name { width: 100%; padding: 4px 6px 10px; text-align: center; font-size: calc(17px * var(--k)); line-height: 1.25; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.podium .name { width: 100%; padding: 4px 6px 10px; text-align: center; font-size: min(calc(17px * var(--k)), 4.6vw); line-height: 1.25; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 .podium .name small { display: inline-block; }
 .block { width: 100%; min-height: calc(var(--h) * var(--k)); padding: 10px 4px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; background: var(--m); color: var(--in); border-top: 8px solid var(--n); }
 .r1 .block { border-radius: 16px 16px 0 0; }

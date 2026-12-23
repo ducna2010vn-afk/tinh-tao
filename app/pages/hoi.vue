@@ -58,7 +58,7 @@ h2 { font-size: calc(24px * var(--k)); margin-top: 8px; text-align: center; }
 .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(136px * var(--k)), 1fr)); gap: 12px; }
 .row .btn { min-height: 64px; padding-inline: 10px; }
 /* câu không chọn lùi lại thành nút trắng, chữ vẫn đọc được */
-.btn.dim { --c: var(--card); --lip: var(--edge); --ink: var(--muted); }
+.btn.dim { --c: var(--card); --lip: var(--edge); --ink: var(--muted); box-shadow: inset 0 0 0 2px var(--border), 0 var(--h) 0 var(--lip); }
 .out { display: grid; gap: 14px; scroll-margin-bottom: var(--pad-b); }
 .reply { margin: 0; padding: 18px 20px; text-align: center; font-size: calc(20px * var(--k)); font-weight: 700; color: var(--heading); }
 </style>

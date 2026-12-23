@@ -39,7 +39,7 @@ const sizes = [{ v: 'md', t: 'Vừa' }, { v: 'lg', t: 'To' }, { v: 'xl', t: 'R�
 // màu khớp --brand trong main.css
 const themes = [
   { v: 'bien', t: 'Biển', c: '#1a6bee' },
-  { v: 'ngoc', t: 'Ngọc', c: '#00806f' },
+  { v: 'ngoc', t: 'Ngọc bích', c: '#00806f' },
   { v: 'rung', t: 'Rừng', c: '#2f7d12' },
   { v: 'sanho', t: 'San hô', c: '#cf3b7b' },
 ]
@@ -251,7 +251,7 @@ h2 { font-size: calc(24px * var(--k)); margin: 34px 0 14px; }
 .sus b { color: var(--heading); font-size: calc(20px * var(--k)); line-height: 1.25; }
 .sus small { color: var(--muted); font-weight: 700; font-size: calc(17px * var(--k)); }
 .sus .go { flex: none; rotate: 180deg; color: var(--brand-ink); }
-.themes { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(140px * var(--k)), 1fr)); gap: 12px; margin-bottom: 18px; }
+.themes { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(126px * var(--k)), 1fr)); gap: 12px; margin-bottom: 18px; }
 .theme { min-height: 64px; padding: 10px 14px; font-weight: 800; }
 .dot { width: 38px; height: 38px; border-radius: 50%; flex: none; display: grid; place-items: center; color: #fff; }
 .settings { background: var(--card); border-radius: 26px; box-shadow: var(--float); padding: 4px 18px; }

@@ -63,7 +63,7 @@ onBeforeUnmount(() => removeEventListener('pointerdown', close))
 
 <style>
 .lang-menu { position: fixed; z-index: 60; width: 230px; padding: 8px; border-radius: 22px; background: var(--card); box-shadow: var(--float); }
-.lang-menu button { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 12px; border: 0; border-radius: 16px; background: none; color: var(--heading); font: inherit; font-weight: 800; text-align: left; cursor: pointer; transition: background-color 120ms var(--ease); }
+.lang-menu button { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 12px; border: 0; border-radius: 16px; background: none; color: var(--heading); font: inherit; font-weight: 800; text-align: left; white-space: nowrap; cursor: pointer; transition: background-color 120ms var(--ease); }
 .lang-menu button:hover { background: var(--surface); }
 .lang-menu button[aria-checked='true'] { background: var(--brand-soft); color: var(--brand-ink); }
 .lang-menu .code { min-width: 40px; height: 32px; display: grid; place-items: center; border-radius: 10px; background: var(--surface); color: var(--text); font-size: calc(16px * var(--k)); font-weight: 900; }
