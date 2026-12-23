@@ -13,6 +13,7 @@ const MAY = [[1, -8, 16, 34], [2, 64, 30, 26], [3, 20, 58, 22], [1, 78, 74, 30],
 const DEM = new Set(['dem', 'rang'])
 let ctx: gsap.Context | undefined, het = false
 onMounted(async () => {
+  nextTick(() => document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' })) // mở thẳng link /gioi-thieu#sau-nhom: Nuxt không tự cuộn ở lần tải đầu
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
   const got = await Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).catch(() => null)
   if (!got || het) return

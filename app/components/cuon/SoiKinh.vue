@@ -38,7 +38,7 @@ const mood = computed(() => (['think', 'think', 'surprised', 'surprised', 'deter
           <p>Mỗi tình huống dựa trên một chiêu lừa đã được công an hoặc báo chí cảnh báo. Bạn tập soi từng chi tiết nhỏ.</p>
         </div>
         <div class="lop nh"><img :src="`/art/dao/bank${dem}.webp`" alt="" width="560" height="560" loading="lazy"></div>
-        <div class="lop duong-dan"><img src="/art/icon/khoa.webp" alt="" width="48" height="48"><span>https://nganhang-hoantien.top/nhan-tien</span></div>
+        <div class="lop duong-dan"><img src="/art/icon/khoa.webp" alt="" width="48" height="48"><span data-no-tr><s>https://</s>nganhang-hoantien.top<s>/nhan-tien</s></span></div>
       </div>
       <div ref="o" class="lop o" aria-hidden="true">
         <div ref="ruot" class="the lo">
@@ -71,7 +71,7 @@ const mood = computed(() => (['think', 'think', 'surprised', 'surprised', 'deter
 .s2 { height: 33vh; background: #2b1138; animation-duration: 2.7s; animation-direction: alternate-reverse; }
 @keyframes dap { from { transform: translate(-3vw, 0); } to { transform: translate(3vw, 1.2vh); } }
 .mu { width: 46vw; } .m1 { left: -8vw; top: 6vh; } .m2 { right: -10vw; top: 14vh; }
-.lo .duong-dan { background: #2a1030; color: #cbb7d8; } .lo s { text-decoration: none; opacity: 0.6; } .lo .duong-dan b { color: #ffd23d; text-decoration: underline wavy #ff6a5a; text-decoration-thickness: 4px; text-underline-offset: 10px; }
+.lo .duong-dan { background: #2a1030; color: #cbb7d8; } .duong-dan s { text-decoration: none; } .lo s { opacity: 0.6; } .lo .duong-dan b { color: #ffd23d; text-decoration: underline wavy #ff6a5a; text-decoration-thickness: 4px; text-underline-offset: 10px; }
 .nhan { left: 56%; top: calc(70vh - min(3.4vw, 48px) * 2.5); padding: 0.3em 0.8em; border-radius: 14px; background: #e93f3f; color: #fff; font-size: clamp(20px, 1.9vw, 28px); font-weight: 900; white-space: nowrap; }
 .kinh { left: 0; top: 0; width: calc(var(--kd) / 2 / 0.2064); margin: calc(var(--kd) / 2 / 0.2064 * -0.2957) 0 0 calc(var(--kd) / 2 / 0.2064 * -0.317); transform-origin: 31.7% 29.57%; z-index: 7; }
 .ket { position: absolute; z-index: 8; left: 50%; translate: -50% 0; top: 12vh; margin: 0; padding: 0.55em 1.1em; font-size: clamp(22px, 2.5vw, 36px); font-weight: 900; color: var(--heading); width: max-content; max-width: 90vw; text-align: center; text-wrap: balance; }
@@ -82,8 +82,8 @@ const mood = computed(() => (['think', 'think', 'surprised', 'surprised', 'deter
   .soi { --kd: min(54vw, 30vh); }
   .that .loi { left: 20px; right: 20px; width: auto; margin-inline: auto; }
   .nh { width: min(62vw, 31vh); margin-left: calc(min(62vw, 31vh) / -2); top: 36vh; } .tau { width: min(84vw, 44vh); margin-left: calc(min(84vw, 44vh) / -2); top: 32vh; }
-  .duong-dan { width: 94vw; margin-left: -47vw; font-size: 4.15vw; height: 13vw; margin-top: -6.5vw; }
-  .nhan { left: 46%; top: calc(70vh - 6.5vw - 46px); } .mu { width: 90vw; } .m1 { left: -30vw; } .m2 { right: -36vw; top: 30vh; }
+  .duong-dan { width: 92vw; margin-left: -46vw; font-size: 6.4vw; height: 15vw; margin-top: -7.5vw; } .duong-dan s { display: none; }
+  .nhan { left: 46%; top: calc(70vh - 7.5vw - 46px); } .mu { width: 90vw; } .m1 { left: -30vw; } .m2 { right: -36vw; top: 30vh; }
   .ot { left: 2vw; bottom: 4vh; } .ket { top: 17vh; }
 }
 @media (max-aspect-ratio: 1/1) and (max-height: 700px) { .nh { width: 25vh; margin-left: -12.5vh; top: 43vh; } .ket { top: 96px; } }
