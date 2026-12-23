@@ -574,6 +574,7 @@ function gotAdvice(a: string) {
 .fb-go { display: grid; grid-template-columns: auto 1fr; gap: 12px; }
 .listen { gap: 6px; padding: 6px 18px 6px 12px; white-space: nowrap; }
 .foot .listen { --ink: var(--text); }
+@media (max-width: 359px) { .fb-go { gap: 8px; } .foot .fb-go .btn { padding-inline: 8px; white-space: nowrap; } }
 @media (min-width: 900px) {
   .foot { display: flex; align-items: center; justify-content: flex-end; gap: 32px; min-height: 124px; padding-inline: max(40px, calc(50% - 560px)); }
   .foot .btn { flex: none; width: 290px; min-height: 66px; font-size: calc(21px * var(--k)); }
