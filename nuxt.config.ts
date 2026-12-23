@@ -39,7 +39,7 @@ export default defineNuxtConfig({
     head: {
       htmlAttrs: { lang: 'vi' },
       // đặt data-mode trước khi vẽ, nếu không trang nháy sai màu tới khi JS tải xong
-      script: [{ innerHTML: "try{var m=(JSON.parse(localStorage.getItem('tinhtao:v2'))||{}).settings.mode}catch(e){}document.documentElement.dataset.mode=m||'light'" }],
+      script: [{ innerHTML: "try{var m=(JSON.parse(localStorage.getItem('tinhtao:v2'))||{}).settings.mode}catch(e){}document.documentElement.dataset.mode=location.pathname.startsWith('/pre-test')?'light':m||'light'" }],
       title: 'CyberSafe: luyện mắt nhìn ra lừa đảo',
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },

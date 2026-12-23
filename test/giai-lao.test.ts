@@ -43,3 +43,13 @@ test('Gác cổng: chặn xe giả hoặc mở cho xe thật là đúng, chỉ m
     assert.deepEqual([logs[0].scam, logs[0].correct, game.hearts.value], [scam, open !== scam, open && scam ? 2 : 3], `mở: ${open}, lừa: ${scam}`)
   }
 })
+
+// notify-fix.ts nhận ra bản cũ nhờ bản mới không bao giờ để tin trôi hết trước 4 giây
+test('Lướt thông báo: không tin nào trôi nhanh hơn 4 giây, kể cả khi giảm chuyển động', () => {
+  const { game } = play('GameNotify')
+  for (let i = 0; i < 12; i++) assert.ok(game.driftMs(i) >= 4000, `tin ${i}`)
+  const src = readFileSync(new URL('../app/components/games/GameNotify.vue', import.meta.url), 'utf8')
+  assert.match(src, /'--ms': driftMs\(i\) \+ 'ms'/)
+  assert.match(src, /\n\.noti \{[^}]*animation-name: drift; animation-duration: var\(--ms\);/)
+  assert.match(src, /prefers-reduced-motion: reduce\) \{ \.noti\.drift \{[^}]*animation-duration: var\(--ms\) !important/)
+})

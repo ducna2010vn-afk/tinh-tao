@@ -35,7 +35,8 @@ onMounted(async () => {
   $fetch('/api/pretest/start', { method: 'POST' }).catch(() => {})
   addEventListener('keydown', onKey)
 })
-onBeforeUnmount(() => removeEventListener('keydown', onKey))
+forceLight.value = true
+onBeforeUnmount(() => { forceLight.value = false; removeEventListener('keydown', onKey) })
 watch(answers, v => { if (phase.value) localStorage.setItem(draftKey(), JSON.stringify(v)) }, { deep: true })
 
 function go(i: number) {

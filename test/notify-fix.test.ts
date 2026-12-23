@@ -35,12 +35,36 @@ test('lượt mới đếm lại từ đầu, lô gửi trùng không làm lệc
   assert.deepEqual(got(fixNotify([...a, ...a, ...b], '')).at(-1), [false, 2])
 })
 
-test('chỉ sửa dòng trước mốc v1.1.2, không đụng trò khác', () => {
-  const ev = run([[true, 1000], [true, 1000]]), other = { ...ev[0], mode: 'gac-cong', kind: 'domain' }
-  const out = fixNotify([...ev, other], ev[1].t)
-  assert.equal(out[0].fix, 1); assert.equal(out[1], ev[1]); assert.equal(out[2], other)
-  const late = { ...ev[0], t: '2027-06-01T00:00:00Z' } // đồng hồ máy người chơi chạy nhanh
-  assert.equal(fixNotify([late], '2026-12-31T00:00:00Z')[0].fix, 1)
+// một lượt bản mới: [lừa?, chạm?, rtMs]; chơi tới hết tim hoặc hết 12 tin, correct ghi đúng
+function runNew(list: [boolean, boolean, number][], at: number, player = 'p_bbbb') {
+  return run(list.map(([s, , rt]) => [s, rt]), at, player).map((r, k) => ({ ...r, correct: list[k]![0] === list[k]![1] }))
+}
+const CUT = '2026-12-01T00:00:00Z' // mọi lượt T0 đều nằm sau mốc
+
+test('trước mốc thì tính lại hết; không đụng trò khác', () => {
+  const ev = run([[true, 1000], [true, 5900]]), other = { ...ev[0], mode: 'gac-cong', kind: 'domain' }
+  const out = fixNotify([...ev, other], '2026-12-02T00:00:00Z')
+  assert.deepEqual(got(out.slice(0, 2)), [[true, 1], [true, 2]]); assert.equal(out[2], other)
+})
+
+test('sau mốc: trang mở từ trước vẫn gửi số ngược thì sửa cả lượt', () => {
+  assert.deepEqual(got(fixNotify(run([[true, 5900], [false, 2000], [false, 6010]]), CUT)), [[true, 2], [false, 1], [true, 2]])
+})
+
+test('sau mốc: không lật dòng đúng của bản mới, kể cả lượt quá ba tin lừa, mất sự kiện, đồng hồ sai, giảm chuyển động', () => {
+  const D = (i: number) => Math.max(4000, 6500 - i * 250) + 10
+  const win = runNew(Array.from({ length: 12 }, (_, i) => [i < 6, i < 6, i < 6 ? 1500 : D(i)] as [boolean, boolean, number]), T0)
+  const drift = runNew(Array.from({ length: 8 }, (_, i) => [i > 4, false, D(i)] as [boolean, boolean, number]), T0) // để trôi hết
+  const reduced = runNew([[false, false, 40], [false, false, 300], [true, false, 60]], T0)
+  const skew = (rows: any[]) => rows.map(r => ({ ...r, t: new Date(Date.parse(r.t) - 864e5 * 30).toISOString() }))
+  for (const rows of [win, drift, drift.slice(3), win.filter((_, i) => i !== 4), reduced, skew(win), skew(drift)]) fixNotify(rows, CUT).forEach((r, i) => assert.equal(r, rows[i]))
+})
+
+test('sau mốc: lượt cũ và lượt mới của cùng người được xét riêng; không đủ bằng chứng thì để nguyên', () => {
+  const a = run([[true, 1200], [false, 1500]]), b = runNew([[true, true, 1200], [false, false, 6260]], T0 + 600_000, 'p_aaaa')
+  const out = fixNotify([...a, ...b], CUT)
+  assert.deepEqual(got(out.slice(0, 2)), [[true, 1], [false, 1]]); assert.equal(out[2], b[0]); assert.equal(out[3], b[1])
+  const unsure = run([[true, 5000]]); assert.equal(fixNotify(unsure, CUT)[0], unsure[0])
 })
 
 test('file xuất giữ correct gốc cạnh giá trị đã sửa; thống kê dùng giá trị đã sửa và bỏ dòng loại', () => {

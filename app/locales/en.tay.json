@@ -1883,5 +1883,20 @@
  "Đúng {#}/{#}.": "{#}/{#} correct.",
  "Đúng {#}/{#}. Cần từ {#} sao để mở rương.": "{#}/{#} correct. You need {#} stars to open the chest.",
  "×{#} KN": "×{#} XP",
- "Quà mốc level {#}": "Level {#} rewards"
+ "Quà mốc level {#}": "Level {#} rewards",
+ "Công an cấp huyện (quận/huyện) đã bỏ từ {#} – xưng như vậy là dấu hiệu giả.": "District-level police were abolished in {#}, so anyone claiming to be from them is a sign of a scam.",
+ "Công an cấp huyện (quận/huyện) đã bỏ từ {#}, xưng 'công an quận' là dấu hiệu giả.": "District-level police were abolished in {#}, so claiming to be 'district police' is a sign of a scam.",
+  "Nghe": "Listen",
+  "Câu đúng": "Correct answers",
+  "Bạn không sai câu nào.": "You got every question right.",
+  "Bạn đã làm lại cả những câu sai.": "You also redid the ones you missed.",
+  "Mạng đang yếu hoặc mất. Kiểm tra Wi-Fi hoặc {#}G nhé.": "Your connection is weak or lost. Check your Wi-Fi or mobile data.",
+  "Lượt chơi này đã hết hạn. Bạn vào lại bài nhé.": "This round has expired. Please open the lesson again.",
+  "Máy chủ đang bận. Bạn đợi một lát nhé.": "The server is busy. Please wait a moment.",
+  "Chưa lưu được kết quả": "Your result wasn't saved",
+  "Học một bài": "Do a lesson",
+  "Biển": "Sea",
+  "Ngọc bích": "Jade",
+  "Rừng": "Forest",
+  "San hô": "Coral"
 }

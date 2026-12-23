@@ -9,13 +9,15 @@ const conf = read('nuxt.config.ts')
 test('chế độ màu: script đầu trang đặt data-mode theo lựa chọn đã lưu', () => {
   assert.doesNotMatch(conf, /htmlAttrs:.*data-mode/, 'data-mode đặt cứng sẽ đè lựa chọn đã lưu')
   const src = conf.match(/innerHTML: "([^"]+)"/)![1]
-  const run = (saved: string | null) => {
+  const run = (saved: string | null, pathname = '/') => {
     const dataset: Record<string, string> = {}
-    new Function('localStorage', 'document', src)({ getItem: (k: string) => k === 'tinhtao:v2' ? saved : null }, { documentElement: { dataset } })
+    new Function('localStorage', 'document', 'location', src)({ getItem: (k: string) => k === 'tinhtao:v2' ? saved : null }, { documentElement: { dataset } }, { pathname })
     return dataset.mode
   }
   for (const m of ['dark', 'light', 'auto']) assert.equal(run(JSON.stringify({ settings: { mode: m } })), m)
   for (const s of [null, '{}', '{"settings":{}}', 'hỏng']) assert.equal(run(s), 'light')
+  assert.equal(run('{"settings":{"mode":"dark"}}', '/pre-test'), 'light', 'trang pre-test luôn sáng')
+  assert.match(read('app/pages/pre-test.vue'), /forceLight\.value = true/)
 })
 
 type Rgb = number[]
