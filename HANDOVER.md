@@ -1,4 +1,4 @@
-## Chưa phát hành (nhánh `redesign/duo`): giao diện mới, mẫu vòng 2 chờ duyệt (2026-12-23)
+## Bản v1.2.0 (2026-12-23): giao diện mới
 - Vòng 1 người dùng khen đúng hướng, đòi đẹp hơn nữa; sau đó muốn nhân vật phẳng, 2D hơn. Vòng 2: "thế giới trên trời của Ớt", tranh màu bệt một bậc tối cắt nét, trời đổi màu theo phần học, chế độ Tối là ban đêm. Xong màn Học, đủ năm dạng câu, chuỗi ngày, lên cấp, nhân đôi KN, kết quả. Đọc [DESIGN.md](docs/redesign/DESIGN.md).
 - Tranh dựng bằng mã: [scripts/3d/README.md](scripts/3d/README.md), ra `public/art/`.
 - Mọi nhân vật (Ớt, sáu người trong phim, hải tặc và tàu) dựng lại bằng Blender, tô phẳng kiểu 2D; đã gỡ hẳn Rive, gói `@rive-app/canvas-lite` và `wasm-unsafe-eval` trong CSP. Hình, lệnh render, tư thế: [OT.md](docs/redesign/OT.md). Xem ở `/xem-hoat-anh?f=vet`, `?f=nguoi`, `?f=hai-tac` khi chạy dev; muốn xem phim thì thêm `NUXT_FEATURES=phim,nhi,en`, ép hải tặc ra thì `PIRATE_FORCE=1`.
@@ -6,12 +6,15 @@
 - Người dùng chê màn lên level và nhân đôi KN "phèn, ai slop" (22/12). Đã dựng lại mọi màn cùng loại thành cảnh: lên level, nhân KN, chuỗi ngày, kết quả thắng và thua, hết tim, đang lưu, rương giải lao, trận hải tặc, bảy popup, hai bong bóng chuỗi ngày và KN, trò Gác cổng. Dùng lại [RewardStage.vue](app/components/RewardStage.vue) (cảnh, bảy tông), [Pop.vue](app/components/Pop.vue) (popup), [Chest.vue](app/components/Chest.vue) (rương). Luật ở [DESIGN.md](docs/redesign/DESIGN.md) mục 5.
 - Popup "Nộp bài" của pre-test cố ý để nguyên vì trang đó đang chạy thực nghiệm.
 - Sửa kèm: cuộn ngược lên đầu lộ trình, dải tên phần không còn kẹt ở phần dưới.
-- Việc tiếp: người dùng duyệt mẫu, rồi làm các gói trong [PLAN.md](docs/redesign/PLAN.md).
-- Không phát hành trước khi Post-test xong (mặc định sau 05/01/2027): `main.css` dùng chung với trang pre-test.
+- Mọi gói trong [PLAN.md](docs/redesign/PLAN.md) đã gộp. Người dùng cho phát hành ngay, không chờ Post-test.
+- **Pre-test và admin giữ nguyên giao diện v1.1** (font, màu, Ớt cũ), để các lần đo giống nhau. Hai trang gọi `useOldLook()` nên `<html>` có lớp `cu`; `cu.css` chỉ áp cho lớp đó, `main.css` cho phần còn lại (bộ khoanh ở đầu `nuxt.config.ts`). Ớt cũ là [VetCu.vue](app/components/VetCu.vue), ảnh động ở `public/cu/`, chạm vào không còn động tác. Đổi `main.css` thì hai trang này không đổi theo. Sau Post-test muốn bỏ thì xóa `cu.css`, `VetCu.vue`, `public/cu/`, `useOldLook`.
+- So từng điểm ảnh với v1.1.3 (Chromium, 390 và 1280 px, cỡ Vừa và Rất to): 28 ảnh pre-test lệch nhiều nhất 4 px, che phần Ớt; admin chỉ khác đồng hồ giờ cập nhật.
+- Màn Học: nút "Về bài đang học" khi cuộn xa, bài khóa nêu bài cần làm trước. Trang có thanh tab chừa 192 px dưới cùng cho nút Hỏi Ớt.
+- Nút trả lời ở cỡ "Rất to": thử 2.600 bước trên bản build, WebKit và Chromium, năm cỡ màn, không lần nào bấm hỏng. Nút "Nghe lại" của cuộc gọi trên máy tính bị đảo che, đã sửa.
 - Chạy thử: `NUXT_SESSION_PASSWORD=<chuỗi bất kỳ từ 32 ký tự> npx nuxt dev --port 3021`. Thiếu biến này thì `/api/session` báo 500.
 - Màn thưởng đã chụp bằng nhân WebKit (Playwright), giống Chrome. Chưa thử: ứng dụng Safari, điện thoại thật.
 
-## Chưa phát hành (đã gộp vào `redesign/duo`): icon và asset dựng bằng Blender (2026-12-23)
+## Trong v1.2.0: icon và asset dựng bằng Blender (2026-12-23)
 - Icon, huy hiệu, khiên cấp, đồ thưởng, cảnh popup và trò Gác cổng vẽ lại bằng Blender (nhánh `redesign/duo-assets`), bảng ảnh ở `docs/redesign/mau/asset.html`, tên và cách đặt ở [COORD.md](docs/redesign/COORD.md) mục 10. Thêm nhiệm vụ hay huy hiệu mới thì phải vẽ ảnh, `test/art.test.ts` nhắc. Nút chức năng nhỏ (đóng, quay lại, dấu tích) và icon trong điện thoại giả vẫn là nét `currentColor`.
 
 ## Bản v1.1.2 (2026-12-23): giữ chế độ tối sau khi tải lại

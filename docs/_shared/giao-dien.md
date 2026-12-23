@@ -28,3 +28,9 @@ Kết quả ở `.cache/man-hinh/<thời điểm>/`: ảnh từng trang, `bao-ca
 | Màn 1920 | khung ngoài `max-width: 1280px` |
 
 Không đổi `--ku`/`--k` (cỡ chữ người dùng chọn). Không viết lại bố cục.
+
+## Hai bộ giao diện
+
+- `app/assets/main.css`: mọi trang cho người chơi. Màu, bóng, nút, thẻ lấy từ biến và lớp ở đây; luật thiết kế ở [DESIGN.md](../redesign/DESIGN.md).
+- `app/assets/cu.css`: chỉ `pre-test.vue` và `pages/admin/`, đóng băng ở v1.1. Không sửa trước khi xong Post-test. Trong hai trang đó dùng `VetCu`, không dùng `Vet`, `Art`, `Pop`.
+- Trang có thanh tab dùng lớp `.page`; đừng tự đặt `padding-bottom` nhỏ hơn, nút Hỏi Ớt sẽ che dòng cuối.
