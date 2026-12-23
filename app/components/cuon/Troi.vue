@@ -21,14 +21,17 @@ onMounted(async () => {
   const doc = matchMedia(MAN_DOC).matches
   await nextTick()
   ctx = gsap.context(() => {
-    const lop = q('.nen'), canh = [...goc.querySelectorAll<HTMLElement>('[data-troi]')]
+    const lop = q('.nen:not(.man)'), canh = [...goc.querySelectorAll<HTMLElement>('[data-troi]')]
     const cho = (b: typeof NANG, k: string) => { const [x, y, scale] = (doc && !(b === NANG && k === 'dem') && (b === TRANG ? DOC_TRANG : DOC)[k]) || b[k]!; return { x: () => x * innerWidth / 100, y: () => y * innerHeight / 100, scale } }
     gsap.set('.mt', cho(NANG, props.canh[0]!)); gsap.set('.mtr', cho(TRANG, props.canh[0]!))
     canh.forEach((c, i) => {
       if (!i) return
       const k = c.dataset.troi!, truoc = canh[i - 1]!.dataset.troi!, cu = truoc === 'rang' ? 'rang2' : truoc, che = 'che' in c.dataset // data-che: cảnh trước đang che kín màn hình, đổi trời luôn lúc đó
       const tl = gsap.timeline({ defaults: { ease: 'none', duration: 1, immediateRender: false }, scrollTrigger: { trigger: c, start: che ? 'top 130%' : 'top 85%', end: che ? 'top 103%' : 'top 5%', scrub: 0.5, invalidateOnRefresh: true } })
-      tl.fromTo(lop[i]!, { autoAlpha: 0 }, { autoAlpha: 1 }, 0)
+      // ban ngày: xanh sang cam mà hòa thẳng thì ra xám, nên đi qua một lớp trời hồng (chiều) hay tím (chập tối)
+      const man = !night.value && !che && lop[i]!.previousElementSibling?.matches('.man') ? lop[i]!.previousElementSibling : null
+      if (man) tl.fromTo(man, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5 }, 0).fromTo(lop[i]!, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5 }, 0.5).to(man, { autoAlpha: 0, duration: 0.01 }, 1)
+      else tl.fromTo(lop[i]!, { autoAlpha: 0 }, { autoAlpha: 1 }, 0)
       tl.fromTo('.mt', cho(NANG, cu), cho(NANG, k), 0).fromTo('.mtr', cho(TRANG, cu), cho(TRANG, k), 0)
       tl.fromTo('.mt .cam', { opacity: truoc === 'chieu' || DEM.has(truoc) ? 1 : 0 }, { opacity: k === 'chieu' || DEM.has(k) ? 1 : 0 }, 0)
       if (!night.value) tl.fromTo(['.mtr', '.sao'], { opacity: truoc === 'dem' ? 1 : 0 }, { opacity: k === 'dem' ? 1 : 0 }, 0).fromTo('.m-ngay', { opacity: DEM.has(truoc) ? 0 : 1 }, { opacity: DEM.has(k) ? 0 : 1 }, 0).fromTo('.m-dem', { opacity: DEM.has(truoc) ? 1 : 0 }, { opacity: DEM.has(k) ? 1 : 0 }, 0)
@@ -43,7 +46,10 @@ onBeforeUnmount(() => { het = true; ctx?.revert() })
 
 <template>
   <div ref="el" class="troi" :class="{ toi: night }" aria-hidden="true">
-    <i v-for="(k, i) in canh" :key="i" class="nen" :class="k" :style="{ visibility: i ? 'hidden' : 'visible', opacity: i ? 0 : 1 }" />
+    <template v-for="(k, i) in canh" :key="i">
+      <i v-if="k === 'chieu' || k === 'dem'" class="nen man" :class="`man-${k}`" />
+      <i class="nen" :class="k" :style="{ visibility: i ? 'hidden' : 'visible', opacity: i ? 0 : 1 }" />
+    </template>
     <div class="sao"><i /><i class="hai" /></div>
     <div v-show="!night" class="mt"><i class="cam" /></div>
     <svg class="mtr" viewBox="0 0 200 200"><circle cx="100" cy="100" r="98" fill="#fff6d2" opacity=".1" /><circle cx="100" cy="100" r="78" fill="#fff6d2" opacity=".14" /><circle cx="100" cy="100" r="58" fill="#fff3c4" /><path d="M100 42a58 58 0 1 0 41 99 64 64 0 0 1-41-99z" fill="#f1dc94" opacity=".55" /><circle cx="118" cy="82" r="9" fill="#eed78b" /><circle cx="128" cy="112" r="6" fill="#eed78b" /><circle cx="98" cy="124" r="7" fill="#e6cc79" /></svg>
@@ -63,6 +69,8 @@ onBeforeUnmount(() => { het = true; ctx?.revert() })
 .rang { background: linear-gradient(#1c2a68, #6d4590 50%, #ea7f6c 78%, #ffc983); }
 .ngay { background: linear-gradient(#86cbff, #e2f4ff 60%, #fbfeff); }
 .ket { background: linear-gradient(#62b8ff, #c9eaff 55%, #fff1c9); }
+
+.man { visibility: hidden; opacity: 0; } .man-chieu { background: linear-gradient(#a9cdf5, #ffd3d6 45%, #ffe6c4); } .man-dem { background: linear-gradient(#5b4a9c, #b9659a 55%, #f59a7e); }
 .troi.toi { background: #0d1838; }
 .toi .sang { background: linear-gradient(#0d1838, #1c3164 60%, #2b4b8c); }
 .toi .trua { background: linear-gradient(#101f49, #223c78 60%, #33569a); }

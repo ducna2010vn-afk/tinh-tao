@@ -16,7 +16,7 @@ const mood = computed(() => (buoc.value > N ? 'cheer' : (['think', 'determined',
 <template>
   <div ref="el" class="canh cau-c">
     <div class="khung">
-      <div class="loi"><h3>Bảy lưỡi câu tâm lý</h3></div>
+      <div class="loi"><h3 class="noi">Bảy lưỡi câu tâm lý</h3></div>
       <ol class="lop day-ngang">
         <li v-for="([ten, noi, nghi], i) in HOOKS" :key="ten" :class="{ dut: buoc > i }" :style="{ '--i': i }">
           <div class="treo" aria-hidden="true"><i class="day" /><img class="moc" :src="`/art/canh/cau-${i + 1}.webp`" alt="" width="440" height="600" loading="lazy"></div>
@@ -34,7 +34,7 @@ const mood = computed(() => (buoc.value > N ? 'cheer' : (['think', 'determined',
 
 <style scoped>
 .cau-c { --dai: 720; --b: 42vw; --h: 40vh; --t: min(36vw, 540px); }
-.cau-c .loi { top: calc(68px + 5vh); bottom: auto; width: auto; } .cau-c .loi h3 { margin: 0; font-size: clamp(30px, 3.6vw, 56px); line-height: 1.15; }
+.cau-c .loi { top: calc(68px + 5vh); bottom: auto; width: auto; } .cau-c .loi { display: block; } .cau-c .loi h3 { display: inline-block; margin: 0; padding: 0.35em 0.75em 0.42em; border-radius: 0.6em; font-size: clamp(30px, 3.4vw, 54px); line-height: 1.15; color: var(--heading); }
 .day-ngang { list-style: none; margin: 0; padding: 0; left: 0; top: 0; width: 0; height: 100%; pointer-events: auto !important; }
 li { position: absolute; left: calc(var(--b) * var(--i)); top: 0; width: var(--t); height: 100%; margin-left: calc(var(--t) / -2); }
 .treo { position: absolute; left: 50%; top: 0; height: calc(100% - 41vh); width: 0; transform-origin: 0 0; animation: dua 4.2s ease-in-out infinite alternate; } li:nth-child(even) .treo { animation-duration: 3.5s; animation-direction: alternate-reverse; }
@@ -50,14 +50,14 @@ li { position: absolute; left: calc(var(--b) * var(--i)); top: 0; width: var(--t
 .phim[data-chay] .day { transition: transform 420ms cubic-bezier(0.3, 0, 0.2, 1); } .phim[data-chay] .dut .day { transform: scaleY(0.24); }
 .ot { left: 2.5vw; bottom: 44vh; z-index: 5; }
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
-  .cau-c { --b: 100vw; --t: min(88vw, 560px); --h: 32vh; } .cau-c .loi { top: calc(92px + env(safe-area-inset-top)); }
-  .treo { height: calc(100% - 45vh); } .the { top: calc(100% - 44vh); padding: 16px 18px 18px; }
-  .ot { left: auto; right: 4px; bottom: auto; top: calc(56vh - 100px); }
+  .cau-c { --b: 100vw; --t: min(88vw, 560px); --h: 37vh; } .cau-c .loi { top: calc(92px + env(safe-area-inset-top)); }
+  .treo { height: calc(100% - 39vh); } .the { top: calc(100% - 38vh); padding: 16px 18px 18px; }
+  .ot { left: 4px; bottom: auto; top: calc(62vh - 100px); }
 }
-@media (max-aspect-ratio: 1/1) and (max-height: 700px) { .cau-c { --h: 26vh; } .cau-c .loi { top: 82px; } .cau-c .loi h3 { font-size: 27px; } .treo { height: calc(100% - 330px); } .the { top: calc(100% - 324px); } .ot { top: calc(100% - 420px); } }
-@media (max-height: 500px) and (orientation: landscape) { .cau-c { --b: 76vw; --t: 66vw; --h: 52vh; } .cau-c .loi { top: 78px; } .cau-c .loi h3 { font-size: 26px; } .treo { left: 12%; height: 84%; } .the { left: 26%; top: auto; bottom: 10px; padding: 12px 18px; } .ot { scale: 0.55; transform-origin: 0 100%; } }
+@media (max-aspect-ratio: 1/1) and (max-height: 700px) { .cau-c { --h: 26vh; } .cau-c .loi { top: 82px; } .cau-c .loi h3 { font-size: 25px; } .treo { height: calc(100% - 330px); } .the { top: calc(100% - 324px); } .ot { top: calc(100% - 420px); } }
+@media (max-height: 500px) and (orientation: landscape) { .cau-c { --b: 76vw; --t: 66vw; --h: 52vh; } .cau-c .loi { top: 78px; } .cau-c .loi h3 { font-size: 26px; } .treo { left: 12%; height: 84%; } .the { left: 26%; top: auto; bottom: 10px; padding: 12px 18px; } .ot { display: none; } }
 .phim:not([data-chay]) .khung { height: auto !important; min-height: 0; padding: 0 var(--mep) 40px; }
-.phim:not([data-chay]) .loi { position: static; text-align: left; padding: 40px 0 16px; }
+.phim:not([data-chay]) .loi { position: static; text-align: left;  padding: 40px 0 16px; }
 .phim:not([data-chay]) .day-ngang { position: static; width: auto; height: auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px; }
 .phim:not([data-chay]) li { position: static; width: auto; height: auto; margin: 0; }
 .phim:not([data-chay]) .treo { display: none; }

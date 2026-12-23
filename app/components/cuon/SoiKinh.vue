@@ -77,7 +77,7 @@ const mood = computed(() => (['think', 'think', 'surprised', 'surprised', 'deter
 .ket { position: absolute; z-index: 8; left: 50%; translate: -50% 0; top: 12vh; margin: 0; padding: 0.55em 1.1em; font-size: clamp(22px, 2.5vw, 36px); font-weight: 900; color: var(--heading); width: max-content; max-width: 90vw; text-align: center; text-wrap: balance; }
 .ot { left: 3vw; bottom: 1.5vh; z-index: 8; }
 .mep { position: absolute; left: 0; right: 0; top: calc(100% - 2px); height: 24vh; background: #2b1138; -webkit-mask: url(/art/thuong/may-nen.webp) 50% 0 / auto 100% repeat-x; mask: url(/art/thuong/may-nen.webp) 50% 0 / auto 100% repeat-x; transform: scaleY(-1); visibility: hidden; pointer-events: none; } .mep.hien { visibility: visible; }
-.phim:not([data-chay]) :is(.o, .kinh, .ket, .mep) { display: none; }
+.phim:not([data-chay]) .o, .phim:not([data-chay]) .kinh, .phim:not([data-chay]) .mep { display: none; }
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
   .soi { --kd: min(54vw, 30vh); }
   .that .loi { left: 20px; right: 20px; width: auto; margin-inline: auto; }
@@ -88,5 +88,6 @@ const mood = computed(() => (['think', 'think', 'surprised', 'surprised', 'deter
 }
 @media (max-aspect-ratio: 1/1) and (max-height: 700px) { .nh { width: 25vh; margin-left: -12.5vh; top: 43vh; } .ket { top: 96px; } }
 @media (max-height: 500px) and (orientation: landscape) { .that .loi { width: 74vw; margin-left: -37vw; top: 80px; } .nh { top: 34vh; } .that .loi p { display: none; } .ot { scale: 0.5; transform-origin: 0 100%; } .ket { top: 80px; } .tau { top: 30vh; } }
+.phim:not([data-chay]) .ket { top: auto; bottom: 11vh; } @media (max-width: 760px), (max-aspect-ratio: 1/1) { .phim:not([data-chay]) .ket { bottom: 17vh; } }
 @media (prefers-reduced-motion: reduce) { .khung { height: 100vh !important; } }
 </style>

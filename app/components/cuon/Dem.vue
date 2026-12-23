@@ -55,7 +55,7 @@ const ot = computed(() => (['happy', 'happy', 'happy', 'happy', 'think', 'think'
 .nghi { left: 47vw; bottom: 7vh; display: flex; gap: 8px; background: #ffd35a; padding: 20px 24px; } .nghi i { width: 12px; height: 12px; border-radius: 50%; background: #7a5200; animation: nhun 900ms infinite; } .nghi i:nth-child(2) { animation-delay: 130ms; } .nghi i:nth-child(3) { animation-delay: 260ms; }
 @keyframes nhun { 50% { transform: translateY(-6px); opacity: 0.5; } }
 .phim[data-chay] :is(.t0, .t1, .t2) .hoi, .phim[data-chay] :is(.t0, .t1, .t2, .t3, .t4, .t5) .dap, .phim[data-chay] .khung:not(.t5) .nghi { opacity: 0; transform: translateY(24px) scale(0.86); }
-.phim:not([data-chay]) :is(.nghi, .vo, .reo) { display: none; }
+.phim:not([data-chay]) .nghi, .phim:not([data-chay]) .vo, .phim:not([data-chay]) .reo { display: none; }
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
   .dem-c { --s: min(118vw, 66vh); --v: 78px; } .dem-c .loi { width: auto; }
   .nha { left: 50%; top: 60%; } .xom.a { display: none; } .xom.b { width: 24vw; left: -6vw; bottom: 3vh; }

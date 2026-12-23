@@ -19,10 +19,11 @@ export function useCuon(el: Ref<HTMLElement | null>, dung: (k: Dung) => void | (
     io.observe(el.value!)
     const calm = matchMedia('(prefers-reduced-motion: reduce)')
     if (calm.matches) { buoc.value = moc.length; return }
+    const goc = el.value!.closest<HTMLElement>('.phim')!
+    goc.dataset.chay = '' // đặt trước khi tải GSAP để chiều cao trang đúng ngay, link tới giữa trang không bị lệch
     const g = await (kho ??= load()).catch(() => { kho = undefined; return null })
     if (het) return
-    if (!g) { buoc.value = moc.length; return }
-    const goc = el.value!.closest<HTMLElement>('.phim')!
+    if (!g) { delete goc.dataset.chay; buoc.value = moc.length; return }
     mm = g.gsap.matchMedia()
     mm.add({ dong: '(prefers-reduced-motion: no-preference)', nho: MAN_DOC }, (c) => {
       const { dong, nho } = c.conditions as { dong: boolean; nho: boolean }

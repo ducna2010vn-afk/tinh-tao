@@ -280,7 +280,7 @@ function toggle(e: MouseEvent) {
     </section>
 
     <section id="vi-sao" class="chuong">
-      <div data-troi="rang">
+      <div class="toi-dan nen-dem">
         <div class="than dau hep">
           <h2><b class="stt">4</b>Vì sao người ta bị lừa?</h2>
           <div class="khong" data-r="stagger">
@@ -288,8 +288,8 @@ function toggle(e: MouseEvent) {
             <blockquote class="noi">Tim đập nhanh, bị giục là lúc nên dừng. Cúp máy, hít thở, rồi tự kiểm tra qua kênh chính thức.</blockquote>
           </div>
         </div>
-        <CuonLuoiCau />
       </div>
+      <CuonLuoiCau data-troi="rang" />
 
       <div class="than" data-troi="ngay">
         <p class="noi khoi" data-r="up">Kẻ lừa còn dùng bằng chứng xã hội ("cả nhóm đã nhận tiền") và đánh lạc hướng (mượn máy lúc bạn đang bận). Trên ứng dụng chat, một tin thường gộp ba đòn: uy quyền, thiện cảm và bằng chứng xã hội.</p>
@@ -312,7 +312,7 @@ function toggle(e: MouseEvent) {
           <p>Ông bà và cháu nên chơi cùng nhau: cháu chỉ cách xem link, xem tên tài khoản, ông bà kể các chiêu "chạy việc", "vay hộ". Vì thế trò chơi có quyền trợ giúp "Gọi người thân".</p>
         </div>
 
-        <div class="hai" data-r="stagger">
+        <div class="hai cuoi" data-r="stagger">
           <div class="noi">
             <h3>Mọi vụ lừa đều có kịch bản</h3>
             <p>Tội phạm học kể lại một vụ phạm tội thành chuỗi bước rồi tìm bước chặn được. Xếp các vụ lừa cạnh nhau thì thấy chúng đi cùng một đường. Đề tài này làm việc đó với bản án Việt Nam.</p>
@@ -358,7 +358,9 @@ h1 { font-size: clamp(38px, 4.5vw, 80px); line-height: 1.07; letter-spacing: -0.
 .toc b { display: block; font-size: 18px; color: var(--brand-ink); } .toc a:hover { transform: translateY(-4px); } .toc a:hover img { transform: rotate(-8deg) scale(1.12); } .toc a:active { transform: translateY(1px); }
 
 .than { max-width: calc(1120px + 2 * var(--mep)); margin: 0 auto; padding: 12vh var(--mep) 18vh; display: grid; gap: clamp(28px, 6vh, 64px); } .than > * { min-width: 0; margin: 0; }
-.than.sat { padding-top: 6vh; } .than.dau { padding-top: 16vh; gap: 28px; } .than.hep { padding-bottom: 6vh; }
+.than.sat { padding-top: 6vh; } .than.dau { padding-top: 16vh; gap: 28px; } .than.hep { padding-bottom: 14vh; } .toi-dan { --chu: #fff; --chu-phu: #dbe5ff; }
+/* chữ chạy ngang mặt trăng vẫn đọc được: viền chữ cùng màu trời đêm */
+.toi .than > :is(h2, h3, p, .so-lon), .toi .cung p, #trach-nhiem :is(h2, .gt-p), .toi-dan :is(h2, h3, .gt-p) { text-shadow: 0 0 3px #15235c, 0 0 5px #15235c, 0 0 9px #15235c; } .noi, .noi :is(h3, p), .stt { text-shadow: none !important; }
 .chuong { scroll-margin-top: 0; } .chuong h2 { max-width: 18em; }
 .gt h3 { font-size: clamp(25px, 2.7vw, 40px); line-height: 1.18; margin: 0 0 0.5em; } .noi h3, .noi h4 { color: var(--heading); } .noi { color: var(--text); font-weight: 600; }
 .gt h4 { font-size: 21px; font-weight: 900; margin: 26px 0 12px; } .than p { max-width: 62ch; } .noi p { margin: 0 0 14px; } .noi p:last-child { margin-bottom: 0; }
@@ -374,6 +376,7 @@ h1 { font-size: clamp(38px, 4.5vw, 80px); line-height: 1.07; letter-spacing: -0.
 .legend { list-style: none; padding: 0; margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 19px; font-weight: 700; } .legend i { display: inline-block; width: 15px; height: 19px; border-radius: 3px; margin-right: 8px; vertical-align: -3px; }
 .row { display: grid; grid-template-columns: 60px 1fr auto; align-items: center; gap: 4px 14px; font-size: 20px; font-weight: 800; } .row + .row { margin-top: 14px; } .row img { grid-row: 1 / 3; width: 60px; height: 60px; object-fit: cover; object-position: 50% 82%; } .row b { font-size: 26px; font-weight: 900; color: var(--heading); } .row i { grid-column: 2 / 4; height: 18px; border-radius: 9px; background: #e93f3f; transform: scaleX(var(--v)); transform-origin: 0 50%; }
 .hai { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; } .hai > * { padding: clamp(22px, 2.8vw, 40px); font-size: calc(clamp(18px, 1.45vw, 22px) * var(--k)); } li.noi { font-weight: 700; }
+.than:has(.cuoi) { padding-bottom: 4vh; }
 .rules { padding: 0; margin: 0 0 20px; list-style: none; counter-reset: r; display: grid; gap: 14px; } .rules li { counter-increment: r; display: flex; align-items: center; gap: 16px; font-weight: 800; } .rules li::before { content: counter(r); flex: none; width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; background: var(--gold); color: #3a2600; font-weight: 900; font-size: 21px; } .honest { font-weight: 900; color: var(--heading); }
 
 .tabs { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -415,7 +418,7 @@ summary::after { content: ''; flex: none; width: 44px; height: 44px; border-radi
   .toc a { flex-direction: column; justify-content: center; gap: 8px; padding: 14px 10px; text-align: center; } .toc b { display: inline; margin-right: 6px; } .dao { width: 104%; left: -2%; bottom: 0; }
   .v { width: 19vw; } .v3 { width: 32vw; left: -4%; top: 46%; } .v4 { right: 2%; top: 44%; }
   .than { padding-inline: 20px; } .so-lon { grid-template-columns: 1fr; gap: 40px; } .so-lon b { font-size: clamp(58px, 19vw, 132px); } .khong, .cung { grid-template-columns: 1fr; gap: 28px; }
-  .to100 { gap: 4px; } .legend { gap: 8px 18px; } .tabs button { flex: 1 1 30%; padding: 0 10px; white-space: nowrap; }
+  .to100 { gap: 4px; } .legend { gap: 8px 18px; } .tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); } .tabs button { padding: 0 6px; white-space: nowrap; }
   .case { padding: 22px 18px; } .case header { flex-direction: column-reverse; align-items: flex-start; gap: 10px; } .case header .actor { width: 112px; margin: -70px 0 0; align-self: flex-end; } .stop { flex-direction: column; align-items: flex-start; gap: 14px; padding: 18px; } .script li { padding: 12px 14px; }
   .again { flex-direction: column; align-items: flex-start; gap: 6px; } summary { gap: 12px; padding: 12px 14px; } summary img { width: 44px; height: 44px; } .body { padding: 0 18px 22px; } blockquote { padding: 22px 24px; }
 }

@@ -7,10 +7,10 @@ const el = ref<HTMLElement | null>(null)
 const { buoc, gan } = useCuon(el, ({ tl, nho }) => {
   const b = nho ? 80 : 30, giua = nho ? 50 : 56, DI = 13 // bề ngang một chặng, chỗ tàu trên màn hình, thời gian một chặng
   const x = (i: number) => `${giua - i * b}vw`
-  tl.fromTo('.duong', { x: x(-0.25) }, { x: x(0), duration: 6 }, 0).to('.duong', { x: x(3), duration: DI * 3 }, 6).to('.duong', { x: x(nho ? 3.5 : 3.6), duration: 14, ease: 'sine.inOut' }, 45)
-  tl.fromTo('.tau-x', { x: `${-b * 0.9}vw` }, { x: 0, duration: 6, ease: 'power1.out' }, 0).to('.tau-x', { x: `${3 * b}vw`, duration: DI * 3 }, 6).to('.tau-x', { x: `${(nho ? 3.12 : 3.24) * b}vw`, duration: 13, ease: 'power2.in' }, 51)
+  tl.fromTo('.duong', { x: x(-0.25) }, { x: x(0), duration: 6 }, 0).to('.duong', { x: x(3), duration: DI * 3 }, 6).to('.duong', { x: x(nho ? 3.28 : 3.6), duration: 14, ease: 'sine.inOut' }, 45)
+  tl.fromTo('.tau-x', { x: `${-b * 0.9}vw` }, { x: 0, duration: 6, ease: 'power1.out' }, 0).to('.tau-x', { x: `${3 * b}vw`, duration: DI * 3 }, 6).to('.tau-x', { x: `${(nho ? 3.06 : 3.24) * b}vw`, duration: 13, ease: 'power2.in' }, 51)
   tl.fromTo('.can', { rotation: -76 }, { rotation: 0, duration: 7, ease: 'bounce.out' }, 56)
-  tl.to('.tau-x', { x: `${(nho ? 2.86 : 2.92) * b}vw`, duration: 12, ease: 'power3.out' }, 64).fromTo('.tau-l', { rotation: 0 }, { keyframes: { rotation: [0, -13, 7, -4, 0] }, duration: 14 }, 64)
+  tl.to('.tau-x', { x: `${(nho ? 2.94 : 2.92) * b}vw`, duration: 12, ease: 'power3.out' }, 64).fromTo('.tau-l', { rotation: 0 }, { keyframes: { rotation: [0, -13, 7, -4, 0] }, duration: 14 }, 64)
   tl.to('.duong:not(.bang) .chim', { y: '46vh', rotation: (i: number) => (i ? -16 : 14), duration: 18, stagger: 4, ease: 'power2.in' }, 70)
   tl.to('.bang .chim', { autoAlpha: 0, y: '6vh', duration: 10, stagger: 4 }, 74)
   tl.fromTo('.s1', { x: 0 }, { x: '-22vw', duration: 100 }, 0).fromTo('.s2', { x: 0 }, { x: '-46vw', duration: 100 }, 0)
@@ -31,7 +31,7 @@ const mood = computed(() => (['idle', 'idle', 'idle', 'think', 'think', 'determi
           <li v-for="(s, i) in STEPS" :key="s" :class="{ chim: i > 3 }" :style="{ '--i': i }"><img :src="`/art/be/${i + 1}${dem}.webp`" alt="" width="680" height="453" loading="lazy"></li>
         </ul>
         <div class="tau-x"><div class="tau-l"><div class="tau"><PirateShip v-if="gan" :mood="buoc > 5 ? 3 : buoc > 3 ? 1 : 2" /></div></div></div>
-        <div class="rao"><img class="bong" src="/art/canh/may-2-chieu.webp" alt="" loading="lazy"><img class="can" src="/art/cong/can.webp" alt="" width="960" height="140" loading="lazy"><img class="tru" src="/art/cong/tru.webp" alt="" width="160" height="320" loading="lazy"><div class="ot"><Vet v-if="gan" :mood="mood" :size="small ? 92 : 140" no-tap /></div></div>
+        <div class="rao"><img class="bong" :src="`/art/canh/may-2${dem || '-chieu'}.webp`" alt="" loading="lazy"><img class="can" src="/art/cong/can.webp" alt="" width="960" height="140" loading="lazy"><img class="tru" src="/art/cong/tru.webp" alt="" width="160" height="320" loading="lazy"><div class="ot"><Vet v-if="gan" :mood="mood" :size="small ? 84 : 140" no-tap /></div></div>
       </div>
       <i class="lop bien s2" />
       <div class="lop duong bang">
@@ -61,8 +61,8 @@ li b { flex: none; width: 34px; height: 34px; display: grid; place-items: center
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
   .sau { --b: 80vw; } .sau .loi { width: auto; top: calc(92px + env(safe-area-inset-top)); }
   .duong { top: 66vh; } .bang { top: 90vh; } li { width: min(56vw, 30vh); } li span { font-size: calc(19px * var(--k)); }
-  .tau { --c: min(72vw, 38vh); }
-  .rao { left: calc(var(--b) * 3.66); --p: 54px; } .can { width: 46vw; } .rao .bong { width: 56vw; left: -20vw; }
+  .tau { --c: min(60vw, 36vh); }
+  .rao { left: calc(var(--b) * 3.52); --p: 48px; } .can { width: 46vw; } .rao .bong { width: 56vw; left: -20vw; }
   .bien { width: 260vw; }
 }
 @media (max-aspect-ratio: 1/1) and (max-height: 700px) { .sau .loi { top: 82px; } }
@@ -72,5 +72,5 @@ li b { flex: none; width: 34px; height: 34px; display: grid; place-items: center
 .phim:not([data-chay]) .duong { position: static; width: auto; height: auto; }
 .phim:not([data-chay]) ol { display: flex; flex-wrap: wrap; gap: 12px; }
 .phim:not([data-chay]) li { position: relative; left: 0; width: auto; translate: none; }
-.phim:not([data-chay]) :is(.tau-x, .rao, .bien, .duong:not(.bang)) { display: none; } .phim:not([data-chay]) li span { position: static; translate: none; }
+.phim:not([data-chay]) .tau-x, .phim:not([data-chay]) .rao, .phim:not([data-chay]) .bien, .phim:not([data-chay]) .duong:not(.bang) { display: none; } .phim:not([data-chay]) li span { position: static; translate: none; }
 </style>

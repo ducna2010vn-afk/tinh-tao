@@ -72,7 +72,7 @@ const GIAY = ['long-do', 'sao', 'long-vang', 'xoan-do', 'long-xanh', 'ot', 'xoan
 .chon { display: flex; flex-direction: column; gap: 10px; padding: 0 12px 16px; }
 .da { padding: 13px 8px; border-radius: 16px; background: #fff; border: 2px solid #cfdbe8; box-shadow: 0 5px 0 #cfdbe8; font-size: 18px; font-weight: 800; text-align: center; line-height: 1.2; }
 .dung { position: absolute; inset: auto 0 0; display: flex; align-items: center; gap: 10px; padding: 18px 14px; background: #def7d2; color: #1f6b12; font-size: 20px; font-weight: 900; }
-.phim[data-chay] :is(.tn, .da, .dung) { transition: opacity 240ms var(--ease), transform 420ms var(--spring), background-color 200ms, border-color 200ms, box-shadow 200ms; }
+.phim[data-chay] .tn, .phim[data-chay] .da, .phim[data-chay] .dung { transition: opacity 240ms var(--ease), transform 420ms var(--spring), background-color 200ms, border-color 200ms, box-shadow 200ms; }
 .phim[data-chay] :is(.t0, .t1, .t2) .da, .phim[data-chay] .t0 .tn, .phim[data-chay] .t1 .n2 { opacity: 0; transform: translateY(18px) scale(0.94); }
 .phim[data-chay] .d2 { transition-delay: 70ms; }
 .t4 .d2 { transform: translateY(5px); box-shadow: 0 0 0 #cfdbe8; border-color: #0b62e0; background: #e4efff; }
@@ -88,7 +88,7 @@ const GIAY = ['long-do', 'sao', 'long-vang', 'xoan-do', 'long-xanh', 'ot', 'xoan
 .so { font-size: 30px; letter-spacing: 3px; color: #0b57d0; }
 .b0 { left: 43%; top: 15%; } .b1 { right: 4%; top: 19%; } .b2 { right: 3%; top: 47%; } .b3 { left: 42%; top: 60%; } .b4 { left: 47%; top: 38%; }
 .giay { left: calc(68% - 23px); top: 46%; width: 46px; z-index: 5; }
-.phim:not([data-chay]) :is(.moi, .giay) { display: none; }
+.phim:not([data-chay]) .moi, .phim:not([data-chay]) .giay { display: none; }
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
   .tin .loi { width: auto; }
   .may-dt { --w: min(68vw, 35vh); left: calc(50% - var(--w) / 2); bottom: 13vh; }
