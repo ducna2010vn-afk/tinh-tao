@@ -11,7 +11,7 @@ function toggle() {
   open.value = !open.value
   if (!open.value || !btn.value) return
   const r = btn.value.getBoundingClientRect()
-  pos.value = { top: r.bottom + 8, left: Math.min(Math.max(8, r.right - 200), innerWidth - 208) }
+  pos.value = { top: r.bottom + 8, left: Math.min(Math.max(8, r.right - 230), innerWidth - 238) }
   nextTick(() => document.querySelector<HTMLElement>('.lang-menu [aria-checked="true"]')?.focus())
 }
 function nav(e: KeyboardEvent) {
@@ -50,24 +50,24 @@ onBeforeUnmount(() => removeEventListener('pointerdown', close))
 
 <style scoped>
 .lang { display: inline-flex; }
-.lang-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; height: 38px; padding: 0 12px 0 10px; border-radius: 999px; font: inherit; cursor: pointer;
-  color: var(--heading); border: 2px solid var(--border); background: var(--card); box-shadow: 0 3px 0 var(--border);
-  transition: transform 120ms var(--ease), box-shadow 120ms var(--ease), border-color 160ms var(--ease); }
+.lang-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px 0 10px; border-radius: 18px; font: inherit; cursor: pointer;
+  color: var(--heading); border: 2px solid var(--border); background: var(--card); box-shadow: 0 4px 0 var(--edge); margin-bottom: 4px;
+  transition: transform 90ms var(--ease), box-shadow 90ms var(--ease), border-color 160ms var(--ease); }
 .lang-btn:hover, .lang-btn[aria-expanded='true'] { border-color: color-mix(in srgb, var(--brand) 45%, var(--border)); }
-.lang-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--border); }
-.lang-btn b { font-weight: 900; font-size: calc(15px * var(--k)); letter-spacing: 0.02em; }
+.lang-btn:active { transform: translateY(4px); box-shadow: none; }
+.lang-btn b { font-weight: 900; font-size: calc(16px * var(--k)); }
 .lang-btn svg { color: var(--brand-ink); }
 @media (max-width: 400px) { .lang-btn { padding: 0 9px; gap: 4px; } }
-@media (max-width: 379px) { .lang-btn svg { display: none; } .lang-btn { padding: 0 10px; min-width: 44px; justify-content: center; } }
-.lang-btn:focus-visible, .lang-menu button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+@media (max-width: 379px) { .lang-btn svg { display: none; } .lang-btn { padding: 0 8px; min-width: 44px; justify-content: center; } }
 </style>
 
 <style>
-.lang-menu { position: fixed; z-index: 60; width: 200px; padding: 6px; border-radius: 16px; background: var(--card); border: 1px solid var(--border); box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.12); }
-.lang-menu button { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 10px; background: none; color: var(--heading); font: inherit; font-weight: 800; text-align: left; cursor: pointer; transition: background-color 120ms var(--ease); }
+.lang-menu { position: fixed; z-index: 60; width: 230px; padding: 8px; border-radius: 22px; background: var(--card); box-shadow: var(--float); }
+.lang-menu button { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 12px; border: 0; border-radius: 16px; background: none; color: var(--heading); font: inherit; font-weight: 800; text-align: left; cursor: pointer; transition: background-color 120ms var(--ease); }
 .lang-menu button:hover { background: var(--surface); }
-.lang-menu .code { width: 30px; height: 22px; display: grid; place-items: center; border-radius: 6px; background: var(--surface); color: var(--text); font-size: 12px; font-weight: 900; letter-spacing: 0.04em; }
-.lang-menu .tick { margin-left: auto; color: var(--brand-ink); }
+.lang-menu button[aria-checked='true'] { background: var(--brand-soft); color: var(--brand-ink); }
+.lang-menu .code { min-width: 40px; height: 32px; display: grid; place-items: center; border-radius: 10px; background: var(--surface); color: var(--text); font-size: calc(16px * var(--k)); font-weight: 900; }
+.lang-menu .tick { margin-left: auto; }
 .lang-pop-enter-active, .lang-pop-leave-active { transition: opacity 160ms var(--ease), transform 160ms var(--ease); transform-origin: top right; }
 .lang-pop-enter-from, .lang-pop-leave-to { opacity: 0; transform: scale(0.96) translateY(-4px); }
 </style>

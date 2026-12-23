@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { NuxtLink } from '#components'
 import { CHAPTERS, totalLessons as lessonsIn } from '~/utils/course'
 import { TACTIC_LABEL } from '~/utils/bkt.js'
 import type { Badge } from '~/utils/badges'
@@ -35,12 +36,14 @@ const TIER: Record<string, string> = { bronze: 'Đồng', silver: 'Bạc', gold:
 const barText = (b: { cur: number; need: number; pct?: boolean }) => b.pct ? `${Math.round(b.cur * 100)}% / ${Math.round(b.need * 100)}%` : `${Math.min(b.cur, b.need)} / ${b.need}`
 const modes = [{ v: 'auto', t: 'Theo máy' }, { v: 'light', t: 'Sáng' }, { v: 'dark', t: 'Tối' }] as const
 const sizes = [{ v: 'md', t: 'Vừa' }, { v: 'lg', t: 'To' }, { v: 'xl', t: 'Rất to' }] as const
+// màu khớp --brand trong main.css
 const themes = [
-  { v: 'bien', t: 'Biển & nắng', c: ['#00537a', '#a8e8f9', '#f5a201'] },
-  { v: 'ngoc', t: 'Ngọc lục bảo', c: ['#1f7a63', '#081c2d', '#9aa3a8'] },
-  { v: 'rung', t: 'Rừng & cam', c: ['#006454', '#e26d33', '#fabf40'] },
-  { v: 'sanho', t: 'Xanh & san hô', c: ['#3b67b0', '#c14954', '#f1999d'] },
+  { v: 'bien', t: 'Biển', c: '#1a6bee' },
+  { v: 'ngoc', t: 'Ngọc', c: '#00806f' },
+  { v: 'rung', t: 'Rừng', c: '#2f7d12' },
+  { v: 'sanho', t: 'San hô', c: '#cf3b7b' },
 ]
+const roomy = useMedia('(min-width: 700px) and (min-height: 600px)')
 </script>
 
 <template>
@@ -51,58 +54,58 @@ const themes = [
 
     <section class="lvcard">
       <div class="lvtop">
-        <span class="lvbadge" @pointerdown="bump"><BadgeArt :id="`lv${info.level}`" :on="true" :size="92" /></span>
+        <span class="lvbadge" @pointerdown="bump"><BadgeArt :id="`lv${info.level}`" :on="true" :size="roomy ? 128 : 100" /></span>
         <div class="lvtext">
           <small>Level {{ info.level }}</small>
           <h2>{{ info.title }}</h2>
           <p>{{ info.max ? 'Đã đạt level tối đa' : `Còn ${info.toMile} level tới mốc ${info.mile}` }}</p>
         </div>
       </div>
-      <span class="xpbar" role="progressbar" :aria-valuenow="info.cur" :aria-valuemax="info.need" :aria-label="`Kinh nghiệm level ${info.level}`"><span class="fill" :style="{ width: Math.max(4, info.max ? 100 : (info.cur / info.need) * 100) + '%' }"><i /></span></span>
-      <p class="xpline"><span class="xpchip"><Icon name="bolt" :size="15" /><b>{{ state.xp }}</b> KN</span><span>{{ info.max ? 'Tối đa' : `Còn ${info.toNext} KN lên level ${info.level + 1}` }}</span></p>
+      <span class="xpbar" role="progressbar" :aria-valuenow="info.cur" :aria-valuemax="info.need" :aria-label="`Kinh nghiệm level ${info.level}`"><span class="fill" :style="{ width: Math.max(4, info.max ? 100 : (info.cur / info.need) * 100) + '%' }" /></span>
+      <p class="xpline"><span class="xpchip"><Icon name="bolt" :size="18" /><b>{{ state.xp }}</b> KN</span><span>{{ info.max ? 'Tối đa' : `Còn ${info.toNext} KN lên level ${info.level + 1}` }}</span></p>
       <div class="map" role="img" :aria-label="`Đường mốc level, đang ở level ${info.level}`">
         <span class="line"><span class="done" :style="{ width: at(info.level) + '%' }" /></span>
-        <Vet class="me" :size="40" no-tap :style="{ left: at(info.level) + '%' }" />
-        <span v-for="m in MAP" :key="m" class="stop" :class="{ passed: info.level >= m, next: m === info.mile && !info.max }" :style="{ left: at(m) + '%' }">
-          <i v-if="m === 1"><Icon name="star" :size="15" /></i>
-          <BadgeArt v-else class="medal" :class="{ dim: info.level < m }" :id="`lv${m}`" :on="true" :size="40" />
+        <Vet class="me" :size="roomy ? 56 : 44" no-tap :style="{ left: at(info.level) + '%', '--p': at(info.level) / 100 }" />
+        <span v-for="m in MAP" :key="m" class="stop" :class="{ passed: info.level >= m, next: m === info.mile && !info.max }" :style="{ left: at(m) + '%', '--p': at(m) / 100 }">
+          <i v-if="m === 1"><Icon name="star" :size="18" /></i>
+          <BadgeArt v-else class="medal" :class="{ dim: info.level < m }" :id="`lv${m}`" :on="true" :size="roomy ? 52 : 42" />
           <b>{{ m }}</b>
           <small>{{ m === 50 ? 'Tối đa' : titleOf(m) }}</small>
         </span>
       </div>
     </section>
     <div class="mini stagger">
-      <div class="tile fire" :class="{ lit: streakNow > 0 }" @click="bump" style="--i: 0"><Art class="tico" :name="streakNow ? 'flame' : 'flameoff'" :size="46" /><b>{{ streakNow }}</b><small>Ngày liên tiếp</small></div>
-      <div class="tile book" @click="bump" style="--i: 1"><Art class="tico" name="nv-bai3" :size="46" /><b>{{ lessons }}<span>/{{ totalLessons }}</span></b><small>Bài đã xong</small></div>
-      <div class="tile cup" @click="bump" style="--i: 2"><Art class="tico" name="cup" :size="46" /><b>{{ Math.max(0, ...Object.values(state.best)) }}</b><small>Điểm cao nhất</small></div>
+      <div class="tile fire" :class="{ lit: streakNow > 0 }" style="--i: 0"><Art class="tico" :name="streakNow ? 'flame' : 'flameoff'" :size="roomy ? 64 : 52" /><b>{{ streakNow }}</b><small>Ngày liên tiếp</small></div>
+      <div class="tile book" style="--i: 1"><Art class="tico" name="nv-bai3" :size="roomy ? 64 : 52" /><b>{{ lessons }}<span>/{{ totalLessons }}</span></b><small>Bài đã xong</small></div>
+      <div class="tile cup" style="--i: 2"><Art class="tico" name="cup" :size="roomy ? 64 : 52" /><b>{{ Math.max(0, ...Object.values(state.best)) }}</b><small>Điểm cao nhất</small></div>
     </div>
 
     <h2>Năng lực nhận diện</h2>
     <p class="hint">Theo từng nhóm thủ đoạn. Vượt vạch là đã thành thạo.</p>
     <div class="skills stagger">
       <div v-for="(k, i) in skills" :key="k.t" class="sk" :class="skillState(k)" :style="{ '--i': i }">
-        <Art class="sico" :name="`td-${k.t}`" :size="50" />
+        <Art class="sico" :name="`td-${k.t}`" :size="roomy ? 72 : 56" />
         <div class="smain">
           <div class="shead"><span class="sname">{{ k.name }}</span><span class="stag">{{ SKILL_TAG[skillState(k)] }}</span></div>
           <span class="meter" role="img" :aria-label="`${k.name}: ${k.n ? Math.round(k.L * 100) + '%' : 'chưa có dữ liệu'}`">
             <span v-if="k.n && k.L > 0" class="mfill" :style="{ width: Math.max(4, Math.round(k.L * 100)) + '%' }" />
             <i class="goal" :style="{ left: MASTER * 100 + '%' }" />
           </span>
+          <b class="spct">{{ k.n ? Math.round(k.L * 100) + '%' : '—' }}</b>
         </div>
-        <b class="spct">{{ k.n ? Math.round(k.L * 100) + '%' : '—' }}</b>
       </div>
     </div>
-    <NuxtLink v-if="weakest || skills.some(k => !k.n)" :to="{ path: '/choi', query: { 'che-do': 'thich-ung' } }" class="btn practice"><Icon name="bolt" :size="20" />Luyện nhóm yếu</NuxtLink>
+    <NuxtLink v-if="weakest || skills.some(k => !k.n)" :to="{ path: '/choi', query: { 'che-do': 'thich-ung' } }" class="btn practice"><Icon name="bolt" :size="22" />Luyện nhóm yếu</NuxtLink>
 
     <h2>Huy hiệu</h2>
     <div class="badge-wrap" :class="{ locked: !user }">
     <div class="badges" :inert="!user">
-      <button v-for="b in badges" :key="b.id" type="button" class="badge" :class="[b.tier, { on: b.on }]" :aria-label="`${b.name}${b.on ? ', đã đạt' : ''}`" @click="open = b"><BadgeArt :id="b.id" :on="b.on" :size="76" /><small>{{ b.name }}</small></button>
+      <button v-for="b in badges" :key="b.id" type="button" class="card badge" :class="[b.tier, { got: b.on }]" :aria-label="`${b.name}${b.on ? ', đã đạt' : ''}`" @click="open = b"><BadgeArt :id="b.id" :on="b.on" :size="roomy ? 96 : 84" /><small>{{ b.name }}</small></button>
     </div>
     <div v-if="!user" class="lockbox">
       <Art class="lk" name="khoa" :size="92" />
       <b>Cần đăng nhập để nhận huy hiệu</b>
-      <button class="btn small" @click="login">Đăng nhập / Đăng ký</button>
+      <button class="btn" @click="login">Đăng nhập / Đăng ký</button>
     </div>
     </div>
     <Transition name="pop">
@@ -123,20 +126,21 @@ const themes = [
     <div class="bars">
       <div v-for="c in byChapter" :key="c.n" class="row">
         <span class="name">{{ c.title }}</span>
-        <span class="track"><span class="fill" :style="{ width: (c.acc ?? 0) + '%', background: c.color }" /></span>
         <span class="pct">{{ c.acc == null ? '–' : c.acc + '%' }}</span>
+        <span class="track"><span class="fill" :style="{ width: (c.acc ?? 0) + '%', background: c.color }" /></span>
       </div>
     </div>
 
-    <NuxtLink to="/khao-sat" class="sus" :class="{ done: s.sus?.done }">
-      <Icon name="heart" :size="26" />
+    <component :is="s.sus?.done ? 'div' : NuxtLink" :to="s.sus?.done ? undefined : '/khao-sat'" class="sus" :class="s.sus?.done ? 'done' : 'card'">
+      <img src="/art/thuong/pop-khao-sat.webp" alt="" class="susart">
       <span><b>{{ s.sus?.done ? 'Đã làm khảo sát trải nghiệm' : 'Khảo sát trải nghiệm' }}</b><small>{{ s.sus?.done ? 'Cảm ơn bạn đã góp ý!' : '10 câu, khoảng 2 phút' }}</small></span>
-    </NuxtLink>
+    <Icon v-if="!s.sus?.done" name="chev" :size="24" class="go" />
+    </component>
 
     <h2>Cài đặt</h2>
     <div class="themes stagger">
-      <button v-for="(o, i) in themes" :key="o.v" class="theme" @pointerdown="bump" :class="{ on: (s.theme ?? 'bien') === o.v }" :style="{ '--i': i }" @click="s.theme = o.v">
-        <span class="sw3"><i v-for="c in o.c" :key="c" :style="{ background: c }" /></span>{{ o.t }}
+      <button v-for="(o, i) in themes" :key="o.v" class="card theme" :aria-pressed="(s.theme ?? 'bien') === o.v" :class="{ on: (s.theme ?? 'bien') === o.v }" :style="{ '--i': i }" @click="s.theme = o.v">
+        <i class="dot" :style="{ background: o.c }"><Icon v-if="(s.theme ?? 'bien') === o.v" name="check" :size="20" /></i>{{ o.t }}
       </button>
     </div>
     <div class="settings">
@@ -162,123 +166,122 @@ const themes = [
 </template>
 
 <style scoped>
-.page :deep(.head p) { font-size: calc(14px * var(--k)); }
-h2 { font-size: calc(20px * var(--k)); margin: 26px 0 12px; }
-.lvcard { position: relative; overflow: hidden; color: #fff; border-radius: 26px; padding: 18px 18px 14px;
-  background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--brand) 70%, #5fd0ff) 0%, transparent 55%), linear-gradient(160deg, var(--brand) 0%, color-mix(in srgb, var(--brand) 80%, #021623) 100%);
-  box-shadow: 0 5px 0 color-mix(in srgb, var(--brand) 60%, #000), 0 20px 34px -22px color-mix(in srgb, var(--brand) 80%, #000); }
-.lvcard::before { content: ''; position: absolute; right: -60px; top: -70px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, 0.16), transparent 70%); pointer-events: none; }
-.lvtop { position: relative; display: flex; align-items: center; gap: 14px; }
-.lvbadge { flex: none; margin: -6px -2px -10px -6px; cursor: pointer; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.28)); }
-.lvtext small { color: #fff; opacity: 0.9; font-weight: 900; text-transform: uppercase; letter-spacing: 1.2px; font-size: calc(12px * var(--k)); }
-.lvtext h2 { margin: 0; color: #fff; font-size: calc(28px * var(--k)); line-height: 1.1; }
-.lvtext p { margin: 4px 0 0; color: #fff; font-weight: 700; font-size: calc(14px * var(--k)); }
-.xpbar { position: relative; display: block; height: 18px; margin-top: 18px; border-radius: 99px; background: rgba(0, 0, 0, 0.22); box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.25); overflow: hidden; }
-.xpbar .fill { position: relative; display: block; height: 100%; border-radius: 99px; overflow: hidden; background: linear-gradient(180deg, #ffe37a, #f5a201); box-shadow: inset 0 -3px 0 rgba(160, 90, 0, 0.35); transition: width 700ms var(--spring); }
-.xpbar .fill::before { content: ''; position: absolute; left: 8px; right: 8px; top: 4px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.55); }
-.xpbar .fill i { position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.6) 48%, transparent 66%); transform: translateX(-100%); animation: xpshine 3.2s ease-in-out 1s infinite; }
-@keyframes xpshine { 0%, 55% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
-.xpline { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 8px 0 0; color: #fff; font-weight: 700; font-size: calc(13px * var(--k)); }
-.xpchip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px 3px 7px; border-radius: 99px; background: rgba(0, 0, 0, 0.22); color: #ffe37a; }
-.xpchip b { color: #fff; font-size: calc(15px * var(--k)); }
-.map { position: relative; height: 112px; margin: 14px 26px 0; }
-.map::before { content: ''; position: absolute; inset: 0 -24px; border-radius: 18px; background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12); }
-.map .line { position: absolute; left: 0; right: 0; top: 58px; height: 6px; border-radius: 99px; background: rgba(0, 0, 0, 0.25); }
-.map .done { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #ffd25c, #ffb703); box-shadow: 0 0 10px rgba(255, 210, 92, 0.6); transition: width 700ms var(--ease); }
-.map .me { position: absolute; top: 4px; translate: -50% 0; transition: left 700ms var(--ease); filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.3)); }
-.stop { position: absolute; top: 42px; translate: -50% 0; display: flex; flex-direction: column; align-items: center; }
-.stop .medal { margin: -9px 0 -6px; }
-.stop .medal.dim { filter: grayscale(0.85) brightness(1.15); opacity: 0.55; }
-.stop i { width: 26px; height: 26px; margin: 2px 0 4px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(180deg, #ffe37a, #f5a201); color: #fff; box-shadow: 0 2px 0 rgba(160, 90, 0, 0.5); }
+h2 { font-size: calc(24px * var(--k)); margin: 34px 0 14px; }
+.lvcard { color: #fff; border-radius: 28px; padding: 18px 18px 16px; background: var(--brand); box-shadow: var(--float); }
+.lvtop { display: flex; align-items: center; gap: 14px; }
+.lvbadge { flex: none; margin: -4px 0 -6px -4px; }
+.lvtext small { font-weight: 800; font-size: calc(17px * var(--k)); }
+.lvtext h2 { margin: 0; color: #fff; font-size: calc(30px * var(--k)); line-height: 1.1; }
+.lvtext p { margin: 4px 0 0; font-weight: 700; font-size: calc(17px * var(--k)); line-height: 1.35; }
+.xpbar { display: block; height: 20px; margin-top: 16px; border-radius: 99px; background: var(--brand-lip); overflow: hidden; }
+.xpbar .fill { position: static; display: block; height: 100%; border-radius: 99px; background: var(--gold); transition: width 700ms var(--spring); }
+.xpline { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; margin: 10px 0 0; font-weight: 700; font-size: calc(17px * var(--k)); }
+.xpchip { display: inline-flex; align-items: center; gap: 4px; }
+.xpchip .icon { color: var(--gold); }
+.xpchip b { font-size: calc(19px * var(--k)); }
+/* đường mốc: --at là tâm vạch, huy hiệu đứng giữa vạch */
+.map { position: relative; height: calc(104px + 22px * var(--k)); margin: 16px 0 0; padding: 0 26px; border-radius: 20px; background: var(--brand-lip); }
+.map > * { left: 0; }
+.map .line { position: absolute; left: 26px; right: 26px; top: 71px; height: 8px; border-radius: 99px; background: color-mix(in srgb, var(--brand) 60%, #fff); }
+.map .done { display: block; height: 100%; border-radius: 99px; background: var(--gold); transition: width 700ms var(--ease); }
+.map .me, .stop { margin-left: calc(26px - 52px * var(--p)); }
+.map .me { position: absolute; top: 5px; translate: -50% 0; z-index: 1; transition: left 700ms var(--ease); }
+.stop { position: absolute; top: 54px; translate: -50% 0; display: flex; flex-direction: column; align-items: center; }
+.stop .medal.dim { filter: grayscale(1) brightness(0.8); }
+.stop i { width: 30px; height: 30px; margin: 6px 0; border-radius: 50%; display: grid; place-items: center; background: var(--gold); color: #4a3000; }
 .stop.next .medal { animation: ping 1.8s ease-in-out infinite; }
 @keyframes ping { 50% { transform: scale(1.12); } }
-.stop b { font-size: calc(13px * var(--k)); font-weight: 900; color: #fff; }
-.stop small { font-size: 10px; font-weight: 800; color: #fff; opacity: 0.85; white-space: nowrap; }
-.stop:not(.passed) b { opacity: 0.75; }
-@media (max-width: 479px) { .stop small { display: none; } .map { height: 98px; margin-inline: 22px; } .map::before { inset: 0 -18px; } }
-.mini { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
-.tile { --c1: #ffb057; --c2: #f0590e; --ink: #c2410c; position: relative; overflow: hidden; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; padding: 12px; border-radius: 18px; cursor: pointer;
-  border: 2px solid color-mix(in srgb, var(--c2) 20%, var(--border)); box-shadow: 0 4px 0 color-mix(in srgb, var(--c2) 20%, var(--border));
-  background: radial-gradient(120% 100% at 0% 0%, color-mix(in srgb, var(--c1) 16%, var(--card)), var(--card) 60%); transition: transform 120ms var(--ease); }
-.tile:active { transform: translateY(3px); }
-.tico { grid-row: span 2; }
-.tile b { font-size: calc(22px * var(--k)); font-weight: 900; line-height: 1.1; color: var(--ink); font-variant-numeric: tabular-nums; }
+.stop b { font-size: calc(17px * var(--k)); font-weight: 900; line-height: 1.3; }
+.stop small { display: none; }
+.mini { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+.tile { --ink: var(--flame-ink); display: grid; justify-items: center; align-content: start; gap: 4px; padding: 14px 6px; border-radius: 22px; text-align: center; background: var(--card); box-shadow: var(--float); }
+.tile b { font-size: calc(28px * var(--k)); font-weight: 900; line-height: 1.1; color: var(--ink); font-variant-numeric: tabular-nums; }
 .tile b span { font-size: 0.62em; color: var(--muted); }
-.tile small { color: var(--muted); font-weight: 700; font-size: calc(12px * var(--k)); line-height: 1.25; }
-.tile.book { --c1: #4fb7e6; --c2: var(--brand); --ink: var(--brand-ink); }
-@media (prefers-color-scheme: dark) { :root:not([data-mode='light']) .tile.fire.lit { --ink: #ffa14a; } }
-:root[data-mode='dark'] .tile.fire.lit { --ink: #ffa14a; }
-.tile.cup { --c1: #ffe27a; --c2: #e99a00; --ink: var(--gold-ink); }
-.tile.fire:not(.lit) { --c1: #d7e0e6; --c2: #a9b7c1; --ink: var(--faint); }
+.tile small { color: var(--muted); font-weight: 700; font-size: calc(16px * var(--k)); line-height: 1.25; }
+.tile.book { --ink: var(--brand-ink); } .tile.cup { --ink: var(--gold-ink); } .tile.fire:not(.lit) { --ink: var(--muted); }
 .tile.fire.lit .tico { animation: tflick 1.4s ease-in-out infinite; transform-origin: 50% 90%; }
 @keyframes tflick { 50% { transform: scale(1.06, 1.14) rotate(-3deg); } }
-@media (max-width: 420px) { .tile { grid-template-columns: 1fr; text-align: center; justify-items: center; row-gap: 4px; } .tico { grid-row: auto; } }
-.hint { margin: -6px 0 12px; color: var(--muted); font-size: calc(14px * var(--k)); }
-.skills { display: flex; flex-direction: column; gap: 10px; }
-.sk { --c: var(--brand); --ink: var(--brand-ink); display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: var(--card); border: 2px solid var(--border); box-shadow: 0 3px 0 var(--border); }
-.sk.ok { --c: var(--green); --ink: var(--green-ink); } .sk.weak { --c: var(--red); --ink: var(--red-ink); border-color: color-mix(in srgb, var(--red) 40%, var(--border)); } .sk.none { --c: var(--faint); --ink: var(--muted); }
-.sk.none .sico { filter: grayscale(1); opacity: 0.5; }
-.smain { min-width: 0; display: flex; flex-direction: column; gap: 7px; }
-.shead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.sname { color: var(--heading); font-weight: 800; font-size: calc(15px * var(--k)); line-height: 1.3; }
-.stag { flex: none; padding: 2px 9px; border-radius: 99px; font-size: calc(11px * var(--k)); font-weight: 900; color: var(--ink); background: color-mix(in srgb, var(--c) 14%, var(--card)); }
-.sk.none .stag { color: var(--muted); background: var(--surface); }
-.meter { position: relative; height: 12px; border-radius: 99px; background: var(--locked); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08); }
-.sk.none .meter { background: repeating-linear-gradient(90deg, var(--locked) 0 8px, transparent 8px 12px); }
-.mfill { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 70%, #fff), var(--c)); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.12); transition: width 700ms var(--spring); }
-.goal { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--green); opacity: 0.8; }
-.spct { min-width: 46px; text-align: right; color: var(--ink); font-size: calc(18px * var(--k)); font-weight: 900; font-variant-numeric: tabular-nums; }
-.sk.none .spct { color: var(--faint); }
-.practice { text-decoration: none; margin-top: 14px; display: flex; gap: 8px; align-items: center; justify-content: center; }
+.hint { margin: -8px 0 14px; color: var(--muted); font-size: calc(17px * var(--k)); }
+/* khung chỉ để đọc: một tấm, chia dòng */
+.skills, .bars { background: var(--card); border-radius: 26px; box-shadow: var(--float); padding: 4px 18px; }
+.sk { --c: var(--brand); --ink: var(--brand-ink); display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 14px; padding: 16px 0; }
+.sk + .sk, .row + .row { border-top: 2px solid var(--border); }
+.sk.ok { --c: var(--green); --ink: var(--green-ink); } .sk.weak { --c: var(--red); --ink: var(--red-ink); } .sk.none { --c: var(--faint); --ink: var(--muted); }
+.sk.none .sico { filter: grayscale(1); opacity: 0.55; }
+.smain { min-width: 0; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 12px; }
+.shead { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; }
+.sname { color: var(--heading); font-weight: 800; font-size: calc(18px * var(--k)); line-height: 1.3; }
+.stag { flex: none; padding: 3px 12px; border-radius: 99px; font-size: calc(16px * var(--k)); font-weight: 800; color: var(--ink); background: color-mix(in srgb, var(--c) 14%, var(--card)); }
+.sk.none .stag { background: var(--surface); }
+.meter { position: relative; height: 14px; border-radius: 99px; background: var(--locked); }
+.mfill { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: var(--c); transition: width 700ms var(--spring); }
+.goal { position: absolute; top: -5px; bottom: -5px; width: 4px; margin-left: -2px; border-radius: 2px; background: var(--green-ink); }
+.spct { min-width: calc(48px * var(--k)); text-align: right; color: var(--ink); font-size: calc(19px * var(--k)); font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+.practice { margin-top: 18px; }
 .badge-wrap { position: relative; }
-.badge-wrap.locked .badges { filter: blur(2px) grayscale(1); opacity: 0.45; pointer-events: none; user-select: none; }
-.lockbox { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 16px; border-radius: 20px; border: 2px dashed var(--border); background: color-mix(in srgb, var(--bg) 40%, transparent); }
-.lk { overflow: visible; filter: drop-shadow(0 6px 10px rgba(1, 30, 45, 0.18)); animation: lk-sway 3.6s var(--ease) infinite; transform-origin: 50% 0; }
+.badge-wrap.locked .badges { opacity: 0.35; max-height: 460px; overflow: hidden; pointer-events: none; user-select: none; }
+.lockbox { position: absolute; inset: 0; margin: auto; width: min(100% - 32px, 400px); height: fit-content; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; padding: 24px 20px; border-radius: 26px; background: var(--card); box-shadow: var(--float); }
+.lk { animation: lk-sway 3.6s var(--ease) infinite; transform-origin: 50% 0; }
 @keyframes lk-sway { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-6deg); } 90% { transform: rotate(5deg); } 95% { transform: rotate(-2deg); } }
-.lockbox b { color: var(--heading); font-size: calc(17px * var(--k)); }
-.lockbox .btn { width: auto; padding: 0 22px; }
-.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
-.badge { --t: #aab8c0; font: inherit; color: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 12px 6px; border-radius: 16px; border: 2px solid var(--border); background: var(--card); transition: transform 120ms var(--spring); }
-.badge:active { transform: scale(0.96); }
-.badge.bronze { --t: #c9814b; } .badge.silver { --t: #8fa6b6; } .badge.gold { --t: var(--gold); } .badge.legend { --t: #8b5cf6; }
-.badge:not(.on) small { opacity: 0.55; }
-.badge.on { box-shadow: 0 4px 0 var(--border); background: radial-gradient(90% 70% at 50% 30%, color-mix(in srgb, var(--t) 16%, var(--card)), var(--card) 75%); border-color: color-mix(in srgb, var(--t) 45%, var(--border)); }
-.badge small { font-size: calc(12px * var(--k)); font-weight: 800; line-height: 1.25; color: var(--muted); }
+.lockbox b { color: var(--heading); font-size: calc(20px * var(--k)); line-height: 1.3; }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 104px * var(--k)), 1fr)); gap: 12px; }
+.badge { flex-direction: column; justify-content: flex-start; gap: 8px; text-align: center; padding: 14px 6px 12px; }
+.badge.got { --t: #c9814b; background: color-mix(in srgb, var(--t) 13%, var(--card)); }
+.badge.got.silver { --t: #8fa6b6; } .badge.got.gold { --t: var(--gold); } .badge.got.legend { --t: var(--c5); }
+.badge small { font-size: calc(16px * var(--k)); font-weight: 800; line-height: 1.25; color: var(--muted); overflow-wrap: anywhere; }
+.badge.got small { color: var(--heading); }
 .tier { display: flex; align-items: center; gap: 10px; font-weight: 900; }
-.tier span { padding: 2px 12px; border-radius: 99px; background: var(--surface); color: var(--muted); font-size: calc(16px * var(--k)); } .tier .ok { background: var(--green-soft, var(--surface)); color: var(--green-ink); }
-.tier.bronze { color: #9a5a2c; } .tier.silver { color: #627a8b; } .tier.gold { color: var(--gold-ink, #8a5a00); } .tier.legend { color: #6d28d9; }
-.pbar { width: 100%; display: grid; gap: 4px; margin-top: 8px; text-align: left; }
-.pl { display: flex; justify-content: space-between; font-size: calc(14px * var(--k)); font-weight: 700; }
+.tier span { padding: 2px 12px; border-radius: 99px; background: var(--surface); color: var(--muted); font-size: calc(16px * var(--k)); } .tier .ok { background: var(--green-soft); color: var(--green-ink); }
+.tier.bronze { --t: #c9814b; } .tier.silver { --t: #8fa6b6; } .tier.gold { --t: var(--gold); } .tier.legend { --t: var(--c5); }
+.tier { color: color-mix(in srgb, var(--t) 52%, var(--heading)); }
+.pbar { width: 100%; display: grid; gap: 6px; margin-top: 8px; text-align: left; }
+.pl { display: flex; justify-content: space-between; gap: 10px; font-size: calc(16px * var(--k)); font-weight: 700; }
 .pl b { font-variant-numeric: tabular-nums; }
-.pbar .track { height: 12px; border-radius: 999px; background: var(--border); overflow: hidden; }
-.pbar .fill { display: block; height: 100%; border-radius: inherit; background: var(--brand); transition: width 500ms var(--ease); }
-.pbar .fill.full { background: var(--green); }
-.bars { display: flex; flex-direction: column; gap: 12px; }
-.row { display: grid; grid-template-columns: 96px 1fr 44px; align-items: center; gap: 10px; font-size: calc(15px * var(--k)); }
-.name { color: var(--heading); }
-.track { position: relative; height: 14px; border-radius: 7px; background: var(--locked); overflow: hidden; }
-.fill { position: absolute; inset: 0 auto 0 0; border-radius: 7px; transition: width 600ms var(--ease); }
-.pct { text-align: right; color: var(--muted); }
-.themes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-.theme { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px; border-radius: 16px; border: 2px solid var(--border); background: var(--card); box-shadow: 0 3px 0 var(--border); cursor: pointer; font-weight: 800; text-align: left; transition: border-color 160ms, transform 120ms var(--ease); }
-.theme:active { transform: translateY(3px); }
-.theme.on { border-color: var(--brand); box-shadow: 0 3px 0 var(--brand); color: var(--brand-ink); }
-.sw3 { display: flex; }
-.sw3 i { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--card); margin-right: -8px; }
-.settings { background: var(--card); border: 2px solid var(--border); border-radius: 16px; overflow: hidden; }
-.set { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; min-height: 60px; }
-.set span small { display: block; color: var(--muted); font-size: calc(13px * var(--k)); font-weight: 600; }
+.track { position: relative; height: 14px; border-radius: 99px; background: var(--locked); overflow: hidden; }
+.fill { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: var(--brand); transition: width 600ms var(--ease); }
+.fill.full { background: var(--green); }
+.row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 12px; padding: 14px 0; }
+.row .track { grid-column: 1 / -1; }
+.name { color: var(--heading); font-weight: 800; }
+.pct { color: var(--muted); font-weight: 800; font-variant-numeric: tabular-nums; }
+.sus { margin: 28px 0 5px; padding: 10px 18px 10px 12px; border-radius: 24px; text-decoration: none; }
+.sus.done { display: flex; align-items: center; gap: 14px; background: var(--green-soft); }
+.susart { width: 84px; height: 84px; object-fit: contain; flex: none; }
+.sus span { flex: 1; display: flex; flex-direction: column; }
+.sus b { color: var(--heading); font-size: calc(20px * var(--k)); line-height: 1.25; }
+.sus small { color: var(--muted); font-weight: 700; font-size: calc(17px * var(--k)); }
+.sus .go { flex: none; rotate: 180deg; color: var(--brand-ink); }
+.themes { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(140px * var(--k)), 1fr)); gap: 12px; margin-bottom: 18px; }
+.theme { min-height: 64px; padding: 10px 14px; font-weight: 800; }
+.dot { width: 38px; height: 38px; border-radius: 50%; flex: none; display: grid; place-items: center; color: #fff; }
+.settings { background: var(--card); border-radius: 26px; box-shadow: var(--float); padding: 4px 18px; }
+.set { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; padding: 14px 0; min-height: 68px; font-weight: 700; color: var(--heading); }
+label.set { flex-wrap: nowrap; cursor: pointer; }
+.set span small { display: block; color: var(--muted); font-size: calc(16px * var(--k)); font-weight: 600; }
 .set + .set { border-top: 2px solid var(--border); }
-.seg { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
-.seg button { min-height: 44px; min-width: 44px; transition: background-color 160ms, border-color 160ms, color 160ms; border: 2px solid var(--border); background: var(--card); border-radius: 12px; padding: 6px 9px; cursor: pointer; font-weight: 800; white-space: nowrap; color: var(--text); }
-.seg button.on { border-color: var(--brand); background: var(--brand-soft); color: var(--heading); }
-.sw { appearance: none; width: 52px; height: 32px; border-radius: 16px; background: var(--locked); position: relative; cursor: pointer; transition: background-color 160ms; flex: none; }
-.sw::after { content: ''; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform 160ms var(--ease); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); }
+.seg { display: flex; flex-wrap: wrap; gap: 8px; }
+.seg button { min-height: 48px; padding: 6px 14px; border: 2px solid var(--border); background: var(--card); border-radius: 16px; box-shadow: 0 4px 0 var(--edge); margin-bottom: 4px; cursor: pointer; font-weight: 800; white-space: nowrap; color: var(--text); transition: transform 90ms var(--ease), box-shadow 90ms var(--ease); }
+.seg button:active { transform: translateY(4px); box-shadow: none; }
+.seg button.on { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-ink); box-shadow: 0 4px 0 var(--brand-lip); }
+.sw { appearance: none; margin: 0; width: 64px; height: 44px; border-radius: 22px; background: var(--faint); border: 4px solid var(--card); position: relative; cursor: pointer; transition: background-color 160ms; flex: none; }
+.sw::after { content: ''; position: absolute; top: 4px; left: 4px; width: 28px; height: 28px; border-radius: 50%; background: #fff; transition: transform 160ms var(--ease); }
 .sw:checked { background: var(--brand); }
 .sw:checked::after { transform: translateX(20px); }
-.sus { display: flex; align-items: center; gap: 12px; margin: 18px 0 4px; padding: 14px 16px; border-radius: 18px; background: var(--card); border: 2px solid var(--brand); color: var(--brand-ink); text-decoration: none; }
-.sus span { display: flex; flex-direction: column; }
-.sus b { color: var(--heading); }
-.sus small { color: var(--muted); font-weight: 700; }
-.sus.done { border-color: var(--line, rgba(0, 0, 0, 0.1)); pointer-events: none; }
+@media (min-width: 700px) and (min-height: 600px) {
+  h2 { font-size: calc(28px * var(--k)); margin: 44px 0 18px; }
+  .lvcard { padding: 24px 28px 26px; }
+  .lvtop { gap: 24px; }
+  .lvtext h2 { font-size: calc(38px * var(--k)); }
+  .map { height: calc(112px + 68px * var(--k)); padding: 0 52px; margin-top: 20px; }
+  .map .line { left: 52px; right: 52px; top: 88px; }
+  .map .me, .stop { margin-left: calc(52px - 104px * var(--p)); }
+  .map .me { top: 8px; }
+  .stop { top: 66px; } .stop i { margin: 11px 0; }
+  .stop small { display: block; font-size: calc(16px * var(--k)); font-weight: 700; line-height: 1.2; width: 94px; text-align: center; }
+  .mini { gap: 16px; margin-top: 20px; }
+  .tile { padding: 20px 10px; } .tile b { font-size: calc(36px * var(--k)); } .tile small { font-size: calc(17px * var(--k)); }
+  .skills, .bars, .settings { padding-inline: 26px; }
+  .sk { gap: 20px; } .sname, .name, .set { font-size: calc(19px * var(--k)); }
+  .badges { grid-template-columns: repeat(auto-fill, minmax(calc(130px * var(--k)), 1fr)); gap: 16px; }
+}
 </style>

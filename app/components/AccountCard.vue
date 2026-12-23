@@ -51,6 +51,8 @@ const pwHint = computed(() => {
   if (p.length < 8) return `Còn thiếu ${8 - p.length} ký tự.`
   return ['', 'Yếu: nên có cả chữ và số.', 'Trung bình: thêm ký hiệu hoặc dùng từ 14 ký tự.', 'Mạnh.'][strength.value]
 })
+// lỗi về tên thì nằm dưới ô tên, còn lại nằm dưới ô cuối
+const nameErr = computed(() => mode.value === 'register' && step.value === 'email' && error.value.startsWith('Tên'))
 const initial = computed(() => (user.value?.name || '?').trim().charAt(0).toUpperCase())
 </script>
 
@@ -72,18 +74,20 @@ const initial = computed(() => (user.value?.name || '?').trim().charAt(0).toUppe
         </div>
         <form class="form" @submit.prevent="mode === 'login' ? doLogin() : mode === 'register' ? doRegister() : sendCode()">
           <label v-if="mode === 'login'">Email hoặc tên<input v-model="form.email" :readonly="busy" type="text" required maxlength="254" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
-          <label v-else-if="mode === 'reset'">Email<input v-model="form.email" :readonly="busy" type="email" required maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false"></label>
-          <label v-else>Tên đăng nhập<input v-model="form.name" :readonly="busy" required minlength="3" maxlength="20" pattern="[A-Za-z0-9._]{3,20}" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+          <label v-else-if="mode === 'reset'">Email<input v-model="form.email" :readonly="busy" type="email" required maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false" :aria-invalid="!!error" :aria-describedby="error ? 'acc-err' : undefined"></label>
+          <label v-else>Tên đăng nhập<input v-model="form.name" :readonly="busy" required minlength="3" maxlength="20" pattern="[A-Za-z0-9._]{3,20}" autocomplete="username" autocapitalize="none" spellcheck="false" :aria-invalid="nameErr" :aria-describedby="nameErr ? 'acc-err' : undefined"></label>
+          <p v-if="error && nameErr" id="acc-err" class="err" role="alert"><Icon name="warn" :size="20" /><span>{{ error }}</span></p>
           <p v-if="mode === 'register'" class="hint">3–20 ký tự: chữ không dấu, số, dấu chấm hoặc gạch dưới. Mỗi tên chỉ một người dùng.</p>
-          <label v-if="mode === 'login'">Mật khẩu<input v-model="form.password" type="password" required maxlength="128" autocomplete="current-password"></label>
+          <label v-if="mode === 'login'">Mật khẩu<input v-model="form.password" type="password" required maxlength="128" autocomplete="current-password" :aria-invalid="!!error" :aria-describedby="error ? 'acc-err' : undefined"></label>
           <template v-if="mode === 'register'">
             <label>Mật khẩu
-              <span class="pw"><input v-model="form.password" :type="show ? 'text' : 'password'" required minlength="8" maxlength="128" autocomplete="new-password"><button type="button" class="eye" :aria-label="show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'" @click="show = !show"><Icon :name="show ? 'eyeoff' : 'eye'" :size="20" /></button></span>
+              <span class="pw"><input v-model="form.password" :type="show ? 'text' : 'password'" required minlength="8" maxlength="128" autocomplete="new-password" :aria-invalid="!!error && !nameErr" :aria-describedby="error && !nameErr ? 'acc-err' : undefined"><button type="button" class="eye" :aria-label="show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'" @click="show = !show"><Icon :name="show ? 'eyeoff' : 'eye'" :size="26" /></button></span>
             </label>
+            <p v-if="error && !nameErr" id="acc-err" class="err" role="alert"><Icon name="warn" :size="20" /><span>{{ error }}</span></p>
             <span class="meter" :data-s="strength" aria-hidden="true"><i /><i /><i /></span>
             <p class="hint" :data-s="strength" aria-live="polite">{{ pwHint }}</p>
           </template>
-          <p v-if="error" class="err" role="alert">{{ error }}</p>
+          <p v-if="error && mode !== 'register'" id="acc-err" class="err" role="alert"><Icon name="warn" :size="20" /><span>{{ error }}</span></p>
           <button class="btn shine" :disabled="busy || (mode === 'register' && form.password.length < 8)">{{ busy ? 'Đang xử lý…' : mode === 'login' ? 'Đăng nhập' : mode === 'register' ? 'Tạo tài khoản' : 'Gửi mã' }}</button>
           <button v-if="mode === 'login'" type="button" class="link" @click="go('reset')">Quên mật khẩu?</button>
           <button v-else-if="mode === 'reset'" type="button" class="link" @click="go('login')">Đăng nhập</button>
@@ -97,7 +101,7 @@ const initial = computed(() => (user.value?.name || '?').trim().charAt(0).toUppe
           <input v-focus :value="form.code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" aria-label="Mã xác minh" :readonly="busy" @input="onCode">
           <span v-for="i in 6" :key="i" class="box" :class="{ cur: form.code.length === i - 1 }" aria-hidden="true">{{ form.code[i - 1] ?? '' }}</span>
         </label>
-        <p v-if="error" class="err" role="alert">{{ error }}</p>
+        <p v-if="error" id="acc-err" class="err" role="alert"><Icon name="warn" :size="20" /><span>{{ error }}</span></p>
         <button type="button" class="link" :disabled="wait > 0 || busy" @click="sendCode">{{ wait > 0 ? `Gửi lại (${wait}s)` : 'Gửi lại' }}</button>
         <p class="warn">Không đọc mã này cho bất kỳ ai.</p>
       </div>
@@ -105,11 +109,11 @@ const initial = computed(() => (user.value?.name || '?').trim().charAt(0).toUppe
       <form v-else key="pass" class="out form" @submit.prevent="finish">
         <h2>Mật khẩu mới</h2>
         <label>Mật khẩu
-          <span class="pw"><input v-model="form.password" :type="show ? 'text' : 'password'" required minlength="8" maxlength="128" autocomplete="new-password"><button type="button" class="eye" :aria-label="show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'" @click="show = !show"><Icon :name="show ? 'eyeoff' : 'eye'" :size="20" /></button></span>
+          <span class="pw"><input v-model="form.password" :type="show ? 'text' : 'password'" required minlength="8" maxlength="128" autocomplete="new-password" :aria-invalid="!!error" :aria-describedby="error ? 'acc-err' : undefined"><button type="button" class="eye" :aria-label="show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'" @click="show = !show"><Icon :name="show ? 'eyeoff' : 'eye'" :size="26" /></button></span>
         </label>
+        <p v-if="error" id="acc-err" class="err" role="alert"><Icon name="warn" :size="20" /><span>{{ error }}</span></p>
         <span class="meter" :data-s="strength" aria-hidden="true"><i /><i /><i /></span>
         <p class="hint" :data-s="strength" aria-live="polite">{{ pwHint }}</p>
-        <p v-if="error" class="err" role="alert">{{ error }}</p>
         <button class="btn shine" :disabled="busy || form.password.length < 8">{{ busy ? 'Đang xử lý…' : 'Xong' }}</button>
       </form>
     </Transition>
@@ -117,48 +121,51 @@ const initial = computed(() => (user.value?.name || '?').trim().charAt(0).toUppe
 </template>
 
 <style scoped>
-.acc { --e: var(--ease); background: var(--card); border: 2px solid var(--border); border-radius: 18px; box-shadow: 0 3px 0 var(--border); padding: 16px; margin-bottom: 18px; }
-.me { display: flex; align-items: center; gap: 12px; }
-.avatar { width: 48px; height: 48px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--brand); color: #fff; font-weight: 900; font-size: calc(22px * var(--k)); box-shadow: 0 3px 0 var(--brand-lip); }
-.who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.who b { color: var(--heading); font-size: calc(17px * var(--k)); }
-.who small { color: var(--muted); font-size: calc(13px * var(--k)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.small { width: auto; min-height: 40px; padding: 0 14px; }
-.out h2 { font-size: calc(19px * var(--k)); }
-.lead { margin: 0; color: var(--muted); font-size: calc(14px * var(--k)); font-weight: 600; }
+.acc { --e: var(--ease); background: var(--card); border-radius: 26px; box-shadow: var(--float); padding: 20px 18px; margin-bottom: 20px; }
+.me { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.avatar { width: 60px; height: 60px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--brand); color: #fff; font-weight: 900; font-size: calc(28px * var(--k)); }
+.who { flex: 1 1 150px; min-width: 0; display: flex; flex-direction: column; }
+.who b { color: var(--heading); font-size: calc(21px * var(--k)); line-height: 1.25; overflow-wrap: anywhere; }
+.who small { color: var(--muted); font-size: calc(16px * var(--k)); overflow-wrap: anywhere; }
+.small { width: auto; min-height: 50px; padding: 4px 18px; font-size: calc(18px * var(--k)); }
+.out { display: flex; flex-direction: column; gap: 14px; }
+.out h2 { margin: 0; font-size: calc(24px * var(--k)); }
+.lead { margin: 0; color: var(--muted); font-size: calc(17px * var(--k)); font-weight: 600; }
 .lead b { color: var(--heading); }
-.seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 14px; background: var(--surface); margin-bottom: 12px; }
-.seg button { position: relative; z-index: 1; border: 0; background: none; padding: 9px; min-height: 44px; font-weight: 900; color: var(--muted); cursor: pointer; transition: color 160ms var(--e); }
+.seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 5px; border-radius: 20px; background: var(--surface); }
+.seg button { position: relative; z-index: 1; border: 0; background: none; padding: 8px 4px; min-height: 52px; font-weight: 800; font-size: calc(18px * var(--k)); line-height: 1.2; color: var(--muted); cursor: pointer; transition: color 160ms var(--e); }
 .seg button.on { color: var(--brand-ink); }
-.slider { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 10px; background: var(--card); box-shadow: 0 2px 0 var(--border); transition: transform 300ms var(--e); }
+.slider { position: absolute; top: 5px; bottom: 9px; left: 5px; width: calc(50% - 5px); border-radius: 16px; background: var(--card); box-shadow: 0 4px 0 var(--edge); transition: transform 300ms var(--e); }
 .slider.register { transform: translateX(100%); }
-.form { display: flex; flex-direction: column; gap: 10px; }
-.form label { display: flex; flex-direction: column; gap: 4px; font-weight: 800; color: var(--heading); font-size: calc(14px * var(--k)); }
-.form input { padding: 12px 14px; border-radius: 14px; border: 2px solid var(--border); background: var(--bg); color: var(--text); font: inherit; font-weight: 700; transition: border-color 140ms; }
-.form input:focus { outline: none; border-color: var(--brand); }
-.err { margin: 0; color: var(--red-ink); font-weight: 700; font-size: calc(14px * var(--k)); }
+.form { display: flex; flex-direction: column; gap: 12px; }
+.form label { display: flex; flex-direction: column; gap: 6px; font-weight: 800; color: var(--heading); font-size: calc(17px * var(--k)); }
+.form input { width: 100%; min-height: 56px; padding: 10px 16px; border-radius: 18px; border: 2px solid var(--faint); background: var(--bg); color: var(--text); font: inherit; font-size: calc(19px * var(--k)); font-weight: 700; transition: border-color 140ms; }
+.form input:focus { outline: 4px solid color-mix(in srgb, var(--brand) 30%, transparent); border-color: var(--brand); }
+.form input[aria-invalid='true'] { border-color: var(--red); }
+.err { display: flex; align-items: flex-start; gap: 8px; margin: -4px 0 0; color: var(--red-ink); font-weight: 700; font-size: calc(17px * var(--k)); line-height: 1.35; }
+.err .icon { flex: none; margin-top: 2px; }
 .swap-enter-active, .swap-leave-active { transition: opacity 220ms var(--e), transform 280ms var(--e); }
 .swap-enter-from { opacity: 0; transform: translateY(8px); } .swap-leave-to { opacity: 0; transform: translateY(-6px); }
-.link { min-height: 44px; align-self: center; border: 0; background: none; color: color-mix(in oklab, var(--brand) 55%, var(--heading)); font: inherit; font-weight: 800; font-size: calc(14px * var(--k)); padding: 6px; cursor: pointer; }
-.link:disabled { color: var(--faint); cursor: default; }
-.link.inline { padding: 0 4px; }
-.out { display: flex; flex-direction: column; gap: 10px; }
+.link { min-height: 48px; align-self: center; border: 0; background: none; color: var(--brand-ink); font: inherit; font-weight: 800; font-size: calc(18px * var(--k)); padding: 6px 12px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.link:disabled { color: var(--muted); text-decoration: none; cursor: default; }
+.link.inline { padding: 0 6px; }
 .otp { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
 .otp input { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 16px; caret-color: transparent; }
-.box { aspect-ratio: 5 / 6; max-height: 60px; display: grid; place-items: center; border: 2px solid var(--border); border-radius: 12px; background: var(--bg); color: var(--heading); font-weight: 900; font-size: calc(24px * var(--k)); transition: border-color 140ms; }
-.otp:focus-within .box.cur { border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand) 25%, transparent); }
-.otp.bad .box { border-color: var(--red-ink); animation: shake 360ms; }
+.box { height: 64px; display: grid; place-items: center; border: 2px solid var(--faint); border-radius: 16px; background: var(--bg); color: var(--heading); font-weight: 900; font-size: calc(28px * var(--k)); transition: border-color 140ms; }
+.otp:focus-within .box.cur { border-color: var(--brand); outline: 4px solid color-mix(in srgb, var(--brand) 30%, transparent); }
+.otp.bad .box { border-color: var(--red); animation: shake 360ms; }
 @keyframes shake { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
-.warn { margin: 0; text-align: center; color: var(--muted); font-weight: 700; font-size: calc(13px * var(--k)); }
+.warn { margin: 0; padding: 12px 16px; border-radius: 18px; text-align: center; background: var(--gold-soft); color: var(--gold-ink); font-weight: 800; font-size: calc(18px * var(--k)); }
 .pw { position: relative; display: flex; }
-.pw input { flex: 1; padding-right: 46px; }
-.eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: none; color: var(--muted); padding: 6px; cursor: pointer; display: grid; }
-.meter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: -4px; }
-.meter i { height: 5px; border-radius: 3px; background: var(--border); transition: background 200ms; }
-.meter[data-s="1"] i:nth-child(-n+1) { background: var(--red-ink); }
-.meter[data-s="2"] i:nth-child(-n+2) { background: #f59e0b; }
-.meter[data-s="3"] i { background: var(--brand); }
-.hint { margin: -6px 0 0; color: var(--muted); font-size: calc(13px * var(--k)); font-weight: 600; }
+.pw input { flex: 1; padding-right: 60px; }
+.eye { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; place-items: center; border: 0; border-radius: 14px; background: none; color: var(--muted); cursor: pointer; display: grid; }
+.meter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.meter i { height: 8px; border-radius: 4px; background: var(--locked); transition: background 200ms; }
+.meter[data-s="1"] i:nth-child(-n+1) { background: var(--red); }
+.meter[data-s="2"] i:nth-child(-n+2) { background: var(--gold); }
+.meter[data-s="3"] i { background: var(--green); }
+.hint { margin: -4px 0 0; color: var(--muted); font-size: calc(16px * var(--k)); font-weight: 600; line-height: 1.4; }
 .hint[data-s="1"] { color: var(--red-ink); }
-.hint[data-s="3"] { color: var(--brand-ink); }
+.hint[data-s="3"] { color: var(--green-ink); }
+@media (min-width: 700px) { .acc { padding: 26px 28px; } }
 </style>
