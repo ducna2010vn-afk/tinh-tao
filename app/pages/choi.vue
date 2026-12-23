@@ -39,7 +39,11 @@ const loaded = ref(false)
 const busy = ref(false)
 const netErr = ref('')
 let retryFn: (() => void) | null = null
-function fail(e: any, again?: () => void) { netErr.value = e?.message ?? 'Mất kết nối với máy chủ'; retryFn = e?.code && e.code !== 429 ? null : again ?? null }
+// lỗi mạng và lỗi máy chủ đổi thành câu dễ hiểu; lời từ chối viết sẵn cho người chơi (4xx) giữ nguyên
+const plain = (e: any) => !e?.code ? 'Mạng đang yếu hoặc mất. Kiểm tra Wi-Fi hoặc 4G nhé.'
+  : e.code === 409 ? 'Lượt chơi này đã hết hạn. Bạn vào lại bài nhé.'
+  : e.code === 404 || e.code === 429 || e.code >= 500 ? 'Máy chủ đang bận. Bạn đợi một lát nhé.' : e.message
+function fail(e: any, again?: () => void) { netErr.value = plain(e); retryFn = e?.code && e.code !== 429 ? null : again ?? null }
 const R = rng(seed + 1)
 let adaptStep = 0
 let pirateAt = -1
@@ -223,6 +227,7 @@ async function proceed() {
   const it = queue.value.shift()!
   if (it.ri === pirateAt && mode === 'bai') startRaid()
   const wasWrong = !fb.value.correct
+  hushSpeech()
   fb.value = null
   advice.value = ''
   if (lessonMode) {
@@ -245,7 +250,7 @@ const endSub = computed(() => {
     ? (reward.value?.revived ? 'Bài học được tính là đã xong.' : 'Những câu này đã nằm chắc trong đầu bạn.')
     : 'Lượt sửa sai chỉ có một. Học lại cả bài để qua nhé.'
   if (lessonMode) return over.value === 'win'
-    ? (boss ? 'Kẻ gian không lừa được bạn.' : `Bạn nhận ra đúng ${right.value}/${seen.size} tình huống.`)
+    ? (boss ? 'Kẻ gian không lừa được bạn.' : right.value === answered.value ? 'Bạn không sai câu nào.' : 'Bạn đã làm lại cả những câu sai.')
     : reward.value?.redeem ? 'Không sao cả. Bạn còn một cơ hội sửa sai ngay bên dưới.' : 'Không sao cả. Ôn lại tình huống sai rồi thử lần nữa nhé.'
   return newBest.value ? (startBest ? `Vượt kỷ lục cũ ${startBest} điểm.` : 'Kỷ lục đầu tiên của bạn!') : `Còn ${Math.max(1, startBest - score.value + 1)} điểm nữa là phá kỷ lục.`
 })
@@ -262,7 +267,7 @@ const phase = ref<'wait' | 'shatter' | 'streak' | 'boost' | 'level' | 'result'>(
 const reward = ref<Result | null>(null)
 const saveErr = ref('')
 const saving = ref(false)
-const endRun = () => runner.end(runId).catch((e: Error) => { saveErr.value = e.message; return null })
+const endRun = () => runner.end(runId).catch((e: Error) => { saveErr.value = plain(e); return null })
 async function saveAgain() {
   saving.value = true; saveErr.value = ''
   const r = await endRun()
@@ -277,7 +282,7 @@ watch([over, phase], ([o, p]) => {
   endShown = true
   setTimeout(() => (endMood.value = celebrate.value ? 'cheer' : 'sad'), 650)
   countUp('a', lessonMode ? xpEarned.value : score.value, 900)
-  countUp('b', accuracy.value, 1040)
+  countUp('b', right.value, 1040)
 })
 async function end(r: 'win' | 'lose') {
   phase.value = 'wait'
@@ -296,13 +301,12 @@ const weekDays = computed(() => {
   return ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((d, i) => ({ d, on: i <= t && t - i < streakNow.value, today: i === t }))
 })
 const xpEarned = computed(() => reward.value?.xp ?? 0)
-const accuracy = computed(() => Math.round((right.value / Math.max(answered.value, 1)) * 100))
 const endedAt = ref(0)
 const minutes = computed(() => mmss(Math.round((endedAt.value - startedAt) / 1000)))
 const newBest = computed(() => !lessonMode && score.value > 0 && score.value > startBest)
 const endStats = computed(() => [
-  { cls: 'gold', art: lessonMode && reward.value ? 'bolt' : 'cup', label: lessonMode && reward.value ? (reward.value.mult > 1 ? `KN ×${reward.value.mult}` : 'Tổng KN') : 'Điểm', v: shown.a },
-  { cls: 'green', art: 'dich', label: 'Chính xác', v: `${shown.b}%` },
+  { cls: 'gold', art: lessonMode ? 'bolt' : 'cup', label: lessonMode ? (reward.value && reward.value.mult > 1 ? `KN ×${reward.value.mult}` : 'Tổng KN') : 'Điểm', v: lessonMode && !reward.value ? '–' : shown.a },
+  { cls: 'green', art: 'dich', label: 'Câu đúng', v: `${shown.b}/${answered.value}` },
   { cls: 'brand', art: 'dongho', label: 'Thời gian', v: minutes.value },
 ])
 const celebrate = computed(() => over.value === 'win' || newBest.value)
@@ -320,6 +324,14 @@ const wide = useMedia('(min-width: 1100px)')
 const stageVet = useMedia('(min-width: 900px) and (min-height: 600px)') // Ớt đã đứng sẵn cạnh câu hỏi
 const flat = useMedia('(orientation: landscape) and (max-height: 599px)')
 const roomy = useMedia('(min-width: 700px) and (min-height: 501px)')
+const reading = ref(false)
+async function listen() {
+  if (reading.value) return hushSpeech()
+  reading.value = true
+  await speak(`${fb.value!.title}. ${fb.value!.text}`, true)
+  reading.value = false
+}
+const canRead = import.meta.client && 'speechSynthesis' in window
 const footEl = ref<HTMLElement | null>(null)
 const footH = ref(0)
 let footRo: ResizeObserver | undefined
@@ -388,7 +400,7 @@ function gotAdvice(a: string) {
         <Art v-if="celebrate" name="dung" :size="68" class="seal" />
       </div>
       <p v-if="!lessonMode" class="bestline e-late">Kỷ lục: {{ Math.max(best, score) }} điểm<span v-if="reward" class="gain">+{{ reward.xp }} KN</span></p>
-      <p v-if="saveErr" class="save-err e-late"><Icon name="warn" :size="18" /><span>{{ saveErr }}</span><button type="button" :disabled="saving" @click="saveAgain">Lưu lại</button></p>
+      <div v-if="saveErr" class="save-err e-late" role="alert"><Icon name="warn" :size="24" /><p><b>Chưa lưu được kết quả</b>{{ saveErr }}</p><button type="button" class="btn red" :disabled="saving" @click="saveAgain">Lưu lại</button></div>
       <div v-if="canRedeem" class="redeem e-late">
         <img src="/art/thuong/tim-bang.webp" width="76" height="76" alt="" class="rd-art">
         <div class="rd-text"><b>Sửa sai</b><span>{{ redeemSub }}</span></div>
@@ -453,7 +465,10 @@ function gotAdvice(a: string) {
             </div>
           </div>
         </Transition>
-        <button v-if="fb" class="btn" :class="fb.correct ? 'green' : 'red'" @click="proceed">Tiếp tục</button>
+        <div v-if="fb" class="fb-go">
+          <button v-if="canRead" type="button" class="btn ghost listen" @click="listen"><Art name="loa" :size="34" />{{ reading ? 'Dừng' : 'Nghe' }}</button>
+          <button class="btn" :class="fb.correct ? 'green' : 'red'" @click="proceed">Tiếp tục</button>
+        </div>
         <button v-else-if="needsCheck" class="btn" :disabled="!ready || busy" @click="check">Kiểm tra</button>
       </footer>
       </div>
@@ -461,7 +476,7 @@ function gotAdvice(a: string) {
 
     <StreakFire :streak="over ? 0 : combo" :style="footH ? { bottom: `${footH}px` } : undefined" />
     <div v-if="netErr" class="net" role="alert" :style="footH ? { bottom: `${footH + 10}px` } : undefined">
-      <p><Icon name="warn" :size="20" />{{ netErr }}</p>
+      <p><Icon name="warn" :size="26" />{{ netErr }}</p>
       <div><button v-if="retryFn" class="btn" @click="netErr = ''; retryFn!()">Thử lại</button><button class="btn ghost" @click="leave">Thoát</button></div>
     </div>
     <PirateAttack v-if="raid" :run-id="runId" :load="raid.load" @done="endRaid" />
@@ -556,9 +571,14 @@ function gotAdvice(a: string) {
 .ok h2 { color: var(--green-ink); } .bad h2 { color: var(--red-ink); }
 .fb h2 { font-size: calc(26px * var(--k)); }
 .fb p { margin: 2px 0 0; color: var(--text); font-size: calc(18px * var(--k)); line-height: 1.4; }
+.fb-go { display: grid; grid-template-columns: auto 1fr; gap: 12px; }
+.listen { gap: 6px; padding: 6px 18px 6px 12px; white-space: nowrap; }
+.foot .listen { --ink: var(--text); }
 @media (min-width: 900px) {
   .foot { display: flex; align-items: center; justify-content: flex-end; gap: 32px; min-height: 124px; padding-inline: max(40px, calc(50% - 560px)); }
   .foot .btn { flex: none; width: 290px; min-height: 66px; font-size: calc(21px * var(--k)); }
+  .fb-go { flex: none; }
+  .foot .fb-go .btn { width: auto; min-width: 136px; } .foot .fb-go .btn:last-child { min-width: 220px; }
   .badge { margin-top: -44px; }
   .badge .art { width: 104px; height: 104px; }
   .fb { flex: 1; margin: 0; align-items: center; }
@@ -612,7 +632,7 @@ function gotAdvice(a: string) {
 .stat + .stat { border-left: 2px dashed var(--border); }
 .stat .art { animation: st-in 480ms var(--spring) calc(1040ms + var(--i) * 110ms) both; }
 @keyframes st-in { from { transform: scale(0.3) rotate(-20deg); opacity: 0; } }
-.stat b { color: var(--heading); font-size: calc(28px * var(--k)); font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.stat b { color: var(--heading); font-size: calc(28px * var(--k)); white-space: nowrap; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.1; }
 .stat.gold b { color: var(--gold-ink); } .stat.green b { color: var(--green-ink); } .stat.brand b { color: var(--brand-ink); }
 .stat small { color: var(--muted); font-size: calc(16px * var(--k)); font-weight: 700; }
 .gains { position: relative; list-style: none; margin: 0; padding: 18px 20px 20px; display: grid; gap: 11px; text-align: left; border-radius: 0 0 24px 24px; background: radial-gradient(circle at 0 0, transparent var(--hole), var(--card) calc(var(--hole) + 0.6px)) 0 0 / 51% 100% no-repeat, radial-gradient(circle at 100% 0, transparent var(--hole), var(--card) calc(var(--hole) + 0.6px)) 100% 0 / 51% 100% no-repeat; }
@@ -641,13 +661,14 @@ function gotAdvice(a: string) {
 .sv :deep(.vet) { position: absolute; left: 50%; bottom: 55%; translate: -50% 0; }
 @keyframes bobv { to { transform: translateY(-10px); } }
 .saving p { margin: 0; font-size: calc(20px * var(--k)); color: var(--heading); animation: e-up 420ms var(--ease) 300ms both; }
-.net { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); translate: -50% 0; z-index: 40; width: min(440px, calc(100vw - 24px)); padding: 12px 14px; border-radius: 16px; background: var(--card); border: 2px solid var(--red); box-shadow: 0 4px 0 var(--red); }
-.net p { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; color: var(--red-ink); font-weight: 800; }
+.net { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); translate: -50% 0; z-index: 40; width: min(480px, calc(100vw - 24px)); padding: 18px 16px 14px; border-radius: 26px; background: var(--card); box-shadow: inset 0 0 0 2.5px var(--red), var(--float); }
+.net p { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; color: var(--red-ink); font-weight: 800; font-size: calc(18px * var(--k)); line-height: 1.35; }
+.net p .icon { flex: none; }
 .net div { display: flex; gap: 8px; }
 .net .btn { flex: 1; }
-.save-err { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; border-radius: 14px; background: color-mix(in srgb, var(--red) 12%, var(--card)); color: var(--red-ink); font-weight: 800; }
-.save-err span { flex: 1; }
-.save-err button { flex: none; min-height: 36px; padding: 0 14px; border: 2px solid currentColor; border-radius: 12px; background: none; color: inherit; font-weight: 900; cursor: pointer; }
+.save-err { width: 100%; display: grid; grid-template-columns: auto 1fr; align-items: start; gap: 12px 10px; padding: 16px; border-radius: 24px; text-align: left; background: var(--red-soft); color: var(--red-ink); font-weight: 600; font-size: calc(17px * var(--k)); line-height: 1.4; }
+.save-err p { margin: 0; } .save-err b { display: block; font-size: calc(19px * var(--k)); font-weight: 900; }
+.save-err .btn { grid-column: 1 / -1; min-height: 52px; }
 .redeem { width: 100%; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px 14px; padding: 14px; text-align: left; border-radius: 26px; background: var(--card); box-shadow: inset 0 0 0 2.5px var(--gold), var(--float); }
 .rd-art { animation: beat 1.6s ease-in-out 1.6s infinite; }
 .rd-text { display: flex; flex-direction: column; gap: 2px; }
@@ -657,14 +678,14 @@ function gotAdvice(a: string) {
 .mistakes { width: 100%; text-align: left; border-radius: 24px; background: var(--card); box-shadow: var(--float); overflow: hidden; }
 .mk-head { width: 100%; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 0; background: none; color: var(--text); font: inherit; font-weight: 900; font-size: calc(18px * var(--k)); min-height: 56px; cursor: pointer; text-align: left; }
 .mk-head > span:nth-child(2) { flex: 1; }
-.mk-n { min-width: 28px; height: 28px; padding: 0 6px; border-radius: 99px; display: grid; place-items: center; background: color-mix(in srgb, var(--red) 14%, var(--card)); color: var(--red-ink); font-size: calc(14px * var(--k)); }
+.mk-n { min-width: 28px; height: 28px; padding: 0 6px; border-radius: 99px; display: grid; place-items: center; background: color-mix(in srgb, var(--red) 14%, var(--card)); color: var(--red-ink); font-size: calc(16px * var(--k)); }
 .mk-chev { color: var(--muted); transform: rotate(90deg); transition: transform 240ms var(--ease); }
 .mistakes.open .mk-chev { transform: rotate(-90deg); }
 .mk-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 320ms var(--ease); }
 .mistakes.open .mk-body { grid-template-rows: 1fr; }
 .mk-body ul { min-height: 0; overflow: hidden; list-style: none; margin: 0; padding: 0 12px; display: flex; flex-direction: column; gap: 8px; }
 .mistakes.open .mk-body ul { padding-bottom: 12px; }
-.mk-body li { display: flex; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--surface); border-left: 4px solid var(--red); }
+.mk-body li { display: flex; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--red-soft); }
 .mistakes.open li { animation: e-up 320ms var(--ease) both; animation-delay: calc(var(--i) * 50ms); }
 .mk-x { flex: none; width: 22px; height: 22px; margin-top: 1px; border-radius: 50%; display: grid; place-items: center; background: var(--red); color: #fff; }
 .mk-body b { display: block; color: var(--red-ink); font-size: calc(17px * var(--k)); }
@@ -675,7 +696,7 @@ function gotAdvice(a: string) {
 .shatter-out-leave-active { transition: opacity 480ms var(--ease); }
 .shatter-out-leave-to { opacity: 0; }
 .body > .advice { flex: none; }
-.advice { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 12px 0 0; padding: 10px 12px; border-radius: 14px; background: var(--brand-soft); color: var(--brand-ink); font-size: calc(15px * var(--k)); }
+.advice { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 12px 0 0; padding: 10px 12px; border-radius: 14px; background: var(--brand-soft); color: var(--brand-ink); font-size: calc(17px * var(--k)); }
 .helpbtn { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 50px; padding: 0 14px; border: 0; border-radius: 18px; background: var(--card); color: var(--brand-ink); font-weight: 800; font-size: calc(18px * var(--k)); cursor: pointer; box-shadow: inset 0 1.5px 0 var(--lit), 0 5px 0 var(--edge), 0 12px 16px -10px var(--sh); margin-bottom: 5px; transition: transform 90ms var(--ease), box-shadow 90ms var(--ease); }
 .helpbtn:active { transform: translateY(5px); box-shadow: 0 0 0 var(--edge); }
 .helpbtn b { min-width: 26px; height: 26px; border-radius: 9px; display: grid; place-items: center; background: var(--brand); color: #fff; font-size: 17px; }
