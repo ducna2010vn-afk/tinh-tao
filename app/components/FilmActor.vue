@@ -20,7 +20,7 @@ function paint() {
   const c = canvas.value, g = c?.getContext('2d')
   if (!c || !g || !img || !atlas) return
   const px = Math.min(1100, Math.round(c.clientWidth * 2)) || 400
-  if (c.width !== px) c.width = c.height = px
+  if (c.height !== px) c.width = c.height = px
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, px, px); g.imageSmoothingQuality = 'high'; g.scale(px / atlas.px, px / atlas.px)
   nguoiDraw(g, img, atlas, calm.value ? nguoiState(props.pose, 1) : state)
   ready.value = true
