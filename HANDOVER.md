@@ -6,8 +6,8 @@
 - Trang pre-test luôn nền sáng như v1.1.1 (`forceLight` trong `useStore.ts`), vì đây là công cụ đo.
 
 ## Bản v1.1.2 (2026-12-23): trò Lướt thông báo chấm ngược
-- **Mốc:** thời điểm lên máy chủ ghi ở <https://cybersafe.ai4education.tech/trien-khai.txt> và ở trang phát hành v1.1.2 trên GitHub.
-- **Lỗi:** từ 4ec2671 (11/11/2026) tới v1.1.1, chạm chặn tin lừa thì mất tim, chạm nhầm tin thật thì được điểm. Đã sửa ở `tap()` trong `GameNotify.vue`, có `test/giai-lao.test.ts`. Mốc bản sửa lên máy chủ: xem dòng đầu mục này.
+- **Mốc bản sửa lên máy chủ:** 2026-12-23T08:25:47Z (15:25:47 giờ Việt Nam). Trang mở sẵn từ trước vẫn chạy bản cũ tới khi tải lại, nên sau mốc này vẫn có thể còn ít sự kiện chấm sai.
+- **Lỗi:** từ 4ec2671 (11/11/2026) tới v1.1.1, chạm chặn tin lừa thì mất tim, chạm nhầm tin thật thì được điểm. Đã sửa ở `tap()` trong `GameNotify.vue`, có `test/giai-lao.test.ts`.
 - **Dữ liệu cũ** (`mode: mini-thongbao`, `kind: notify`): `correct` luôn bằng `!scam`, nên không cho biết người chơi làm gì. Giá trị này sai ở mọi lần **chạm** và đúng ở mọi lần **để trôi**. Đừng dùng thẳng. Trang admin và file xuất (tỉ lệ đúng, d′, thống kê câu) đang tính cả số sai này; chưa sửa phần phân tích.
 - **Khôi phục từng sự kiện:** `D(i) = max(4000, 6500 − 250·i)` ms, `chạm = rtMs < D(i)`, `correct = chạm ? scam : !scam`. Áp lên dữ liệu của bản đã sửa thì `correct` giữ nguyên, nên dùng cho mọi dòng được, không cần biết phiên bản.
 - **Tìm `i`** (không được ghi lại): xếp sự kiện của từng `player` theo `t`. Nếu `(t − rtMs)` cách `t` của sự kiện trước khoảng 1600 ms (đo được 1600 đến 1605) thì cùng lượt, `i` tăng 1; khác thì là lượt mới, `i = 0`. Không tìm được `i` thì `rtMs` dưới 4000 là chạm, từ 6500 là trôi, ở giữa thì bỏ.
