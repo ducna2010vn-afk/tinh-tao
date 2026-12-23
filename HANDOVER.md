@@ -9,7 +9,10 @@
 - Mọi gói trong [PLAN.md](docs/redesign/PLAN.md) đã gộp. Người dùng cho phát hành ngay, không chờ Post-test.
 - **Pre-test và admin giữ nguyên giao diện v1.1** (font, màu, Ớt cũ), để các lần đo giống nhau. Hai trang gọi `useOldLook()` nên `<html>` có lớp `cu`; `cu.css` chỉ áp cho lớp đó, `main.css` cho phần còn lại (bộ khoanh ở đầu `nuxt.config.ts`). Ớt cũ là [VetCu.vue](app/components/VetCu.vue), ảnh động ở `public/cu/`, chạm vào không còn động tác. Đổi `main.css` thì hai trang này không đổi theo. Sau Post-test muốn bỏ thì xóa `cu.css`, `VetCu.vue`, `public/cu/`, `useOldLook`.
 - So từng điểm ảnh với v1.1.3 (Chromium, 390 và 1280 px, cỡ Vừa và Rất to): 28 ảnh pre-test lệch nhiều nhất 4 px, che phần Ớt; admin chỉ khác đồng hồ giờ cập nhật.
-- Màn Học: nút "Về bài đang học" khi cuộn xa, bài khóa nêu bài cần làm trước. Trang có thanh tab chừa 192 px dưới cùng cho nút Hỏi Ớt.
+- Màn Học: nút "Về bài đang học" khi cuộn xa, bài khóa nêu bài cần làm trước. Ngoài màn Học, nút Hỏi Ớt nằm ở 192 px trống cuối trang nên không che chữ (`test/che-noi-dung.test.ts`).
+- Trang chủ và Giới thiệu là phim cuộn (GSAP): [LANDING.md](docs/redesign/LANDING.md).
+- Chưa thử: ứng dụng Safari và điện thoại thật (mới thử nhân WebKit của Playwright), máy yếu thật.
+- Để lại cho v1.2.1: nhãn 14 px trong hộp đăng nhập (`AccountCard.vue`).
 - Nút trả lời ở cỡ "Rất to": thử 2.600 bước trên bản build, WebKit và Chromium, năm cỡ màn, không lần nào bấm hỏng. Nút "Nghe lại" của cuộc gọi trên máy tính bị đảo che, đã sửa.
 - Chạy thử: `NUXT_SESSION_PASSWORD=<chuỗi bất kỳ từ 32 ký tự> npx nuxt dev --port 3021`. Thiếu biến này thì `/api/session` báo 500.
 - Màn thưởng đã chụp bằng nhân WebKit (Playwright), giống Chrome. Chưa thử: ứng dụng Safari, điện thoại thật.
