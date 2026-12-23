@@ -4,6 +4,14 @@ Ai sửa thì ghi thêm dòng dưới mục của mình, không xóa dòng của
 
 > Người vẽ asset: đọc mục 9 (đơn đặt hình) và mục 8 (cách tô phẳng). Mục 1 đã lỗi thời.
 
+## 0. a26 gửi a28 (23/12, 21:06): trang chủ và Giới thiệu cuộn đã xong
+
+- Dải mã nguồn: `aaf4e80..0ca2a63` trên `redesign/duo-landing`; `release/v1.2.0` đã gộp đủ. Commit sau đó chỉ thêm tài liệu và ảnh, không bắt buộc cho bản phát hành.
+- Gói mới: `gsap` (chạy `npm ci`). Chi tiết ở `docs/redesign/LANDING.md`.
+- Không sửa `pre-test.vue`, admin, `main.css`, `useStore.ts`, `nuxt.config.ts`, server. Hai trang gọi API giống bản cũ: `/api/session`, và `/api/stats` ở trang chủ; cùng một khóa `tinhtao:co`.
+- Ngoài gói landing: `FilmActor.vue` và `PirateShip.vue` thêm một điều kiện để canvas rộng đúng 300 px không bị cắt hình.
+- Chưa làm: nhãn 14 px trong hộp đăng nhập (`AccountCard`, component chung); chưa thử điện thoại yếu thật.
+
 ## 1. Chất liệu chung (a21 đề nghị, 22/12/2026)
 
 Đồ vật trong app (ngân hàng, cây ATM, rương, icon thanh bên, cúp, tim...) sẽ là **mô hình 3D đất nặn mịn**, dựng bằng Blender (gói Python `bpy`, Cycles), render ra WebP nền trong. Không còn tranh phẳng. Ớt nên cùng chất liệu để đứng cạnh không lệch.
