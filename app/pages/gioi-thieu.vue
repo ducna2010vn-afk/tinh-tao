@@ -9,7 +9,7 @@ const play = computed(() => (state.value.profile ? '/' : '/chao'))
 const night = useNight(), small = useMedia(MAN_DOC)
 const dem = computed(() => night.value ? '-dem' : '')
 const g = ref(0)
-const CHAPTERS = [['ban-an', 'Bản án thật', 'canh/ho-so'], ['sau-nhom', 'Sáu nhóm lừa', 'canh/cau-1'], ['trach-nhiem', 'Trách nhiệm', 'canh/luat-1'], ['vi-sao', 'Vì sao bị lừa', 'canh/cau-5']] as const
+const CHAPTERS = [['ban-an', 'Bản án thật', 'canh/giay-1'], ['sau-nhom', 'Sáu nhóm lừa', 'canh/cau-1'], ['trach-nhiem', 'Trách nhiệm', 'canh/luat-1'], ['vi-sao', 'Vì sao bị lừa', 'canh/cau-5']] as const
 const CHANNEL = [['Gặp mặt', 55], ['Kết hợp', 24], ['Qua mạng', 19], ['Chưa rõ', 2]] as const
 const PSYCH = [['Quan hệ, thiện cảm', 39, 5], ['Lợi lộc', 28, 4], ['Uy quyền', 24, 1]] as const
 const TO = CHANNEL.flatMap(([, v], i) => Array<number>(v).fill(i)) // 100 tờ, mỗi tờ 1%
@@ -22,11 +22,11 @@ const { gan } = useCuon(mo, ({ tl, nho }) => {
 }, { end: 'bottom top' })
 const { gan: ganChoi, buoc: choiBuoc } = useCuon(choi, ({ tl }) => { tl.from('.nv', { y: 160, duration: 40, stagger: 12, ease: 'back.out(1.3)' }, 10) }, { moc: [70], start: 'top 95%', end: 'top 25%' })
 
-const o = ref('')
+const o = ref(''), toi2 = ref(false) // toi2: đã tới chương 2 thì mới tải nhân vật
 let motion = false
 onMounted(() => {
   const el = root.value!
-  const muc = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) o.value = e.target.id }), { rootMargin: '-45% 0px -50% 0px' })
+  const muc = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { o.value = e.target.id; if (o.value !== 'ban-an') toi2.value = true } }), { rootMargin: '-45% 0px -50% 0px' })
   el.querySelectorAll('.chuong').forEach(n => muc.observe(n))
   onBeforeUnmount(() => muc.disconnect())
   motion = !matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -101,7 +101,7 @@ function toggle(e: MouseEvent) {
         <ul class="ba" data-r="stagger">
           <li class="noi"><img src="/art/canh/giay-1.webp" alt="" width="420" height="566" loading="lazy">Bản án đã ẩn danh: không tên người, số điện thoại hay số tài khoản thật nào vào trò chơi.</li>
           <li class="noi"><img src="/art/icon/kinhlup.webp" alt="" width="192" height="192" loading="lazy">Mỗi bản án được tách thành kịch bản: tiếp cận thế nào, dựng chuyện gì, ép ra sao, lấy tiền bằng cách nào.</li>
-          <li class="noi"><img src="/art/canh/ho-so.webp" alt="" width="760" height="830" loading="lazy">Mỗi tình huống trong game ghép từ nhiều vụ.</li>
+          <li class="noi"><img src="/art/canh/ho-so-nho.webp" alt="" width="342" height="510" loading="lazy">Mỗi tình huống trong game ghép từ nhiều vụ.</li>
         </ul>
 
         <h3 class="to-h" data-r="up">Bản án nói gì? <small>sơ bộ, 4.084 bản án</small></h3>
@@ -157,7 +157,7 @@ function toggle(e: MouseEvent) {
             <article :key="g" class="case noi">
               <header>
                 <div><h3>{{ GROUPS[g]!.title }}</h3><p class="note">{{ GROUPS[g]!.note }}</p></div>
-                <FilmActor :who="AI[g]!" pose="phone" />
+                <div class="ai"><FilmActor v-if="toi2" :who="AI[g]!" pose="phone" /></div>
               </header>
               <div class="cols2">
                 <div>
@@ -383,7 +383,7 @@ h1 { font-size: clamp(38px, 4.5vw, 80px); line-height: 1.07; letter-spacing: -0.
 .tabs button { min-height: 54px; padding: 0 22px; border-radius: 18px; border: 0; background: var(--card); color: var(--heading); box-shadow: 0 4px 0 rgba(90, 35, 19, 0.35); font: inherit; font-size: calc(19px * var(--k)); font-weight: 900; cursor: pointer; transition: background-color 160ms, color 160ms, transform 120ms var(--ease), box-shadow 120ms; } .tabs button:active { transform: translateY(4px); box-shadow: 0 0 0 rgba(90, 35, 19, 0.35); } .tabs button[aria-pressed='true'] { background: var(--brand); color: #fff; }
 .tabs button:focus-visible, .toc a:focus-visible, .menu a:focus-visible, summary:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
 .case-wrap { display: grid; margin-top: -8px; } .case { grid-area: 1 / 1; min-width: 0; padding: clamp(20px, 3.6vw, 52px); font-size: calc(clamp(18px, 1.35vw, 20px) * var(--k)); }
-.case header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; } .case header h3 { font-size: clamp(29px, 3.6vw, 54px); margin: 0 0 8px; } .case header .actor { flex: none; width: clamp(110px, 14vw, 200px); margin-top: calc(-5.5vw - 12px); }
+.case header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; } .case header h3 { font-size: clamp(29px, 3.6vw, 54px); margin: 0 0 8px; } .ai { flex: none; width: clamp(110px, 14vw, 200px); aspect-ratio: 0.8; margin-top: calc(-5.5vw - 12px); } .ai .actor { width: 100%; }
 .note { font-weight: 700; } .who { display: inline-block; margin-left: 6px; padding: 3px 14px; border-radius: 99px; background: var(--brand-soft); color: var(--brand-ink); font-size: 18px; font-weight: 800; }
 .cols2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px clamp(24px, 4vw, 60px); align-items: start; }
 .script { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; } .script li { display: grid; gap: 2px; padding: 12px 18px; border-radius: 18px; background: var(--surface); animation: step 420ms var(--ease) both; animation-delay: calc(80ms + var(--i) * 60ms); } .script b { color: var(--brand-ink); font-weight: 900; } .script li:nth-child(4), .script li:nth-child(5) { background: var(--red-soft); } .script li:nth-child(4) b, .script li:nth-child(5) b { color: var(--red-ink); } @keyframes step { from { opacity: 0; transform: translateY(14px); } }
@@ -419,7 +419,7 @@ summary::after { content: ''; flex: none; width: 44px; height: 44px; border-radi
   .v { width: 19vw; } .v3 { width: 32vw; left: -4%; top: 46%; } .v4 { right: 2%; top: 44%; }
   .than { padding-inline: 20px; } .so-lon { grid-template-columns: 1fr; gap: 40px; } .so-lon b { font-size: clamp(58px, 19vw, 132px); } .khong, .cung { grid-template-columns: 1fr; gap: 28px; }
   .to100 { gap: 4px; } .legend { gap: 8px 18px; } .tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); } .tabs button { padding: 0 6px; white-space: nowrap; }
-  .case { padding: 22px 18px; } .case header { flex-direction: column-reverse; align-items: flex-start; gap: 10px; } .case header .actor { width: 112px; margin: -70px 0 0; align-self: flex-end; } .stop { flex-direction: column; align-items: flex-start; gap: 14px; padding: 18px; } .script li { padding: 12px 14px; }
+  .case { padding: 22px 18px; } .case header { flex-direction: column-reverse; align-items: flex-start; gap: 10px; } .ai { width: 112px; margin: -70px 0 0; align-self: flex-end; } .stop { flex-direction: column; align-items: flex-start; gap: 14px; padding: 18px; } .script li { padding: 12px 14px; }
   .again { flex-direction: column; align-items: flex-start; gap: 6px; } summary { gap: 12px; padding: 12px 14px; } summary img { width: 44px; height: 44px; } .body { padding: 0 18px 22px; } blockquote { padding: 22px 24px; }
 }
 </style>

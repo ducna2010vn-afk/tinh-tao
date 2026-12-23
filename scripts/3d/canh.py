@@ -13,7 +13,7 @@ WIN = scenes.WIN
 def ra(ten, w, h=None, night=False, q=86):
     k = .4 if THU else 1
     p = f'{kit.OUT}/canh/{ten}{"-dem" if night else ""}.webp'; render(p, round(w * k), h and round(h * k), q)
-    if w >= 1100:  # bản cho điện thoại
+    if w >= 1100 or ten == 'ho-so':  # bản cho điện thoại
         from PIL import Image
         im = Image.open(p); im.resize((im.width * 9 // 20, im.height * 9 // 20), Image.LANCZOS).save(p.replace('.webp', '-nho.webp'), 'WEBP', quality=q, method=6)
 def dat(f, loc, xoay=0, s=1):

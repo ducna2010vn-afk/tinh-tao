@@ -20,7 +20,7 @@ const { buoc, gan } = useCuon(el, ({ tl, nho }) => {
   tl.to(k, { x: 0.5, y: nho ? 0.48 : 0.46, duration: 14, ease: 'power2.inOut' }, 50)
   tl.to(k, { s: () => Math.hypot(innerWidth, innerHeight) / o.value!.offsetWidth * 1.35, m: 1, duration: 20, ease: 'power2.in' }, 68)
   tl.to(kinh.value!, { opacity: 0, duration: 5 }, 82)
-  tl.to('.that .loi', { opacity: 0, duration: 6 }, nho && innerHeight < 700 ? 50 : 70)
+  tl.to('.that .loi', { opacity: 0, duration: 6 }, nho && innerHeight >= 700 ? 70 : 51)
   tl.fromTo('.lo .tau', { y: '4vh', rotation: -3 }, { y: '-1vh', rotation: 2, duration: 40, ease: 'sine.inOut' }, 60)
   tl.from('.ket', { autoAlpha: 0, y: '6vh', duration: 7, ease: 'power2.out' }, 88)
   addEventListener('resize', ve)

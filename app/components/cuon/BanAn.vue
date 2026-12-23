@@ -8,7 +8,7 @@ const N = 30
 const ngau = (i: number, k: number) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5; return x - Math.floor(x) } // ngẫu nhiên cố định, tải lại vẫn như cũ
 const { buoc, gan } = useCuon(el, ({ tl, nho }) => {
   tl.fromTo('.toa', { scale: 1.14, y: '4vh' }, { scale: 1, y: 0, duration: 26, ease: 'power1.out' }, 0)
-  tl.fromTo('.hs-in', { yPercent: 88 }, { yPercent: 0, duration: 66, ease: 'sine.inOut' }, 12).fromTo('.the', { yPercent: 0, y: () => 0.88 * cao(), autoAlpha: 0 }, { y: 0, duration: 66, ease: 'sine.inOut' }, 12).to('.the', { autoAlpha: 1, duration: 3 }, 13)
+  tl.fromTo('.hs-in', { yPercent: 101 }, { yPercent: 0, duration: 66, ease: 'sine.inOut' }, 12).fromTo('.the', { yPercent: 0, y: () => 0.88 * cao(), autoAlpha: 0 }, { y: 0, duration: 66, ease: 'sine.inOut' }, 12).to('.the', { autoAlpha: 1, duration: 3 }, 13)
   const dem = { n: 0 }
   tl.to(dem, { n: 980, duration: 66, ease: 'sine.inOut', onUpdate: () => { so.value = Math.round(dem.n) * 10 } }, 12)
   const to = [...el.value!.querySelectorAll<HTMLElement>('.to')]
@@ -32,7 +32,7 @@ const mood = computed(() => (['lookRight', 'surprised', 'think', 'happy'] as con
       </div>
       <div class="lop toa"><img :src="`/art/canh/toa${dem}.webp`" :srcset="`/art/canh/toa${dem}-nho.webp 585w, /art/canh/toa${dem}.webp 1300w`" sizes="(max-width: 760px) 90vw, 48vw" alt="" width="1300" height="1160" loading="lazy"></div>
       <div class="lop dong">
-        <div class="hs"><img class="hs-in" src="/art/canh/ho-so.webp" alt="" width="760" height="830" loading="lazy"></div>
+        <div class="hs"><img class="hs-in" src="/art/canh/ho-so.webp" srcset="/art/canh/ho-so-nho.webp 342w, /art/canh/ho-so.webp 760w" sizes="(max-width: 760px) 40vw, 24vw" alt="" width="760" height="1134" loading="lazy"></div>
         <div class="the noi" aria-hidden="true" data-no-tr><b>{{ so.toLocaleString('vi-VN') }}</b> <span>bản án</span></div>
         <img v-for="i in N" :key="i" class="to" :src="`/art/canh/giay-${i % 3 + 1}.webp`" alt="" width="150" height="190" loading="lazy">
       </div>

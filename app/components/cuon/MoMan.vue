@@ -23,11 +23,11 @@ watch(buoc, b => chay.value && emit('nut', b === 0))
   <section ref="el" class="canh mo" data-troi="sang">
     <div class="khung">
       <div class="lop xa x1"><img class="troi-noi" :src="`/art/dao/school${dem}.webp`" alt="" width="560" height="560"></div>
-      <div class="lop xa x2"><img class="troi-noi" :src="`/art/dao/mailbox${dem}.webp`" alt="" width="560" height="560"></div>
-      <div class="lop xa x3"><img class="troi-noi" :src="`/art/dao/scooter${dem}.webp`" alt="" width="560" height="560"></div>
+      <div class="lop xa x2"><img class="troi-noi" :src="`/art/dao/mailbox${dem}.webp`" alt="" width="560" height="560" loading="lazy"></div>
+      <div class="lop xa x3"><img class="troi-noi" :src="`/art/dao/scooter${dem}.webp`" alt="" width="560" height="560" loading="lazy"></div>
       <div class="lop lang">
         <div class="vao">
-          <img :src="`/art/canh/lang${dem}.webp`" :srcset="`/art/canh/lang${dem}-nho.webp 990w, /art/canh/lang${dem}.webp 2200w`" sizes="(max-width: 760px) 150vw, 82vw" alt="" width="2200" height="1660" fetchpriority="high">
+          <img :src="`/art/canh/lang${dem}.webp`" :srcset="`/art/canh/lang${dem}-nho.webp 990w, /art/canh/lang${dem}.webp 2200w`" sizes="(max-width: 760px) 80vw, 82vw" alt="" width="2200" height="1660" fetchpriority="high">
           <div class="ot"><div class="roi"><Vet mood="wave" :size="small ? 128 : 236" no-tap /></div></div>
         </div>
       </div>
