@@ -139,7 +139,8 @@ p { text-wrap: pretty; }
 /* viền kim loại + bóng chạm đất của điện thoại giả */
 :root { --phone-edge: 0 0 0 2px #8b99a8, 0 0 0 4px #4c5a69, 0 0 0 5px #a9b6c3, 0 3px 4px 5px rgba(20, 40, 70, 0.25), 0 16px 14px -4px rgba(16, 44, 30, 0.42), 0 34px 44px -16px rgba(24, 50, 90, 0.5); }
 :root[data-night] { --phone-edge: 0 0 0 2px #7d8ca0, 0 0 0 4px #3d4a5e, 0 0 0 5px #95a3ba, 0 30px 50px -14px rgba(0, 0, 0, 0.75); }
-.qa { display: flex; flex-direction: column; gap: 10px; height: 100%; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+/* overflow-anchor: Safari tự cuộn lùi theo phụ đề cuộc gọi, làm hàng đáp án lại bị che */
+.qa { overflow-anchor: none; display: flex; flex-direction: column; gap: 10px; height: 100%; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .qa-scene { position: relative; flex: 1 0 0; min-height: min(44dvh, 440px); container-type: size; display: grid; place-items: center; }
 .qa-scene > * { --phone-max: min(360px, 100cqh * 402 / 699); }
 .qa-side { display: contents; }

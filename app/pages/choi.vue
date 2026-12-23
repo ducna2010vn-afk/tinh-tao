@@ -339,6 +339,9 @@ watch(footEl, el => {
   footRo?.disconnect(); footH.value = 0
   if (el) { footRo = new ResizeObserver(() => (footH.value = Math.ceil(el.getBoundingClientRect().height))); footRo.observe(el) }
 })
+// tấm chấm trồi lên làm vùng câu hỏi thấp đi: cuộn tới hàng đáp án để không nút nào bị cắt ngang
+const showPick = () => { const qa = document.querySelector('.qa:has(button)'); if (fb.value && qa) qa.scrollTo({ top: qa.scrollHeight }) }
+watch(footH, showPick, { flush: 'post' })
 onBeforeUnmount(() => footRo?.disconnect())
 
 const helpLeft = ref(2)

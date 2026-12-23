@@ -30,6 +30,7 @@ useRouter().beforeEach((to, from) => {
 
 <style>
 /* chừa chỗ cho thanh tab và nút Hỏi Ớt nổi ở góc, để dòng cuối cuộn lên khỏi chúng */
+#__nuxt { position: relative; min-height: 100dvh; }
 @media (max-width: 1023px) { .shell.tab .page { padding-bottom: calc(192px + env(safe-area-inset-bottom)); } }
 @media (min-width: 1024px) { .shell.tab { padding-left: 264px; } }
 @media (min-width: 1200px) { .shell.tab { padding-right: 372px; } }

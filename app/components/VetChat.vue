@@ -66,7 +66,7 @@ function render(t: string) {
 </script>
 
 <template>
-  <div class="vchat" :class="{ open }">
+  <div class="vchat" :class="{ open, end: $route.path !== '/' }">
     <button class="ask" type="button" aria-label="Hỏi vẹt Ớt" :tabindex="open ? -1 : 0" :aria-hidden="open" @click="toggle(true)">
       <Art name="chat" :size="36" /><span class="lbl">Hỏi Ớt</span>
     </button>
@@ -106,6 +106,8 @@ function render(t: string) {
 <style scoped>
 .vchat { --e: var(--ease); position: fixed; right: 0; bottom: calc(104px + env(safe-area-inset-bottom)); z-index: 20; pointer-events: none; }
 .vchat > * { pointer-events: auto; }
+/* trang nhiều chữ và số: nút nằm ở khoảng trống cuối trang (.shell.tab .page trong app.vue), không trôi đè lên nội dung */
+@media (max-width: 1199px) { .vchat.end { position: absolute; } .vchat.end:not(.open) { z-index: 5; } }
 .ask { position: absolute; right: 12px; bottom: 4px; display: flex; align-items: center; gap: 10px; height: 64px; padding: 0 12px; border: 2px solid var(--edge); border-radius: 22px; background: var(--card); color: var(--heading); font: inherit; font-weight: 800; font-size: calc(19px * var(--k)); white-space: nowrap; cursor: pointer; box-shadow: 0 5px 0 var(--edge); transition: transform 90ms var(--e), box-shadow 90ms var(--e), opacity 160ms; touch-action: manipulation; }
 @media (hover: hover) { .ask:hover { background: var(--surface); } }
 .ask:active { transform: translateY(5px); box-shadow: 0 0 0 var(--edge); }
