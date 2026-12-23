@@ -64,6 +64,7 @@ const restMood = (i: number): Mood => (state.value.xp > 0 && !streakNow.value ? 
 
 function tap(id: string) {
   open.value = open.value === id ? null : id
+  vetTalk.value = '' // lời của Ớt không chồng lên hộp bài
   // màn thấp: hộp bài nằm dưới thanh tab thì cuộn lên cho thấy nút
   if (open.value) nextTick(() => document.querySelector('.popover')?.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }))
 }
@@ -285,7 +286,7 @@ const nodeLabel = (n: PathNode) => n.type === 'trum' ? 'Ải trùm cuối chươ
   background: linear-gradient(112deg, rgba(255, 255, 255, 0.09) 38%, transparent calc(38% + 1px)) var(--c); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.34), 0 24px 40px -14px color-mix(in srgb, var(--lip) 80%, transparent); }
 .popover::before { content: ''; position: absolute; left: calc(50% + var(--x)); top: -9px; width: 24px; height: 24px; background: color-mix(in srgb, var(--c) 92%, #fff); transform: translateX(-50%) rotate(45deg); border-radius: 6px; z-index: -1; }
 .popover b { font-size: calc(23px * var(--k)); line-height: 1.25; font-weight: 900; }
-.popover p { margin: 0 0 12px; font-size: calc(19px * var(--k)); line-height: 1.4; font-weight: 700; }
+.popover p { text-wrap: balance; margin: 0 0 12px; font-size: calc(19px * var(--k)); line-height: 1.4; font-weight: 700; }
 .popover .btn { --c: #fff; --lip: color-mix(in srgb, #000 30%, transparent); --ink: #17242f; }
 .popover .btn:hover:not(:disabled) { background-color: #fff; }
 .popover .btn:disabled { background: rgba(0, 0, 0, 0.2); --ink: #fff; box-shadow: none; }

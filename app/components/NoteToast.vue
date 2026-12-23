@@ -12,12 +12,12 @@ watch(() => state.value.notes, notes => {
 
 <template>
   <Transition name="toast">
-    <div v-if="text" class="toast" role="status" @click="text = ''"><Icon name="chest" :size="24" /><span class="msg">{{ text }}</span></div>
+    <div v-if="text" class="toast" role="status" @click="text = ''"><Art name="qua" :size="44" /><span class="msg">{{ text }}</span></div>
   </Transition>
 </template>
 
 <style scoped>
-.toast { position: fixed; z-index: 40; left: 50%; top: max(14px, env(safe-area-inset-top)); translate: -50% 0; width: min(420px, calc(100vw - 24px)); display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 16px; background: var(--card); border: 2px solid var(--gold); box-shadow: 0 4px 0 var(--gold), 0 16px 30px -12px rgba(0, 0, 0, 0.35); color: var(--gold-ink); font-weight: 800; cursor: pointer; }
+.toast { position: fixed; z-index: 40; left: 50%; top: max(14px, env(safe-area-inset-top)); translate: -50% 0; width: min(420px, calc(100vw - 24px)); display: flex; align-items: center; gap: 12px; padding: 12px 18px 12px 12px; border: 2px solid var(--border); border-radius: 22px; background: var(--card); color: var(--heading); box-shadow: 0 5px 0 var(--edge, var(--border)), 0 18px 30px -14px rgba(20, 40, 80, 0.4); font-weight: 800; font-size: calc(17px * var(--k)); line-height: 1.35; cursor: pointer; }
 .toast .msg { white-space: pre-line; }
 .toast-enter-active { transition: opacity 200ms, transform 320ms cubic-bezier(0.34, 1.4, 0.64, 1); }
 .toast-leave-active { transition: opacity 200ms, transform 200ms; }
