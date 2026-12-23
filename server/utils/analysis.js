@@ -121,6 +121,7 @@ export function overview(all, p = BKT) {
   const perDay = new Map(); for (const r of dec) { const d = day(r); const e = perDay.get(d) ?? { day: d, n: 0, players: new Set() }; e.n++; e.players.add(r.player); perDay.set(d, e) }
   const lessons = ses.filter(r => r.mode === 'bai')
   return {
+    notifyFix: { fixed: all.filter(r => r.fix && r.correct != null).length, excluded: all.filter(r => r.fix && r.correct == null).length },
     players: ids.length, decisions: dec.length, sessions: ses.length,
     perPlayer: ids.length ? dec.length / ids.length : null, returning: [...daysBy.values()].filter(s => s.size >= 2).length,
     overall: signal(dec), first: signal(dec.filter(r => (r.attempt ?? 1) === 1)), retry: signal(dec.filter(r => (r.attempt ?? 1) > 1)),

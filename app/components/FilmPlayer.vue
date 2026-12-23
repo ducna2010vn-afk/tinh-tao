@@ -14,6 +14,13 @@ const sub = ref('')
 const F = useFilm(film, k => (k === F.i.value ? sub.value : t(props.film.beats[k]?.say ?? '')))
 const still = useMedia('(prefers-reduced-motion: reduce)')
 const fine = useMedia('(hover: hover) and (pointer: fine)')
+// Trời của phần học tương ứng; phim Thiếu nhi (chương 7 đến 10) quay vòng sáu màu
+const night = useNight()
+const land = computed(() => (props.film.chapter - 1) % 6 + 1)
+const sky = useState('sky', () => 1)
+sky.value = land.value
+// SkyBg trong phim gỡ data-sky khi đóng, còn trang sau có thể đã gắn trời của nó: gắn lại
+onUnmounted(() => { if (document.querySelector('.sky')) document.documentElement.dataset.sky = String(sky.value) })
 const root = ref<HTMLElement | null>(null)
 const cam = ref<HTMLElement | null>(null)
 const wrap = ref<HTMLElement | null>(null)
@@ -55,13 +62,22 @@ const wi = computed(() => (ended.value || still.value ? 999 : Math.floor(F.beatT
 const rects = ref<LensRect[]>([])
 const floor = ref(0)
 const lensAt = computed(() => Math.max(0, Math.min(rects.value.length - 1, Math.floor((F.beatT.value - 500) / MARK_MS))))
+// tin dài hơn khung máy: cuộn tới dấu hiệu đầu tiên, bản trong kính lúp cuộn theo
+const scrollers = () => [...(wrap.value?.querySelectorAll<HTMLElement>('.thread, .gbody') ?? [])]
+function showCues(ids: string[]) {
+  const box = scrollers()[0], cues = [...(box?.querySelectorAll<HTMLElement>('[data-region]') ?? [])].filter(e => ids.includes(e.dataset.region!))
+  if (!box || !cues.length) return
+  const b = box.getBoundingClientRect()
+  if (cues.at(-1)!.getBoundingClientRect().bottom > b.bottom - 8) box.scrollTop += cues[0]!.getBoundingClientRect().top - b.top - 10
+}
 function measure() {
   if (id.value !== 'soi' || !wrap.value || !phoneRef.value) { rects.value = []; return }
   const busy = wrap.value.querySelector('.base')?.getAnimations?.({ subtree: true }).filter(a => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity) ?? []
   if (busy.length) { Promise.all(busy.map(a => a.finished.catch(() => null))).then(() => { if (id.value === 'soi') measure() }); return }
+  const regs = (phoneRef.value.regions?.value ?? phoneRef.value.regions ?? []).filter((r: any) => r.type === 'cue' || r.type === 'mark')
+  showCues(regs.map((r: any) => r.id))
   const box = wrap.value.getBoundingClientRect()
   floor.value = Math.max(0, ...[...wrap.value.querySelectorAll<HTMLElement>('.base [data-region]')].map(e => (e.parentElement ?? e).getBoundingClientRect().bottom - box.top))
-  const regs = (phoneRef.value.regions?.value ?? phoneRef.value.regions ?? []).filter((r: any) => r.type === 'cue' || r.type === 'mark')
   rects.value = regs.map((r: any) => {
     const el = wrap.value!.querySelector<HTMLElement>(`.base [data-region="${r.id}"]`)
     const b = el?.getBoundingClientRect()
@@ -69,6 +85,7 @@ function measure() {
     const lines = [...el.getClientRects()].filter(l => l.width > 2).map(l => ({ x: l.left - box.left, y: l.top - box.top, w: l.width, h: l.height }))
     return { x: b.left - box.left, y: b.top - box.top, w: b.width, h: b.height, why: r.why ?? '', lines }
   }).filter(Boolean)
+  nextTick(() => { const [base, ...copies] = scrollers(); for (const c of copies) c.scrollTop = base!.scrollTop })
 }
 let measureTimer: ReturnType<typeof setTimeout> | undefined
 watch(id, v => {
@@ -95,21 +112,11 @@ function syncAnims() {
 }
 watch([F.rate, F.i, showPhone, () => rects.value.length], () => nextTick(() => { syncAnims(); setTimeout(syncAnims, 80) }))
 
-const ui = ref(true)
-let uiTimer: ReturnType<typeof setTimeout> | undefined
-function poke() {
-  ui.value = true
-  clearTimeout(uiTimer)
-  uiTimer = setTimeout(() => { if (playing.value) ui.value = false }, 2600)
-}
-watch(playing, p => (p ? poke() : (ui.value = true)))
-
 const glyph = ref<'play' | 'pause' | null>(null)
 const glyphKey = ref(0)
 function toggle() {
   if (!still.value) { glyph.value = playing.value ? 'pause' : 'play'; glyphKey.value++ }
   F.toggle()
-  poke()
 }
 
 let downAt = 0, holdTimer: ReturnType<typeof setTimeout> | undefined
@@ -146,8 +153,6 @@ function key(e: KeyboardEvent) {
   else if (e.key === 'ArrowDown') { e.preventDefault(); stepSpeed(-1) }
   else if (e.key === 'm') F.toggleMute()
   else if (e.key === 'Escape') skip()
-  else return
-  poke()
 }
 function unfocus(e: MouseEvent) { if (e.detail > 0) (e.target as Element).closest<HTMLElement>('button, a')?.blur() }
 function release() { clearTimeout(holdTimer); downAt = 0; if (rightHeld || F.hold.value) { rightHeld = false; F.setHold(false) } }
@@ -166,7 +171,9 @@ watch(ended, e => {
   left.value = 5
   countdown = setInterval(() => { if (--left.value <= 0) { clearInterval(countdown); emit('end') } }, 1000)
 })
-function replay() { clearInterval(countdown); left.value = 0; F.start(); poke() }
+function replay() { clearInterval(countdown); left.value = 0; F.start() }
+// nghe lại đoạn đang chiếu từ đầu đoạn; đang dừng thì chạy tiếp
+function again() { F.seek(F.i.value); F.resume() }
 function skip() { const pct = F.pct.value; emit('skip', F.skip(), pct) }
 
 const hint = ref(false)
@@ -191,25 +198,26 @@ onBeforeUnmount(() => {
   removeEventListener('keyup', keyup)
   removeEventListener('blur', release)
   ro?.disconnect()
-  clearTimeout(uiTimer); clearTimeout(holdTimer); clearTimeout(measureTimer); clearTimeout(hintTimer); clearInterval(countdown)
+  clearTimeout(holdTimer); clearTimeout(measureTimer); clearTimeout(hintTimer); clearInterval(countdown)
 })
 const BEAT_NAME: Record<string, string> = { mo: 'Mở đầu', toi: 'Tin tới', soi: 'Soi dấu hiệu', chon: 'Chọn cách làm', nho: 'Ghi nhớ' }
 </script>
 
 <template>
-  <div ref="root" class="film" data-film :data-beat-now="id" :class="[`b-${id}`, { still, 'with-phone': showPhone, idle: !ui, paused, ended }]" @pointermove="poke" @focusin="poke" @click="unfocus">
+  <div ref="root" class="film" data-film :data-beat-now="id" :class="[`b-${id}`, { still, 'with-phone': showPhone, paused, ended }]" @click="unfocus">
+    <SkyBg />
     <header class="top">
       <span class="where" data-no-tr><small>{{ t('Chương') }} {{ film.chapter }}</small><b>{{ t(chapter) }}</b></span>
-      <span class="grow" />
-      <button type="button" class="ctl" :aria-label="F.muted.value ? t('Bật lời đọc') : t('Tắt lời đọc')" :aria-pressed="!F.muted.value" @click="F.toggleMute(); poke()">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none" /><path v-if="F.muted.value" d="m16 9.5 5 5m0-5-5 5" /><path v-else d="M16 9a4.2 4.2 0 0 1 0 6M18.6 6.5a8 8 0 0 1 0 11" /></svg>
+      <button type="button" class="btn ghost ctl" :aria-label="F.muted.value ? t('Bật lời đọc') : t('Tắt lời đọc')" @click="F.toggleMute()">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none" /><path v-if="F.muted.value" d="m16 9.5 5 5m0-5-5 5" /><path v-else d="M16 9a4.2 4.2 0 0 1 0 6M18.6 6.5a8 8 0 0 1 0 11" /></svg><span class="lg">{{ F.muted.value ? t('Bật lời đọc') : t('Tắt lời đọc') }}</span>
       </button>
-      <button type="button" class="pill" @click="skip">{{ t('Bỏ qua') }}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></button>
+      <button type="button" class="btn ghost ctl" @click="skip">{{ t('Bỏ qua') }}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></button>
     </header>
 
     <div class="stage" @pointerdown="down" @pointerup="up" @pointercancel="cancel" @pointerleave="cancel" @contextmenu.prevent>
       <div ref="cam" class="cam">
-        <img v-if="film.scene" class="scene" :src="`/art/dao/${film.scene}.webp`" alt="" draggable="false">
+        <img v-if="film.scene" class="scene" :src="`/art/dao/${film.scene}${night ? '-dem' : ''}.webp`" alt="" draggable="false">
+        <img class="san" :src="`/art/san/${land}${night ? '-dem' : ''}.webp`" alt="" draggable="false">
         <FilmActor class="cast" :who="film.cast.who" :pose="pose" :talk="talking" :paused="!playing || id === 'nho' || (showPhone && narrow)" />
       </div>
 
@@ -240,8 +248,7 @@ const BEAT_NAME: Record<string, string> = { mo: 'Mở đầu', toi: 'Tin tới',
 
       <Transition name="cut">
         <div v-if="id === 'nho'" class="memo">
-          <span class="memo-label">{{ t('Ghi nhớ') }}</span>
-          <p class="stamp">{{ film.nho }}</p>
+          <div class="note"><Vet class="note-vet" mood="happy" :size="narrow ? 124 : 168" no-tap no-shadow /><span class="memo-label">{{ t('Ghi nhớ') }}</span><p>{{ film.nho }}</p></div>
         </div>
       </Transition>
 
@@ -257,15 +264,17 @@ const BEAT_NAME: Record<string, string> = { mo: 'Mở đầu', toi: 'Tin tới',
 
     <nav class="hud" :aria-label="t('Điều khiển phim')">
       <div class="bar">
-        <button v-for="(b, k) in film.beats" :key="b.id" :ref="el => { if (el) segs[k] = el as HTMLElement }" type="button" class="seg" :data-beat="b.id" :aria-label="t(BEAT_NAME[b.id]!)" :aria-current="k === F.i.value ? 'step' : undefined" @click="F.seek(k); poke()"><i /></button>
+        <button v-for="(b, k) in film.beats" :key="b.id" :ref="el => { if (el) segs[k] = el as HTMLElement }" type="button" class="seg" :data-beat="b.id" :aria-label="t(BEAT_NAME[b.id]!)" :aria-current="k === F.i.value ? 'step' : undefined" @click="F.seek(k)"><i /></button>
       </div>
       <div class="row">
-        <button type="button" class="ctl big" :aria-label="playing ? t('Dừng') : t('Phát')" @click="ended ? replay() : toggle()">
-          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path v-if="playing" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" /><path v-else d="M8 5.2v13.6L19 12z" fill="currentColor" /></svg>
+        <button type="button" class="btn ctl play" @click="ended ? replay() : toggle()">
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path v-if="playing" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" /><path v-else d="M8 5.2v13.6L19 12z" fill="currentColor" /></svg>{{ playing ? t('Dừng') : t('Phát') }}
+        </button>
+        <button type="button" class="btn ghost ctl" @click="again">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" /></svg>{{ t('Nghe lại') }}
         </button>
         <span class="time"><b>{{ elapsed }}</b> / {{ clock(F.total.value) }}</span>
-        <span class="grow" />
-        <button type="button" class="pill speed" :aria-label="`${t('Tốc độ')} ${speedLabel(F.speed.value)}`" @click="cycleSpeed(); poke()">{{ speedLabel(F.speed.value) }}</button>
+        <button type="button" class="btn ghost ctl speed" :aria-label="`${t('Tốc độ')} ${speedLabel(F.speed.value)}`" @click="cycleSpeed()"><span class="lg">{{ t('Tốc độ') }}</span>{{ speedLabel(F.speed.value) }}</button>
       </div>
     </nav>
 
@@ -278,7 +287,7 @@ const BEAT_NAME: Record<string, string> = { mo: 'Mở đầu', toi: 'Tin tới',
           <span class="go-label">{{ next ? t('Vào bài') : t('Xong') }}</span>
           <span v-if="next && left > 0" class="go-n" aria-hidden="true">{{ left }}</span>
         </button>
-        <button type="button" class="pill ghost" @click="replay">
+        <button type="button" class="btn ghost" @click="replay">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" /></svg>{{ t('Xem lại') }}
         </button>
       </div>
@@ -287,35 +296,36 @@ const BEAT_NAME: Record<string, string> = { mo: 'Mở đầu', toi: 'Tin tới',
 </template>
 
 <style scoped>
-.film { --ground: color-mix(in srgb, var(--brand) 14%, #0b1416); --surf: color-mix(in srgb, var(--brand) 20%, #111d20); --hair: color-mix(in srgb, var(--brand) 35%, #22333a); --ink1: #f4f9fb; --ink2: #a6bcc6;
-  --glass: rgb(255 255 255 / 0.1); --glass2: rgb(255 255 255 / 0.18); --out: cubic-bezier(0.22, 1, 0.36, 1); --in: cubic-bezier(0.55, 0, 1, 0.45); --move: 700ms;
-  position: fixed; inset: 0; z-index: 40; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'top' 'stage' 'sub' 'hud'; background: radial-gradient(120% 80% at 50% 40%, color-mix(in srgb, var(--brand) 24%, #0d1a1e), var(--ground)); color: var(--ink1);
+.film { --out: cubic-bezier(0.22, 1, 0.36, 1); --in: cubic-bezier(0.55, 0, 1, 0.45); --move: 700ms;
+  position: fixed; inset: 0; z-index: 40; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'top' 'stage' 'sub' 'hud'; background: var(--sb); color: var(--heading);
   overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
-.film::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0.06;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
-.still::before { display: none; }
 
-.top { grid-area: top; display: flex; align-items: center; gap: 8px; padding: max(10px, env(safe-area-inset-top)) clamp(12px, 3vw, 32px) 0; }
-.where { display: flex; align-items: baseline; gap: 10px; min-width: 0; white-space: nowrap; }
-.where small { font-weight: 800; font-size: calc(12px * var(--k)); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink2); }
-.where b { font-weight: 800; font-size: calc(15px * var(--k)); color: var(--ink1); overflow: hidden; text-overflow: ellipsis; }
-.grow { flex: 1; }
+.top { grid-area: top; display: flex; align-items: center; gap: 10px; padding: max(12px, env(safe-area-inset-top)) clamp(14px, 3vw, 32px) 0; }
+.where { flex: 1; display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.where small { white-space: nowrap; font-weight: 800; font-size: calc(15px * var(--k)); color: var(--text); }
+.where b { font-weight: 900; font-size: calc(20px * var(--k)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* nút của phim: .btn dùng chung, thấp hơn và ôm theo chữ */
+.ctl { --h: 5px; width: auto; flex: none; min-height: 56px; padding: 4px 18px; gap: 8px; border-radius: 18px; font-size: calc(19px * var(--k)); white-space: nowrap; }
+.ctl.play { min-width: calc(128px * var(--k)); padding-right: 22px; }
+.ctl.speed { font-variant-numeric: tabular-nums; }
 
 .stage { grid-area: stage; position: relative; margin: 12px clamp(14px, 4vw, 48px) 0; container: film / size; touch-action: manipulation; cursor: pointer; }
 .cam { position: absolute; inset: 0; transform-origin: 50% 70%; will-change: transform; }
 .still .cam { will-change: auto; }
 
-.film { --ax: 34cqw; --as: 1; --ao: 1; --sx: 66cqw; --ss: 1; --so: 0.95; --phx: 50cqw; }
-.scene { position: absolute; left: 0; bottom: 10cqh; width: min(40cqw, 56cqh, 420px); transform: translateX(calc(var(--sx) - 50%)) scale(var(--ss)); transform-origin: 50% 100%; opacity: var(--so); transition: transform var(--move) var(--out), opacity 500ms var(--out); }
-.cam .cast { position: absolute; left: 0; bottom: 3cqh; height: min(66cqh, 54cqw); transform: translateX(calc(var(--ax) - 50%)) scale(var(--as)); transform-origin: 50% 100%; opacity: var(--ao); transition: transform var(--move) var(--out), opacity 420ms var(--out); }
-.with-phone { --sx: 66cqw; --so: 0; --ss: 0.9; --ax: calc(var(--phx) - min(28.75cqh, 50cqw) - 24px - min(26cqh, 21cqw)); --as: 0.92; --phx: 64cqw; }
-.b-chon { --as: 0.8; --ss: 0.8; --so: 0.55; }
+/* --land: bề ngang đảo diễn viên đứng; mặt cỏ nằm ở khoảng 55% chiều cao ảnh */
+.film { --ax: 34cqw; --as: 1; --ao: 1; --sx: 72cqw; --ss: 1; --so: 1; --phx: 50cqw; --foot: 13cqh; --tall: min(66cqh, 54cqw); --land: min(76cqh, 60cqw); }
+.scene { position: absolute; left: 0; bottom: 20cqh; width: min(36cqw, 56cqh, 460px); transform: translateX(calc(var(--sx) - 50%)) scale(var(--ss)); transform-origin: 50% 100%; opacity: var(--so); transition: transform var(--move) var(--out), opacity 500ms var(--out); }
+.cam .cast { position: absolute; left: 0; bottom: var(--foot); height: var(--tall); transform: translateX(calc(var(--ax) - 50%)) scale(var(--as)); transform-origin: 50% 100%; opacity: var(--ao); transition: transform var(--move) var(--out), opacity 420ms var(--out); }
+.san { position: absolute; left: 0; bottom: calc(var(--foot) - var(--land) * 0.265); width: var(--land); max-width: none; transform: translateX(calc(var(--ax) - 50%)) scale(var(--as)); transform-origin: 50% 54%; opacity: var(--ao); transition: transform var(--move) var(--out), opacity 420ms var(--out); }
+.with-phone { --sx: 66cqw; --so: 0; --ss: 0.9; --ax: calc(var(--phx) - min(28.75cqh, 50cqw) - 48px - min(26cqh, 21cqw)); --as: 0.92; --phx: 64cqw; }
+.b-chon { --as: 0.72; --ss: 0.72; }
 .b-nho { --ao: 0; --as: 0.9; --so: 0; --ss: 0.9; }
 
-.phone-wrap { --w: min(57.5cqh, 100cqw); position: absolute; bottom: 0; left: calc(var(--phx) - var(--w) / 2); width: var(--w); aspect-ratio: 402 / 699; cursor: default; }
-.phone-wrap::before { content: ''; position: absolute; left: 6%; right: 6%; bottom: -14px; height: 28px; border-radius: 50%; background: rgb(12 24 40 / 0.3); }
+.phone-wrap { --w: min(57.5cqh, 100cqw); --k: min(var(--ku), 1.15); position: absolute; bottom: 0; left: calc(var(--phx) - var(--w) / 2); width: var(--w); aspect-ratio: 402 / 699; cursor: default; }
 .phone-wrap .base, .phone-wrap :deep(.mag) { position: absolute; inset: 0; }
-.phone-wrap :deep(.phone) { width: 100%; height: 100%; box-shadow: 0 0 0 1px oklch(1 0 0 / 0.06); }
+.phone-wrap :deep(.phone) { width: 100%; height: 100%; }
 .phone-wrap :deep(.callwrap) { display: block; height: 100%; }
 .phone-wrap :deep(.device) { width: 100%; height: 100%; aspect-ratio: auto; animation: none; }
 .mag-copy { position: absolute; inset: 0; }
@@ -327,85 +337,80 @@ const BEAT_NAME: Record<string, string> = { mo: 'Mở đầu', toi: 'Tin tới',
 .phone-enter-from { transform: translateY(40px); opacity: 0; }
 .phone-leave-to { transform: translateY(24px); opacity: 0; }
 
+/* khung dọc: diễn viên đứng trước, nhà lùi lên góc trên */
 @container film (max-aspect-ratio: 3 / 2) {
-  .cam .cast { bottom: 20cqh; height: min(56cqh, 62cqw); }
-  .scene { bottom: 26cqh; width: min(44cqw, 50cqh, 360px); }
-  .film .cast { --ax: 32cqw; }
-  .film .scene { --sx: 71cqw; }
-  .with-phone .cast { --ax: 18cqw; --ao: 0; --as: 0.9; }
+  .cam > * { --foot: 16cqh; --tall: min(52cqh, 88cqw); --land: min(118cqw, 74cqh); }
+  .scene { bottom: 56cqh; width: min(46cqw, 40cqh, 320px); }
+  .film .cam > * { --ax: 40cqw; --sx: 77cqw; }
+  .b-chon .cam > * { --foot: 9cqh; --ax: 50cqw; --as: 0.7; --so: 0; }
+  .with-phone .cam > * { --ax: 18cqw; --ao: 0; --as: 0.9; }
   .with-phone .phone-wrap { --phx: 50cqw; }
 }
-@container film (max-aspect-ratio: 3 / 2) and (min-aspect-ratio: 1 / 1) {
-  .cam .cast { bottom: 6cqh; }
-  .scene { bottom: 12cqh; }
-}
-@container film (max-aspect-ratio: 3 / 2) and (min-aspect-ratio: 6 / 5) {
+@container film (max-height: 480px) { .phone-wrap :deep(footer) { display: none; } }
+@container film (min-width: 480px) and (max-aspect-ratio: 3 / 2) and (min-aspect-ratio: 6 / 5) {
   .with-phone .phone-wrap { --phx: calc(28.75cqh + 6cqw); }
 }
 
-.outcomes { position: absolute; inset: 4% 0 auto; display: flex; justify-content: center; align-items: stretch; gap: clamp(12px, 2.4vw, 28px); z-index: 1; }
-.oc { width: min(300px, 44%); padding: 16px 18px 18px; border-radius: 20px; background: var(--surf); border: 1px solid var(--hair); box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.1), 0 20px 40px -16px oklch(0 0 0 / 0.65); animation: oc 520ms var(--out) both; }
-.oc p { margin: 10px 0 0; font-weight: 800; font-size: calc(17px * var(--k)); line-height: 1.35; color: var(--ink1); }
-.tag { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: calc(13px * var(--k)); letter-spacing: 0.02em; }
-.tag i { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; }
-.bad .tag { color: #fda4af; } .bad .tag i { background: rgb(251 113 133 / 0.18); }
-.good .tag { color: #86efac; } .good .tag i { background: rgb(74 222 128 / 0.18); }
-.bad { border-color: rgb(251 113 133 / 0.3); }
-.good { border-color: rgb(74 222 128 / 0.35); animation-delay: 450ms; }
+/* khung thấp (máy 320 px): điện thoại lấy hết bề ngang, tấm chữ gọn lại */
+@container film (max-height: 340px) {
+  .film .phone-wrap { --w: min(100cqw, 340px); --phx: 50cqw; height: 100%; aspect-ratio: auto; }
+  .phone-wrap :deep(:is(.status, footer, .meta)) { display: none; }
+  .with-phone .cam > * { --ao: 0; }
+  .film .cam > * { --foot: 16cqh; }
+  .b-chon .cam > * { --ao: 0; }
+  .outcomes .oc { padding: 8px 14px 10px; } .outcomes .oc p { margin-top: 2px; font-size: calc(17px * min(var(--k), 1.15)); }
+  .memo .note { margin: 0; padding: 14px 18px; } .note .note-vet { display: none; } .note p { font-size: calc(23px * min(var(--k), 1.15)); }
+}
+
+.outcomes { position: absolute; inset: 2% 0 auto; display: flex; justify-content: center; align-items: stretch; gap: clamp(12px, 2.4vw, 28px); z-index: 1; }
+.oc { width: min(380px, 46%); padding: 18px 22px 20px; border-radius: 24px; background: var(--card); box-shadow: var(--float); animation: oc 520ms var(--out) both; }
+.oc p { margin: 10px 0 0; font-weight: 800; font-size: calc(20px * var(--k)); line-height: 1.35; color: var(--heading); }
+.tag { display: inline-flex; align-items: center; gap: 10px; font-weight: 900; font-size: calc(18px * var(--k)); }
+.tag i { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; color: #fff; }
+.bad .tag { color: var(--red-ink); } .bad .tag i { background: var(--red); }
+.good .tag { color: var(--green-ink); } .good .tag i { background: var(--green); }
+.good { animation-delay: 450ms; }
 @keyframes oc { from { opacity: 0; transform: translateY(14px); } }
 
-.memo { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; }
-.memo-label { font-weight: 900; font-size: calc(13px * var(--k)); letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); }
-.stamp { margin: 0; max-width: 17ch; padding: 18px 24px; border: 2px solid var(--gold); border-radius: 18px; color: var(--ink1); background: color-mix(in srgb, var(--gold) 10%, var(--ground)); font-weight: 900; font-size: calc(clamp(24px, 2.4vw + 14px, 42px) * var(--k)); letter-spacing: -0.015em; line-height: 1.15; transform: rotate(-1.5deg); box-shadow: 0 24px 48px -20px oklch(0 0 0 / 0.7); animation: stamp 300ms var(--out) both; }
-@keyframes stamp { from { transform: rotate(-1.5deg) translateY(10px); opacity: 0; } }
+.memo { position: absolute; inset: 0; display: grid; place-items: center; }
+.note { position: relative; max-width: min(680px, 100%); margin-top: 110px; padding: 34px clamp(22px, 4vw, 56px) 32px; border-radius: 30px; background: var(--gold-soft); box-shadow: var(--float); text-align: center; animation: note 460ms var(--spring) both; }
+.note-vet { position: absolute !important; left: 50%; bottom: calc(100% - 22px); translate: -50% 0; }
+.memo-label { font-weight: 900; font-size: calc(18px * var(--k)); color: var(--gold-ink); }
+.note p { margin: 4px 0 0; color: var(--heading); font-weight: 900; font-size: calc(clamp(26px, 2.4vw + 14px, 46px) * var(--k)); letter-spacing: -0.015em; line-height: 1.2; text-wrap: balance; }
+@keyframes note { from { transform: translateY(18px) scale(0.94); opacity: 0; } }
 
-.glyph { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; display: grid; place-items: center; border-radius: 50%; background: rgb(0 0 0 / 0.5); color: #fff; pointer-events: none; animation: glyph 620ms var(--out) both; z-index: 2; }
+.glyph { position: absolute; left: 50%; top: 50%; width: 84px; height: 84px; margin: -42px 0 0 -42px; display: grid; place-items: center; border-radius: 50%; background: var(--brand); color: #fff; pointer-events: none; animation: glyph 620ms var(--out) both; z-index: 2; }
 @keyframes glyph { 0% { opacity: 0; transform: scale(0.9); } 25% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.12); } }
-.fast { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: rgb(0 0 0 / 0.55); color: #fff; font-weight: 900; font-size: 15px; pointer-events: none; z-index: 2; }
+.fast { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 999px; background: var(--brand); color: #fff; font-weight: 900; font-size: 19px; pointer-events: none; z-index: 2; }
 .fast svg { animation: chev 700ms ease-in-out infinite; }
 @keyframes chev { 50% { opacity: 0.45; } }
-.paused .stage :deep(*) { animation-play-state: paused !important; }
-.paused .glyph { animation-play-state: running !important; }
 
-.sub { grid-area: sub; margin: clamp(20px, 3.6vh, 40px) auto 14px; padding: 0 16px; max-width: min(36ch, 100%); min-height: calc(2lh); text-align: center; font-weight: 800; font-size: calc(clamp(18px, 1.1vw + 12px, 25px) * var(--k)); line-height: 1.35; text-wrap: balance; text-shadow: 0 1px 2px rgb(0 0 0 / 0.5); pointer-events: none; }
-.line { display: inline; }
-.w { opacity: 0.42; transition: opacity 140ms var(--out); }
-.w.on { opacity: 1; }
+/* phụ đề: tấm đặc; chữ chưa đọc tới vẫn đủ đậm để đọc trước */
+.sub { grid-area: sub; margin: 14px auto 6px; padding: 14px 24px; width: min(760px, calc(100% - 28px)); min-height: calc(2lh + 28px); display: grid; place-items: center; border-radius: 24px; background: var(--card); box-shadow: var(--float); text-align: center; font-weight: 800; font-size: calc(clamp(20px, 0.7vw + 15px, 26px) * var(--k)); line-height: 1.35; text-wrap: balance; pointer-events: none; }
+.w { color: var(--muted); transition: color 140ms var(--out); }
+.w.on { color: var(--heading); }
 
-.hud { grid-area: hud; padding: 0 clamp(12px, 3vw, 32px) max(10px, env(safe-area-inset-bottom)); }
-.top, .hud .row { transition: opacity 280ms var(--out), transform 280ms var(--out); }
-.idle .top { opacity: 0; transform: translateY(-8px); pointer-events: none; }
-.idle .hud .row { opacity: 0; transform: translateY(8px); pointer-events: none; }
+.hud { grid-area: hud; width: 100%; max-width: 824px; margin: 0 auto; padding: 0 clamp(14px, 3vw, 32px) max(12px, env(safe-area-inset-bottom)); }
 .hud .row { display: flex; align-items: center; gap: 10px; }
-.bar { display: flex; gap: 4px; margin-block: -8px; }
+.bar { display: flex; gap: 6px; margin-block: -2px; }
 .seg { flex: 1; position: relative; height: 44px; border: 0; padding: 0; background: none; cursor: pointer; }
-.seg::before, .seg i { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 4px; margin-top: -2px; border-radius: 2px; background: rgb(255 255 255 / 0.22); transition: transform 160ms var(--out); }
-.seg i { background: var(--ink1); transform-origin: left; transform: scaleX(var(--f, 0)); transition: none; }
-@media (hover: hover) { .seg:hover::before { transform: scaleY(1.6); } .seg:hover i { transform: scaleX(var(--f, 0)) scaleY(1.6); } }
-.idle .seg::before { background: rgb(255 255 255 / 0.14); }
-.time { font-weight: 800; font-size: calc(14px * var(--k)); color: var(--ink2); font-variant-numeric: tabular-nums; }
-.time b { color: var(--ink1); font-weight: 800; }
+.seg::before { content: ''; position: absolute; inset: 17px 0; border-radius: 5px; background: var(--card); box-shadow: 0 0 0 2px var(--border); }
+.seg i { position: absolute; inset: 17px 0; border-radius: 5px; background: var(--brand); transform-origin: left; transform: scaleX(var(--f, 0)); }
+.time { flex: 1; font-weight: 800; font-size: calc(17px * var(--k)); color: var(--text); text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.time b { color: var(--heading); font-weight: 900; }
+.seg:focus-visible { outline: 4px solid color-mix(in srgb, var(--brand) 55%, var(--bg)); outline-offset: -4px; border-radius: 10px; }
 
-.ctl { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--glass); color: var(--ink1); cursor: pointer; transition: background-color 120ms var(--out), transform 120ms var(--out); }
-.ctl.big { width: 48px; height: 48px; background: var(--ink1); color: #0b1416; }
-.pill { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 14px 0 16px; border: 0; border-radius: 999px; background: var(--glass); color: var(--ink1); font: inherit; font-weight: 800; font-size: calc(15px * var(--k)); cursor: pointer; transition: background-color 120ms var(--out), transform 120ms var(--out); }
-.pill.speed { min-width: 64px; justify-content: center; padding: 0 14px; font-variant-numeric: tabular-nums; }
-@media (hover: hover) { .ctl:hover, .pill:hover { background: var(--glass2); } .ctl.big:hover { background: #fff; } }
-.ctl:active, .pill:active { transform: scale(0.94); }
-.ctl:focus-visible, .pill:focus-visible, .seg:focus-visible, .btn.go:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
-
-.keys { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); margin: 0; display: inline-flex; align-items: center; gap: 16px; padding: 8px 16px; border-radius: 999px; background: rgb(0 0 0 / 0.55); color: var(--ink2); font-weight: 700; font-size: 13px; white-space: nowrap; pointer-events: none; z-index: 3; }
+.keys { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); margin: 0; display: inline-flex; align-items: center; gap: 16px; padding: 10px 18px; border-radius: 999px; background: var(--card); box-shadow: var(--float); color: var(--muted); font-weight: 700; font-size: 16px; white-space: nowrap; pointer-events: none; z-index: 3; }
 .keys span { display: inline-flex; align-items: center; gap: 6px; }
-.keys kbd { min-width: 22px; padding: 2px 6px; border-radius: 6px; background: rgb(255 255 255 / 0.14); color: var(--ink1); font: inherit; font-weight: 800; text-align: center; }
+.keys kbd { min-width: 26px; padding: 2px 8px; border-radius: 8px; background: var(--surface); color: var(--heading); font: inherit; font-weight: 800; text-align: center; }
 
-.endcard { position: absolute; left: 0; right: 0; bottom: max(24px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 10px; z-index: 3; }
-.btn.go { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 10px; width: min(320px, calc(100% - 48px)); min-height: 52px; border-radius: 16px; }
+.endcard { position: absolute; left: 0; right: 0; bottom: max(24px, env(safe-area-inset-bottom)); display: grid; gap: 12px; width: min(400px, calc(100% - 36px)); margin: 0 auto; z-index: 3; }
+.btn.go { overflow: hidden; min-height: 62px; }
 .btn.go .count { position: absolute; inset: 0; background: rgb(255 255 255 / 0.22); transform-origin: left; animation: count linear both; }
 .go-label { position: relative; }
-.go-n { position: relative; min-width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: rgb(255 255 255 / 0.24); font-size: 14px; font-variant-numeric: tabular-nums; }
+.go-n { position: relative; min-width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: rgb(0 0 0 / 0.2); font-variant-numeric: tabular-nums; }
 @keyframes count { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.pill.ghost { background: transparent; color: var(--ink2); }
-.ended .sub, .ended .hud { opacity: 0; pointer-events: none; }
+.ended .sub, .ended .hud { visibility: hidden; }
 .end-enter-active { transition: opacity 320ms var(--out) 120ms, transform 320ms var(--out) 120ms; }
 .end-enter-from { opacity: 0; transform: translateY(12px); }
 
@@ -417,29 +422,32 @@ const BEAT_NAME: Record<string, string> = { mo: 'Mở đầu', toi: 'Tin tới',
 .drop-enter-active, .drop-leave-active { transition: opacity 200ms var(--out), transform 200ms var(--out); }
 .drop-enter-from, .drop-leave-to { opacity: 0; transform: translate(-50%, -6px); }
 
+@media (max-width: 1099px) { .keys { display: none; } }
+@media (max-width: 767px) { .lg { display: none; } }
 @media (max-width: 599px) {
   .stage { margin-top: 8px; }
   .outcomes { flex-direction: column; align-items: center; inset: 0 0 auto; gap: 10px; }
-  .oc { width: min(340px, 100%); padding: 12px 16px 14px; }
-  .oc p { margin-top: 6px; font-size: calc(16px * var(--k)); }
-  .keys { display: none; }
-  .sub { margin-top: 18px; }
+  .oc { width: min(400px, 100%); padding: 14px 18px 16px; }
+  .oc p { margin-top: 6px; font-size: calc(18px * var(--k)); }
+  .ctl { padding: 4px 11px; } .hud .ctl { min-width: max-content; }
+  .hud .row { gap: 8px; flex-wrap: wrap; } .hud .play { flex: 1; }
+  .sub { padding: 12px 16px; }
 }
-@media (max-width: 419px) {
-  .where { flex-direction: column; align-items: flex-start; gap: 0; line-height: 1.2; }
-}
+@media (max-width: 480px) { .time { display: none; } .hud .row > .btn:nth-of-type(2) { flex: 1; } }
+@media (max-width: 359px) { .ctl { padding: 4px 10px; } .hud .ctl svg { display: none; } .where small { display: none; } }
+@media (max-height: 640px) { .sub { font-size: calc(20px * min(var(--k), 1.15)); padding-block: 8px; min-height: 0; } }
 @media (orientation: landscape) and (max-height: 500px) {
-  .film { grid-template-columns: minmax(0, 1fr) minmax(260px, 40%); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: 'stage top' 'stage sub' 'stage hud'; }
+  .film { grid-template-columns: minmax(0, 1fr) minmax(320px, 46%); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: 'stage top' 'stage sub' 'stage hud'; }
   .stage { margin: max(8px, env(safe-area-inset-top)) 0 max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
   .top { padding-right: max(14px, env(safe-area-inset-right)); }
-  .where { flex-direction: column; align-items: flex-start; gap: 0; line-height: 1.2; }
-  .sub { align-self: center; margin: 0; padding: 0 max(16px, env(safe-area-inset-right)) 0 16px; max-width: none; font-size: calc(17px * var(--k)); min-height: auto; text-align: left; text-wrap: pretty; }
+  .sub { align-self: center; margin: 8px max(14px, env(safe-area-inset-right)) 0 14px; width: auto; max-height: calc(100% - 8px); overflow-y: auto; font-size: calc(20px * min(var(--k), 1.15)); min-height: 0; }
   .hud { padding-right: max(14px, env(safe-area-inset-right)); }
-  .endcard { left: auto; right: 0; width: max(260px, 40%); }
-  .keys { display: none; }
+  .lg, .time { display: none; }
+  .hud .row > .btn { flex: 1 0 auto; min-width: 0; padding: 4px 10px; }
+  .endcard { left: auto; right: 14px; width: calc(46% - 28px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .oc, .stamp, .glyph, .fast svg { animation: none; }
-  .scene, .cam .cast { transition: opacity 200ms linear; }
+  .oc, .note, .glyph, .fast svg { animation: none; }
+  .scene, .san, .cam .cast { transition: opacity 200ms linear; }
 }
 </style>

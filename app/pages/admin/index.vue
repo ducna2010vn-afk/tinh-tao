@@ -128,7 +128,7 @@ const ansText = (q: Q, likert: boolean | undefined, v: any) => v == null ? '–'
 const PT_GROUPS = ['TT', 'TX', 'NT', 'AWA', 'DET', 'RES', 'PRE', 'KT', 'choi']
 const ptUrl = (fmt: string, extra = '') => `/api/admin/export?dang=pre-test&dinh-dang=${fmt}${extra}`
 const EXPORTS = [
-  { id: 'quyet-dinh', t: 'Từng quyết định', d: 'Mỗi dòng một câu trả lời: người chơi, tuổi, chương, dạng câu, lừa/thật, đúng/sai, mã SDT (Hit/Miss/FA/CR), thời gian, lần thử, tim, chuỗi đúng, hết giờ, lời khuyên. Dùng cho hồi quy logistic, mô hình hỗn hợp.' },
+  { id: 'quyet-dinh', t: 'Từng quyết định', d: 'Mỗi dòng một câu trả lời: người chơi, tuổi, chương, dạng câu, lừa/thật, đúng/sai, mã SDT (Hit/Miss/FA/CR), thời gian, lần thử, tim, chuỗi đúng, hết giờ, lời khuyên. Cột correct là giá trị gốc; phân tích thì dùng correct_fix. Dùng cho hồi quy logistic, mô hình hỗn hợp.' },
   { id: 'nguoi-choi', t: 'Theo người chơi', d: 'Mỗi dòng một người: tỉ lệ đúng, H, F, d′, c, tiến bộ đầu–cuối, thời gian, số lượt, số ngày, độ chính xác theo chương và dạng câu. Dùng cho t-test, ANOVA theo tuổi, tương quan.' },
   { id: 'cau-hoi', t: 'Phân tích câu', d: 'Mỗi dòng một câu: độ khó p, độ phân biệt (tương quan câu–tổng), thời gian, cảnh báo câu quá dễ/khó.' },
   { id: 'pre-test', t: 'Pre-test và Post-test', d: 'Mỗi tài khoản một dòng: TT, TX, NT, AWA, DET, RES, PRE, KT1–KT15 (điểm 0/1 và phương án chọn), điểm kiến thức, điểm trung bình bốn nhóm năng lực; cột _mid cho Mid-test, _post cho Post-test; cột choi_ là số liệu chơi 14 ngày sau Pre-test. Dùng cho t-test cặp trước–sau. Lọc theo nhóm biến ở trang Pre-test.' },
@@ -162,6 +162,7 @@ const EXPORTS = [
         <div class="tiles">
           <div v-for="k in tiles" :key="k.t" class="tile"><small>{{ k.t }}</small><b>{{ k.v }}</b><span>{{ k.d }}</span></div>
         </div>
+        <p v-if="s.notifyFix.fixed || s.notifyFix.excluded" class="sub">Trò Lướt thông báo bản cũ chấm ngược khi chạm: đã tính lại {{ s.notifyFix.fixed }} câu, loại {{ s.notifyFix.excluded }} câu không chắc. Dữ liệu gốc giữ nguyên.</p>
         <div class="cards">
           <div class="card2"><h2>Quyết định mỗi ngày</h2><p class="sub">30 ngày gần nhất</p>
             <AdminChart type="bar" :labels="s.days.map((d: any) => d.day.slice(5))" :series="[{ name: 'Quyết định', values: s.days.map((d: any) => d.n) }]" /></div>

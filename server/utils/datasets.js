@@ -2,6 +2,7 @@ import writeExcelFile from 'write-excel-file/node'
 import { SUS_ITEMS, SUS_SCALE } from '../../app/data/sus.ts'
 import { sectionsOf, isKt, LIKERT, CAP_GROUPS } from '../../app/data/pretest.ts'
 import { playStats, eventsByUid, inResearch } from './pretest.ts'
+import { NOTIFY_FIX } from './notify-fix.ts'
 import { AGE_CODE, AGE_LABEL, KINDS, KIND_LABEL, MODES, MODE_LABEL, CHAPTER_LABEL, isDecision, players, items, matrix, TACTIC_LABEL } from './analysis.js'
 
 const YESNO = { 0: 'Không', 1: 'Có' }
@@ -53,22 +54,23 @@ export const DATASETS = {
         nominal('mode', 'Chế độ chơi', labels(MODES, MODE_LABEL)), str('lesson', 'Bài (chương-nút)', 8),
         str('item', 'Mã câu / khuôn', 40), nominal('kind', 'Dạng câu', labels(KINDS, KIND_LABEL)),
         nominal('chapter', 'Chương', CHAPTER_LABEL), num('diff', 'Độ khó thiết kế (1–3)', { measure: 'ordinal' }),
-        nominal('scam', 'Tình huống là lừa đảo', YESNO), nominal('correct', 'Trả lời đúng', YESNO),
-        nominal('sdt', 'Kết quả phát hiện tín hiệu', { 1: 'Hit (nhận ra lừa)', 2: 'Miss (bỏ lọt)', 3: 'False alarm (nghi nhầm)', 4: 'Correct rejection' }),
+        nominal('scam', 'Tình huống là lừa đảo', YESNO), nominal('correct', 'Trả lời đúng (giá trị gốc lúc chơi)', YESNO),
+        nominal('sdt', 'Kết quả phát hiện tín hiệu (theo correct_fix)', { 1: 'Hit (nhận ra lừa)', 2: 'Miss (bỏ lọt)', 3: 'False alarm (nghi nhầm)', 4: 'Correct rejection' }),
         num('rt_ms', 'Thời gian phản hồi (ms)'), num('attempt', 'Lần thử câu này trong lượt'), num('trial', 'Thứ tự quyết định trong lượt'),
         num('hearts', 'Số tim lúc trả lời'), num('combo', 'Chuỗi đúng lúc trả lời'), nominal('timeout', 'Hết giờ (cuộc gọi)', YESNO), nominal('fatal', 'Lựa chọn chí mạng', YESNO),
         nominal('advice', 'Lời khuyên người thân', labels(ADVICE, {})), nominal('slow', 'Chế độ thong thả', YESNO), num('seed', 'Seed sinh câu'),
         str('route', 'Đường đi (cuộc gọi, rẽ nhánh): các lựa chọn đã bấm', 240),
         str('cat', 'Loại lừa đảo', 60), nominal('tactic', 'Nhóm thủ đoạn', TACTIC_LABEL),
         str('channel', 'Kênh tiếp xúc', 24),
+        nominal('correct_fix', 'Trả lời đúng, đã sửa trò Lướt thông báo (dùng cột này; trống là loại)', YESNO), nominal('fix', 'Cách sửa correct', NOTIFY_FIX),
       ]
-      const rows = all.filter(isDecision).map(r => {
-        const sdt = r.scam == null ? null : r.scam ? (r.correct ? 1 : 2) : (r.correct ? 4 : 3)
+      const rows = all.filter(r => isDecision(r) || r.fix).map(r => {
+        const sdt = r.scam == null || r.correct == null ? null : r.scam ? (r.correct ? 1 : 2) : (r.correct ? 4 : 3)
         return [r.player, AGE_CODE[r.age] ?? null, r.t ?? r.recv, code(MODES, r.mode), r.lesson ?? '', r.item, code(KINDS, r.kind), r.chapter ?? null, r.diff ?? null,
-          b01(r.scam), b01(r.correct), sdt, r.rtMs ?? null, r.attempt ?? null, r.trial ?? null, r.hearts ?? null, r.combo ?? null, b01(r.timeout), b01(r.fatal),
+          b01(r.scam), b01(r.fix ? r.correctRaw : r.correct), sdt, r.rtMs ?? null, r.attempt ?? null, r.trial ?? null, r.hearts ?? null, r.combo ?? null, b01(r.timeout), b01(r.fatal),
           code(ADVICE, r.advice), b01(r.slow), r.seed ?? null,
           Array.isArray(r.detail?.route) ? r.detail.route.map(String).join(' > ').slice(0, 240) : '',
-          r.cat ?? '', r.tactic ?? null, r.channelName ?? '']
+          r.cat ?? '', r.tactic ?? null, r.channelName ?? '', b01(r.correct), r.fix ?? 0]
       })
       return { vars, rows }
     },

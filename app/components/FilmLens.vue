@@ -46,10 +46,14 @@ const done = (i: number) => props.still || i <= arrived.value
 const layer = ref<HTMLElement | null>(null)
 const list = ref<HTMLElement | null>(null)
 const ct = ref(0)
-function place() {
+const tight = ref(false) // không đủ chỗ cho cả danh sách: chỉ hiện dấu hiệu đang soi
+async function place() {
+  tight.value = false
+  await nextTick()
   if (!layer.value || !list.value || !props.rects.length) return
   const H = layer.value.offsetHeight, need = list.value.offsetHeight + 12, floor = props.floor ?? 0
   const high = Math.min(...props.rects.map(r => r.y))
+  tight.value = !props.still && floor + need > H - 8
   ct.value = floor + need <= H - 8 ? floor + 12 : high - need >= 4 ? Math.min(H * 0.07, high - need) : Math.max(0, H - need - 4)
 }
 watch(() => [props.rects, props.floor], () => nextTick(place), { immediate: true })
@@ -65,8 +69,8 @@ watch(() => [props.rects, props.floor], () => nextTick(place), { immediate: true
     </svg>
     <div v-if="!still" class="ring" aria-hidden="true" />
     <button v-for="(r, i) in rects" :key="'h' + i" class="hit" :style="{ left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` }" :aria-label="t('Soi dấu hiệu') + ': ' + t(r.why)" @click.stop="emit('pick', i)" />
-    <ol ref="list" class="chips">
-      <li v-for="(r, i) in rects" :key="'c' + i" class="chip" :class="{ on: done(i) }" :aria-hidden="!done(i)"><b>{{ i + 1 }}</b><span>{{ r.why }}</span></li>
+    <ol ref="list" class="chips" :class="{ tight }">
+      <li v-for="(r, i) in rects" :key="'c' + i" class="chip" :class="{ on: done(i), now: i === arrived }" :aria-hidden="!done(i)"><b>{{ i + 1 }}</b><span>{{ r.why }}</span></li>
     </ol>
   </div>
 </template>
@@ -74,23 +78,24 @@ watch(() => [props.rects, props.floor], () => nextTick(place), { immediate: true
 <style scoped>
 .lens-layer { position: absolute; inset: 0; pointer-events: none; }
 .mag { position: absolute; inset: 0; transform-origin: var(--lx) var(--ly); transform: scale(1.25); clip-path: circle(calc(var(--lr) / 1.25) at var(--lx) var(--ly)); pointer-events: none; }
-.ring { position: absolute; left: 0; top: 0; width: calc(var(--lr) * 2); height: calc(var(--lr) * 2); transform: translate(calc(var(--lx) - var(--lr)), calc(var(--ly) - var(--lr))); border-radius: 50%; border: 2px solid var(--gold); box-shadow: 0 0 0 4px oklch(0.776 0.165 73 / 0.18), 0 14px 24px -10px oklch(0 0 0 / 0.5), inset 0 1px 0 oklch(1 0 0 / 0.35); }
-.ink { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ring { position: absolute; left: 0; top: 0; width: calc(var(--lr) * 2); height: calc(var(--lr) * 2); transform: translate(calc(var(--lx) - var(--lr)), calc(var(--ly) - var(--lr))); border-radius: 50%; border: 5px solid var(--gold); box-shadow: 0 0 0 2px var(--gold-lip); }
+.ink { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ink line { stroke: var(--red); stroke-width: 3; stroke-linecap: round; stroke-dasharray: calc(var(--len) * 1px); stroke-dashoffset: calc(var(--len) * 1px); transition: stroke-dashoffset 260ms cubic-bezier(0.22, 1, 0.36, 1); }
 .ink line.on { stroke-dashoffset: 0; }
 .hit { position: absolute; pointer-events: auto; background: none; border: 0; padding: 0; cursor: pointer; border-radius: 6px; min-height: 0; }
 .hit:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-.chips { position: absolute; left: calc(100% + 18px); top: 30%; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
-.chip { display: flex; align-items: center; gap: 8px; width: max-content; max-width: 190px; padding: 7px 12px 7px 7px; border-radius: 12px; background: #0e2832; color: #ffd2c2; font-weight: 800; font-size: calc(14px * var(--k)); line-height: 1.25; border: 1px solid #1d4a5c; box-shadow: 0 10px 20px -10px oklch(0 0 0 / 0.6); }
-.chip b { flex: none; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: var(--red); color: #fff; font-size: 12px; }
+.chips { position: absolute; left: calc(100% + 18px); top: 30%; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.chip { display: flex; align-items: center; gap: 10px; width: max-content; max-width: min(300px, 26cqw); padding: 10px 16px 10px 10px; border-radius: 18px; background: var(--card); color: var(--heading); font-weight: 800; font-size: calc(18px * var(--k)); line-height: 1.3; box-shadow: var(--float); }
+.chip b { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--red); color: #fff; font-size: 19px; line-height: 1; }
 .chip { opacity: 0; transform: translateX(-8px); transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms cubic-bezier(0.22, 1, 0.36, 1); }
 .chip.on { opacity: 1; transform: none; }
 @container film (max-width: 759px) {
   .chips { left: 7%; right: 7%; top: var(--ct); gap: 6px; }
-  .chip { max-width: 100%; background: #0e2832f2; }
+  .chip { max-width: 100%; padding: 8px 14px 8px 8px; border-radius: 16px; font-size: calc(16px * var(--k)); }
   .chip:not(.on) { transform: translateY(6px); }
+  .chips.tight { top: 10px; } .tight .chip:not(.now) { display: none; }
 }
-@container film (max-width: 759px) and (min-aspect-ratio: 6 / 5) and (max-aspect-ratio: 3 / 2) {
+@container film (min-width: 480px) and (max-width: 759px) and (min-aspect-ratio: 6 / 5) and (max-aspect-ratio: 3 / 2) {
   .chips { left: calc(100% + 14px); right: auto; top: 24%; width: calc(100cqw - 57.5cqh - 6cqw - 24px); }
   .chip { width: auto; max-width: 100%; }
   .chip:not(.on) { transform: translateX(-8px); }
