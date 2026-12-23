@@ -43,6 +43,7 @@ function pick12(): Noti[] {
 
 const TOTAL = 12
 const queue = pick12()
+const dem = useNight()
 const i = ref(0)
 const hearts = ref(3)
 const right = ref(0)
@@ -53,14 +54,19 @@ const state = ref<'drift' | 'block' | 'miss' | 'tap-real' | 'safe'>('drift')
 const reason = ref('')
 let locked = false
 
-function onDriftEnd() {
+// giữ tin ở đúng chỗ đang đứng khi đổi sang hoạt cảnh đúng/sai
+const hold = (e: Event) => { const el = e.currentTarget as HTMLElement; el.style.setProperty('--at', getComputedStyle(el).transform) }
+
+function onDriftEnd(e: Event) {
   if (locked || state.value !== 'drift') return
+  hold(e)
   resolve(!cur.value.scam, cur.value.scam ? 'miss' : 'safe')
 }
 
-function tap() {
+function tap(e: Event) {
   if (locked || state.value !== 'drift') return
   const n = cur.value
+  hold(e)
   resolve(!n.scam, n.scam ? 'block' : 'tap-real')
 }
 
@@ -100,11 +106,14 @@ const icon = (app: string) => APP_STYLE[app] ?? { bg: '#607d8b', ch: app[0] }
 
 <template>
   <div class="game">
-    <h2>Lướt thông báo</h2>
-    <p class="sub">Chạm vào tin LỪA ĐẢO để chặn. Để tin thật trôi qua.</p>
+    <div class="lead">
+      <div class="head"><h2>Lướt thông báo</h2><span class="hearts" aria-label="Số tim"><Art v-for="h in 3" :key="h" :name="h > hearts ? 'heartoff' : 'heart'" :size="28" /></span></div>
+      <p class="sub">Chạm vào tin LỪA ĐẢO để chặn. Để tin thật trôi qua.</p>
+    </div>
 
     <div class="phone">
-      <div class="wall">
+      <div class="wall" :class="{ dem }">
+        <i class="cloud c1" /><i class="cloud c2" />
         <div class="clock">09:41</div>
         <div class="date">Thứ Ba, 11 tháng 11</div>
 
@@ -112,86 +121,77 @@ const icon = (app: string) => APP_STYLE[app] ?? { bg: '#607d8b', ch: app[0] }
           v-if="cur"
           class="noti"
           :class="state"
-          :style="{ animationDuration: driftMs(i) + 'ms' }"
+          :style="{ '--ms': driftMs(i) + 'ms' }"
           :key="i"
           :aria-label="'Chặn thông báo từ ' + cur.sender"
           @click="tap"
-          @animationend="onDriftEnd"
+          @animationend.self="onDriftEnd"
         >
           <span class="app-ic" :style="{ background: icon(cur.app).bg }">
             <svg v-if="cur.app === 'Tin nhắn'" viewBox="0 0 24 24" width="18" height="18"><path d="M4 4h16v12H8l-4 4z" fill="#fff" /></svg>
             <template v-else>{{ icon(cur.app).ch }}</template>
           </span>
-          <span class="body">
-            <span class="top"><b>{{ cur.sender }}</b><small>bây giờ</small></span>
-            <span class="txt">{{ cur.text }}</span>
-          </span>
-          <span v-if="state === 'block'" class="stamp">Đã chặn</span>
-          <span v-if="state === 'safe'" class="tag safe"><Icon name="check" :size="14" /> An toàn</span>
+          <span class="from"><b>{{ cur.sender }}</b><small>bây giờ</small></span>
+          <span class="txt">{{ cur.text }}</span>
+          <span v-if="state === 'block'" class="stamp"><span>Đã chặn</span></span>
+          <span v-if="state === 'safe'" class="tag"><Icon name="check" :size="18" /> An toàn</span>
         </button>
-
-        <span class="hearts">
-          <Icon v-for="h in 3" :key="h" name="heart" :size="20" :class="{ lost: h > hearts }" />
-        </span>
       </div>
     </div>
 
-    <div class="why" :class="{ show: reason !== '' }">
-      <Icon v-if="reason && cur?.scam" name="warn" :size="18" class="w" />
-      <Icon v-else-if="reason" name="shield" :size="18" class="g" />
-      <span>{{ reason || 'Chờ thông báo…' }}</span>
+    <div class="why" :class="reason ? (state === 'block' || state === 'safe' ? 'ok' : 'bad') : ''" role="status">
+      <i v-if="reason" class="mark"><Icon :name="state === 'block' || state === 'safe' ? 'check' : 'close'" :size="18" /></i>
+      <span><b v-if="reason && state !== 'block' && state !== 'safe'" class="wrong">Chưa đúng</b>{{ reason || 'Chờ thông báo…' }}</span>
     </div>
   </div>
 </template>
 
 <style scoped>
-.game { display: flex; flex-direction: column; gap: 12px; padding: 12px 16px max(18px, env(safe-area-inset-bottom)); }
-h2 { font-size: calc(22px * var(--k)); margin: 0; }
-.sub { margin: 0; color: var(--muted); font-size: calc(15px * var(--k)); }
-.phone { height: min(540px, calc(100svh - 215px)); max-width: 100%; aspect-ratio: 402 / 699; margin-inline: auto; display: flex; border-radius: 42px; padding: 10px; background: #1c2733; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
-.wall { flex: 1; position: relative; container-type: size; border-radius: 32px; overflow: hidden;
-  background: linear-gradient(165deg, #16324a 0%, #0d1f30 55%, #0a1622 100%); }
-.clock { position: absolute; top: 56px; left: 0; right: 0; text-align: center; color: #fff;
-  font-size: min(calc(56px * var(--k)), 22cqw); font-weight: 900; letter-spacing: -1px; }
-.date { position: absolute; top: 122px; left: 0; right: 0; text-align: center; color: rgba(255,255,255,.7);
-  font-size: calc(14px * var(--k)); }
-.noti { position: absolute; left: 8px; right: 8px; top: 168px; z-index: 2;
-  display: flex; gap: 10px; align-items: flex-start; text-align: left;
-  padding: 12px 14px; border: 0; border-radius: 18px; cursor: pointer;
-  background: rgba(255,255,255,.94); color: #1a2733;
-  box-shadow: 0 6px 18px rgba(0,0,0,.35);
-  animation-name: drift; animation-timing-function: linear; animation-fill-mode: forwards;
-  touch-action: manipulation; }
-@keyframes drift { from { transform: translateY(-24px); opacity: 0; } 8% { opacity: 1; } to { transform: translateY(calc(100cqh - 290px)); opacity: 1; } }
-
-.app-ic { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
-  color: #fff; font-weight: 900; font-size: calc(18px * var(--k)); }
-.body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.top { display: flex; align-items: baseline; gap: 8px; }
-.top b { font-size: calc(14px * var(--k)); color: #0d1b26; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.top small { flex: none; margin-left: auto; white-space: nowrap; font-size: calc(11px * var(--k)); color: #7a8a99; }
-.txt { font-size: calc(13.5px * var(--k)); line-height: 1.35; color: #2c3e50;
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.noti.block { animation: fly-left 520ms var(--ease) forwards; pointer-events: none; }
-@keyframes fly-left { to { transform: translateX(-160%) rotate(-8deg); opacity: 0; } }
-.stamp { position: absolute; inset: 0; display: grid; place-items: center;
-  color: var(--red); border: 4px solid var(--red); border-radius: 18px;
-  font-size: calc(20px * var(--k)); font-weight: 900; letter-spacing: 1px;
-  transform: rotate(-12deg); background: rgba(255,255,255,.75); }
-.noti.miss, .noti.tap-real { animation: shake 380ms var(--ease); background: var(--red-soft); border: 2px solid var(--red); pointer-events: none; }
-.noti.safe { animation: glow-fade 1200ms var(--ease) forwards; pointer-events: none; }
-@keyframes glow-fade { 0% { box-shadow: 0 0 0 rgba(22,163,74,0); } 35% { box-shadow: 0 0 26px rgba(22,163,74,.8); background: var(--green-soft); } 100% { opacity: 0; transform: translateY(340px); } }
-.tag { position: absolute; right: 10px; top: -12px; display: flex; align-items: center; gap: 4px;
-  padding: 3px 10px; border-radius: 999px; background: var(--green); color: #fff;
-  font-size: calc(12px * var(--k)); font-weight: 800; }
-
-.hearts { position: absolute; right: 14px; top: 14px; display: flex; gap: 3px; color: #ff5c6c; z-index: 3; }
-.hearts .lost { color: rgba(255,255,255,.25); }
-.why { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 14px;
-  border-radius: 14px; background: var(--card); border: 2px solid var(--border);
-  font-size: calc(14px * var(--k)); color: var(--text);
-  opacity: .55; transition: opacity 200ms var(--ease), border-color 200ms var(--ease); }
-.why.show { opacity: 1; }
-.why .w { color: var(--red); flex: none; }
-.why .g { color: var(--green); flex: none; }
+.game { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 560px; margin: 0 auto; }
+.head { display: flex; align-items: center; gap: 10px; }
+h2 { flex: 1; font-size: calc(26px * var(--k)); }
+.hearts { display: flex; gap: 2px; }
+.sub { margin: 4px 0 0; color: var(--text); font-size: calc(17px * var(--k)); line-height: 1.4; }
+.phone { --k: min(var(--ku), 1.15); flex: 1 0 380px; min-height: 0; width: min(100%, 400px); margin: 5px auto; padding: 9px; display: flex; border-radius: 42px; background: #17212d; box-shadow: var(--phone-edge); }
+/* hình nền điện thoại: trời hai mảng màu và mây, không chuyển màu */
+.wall { flex: 1; position: relative; container-type: size; border-radius: 33px; overflow: hidden; background: #1c5fc4; --cl: #4b8ce8; }
+.wall::after { content: ''; position: absolute; left: -20%; right: -20%; bottom: -12cqh; height: 38cqh; border-radius: 50% 50% 0 0; background: #1a4fa6; }
+.wall.dem { background: #14244d; --cl: #2c437c; } .wall.dem::after { background: #0f1b3b; }
+.cloud { position: absolute; width: 58cqw; aspect-ratio: 640 / 289; background: var(--cl); -webkit-mask: var(--m) center / 100% 100% no-repeat; mask: var(--m) center / 100% 100% no-repeat; }
+.c1 { --m: url(/art/may/1.webp); left: -14cqw; top: 34cqh; } .c2 { --m: url(/art/may/3.webp); right: -16cqw; top: 52cqh; }
+.clock { position: absolute; top: 14px; left: 0; right: 0; text-align: center; color: #fff; font-size: min(calc(56px * var(--k)), 13cqh); font-weight: 900; line-height: 1.1; letter-spacing: -1px; }
+.date { position: absolute; top: calc(16px + min(calc(62px * var(--k)), 14.4cqh)); left: 0; right: 0; text-align: center; color: #fff; font-size: calc(16px * var(--k)); font-weight: 700; }
+.noti { --from: calc(52px + min(calc(62px * var(--k)), 14.4cqh)); position: absolute; left: 8px; right: 8px; top: var(--from); z-index: 2; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px 10px; text-align: left; padding: 12px 14px 14px; border: 3px solid #fff; border-radius: 22px; cursor: pointer; background: #fff; color: #1a2733; box-shadow: 0 5px 0 #a9c1e2; animation-name: drift; animation-duration: var(--ms); animation-timing-function: linear; animation-fill-mode: forwards; touch-action: manipulation; }
+@keyframes drift { from { transform: translateY(-24px); opacity: 0; } 8% { opacity: 1; } to { transform: translateY(max(24px, calc(100cqh - var(--from) - 100% - 18px))); opacity: 1; } }
+.app-ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 20px; }
+.from { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.from b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #0d1b26; font-size: calc(17px * var(--k)); }
+.from small { flex: none; margin-left: auto; color: #566573; font-size: calc(14px * var(--k)); }
+.txt { grid-column: 1 / -1; color: #22313f; font-size: calc(17px * var(--k)); font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
+.noti.block, .noti.miss, .noti.tap-real, .noti.safe { pointer-events: none; }
+.noti.block { animation: fly-left 900ms var(--ease) forwards; }
+@keyframes fly-left { 0%, 55% { transform: var(--at); opacity: 1; } 100% { transform: translateX(-120%) var(--at) rotate(-8deg); opacity: 0; } }
+.stamp { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 18px; background: rgba(255, 255, 255, 0.7); }
+.stamp span { padding: 6px 18px; border: 4px solid #e93f3f; border-radius: 14px; background: #fff; color: #b3201f; font-size: calc(24px * var(--k)); font-weight: 900; rotate: -8deg; animation: stamp 220ms var(--spring) both; }
+@keyframes stamp { from { transform: scale(1.7); opacity: 0; } }
+.noti.miss, .noti.tap-real { transform: var(--at); animation: jolt 380ms var(--ease); background: #ffe3e0; border-color: #e93f3f; box-shadow: 0 5px 0 #b82a2a; }
+@keyframes jolt { 20%, 60% { transform: translateX(-6px) var(--at); } 40%, 80% { transform: translateX(6px) var(--at); } }
+.noti.safe { animation: settle 1200ms var(--ease) forwards; background: #def7d2; border-color: #2f9f22; box-shadow: 0 5px 0 #217a17; }
+@keyframes settle { 0%, 60% { transform: var(--at); opacity: 1; } 100% { opacity: 0; transform: translateY(40px) var(--at); } }
+.tag { position: absolute; right: 12px; top: -18px; display: flex; align-items: center; gap: 4px; padding: 3px 12px; border-radius: 999px; background: #217a17; color: #fff; font-size: calc(17px * var(--k)); font-weight: 800; }
+.why { display: flex; align-items: center; gap: 12px; min-height: calc(76px * var(--k)); padding: 12px 16px; border-radius: 22px; background: var(--card); box-shadow: var(--float); color: var(--muted); font-size: calc(17px * var(--k)); font-weight: 700; line-height: 1.35; }
+.why.ok { background: var(--green-soft); color: var(--green-ink); } .why.bad { background: var(--red-soft); color: var(--red-ink); }
+.wrong { display: block; }
+.mark { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: var(--green); color: #fff; } .bad .mark { background: var(--red); }
+/* rộng: điện thoại bên trái, lời dẫn và lời giải thích bên phải */
+@media (min-width: 900px), (orientation: landscape) and (max-height: 500px) {
+  .game { display: grid; grid-template-columns: auto minmax(0, 420px); grid-template-rows: auto 1fr; justify-content: center; gap: 18px clamp(24px, 6vw, 72px); max-width: none; }
+  .phone { grid-area: 1 / 1 / 3 / 2; width: min(400px, 44vw); height: 100%; max-height: 720px; margin: 5px; align-self: center; }
+  .lead { align-self: end; } .why { align-self: start; }
+}
+@media (min-width: 900px) and (min-height: 700px) { .lead { padding-top: 22vh; } h2 { font-size: calc(36px * var(--k)); } .sub { font-size: calc(21px * var(--k)); } .why { font-size: calc(20px * var(--k)); padding: 18px 20px; } }
+@media (max-height: 640px) { .phone { flex-basis: 250px; } .clock, .date { display: none; } .noti { --from: 20px; } }
+@media (max-height: 640px) and (orientation: portrait) { .sub { display: none; } }
+/* giảm chuyển động: tin đứng yên nhưng vẫn chờ đủ thời gian đọc (quy tắc chung rút mọi hoạt cảnh còn 1 ms) */
+@media (prefers-reduced-motion: reduce) { .noti.drift { animation-name: still; animation-duration: var(--ms) !important; } @keyframes still { to { opacity: 1; } } }
 </style>

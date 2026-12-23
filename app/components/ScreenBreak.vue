@@ -68,7 +68,8 @@ function glassify(el: HTMLElement, pts: readonly (readonly number[])[], b: { x: 
   }
   const glare = document.createElement('i')
   glare.className = 'glare'
-  glare.style.background = `linear-gradient(${rnd(100, 160)}deg, rgba(255,255,255,0) ${rnd(20, 35)}%, rgba(255,255,255,0.6) ${rnd(40, 48)}%, rgba(255,255,255,0) ${rnd(55, 70)}%), linear-gradient(160deg, rgba(150,205,225,0.1), rgba(60,130,160,0.22))`
+  const x = rnd(5, 45), w = rnd(14, 26), lean = rnd(12, 30)
+  glare.style.clipPath = `polygon(${x + lean}% 0, ${x + lean + w}% 0, ${x + w}% 100%, ${x}% 100%)`
   el.append(glare, svg)
 }
 let master: HTMLElement | null = null
@@ -161,10 +162,7 @@ onBeforeUnmount(() => { cancelAnimationFrame(raf); timers.forEach(clearTimeout);
       <i v-for="(c, k) in chips" :key="'c' + k" ref="chipEls" :data-k="k" class="chip" :style="{ left: `${cx}px`, top: `${cy}px`, width: `${c.s}px`, height: `${c.s * 1.4}px`, clipPath: c.shape }" />
     </div>
     <svg v-if="!broken" :viewBox="`0 0 ${W} ${H}`">
-      <defs>
-        <radialGradient id="sb-frost"><stop offset="0" stop-color="#fff" stop-opacity="0.9" /><stop offset="0.35" stop-color="#e8f6fb" stop-opacity="0.55" /><stop offset="1" stop-color="#e8f6fb" stop-opacity="0" /></radialGradient>
-      </defs>
-      <circle v-if="hits" :cx="cx" :cy="cy" :r="16 + hits * 14" fill="url(#sb-frost)" class="frost" />
+      <circle v-if="hits" :cx="cx" :cy="cy" :r="16 + hits * 14" class="frost" />
       <template v-for="(c, k) in cracks" :key="k">
         <g v-if="hits > c.hit" :class="{ deep: c.w }"><path :d="c.d" pathLength="1" class="crack shade" /><path :d="c.d" pathLength="1" class="crack" /></g>
       </template>
@@ -177,7 +175,7 @@ onBeforeUnmount(() => { cancelAnimationFrame(raf); timers.forEach(clearTimeout);
 
 <style scoped>
 .break { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; pointer-events: none; }
-.break::before { content: ''; position: absolute; inset: 0; opacity: 0; background: linear-gradient(180deg, #16203a 0, #2c3d61 55%, #56698f 100%); }
+.break::before { content: ''; position: absolute; inset: 0; opacity: 0; background: #22304d; }
 .break.broken::before { animation: dim 480ms ease-out both; }
 @keyframes dim { to { opacity: 1; } }
 svg { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -185,21 +183,21 @@ svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .crack.shade { stroke: rgba(12, 28, 34, 0.7); stroke-width: 1.8; transform: none; }
 .deep .crack { stroke-width: 1.8; } .deep .crack.shade { stroke-width: 3.2; }
 @keyframes grow { to { stroke-dashoffset: 0; } }
-.frost { transition: r 140ms ease-out; mix-blend-mode: screen; }
+.frost { fill: #e8f6fb; opacity: 0.45; transition: r 140ms ease-out; }
 .core { fill: rgba(12, 28, 34, 0.55); stroke: #fff; stroke-width: 1.5; transition: r 120ms ease-out; }
-.flash { position: absolute; inset: 0; background: radial-gradient(circle at 50% 46%, #fff, rgba(255, 255, 255, 0.4) 60%); animation: flash 240ms ease-out forwards; }
+.flash { position: absolute; inset: 0; background: #fff; animation: flash 240ms ease-out forwards; }
 @keyframes flash { from { opacity: 0.6; } to { opacity: 0; } }
 .shards { position: absolute; inset: 0; perspective: 900px; }
 .shards.flat { perspective: none; }
 .shards:not(.go) { visibility: hidden; }
 .cell { position: absolute; overflow: hidden; background: var(--bg); contain: strict; will-change: transform; }
 .cell :deep(.copy) { position: absolute; }
-.cell :deep(.glare) { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.cell :deep(.glare) { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: rgba(255, 255, 255, 0.42); }
 .cell :deep(.edge) { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; }
 .cell :deep(.edge polygon) { fill: none; stroke-linejoin: round; }
 .cell :deep(.edge .rim) { stroke: rgba(40, 110, 140, 0.55); stroke-width: 7; }
 .cell :deep(.edge .lit) { stroke: rgba(255, 255, 255, 0.95); stroke-width: 2.5; }
-.chip { position: absolute; z-index: 3; background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(190, 230, 242, 0.7)); box-shadow: 0 0 6px rgba(255, 255, 255, 0.6); will-change: transform; }
+.chip { position: absolute; z-index: 3; background: #e3f4fb; will-change: transform; }
 @media (prefers-reduced-motion: reduce) { .break::before { opacity: 1; } }
 .cell :deep(*) { animation: none !important; transition: none !important; }
 </style>
