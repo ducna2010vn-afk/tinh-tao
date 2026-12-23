@@ -100,15 +100,10 @@ useCuon(ngay, ({ tl, nho }) => {
 </template>
 
 <style scoped>
-.top { position: sticky; top: calc(10px + env(safe-area-inset-top)); z-index: 20; display: flex; align-items: center; justify-content: space-between; height: 64px; margin: 10px auto -74px; width: min(100% - 24px, 1240px); padding: 0 10px 0 18px; border-radius: 22px; background: var(--card); color: var(--heading); box-shadow: var(--float); }
-.logo { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 26px; font-weight: 900; letter-spacing: -0.02em; color: inherit; text-decoration: none; }
 .menu { display: flex; align-items: center; gap: 8px; }
 .about, .enter { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 14px; border-radius: 14px; border: 0; background: none; color: var(--heading); font: inherit; font-size: 18px; font-weight: 800; text-decoration: none; cursor: pointer; transition: background-color 120ms; }
 .about:hover, .enter:hover { background: var(--surface); }
 .enter { color: var(--brand-ink); }
-.btn.small { --h: 4px; width: 0; min-height: 44px; padding: 6px 0; margin: 0 0 4px; overflow: hidden; border-radius: 14px; font-size: 18px; white-space: nowrap; opacity: 0; visibility: hidden; }
-.cta .btn.small { width: auto; padding: 6px 18px; opacity: 1; visibility: visible; animation: hien 260ms var(--ease); }
-@keyframes hien { from { opacity: 0; transform: translateY(-8px); } }
 .en-offer { position: sticky; top: 84px; z-index: 19; display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; width: min(100% - 24px, 720px); margin: 84px auto -160px; padding: 10px 56px 10px 20px; border-radius: 20px; background: var(--card); color: var(--heading); font-weight: 800; box-shadow: var(--float); }
 .en-offer .en-go { --h: 4px; width: auto; min-height: 44px; font-size: 18px; padding: 0 18px; border-radius: 14px; }
 .en-offer .x { right: 6px; top: 50%; translate: 0 -50%; }
@@ -125,27 +120,14 @@ useCuon(ngay, ({ tl, nho }) => {
 .us dd b { display: block; font-size: clamp(34px, 5vw, 68px); font-weight: 900; line-height: 1.2; letter-spacing: -0.02em; color: var(--chu); margin-bottom: 4px; }
 .us .meta { margin-top: 9vh; font-weight: 800; color: var(--chu); }
 .btn.to { width: min(100%, 360px); min-height: 70px; font-size: calc(24px * var(--k)); margin-top: 6px; }
-.foot { background: #17452c; color: #dcefe0; padding: 64px var(--mep) calc(28px + env(safe-area-inset-bottom)); z-index: 3 !important; box-shadow: 0 -1px 0 6px #17452c; }
-.cols { max-width: 1160px; margin: 0 auto; display: grid; grid-template-columns: 1.5fr 0.9fr 1.3fr; gap: 48px; }
-.foot .logo { color: #fff; margin-bottom: 12px; font-size: 28px; }
-.foot p, .foot small { margin: 0; font-size: 18px; line-height: 1.55; max-width: 24em; }
-.phim .foot h3 { margin: 0 0 10px; font-size: 20px; color: #fff; }
-.foot nav, .cols > div:last-child { display: flex; flex-direction: column; align-items: flex-start; }
-.foot a, .foot nav button { display: inline-flex; align-items: center; gap: 10px; min-height: 46px; color: inherit; font: inherit; font-size: 18px; font-weight: 700; text-decoration: none; background: none; border: 0; padding: 0; cursor: pointer; overflow-wrap: anywhere; }
-.foot a:hover, .foot nav button:hover { color: #fff; text-decoration: underline; text-underline-offset: 5px; }
-.foot .report { margin: 8px 0 14px; padding: 8px 18px; border-radius: 16px; background: var(--gold); color: #3d2a00; font-weight: 900; box-shadow: 0 5px 0 var(--gold-lip); } .foot .report:hover { color: #3d2a00; text-decoration: none; }
-.foot .legal { max-width: 1160px; margin: 44px auto 0; padding-top: 22px; border-top: 2px solid rgba(255, 255, 255, 0.16); }
 .login { position: fixed !important; width: min(100% - 32px, 440px); padding: 0; border: 0; background: none; overflow: visible; z-index: 40 !important; }
 .login::backdrop { background: rgba(8, 20, 50, 0.6); }
 .x { position: absolute; z-index: 1; right: 8px; top: 8px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; }
 @media (max-width: 1000px) { .about, .bay1, .bay2 { display: none; } }
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
-  .top { padding: 0 8px 0 12px; } .logo { font-size: 22px; gap: 6px; }
   .cta .enter { display: none; }
-  .cols { grid-template-columns: 1fr; gap: 32px; }
   .bay1, .bay2 { display: none; }
   .us dl { gap: 48px; }
 }
 @media (max-width: 480px) { .enter span { display: none; } .enter { min-width: 46px; padding: 0 12px; } }
-@media (max-width: 359px) { .logo { font-size: 0; } .logo img { width: 40px; } }
 </style>

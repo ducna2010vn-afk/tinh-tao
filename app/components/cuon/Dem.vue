@@ -13,7 +13,7 @@ const ot = computed(() => (['happy', 'happy', 'happy', 'happy', 'think', 'think'
 </script>
 
 <template>
-  <section ref="el" class="canh dem-c" data-troi="dem">
+  <section ref="el" class="canh dem-c" data-troi="dem" data-che>
     <div class="khung" :class="`t${buoc}`">
       <div class="loi">
         <h2>Gặp tin lạ thì hỏi Ớt</h2>

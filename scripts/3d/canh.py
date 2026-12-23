@@ -1,5 +1,5 @@
 """Cảnh lớn cho trang giới thiệu cuộn (public/art/canh/). Dùng: python scripts/3d/canh.py [tên ...] [--thu]
-Tên: lang nha kinh toa giay cau doi may. --thu: vẽ nhỏ và nhanh để xem thử. Mỗi cảnh có bản ngày và bản đêm (-dem), trừ kinh, giay, cau."""
+Tên: lang nha kinh toa giay cau luat doi may. --thu: vẽ nhỏ và nhanh để xem thử. Mỗi cảnh có bản ngày và bản đêm (-dem), trừ kinh, giay, cau, luat."""
 import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
 import kit, scenes
@@ -230,6 +230,37 @@ def cau(ten):
         elif ten == 'mat':
             plate(rr(.86, .72, .16), .34, 'violet', (0, 0, -.1), bevel=.08); tube([(-.25, 0, .2), (-.25, 0, .42), (-.17, 0, .58), (0, 0, .65), (.17, 0, .58), (.25, 0, .42), (.25, 0, .2)], .075, '#c9d6e2'); cyl(.1, .05, (0, -.19, -.04), 'ink', .015, (90, 0, 0)); plate(round_poly([(-.045, 0), (.045, 0), (.075, -.22), (-.075, -.22)], .02), .05, 'ink', (0, -.19, -.06), bevel=.01)
 
+def luat(i):
+    """Ba điều phải nhớ: két sắt mở bằng chìa vàng (OTP), phong bì có mắt xích bị chặn (link), tờ lịch sinh nhật kẹt ổ khóa (mật khẩu)."""
+    if i == 1:
+        with group(rot=(0, 0, -16)):
+            box((2.3, 1.7, 2.2), (0, 0, 0), son('#2470f2', '#123f9e'), .16); box((1.86, .1, 1.76), (0, -.86, 0), son('#5b9bff', '#2160d2'), .08); box((1.66, .06, 1.56), (0, -.92, 0), son('#2f79f4', '#1449b8'), .07)
+            for x in (-.8, .8): box((.36, .5, .2), (x, -.2, -1.16), 'ink', .05)
+            for z in (-.5, .5): cyl(.09, .42, (1.0, -.88, z), 'gold', .03)
+            cyl(.44, .14, (-.16, -.98, -.2), 'gold', .04, (90, 0, 0)); cyl(.3, .2, (-.16, -1.0, -.2), son('#fff0b8', '#ffd45c'), .04, (90, 0, 0)); [box((.1, .1, .28), (-.16 + .43 * math.cos(math.radians(a)), -1.05, -.2 + .43 * math.sin(math.radians(a))), 'gold', .035, (0, 90 - a, 0)) for a in range(0, 360, 60)]
+            box((1.36, .08, .34), (-.02, -.97, .5), 'ink', .05); [ball(.065, (-.5 + k * .19, -1.03, .5), mat('#ffd23d', glow=.5)) for k in range(6)]
+        with group(loc=(1.36, -1.5, -.62), rot=(0, 26, -10), scale=.95):  # chìa vàng
+            g = son('#ffc21a', '#e08f00'); torus(.32, .1, (0, 0, .62), g, (90, 0, 0)); cyl(.085, .98, (0, 0, -.12), g, .02); [box((.3, .14, .13), (.17, 0, z), g, .03) for z in (-.52, -.27)]
+    elif i == 2:
+        with group(rot=(0, -5, 14)):
+            box((2.7, .34, 1.8), (0, 0, 0), son('#fff7e6', '#f0d9ab'), .1); plate(round_poly([(-1.3, .82), (1.3, .82), (0, -.34)], .14), .12, son('#ffe3a6', '#f5c768'), (0, -.2, 0), bevel=.04)
+            [tube([(s * 1.22, -.19, -.76), (s * .34, -.19, -.02)], .022, '#e8c88c') for s in (-1, 1)]
+        for s in (-1, 1):
+            with group(loc=(s * .36, -.78, -.02 + s * .06), rot=(s * 12, -28, 0)): tube([(.42 * math.cos(math.radians(a)) + (.2 if math.cos(math.radians(a)) > 0 else -.2), 0, .27 * math.sin(math.radians(a))) for a in range(0, 361, 15)], .1, son('#9fb4cc', '#64809f'))
+        with group(loc=(1.12, -1.1, -.78)):
+            plate(ring2(.56, 72), .2, son('#f04438', '#b8231a'), bevel=.06); plate(ring2(.44, 64), .06, 'white', (0, -.11, 0), bevel=.015); box((.56, .06, .16), (0, -.16, 0), son('#f04438', '#b8231a'), .03)
+    else:
+        with group(rot=(0, 0, 12)):
+            box((2.1, .5, 2.1), (0, 0, 0), son('#ffffff', '#d5e0ee'), .12); box((2.14, .54, .56), (0, 0, .8), son('#f04438', '#b8231a'), .12)
+            for x in (-.6, .6): cyl(.13, .5, (x, -.02, 1.12), 'ink', .05)
+            for r in range(3):
+                for c in range(4): box((.3, .05, .24), (-.66 + c * .44, -.27, .22 - r * .4), '#dbe6f3', .03)
+        with group(loc=(-.62, -.86, -.72), rot=(0, 0, 6), scale=.92):  # bánh sinh nhật
+            cyl(.66, .42, (0, 0, -.16), son('#ffb3c7', '#f0799a'), .08); cyl(.68, .14, (0, 0, .1), 'white', .06); [ball(.1, (.62 * math.cos(a), .62 * math.sin(a), .04), 'white', (1, 1, 1.3)) for a in [math.tau * k / 12 for k in range(12)]]
+            for x, m in ((-.28, 'blue'), (0, 'gold'), (.28, 'teal')): cyl(.045, .36, (x, -.1, .34), m, .015); ball(.075, (x, -.1, .6), mat('#ffb21a', glow=.8), (.8, .8, 1.5))
+        with group(loc=(.82, -.78, -.42), rot=(0, 8, -8), scale=1.15):  # ổ khóa
+            tube([(-.27, 0, .1), (-.27, 0, .4), (-.19, 0, .58), (0, 0, .66), (.19, 0, .58), (.27, 0, .4), (.27, 0, .1)], .085, '#c9d6e2'); plate(rr(.94, .8, .18), .36, son('#ffc21a', '#e08f00'), (0, 0, -.22), bevel=.08); cyl(.115, .06, (0, -.2, -.14), 'ink', .015, (90, 0, 0)); plate(round_poly([(-.05, 0), (.05, 0), (.085, -.26), (-.085, -.26)], .02), .06, 'ink', (0, -.2, -.16), bevel=.01)
+
 def doi():
     """Đồi cỏ tiền cảnh chạy hết bề ngang màn hình; người và Ớt đứng trên đó."""
     blobs = []
@@ -257,6 +288,9 @@ def ve(ten):
     if ten == 'giay':
         for i in (1, 2, 3): reset(); giay(i); lights(); r = fit(0); ra(f'giay-{i}', 420, round(420 / r)) if r < 1 else ra(f'giay-{i}', 480, round(480 / r))
         reset(); giay(4); lights(); r = fit(16); return ra('ho-so', 760, round(760 / r) if r < 1 else None)
+    if ten == 'luat':
+        for i in (1, 2, 3): reset(); luat(i); lights(); r = fit(14); ra(f'luat-{i}', 760, round(760 / r))
+        return
     if ten == 'cau':
         for i, b in enumerate(BAIT): reset(); cau(b); lights(); camera(2.62, (.4, 0, .5), 4); ra(f'cau-{i + 1}', 440, 600)
         return
@@ -270,4 +304,4 @@ def ve(ten):
             if ten == 'doi': camera(13.6, (0, 0, .2), 8); ra(ten, 2400, 620, night)
 
 if __name__ == '__main__':
-    for n in [a for a in sys.argv[1:] if not a.startswith('--')] or 'lang nha kinh toa giay cau doi may'.split(): ve(n)
+    for n in [a for a in sys.argv[1:] if not a.startswith('--')] or 'lang nha kinh toa giay cau luat doi may'.split(): ve(n)

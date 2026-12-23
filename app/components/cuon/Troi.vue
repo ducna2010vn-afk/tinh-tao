@@ -26,8 +26,8 @@ onMounted(async () => {
     gsap.set('.mt', cho(NANG, props.canh[0]!)); gsap.set('.mtr', cho(TRANG, props.canh[0]!))
     canh.forEach((c, i) => {
       if (!i) return
-      const k = c.dataset.troi!, truoc = canh[i - 1]!.dataset.troi!, cu = truoc === 'rang' ? 'rang2' : truoc
-      const tl = gsap.timeline({ defaults: { ease: 'none', duration: 1, immediateRender: false }, scrollTrigger: { trigger: c, start: k === 'dem' ? 'top 130%' : 'top 85%', end: k === 'dem' ? 'top 103%' : 'top 5%', scrub: 0.5, invalidateOnRefresh: true } }) // sang đêm thì đổi trời lúc kính lúp đang che kín
+      const k = c.dataset.troi!, truoc = canh[i - 1]!.dataset.troi!, cu = truoc === 'rang' ? 'rang2' : truoc, che = 'che' in c.dataset // data-che: cảnh trước đang che kín màn hình, đổi trời luôn lúc đó
+      const tl = gsap.timeline({ defaults: { ease: 'none', duration: 1, immediateRender: false }, scrollTrigger: { trigger: c, start: che ? 'top 130%' : 'top 85%', end: che ? 'top 103%' : 'top 5%', scrub: 0.5, invalidateOnRefresh: true } })
       tl.fromTo(lop[i]!, { autoAlpha: 0 }, { autoAlpha: 1 }, 0)
       tl.fromTo('.mt', cho(NANG, cu), cho(NANG, k), 0).fromTo('.mtr', cho(TRANG, cu), cho(TRANG, k), 0)
       tl.fromTo('.mt .cam', { opacity: truoc === 'chieu' || DEM.has(truoc) ? 1 : 0 }, { opacity: k === 'chieu' || DEM.has(k) ? 1 : 0 }, 0)

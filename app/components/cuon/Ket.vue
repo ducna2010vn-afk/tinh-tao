@@ -23,11 +23,9 @@ const NG = [['teen', 'idle', 'point', 13], ['ba', 'idle', 'relieved', 30], ['', 
         <slot />
       </div>
       <div class="lop doi"><img :src="`/art/canh/doi${dem}.webp`" :srcset="`/art/canh/doi${dem}-nho.webp 1080w, /art/canh/doi${dem}.webp 2400w`" sizes="max(100vw, 190vh)" alt="" width="2400" height="620" loading="lazy"></div>
-      <template v-if="gan">
-        <div v-for="[who, a, b, x] in NG" :key="x" class="lop ng" :class="{ vet: !who, phu: who === 'teen' || who === 'nguoi-lon' }" :style="{ left: x + '%' }">
-          <FilmActor v-if="who" :who="who" :pose="buoc > 1 ? b : a" /><Vet v-else :mood="buoc > 0 ? 'cheer' : 'wave'" :size="small ? 150 : 250" no-tap />
-        </div>
-      </template>
+      <div v-for="[who, a, b, x] in NG" :key="x" class="lop ng" :class="{ vet: !who, phu: who === 'teen' || who === 'nguoi-lon' }" :style="{ left: x + '%' }">
+        <template v-if="gan"><FilmActor v-if="who" :who="who" :pose="buoc > 1 ? b : a" /><Vet v-else :mood="buoc > 0 ? 'cheer' : 'wave'" :size="small ? 150 : 250" no-tap /></template>
+      </div>
     </div>
   </section>
 </template>
