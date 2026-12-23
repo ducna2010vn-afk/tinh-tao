@@ -2,6 +2,7 @@
 import type { Item } from '~/utils/course'
 import { AGE_CODE, AGE_LABEL, KIND_LABEL } from '~/utils/bkt.js'
 import { sectionsOf, LIKERT, isKt, PHASES, PHASE_NAME, type Q } from '~/data/pretest'
+useOldLook()
 const s = ref<any>(null)
 const password = ref('')
 const error = ref('')
@@ -140,7 +141,7 @@ const EXPORTS = [
 <template>
   <div class="admin" data-no-tr>
     <form v-if="!s" class="login" @submit.prevent="login">
-      <Vet :size="90" />
+      <VetCu :size="90" />
       <h1>Quản trị CyberSafe</h1>
       <label>Mật khẩu<input v-model="password" type="password" autocomplete="current-password" required></label>
       <p v-if="error" class="err" role="alert">{{ error }}</p>

@@ -36,6 +36,7 @@ onMounted(async () => {
   addEventListener('keydown', onKey)
 })
 forceLight.value = true
+useOldLook()
 onBeforeUnmount(() => { forceLight.value = false; removeEventListener('keydown', onKey) })
 watch(answers, v => { if (phase.value) localStorage.setItem(draftKey(), JSON.stringify(v)) }, { deep: true })
 
@@ -131,13 +132,13 @@ const LSIZE = [58, 48, 40, 48, 58]
       <Transition :name="dir > 0 ? 'fwd' : 'bwd'" mode="out-in">
         <section v-if="done" key="done" class="pane center finish">
           <div class="confetti" aria-hidden="true"><i v-for="k in 30" :key="k" :style="{ '--x': `${(k * 37) % 100}%`, '--d': `${(k % 7) * 90}ms`, '--r': `${k * 47}deg`, '--c': ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--gold)', 'var(--c5)'][k % 5] }" /></div>
-          <Vet mood="happy" :size="140" />
+          <VetCu mood="happy" :size="140" />
           <h1>Đã nộp bài!</h1>
           <p class="sub">Cảm ơn bạn. Vào chơi thôi.</p>
         </section>
 
         <section v-else-if="cur.t === 'intro'" key="intro" class="pane center intro">
-          <Vet :mood="vetMood" :size="132" />
+          <VetCu :mood="vetMood" :size="132" />
           <h1>{{ TITLE[phase] }}</h1>
           <p class="sub">{{ phase === 'pre' ? 'Vài câu ngắn trước khi vào chơi.' : `Đã ${phase === 'mid' ? 'một' : 'hai'} tuần rồi. Làm lại để xem bạn tiến bộ thế nào.` }}</p>
           <ul class="facts">
@@ -160,7 +161,7 @@ const LSIZE = [58, 48, 40, 48, 58]
         </section>
 
         <section v-else-if="cur.t === 'q'" :key="cur.q.code" class="pane qcard">
-          <div class="buddy" aria-hidden="true"><Vet :mood="vetMood" :size="120" no-tap /></div>
+          <div class="buddy" aria-hidden="true"><VetCu :mood="vetMood" :size="120" no-tap /></div>
           <p class="crumb"><Icon :name="ICON[cur.s.id] ?? 'star'" :size="16" />{{ sectionName(cur.s) }}<span class="crumb-n">{{ cur.k + 1 }}/{{ cur.s.items.length }}</span></p>
           <h2 class="qt">{{ cur.q.text }}</h2>
           <p v-if="cur.q.multi" class="multi">Chọn tất cả ý đúng</p>
@@ -187,7 +188,7 @@ const LSIZE = [58, 48, 40, 48, 58]
         </section>
 
         <section v-else key="review" class="pane review">
-          <div class="center"><Vet :mood="vetMood" :size="96" /><h1>{{ answered === all.length ? 'Xong hết rồi!' : 'Gần xong rồi' }}</h1>
+          <div class="center"><VetCu :mood="vetMood" :size="96" /><h1>{{ answered === all.length ? 'Xong hết rồi!' : 'Gần xong rồi' }}</h1>
             <p class="sub">{{ answered === all.length ? 'Xem lại nếu muốn, rồi nộp bài.' : `Còn ${all.length - answered} câu chưa trả lời.` }}</p></div>
           <div class="map">
             <div v-for="(s, n) in sections" :key="s.id" class="row" :style="{ '--i': n }">
@@ -204,7 +205,7 @@ const LSIZE = [58, 48, 40, 48, 58]
     <Transition name="sheet">
       <div v-if="asking" class="modal" @click.self="asking = false">
         <div class="sheet" role="dialog" aria-label="Nộp bài">
-          <Vet mood="determined" :size="84" />
+          <VetCu mood="determined" :size="84" />
           <h2>Nộp bài nhé?</h2>
           <p class="sub">Nộp rồi thì không sửa được nữa.</p>
           <div class="acts"><button class="btn ghost" @click="asking = false">Xem lại</button><button class="btn shine" :disabled="sending" @click="submit">{{ sending ? 'Đang nộp…' : 'Nộp' }}</button></div>

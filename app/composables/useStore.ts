@@ -37,7 +37,15 @@ const writeEvents = () => { clearTimeout(evTimer); save(EKEY, state.value.events
 addEventListener('pagehide', writeEvents)
 // trang pre-test là công cụ đo, luôn nền sáng để mọi lần đo giống nhau
 export const forceLight = ref(false)
+// pre-test và admin giữ giao diện v1.1 (assets/cu.css); gọi trong setup của trang
+const oldLook = ref(false)
+export const useOldLook = () => {
+  oldLook.value = true
+  useHead({ meta: [{ name: 'theme-color', content: '#00537a' }] })
+  onScopeDispose(() => { oldLook.value = false })
+}
 watchEffect(() => {
+  document.documentElement.classList.toggle('cu', oldLook.value)
   document.documentElement.dataset.size = state.value.settings.size
   document.documentElement.dataset.theme = state.value.settings.theme ?? 'bien'
   document.documentElement.dataset.mode = forceLight.value ? 'light' : state.value.settings.mode ?? 'light'

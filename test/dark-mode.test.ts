@@ -11,12 +11,14 @@ test('chế độ màu: script đầu trang đặt data-mode theo lựa chọn �
   const src = conf.match(/innerHTML: "([^"]+)"/)![1]
   const run = (saved: string | null, pathname = '/') => {
     const dataset: Record<string, string> = {}
-    new Function('localStorage', 'document', 'location', src)({ getItem: (k: string) => k === 'tinhtao:v2' ? saved : null }, { documentElement: { dataset } }, { pathname })
-    return dataset.mode
+    new Function('localStorage', 'document', 'location', src)({ getItem: (k: string) => k === 'tinhtao:v2' ? saved : null }, { documentElement: { dataset, classList: { toggle: (c: string, on: boolean) => { if (on) dataset.cu = c } } } }, { pathname })
+    return pathname === '/' ? dataset.mode : [dataset.mode, dataset.cu]
   }
   for (const m of ['dark', 'light', 'auto']) assert.equal(run(JSON.stringify({ settings: { mode: m } })), m)
   for (const s of [null, '{}', '{"settings":{}}', 'hỏng']) assert.equal(run(s), 'light')
-  assert.equal(run('{"settings":{"mode":"dark"}}', '/pre-test'), 'light', 'trang pre-test luôn sáng')
+  assert.deepEqual(run('{"settings":{"mode":"dark"}}', '/pre-test'), ['light', 'cu'], 'trang pre-test luôn sáng, giao diện cũ')
+  assert.deepEqual(run('{"settings":{"mode":"dark"}}', '/admin'), ['dark', 'cu'], 'admin giữ giao diện cũ')
+  for (const p of ['app/pages/pre-test.vue', 'app/pages/admin/index.vue']) assert.match(read(p), /^useOldLook\(\)$/m)
   assert.match(read('app/pages/pre-test.vue'), /forceLight\.value = true/)
 })
 
