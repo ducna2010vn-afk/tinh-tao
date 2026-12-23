@@ -412,11 +412,14 @@ summary::after { content: ''; flex: none; width: 44px; height: 44px; border-radi
 .row i { transition: transform 900ms var(--ease); transition-delay: calc(400ms + var(--j) * 140ms); } .anim .bieu:not(.in) .row i { transform: scaleX(0); }
 @media (prefers-reduced-motion: no-preference) { :global(html:has(.gt)) { scroll-behavior: smooth; } }
 @media (max-width: 1080px) { .menu { display: none; } }
+@media (max-height: 500px) and (orientation: landscape) { .mo { padding-top: 84px; } h1 { font-size: clamp(25px, 4.1vw, 36px); } .mo-canh { height: 74vh; align-self: start; position: sticky; top: 76px; } .dao { width: 100%; left: 0; } .dao .ot { scale: 0.56; transform-origin: 50% 100%; } .v3 { width: 13vw; left: 7%; top: 52%; } .toc { gap: 10px; } .toc a { flex-direction: column; justify-content: center; gap: 4px; text-align: center; padding: 10px 6px; } .toc b { display: inline; margin-right: 6px; } }
 @media (max-width: 900px) { .cols2, .ba, .bieu, .hai { grid-template-columns: 1fr; } .ba { gap: 76px; margin-top: 60px; } }
-@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+@media (max-width: 760px) and (min-height: 501px), (max-aspect-ratio: 1/1) {
   .mo { grid-template-columns: 1fr; padding: 96px 20px 40px; min-height: 0; gap: 20px; } h1 { font-size: clamp(28px, 9.1vw, 74px); } .mo-canh { height: 74vw; max-height: 60vh; margin: 0 -8px; } .mo-chu { display: contents; } .mo-chu > * { position: relative; z-index: 3; margin: 0 !important; } .mo-chu h1, .mo-chu .lead { order: 0; text-align: center; } .mo-canh { order: 1; } .mo-chu > p:not(.lead), .mo-chu .ticks { order: 2; } .toc { order: 3; grid-template-columns: 1fr 1fr; gap: 12px; }
   .toc a { flex-direction: column; justify-content: center; gap: 8px; padding: 14px 10px; text-align: center; } .toc b { display: inline; margin-right: 6px; } .dao { width: 104%; left: -2%; bottom: 0; }
   .v { width: 19vw; } .v3 { width: 32vw; left: -4%; top: 46%; } .v4 { right: 2%; top: 44%; }
+}
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
   .than { padding-inline: 20px; } .so-lon { grid-template-columns: 1fr; gap: 40px; } .so-lon b { font-size: clamp(58px, 19vw, 132px); } .khong, .cung { grid-template-columns: 1fr; gap: 28px; }
   .to100 { gap: 4px; } .legend { gap: 8px 18px; } .tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(128px * var(--k)), 1fr)); } .tabs button { padding: 0 6px; white-space: nowrap; }
   .case { padding: 22px 18px; } .case header { flex-direction: column-reverse; align-items: flex-start; gap: 10px; } .ai { width: 112px; margin: -70px 0 0; align-self: flex-end; } .stop { flex-direction: column; align-items: flex-start; gap: 14px; padding: 18px; } .script li { padding: 12px 14px; }

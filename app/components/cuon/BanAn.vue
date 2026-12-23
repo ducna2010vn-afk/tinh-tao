@@ -55,7 +55,7 @@ const mood = computed(() => (['lookRight', 'surprised', 'think', 'happy'] as con
 .ket { position: absolute; z-index: 6; left: var(--mep); bottom: 7vh; width: min(37vw, 540px); margin: 0; padding: 22px 28px; font-size: calc(clamp(20px, 1.75vw, 27px) * var(--k)); font-weight: 900; line-height: 1.38; color: var(--heading); }
 .ban .loi { bottom: 26vh; }
 .phim:not([data-chay]) .to { display: none; }
-@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+@media (max-width: 760px) and (min-height: 501px), (max-aspect-ratio: 1/1) {
   .ban { --g: 50%; } .ban .loi { bottom: auto; }
   .toa { width: min(112vw, 50vh); margin-left: calc(min(112vw, 50vh) / -2); bottom: 14vh; }
   .dong { --hw: min(40vw, 20vh); left: 58%; bottom: 13vh; } .phim .dong > .to { width: 104px; margin-left: -52px; }
@@ -64,6 +64,6 @@ const mood = computed(() => (['lookRight', 'surprised', 'think', 'happy'] as con
   .the { width: 184px; margin-left: -92px; padding: 6px 10px; font-size: 18px; } .the b { font-size: 27px; }
 }
 @media (max-aspect-ratio: 1/1) and (max-height: 700px) { .toa { opacity: 0.9; width: 42vh; margin-left: -21vh; bottom: 12vh; } .dong { --hw: 15vh; } .ot { scale: 0.75; transform-origin: 0 100%; } }
-@media (max-height: 500px) and (orientation: landscape) { .ban .loi { bottom: 0; } .doi { bottom: calc(var(--dw) * -0.165); } .ket { left: auto; right: 14px; bottom: 10px; width: 40vw; padding: 12px 18px; font-size: 18px; } .ot { display: none; } .the { width: 170px; margin-left: -85px; font-size: 18px; padding: 4px 10px; } .the b { font-size: 24px; } }
+@media (max-height: 500px) and (orientation: landscape) { .ban { --g: 73%; } .ban .loi { bottom: 0; width: 39vw; } .doi { bottom: calc(var(--dw) * -0.2); } .ket { left: auto; right: 14px; bottom: 10px; width: 40vw; padding: 12px 18px; font-size: 18px; } .ot { display: none; } .the { width: 170px; margin-left: -85px; font-size: 18px; padding: 4px 10px; } .the b { font-size: 24px; } }
 @media (prefers-reduced-motion: reduce) { .khung { height: 100vh !important; } }
 </style>
