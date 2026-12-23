@@ -65,8 +65,19 @@ const restMood = (i: number): Mood => (state.value.xp > 0 && !streakNow.value ? 
 function tap(id: string) {
   open.value = open.value === id ? null : id
   // màn thấp: hộp bài nằm dưới thanh tab thì cuộn lên cho thấy nút
-  if (open.value) nextTick(() => document.querySelector('.popover')?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }))
+  if (open.value) nextTick(() => document.querySelector('.popover')?.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }))
 }
+// bài phải làm trước để mở nút đang khóa: bài đầu tiên chưa xong (khách thì tính trong chương đó)
+const need = (n: PathNode) => path.value.flat().find(x => !state.value.done[x.id] && (signed.value || x.chapter === n.chapter)) ?? n
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+function goTo(id: string) {
+  open.value = null
+  const el = document.querySelector<HTMLElement>(`[data-id="${id}"]`)
+  el?.scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' })
+  el?.focus({ preventScroll: true })
+}
+const curId = computed(() => path.value.flat().find(n => !state.value.done[n.id])?.id ?? '')
+const away = ref<'' | 'up' | 'down'>('')
 function start(n: PathNode) {
   if (offline.value) return cheer('Cần mạng để vào bài')
   if (n.type === 'ruong') return router.push({ path: '/giai-lao', query: { nut: n.id } })
@@ -97,7 +108,9 @@ onMounted(() => {
   // chừa chỗ cho banner dính và nhãn "Bắt đầu" phía trên nút
   const under = (document.querySelector('.unit-wrap')?.getBoundingClientRect().height ?? 0) + (document.querySelector<HTMLElement>('.top')?.offsetHeight ?? 0) + 96
   if (cur && cur.getBoundingClientRect().top > innerHeight * 0.6) window.scrollTo({ top: cur.getBoundingClientRect().top - Math.max(innerHeight * 0.45, under) })
-  onBeforeUnmount(() => io.disconnect())
+  const far = new IntersectionObserver(([e]) => { away.value = e!.isIntersecting ? '' : e!.boundingClientRect.top < innerHeight / 2 ? 'up' : 'down' }, { rootMargin: '-160px 0px -100px 0px' })
+  if (cur) far.observe(cur)
+  onBeforeUnmount(() => { io.disconnect(); far.disconnect() })
 })
 const ch = computed(() => CHAPTERS[activeChapter.value - 1]!)
 const chDone = computed(() => NODES.value.filter((_, i) => state.value.done[lessonId(ch.value.n, i)]).length)
@@ -142,7 +155,7 @@ const nodeLabel = (n: PathNode) => n.type === 'trum' ? 'Ải trùm cuối chươ
           <span v-if="status(n.id) === 'current'" class="halo" aria-hidden="true"><i /><i /></span>
           <button v-if="status(n.id) === 'current' && open !== n.id" class="tip" tabindex="-1" @click.stop="tap(n.id)">{{ state.done[n.id] ? 'Ôn lại' : 'Bắt đầu' }}</button>
           <button
-            class="node" :class="[status(n.id), n.type]" :aria-label="nodeLabel(n)" :aria-expanded="open === n.id"
+            class="node" :class="[status(n.id), n.type]" :data-id="n.id" :aria-label="nodeLabel(n)" :aria-expanded="open === n.id"
             @click.stop="tap(n.id)"
           >
             <Art v-if="n.type === 'ruong'" :name="chest(n)" :size="104" />
@@ -152,8 +165,8 @@ const nodeLabel = (n: PathNode) => n.type === 'trum' ? 'Ải trùm cuối chươ
             <div v-if="open === n.id" class="popover" @click.stop>
               <b>{{ nodeLabel(n) }}</b>
               <template v-if="status(n.id) === 'locked'">
-                <p>{{ signed ? 'Hoàn thành các bài phía trên để mở khóa.' : 'Làm xong các bài phía trên trong chương để mở rương.' }}</p>
-                <button class="btn" disabled><Icon name="lock" :size="18" /> Đã khóa</button>
+                <p><Icon name="lock" :size="20" /> {{ need(n).chapter === n.chapter ? `Cần làm xong ${nodeLabel(need(n))} trước.` : `Cần làm xong ${nodeLabel(need(n))} ở Phần ${need(n).chapter} trước.` }}</p>
+                <button class="btn" @click="goTo(need(n).id)">Tới bài đó</button>
               </template>
               <template v-else>
                 <p>{{ n.type === 'ruong' ? 'Giải lao: Gác cổng tên miền. Đạt 2 sao để mở rương.' : LESSON_KINDS[n.i] ? `${LESSON_KINDS[n.i].name}: ${c.sub}` : c.sub }}</p>
@@ -171,6 +184,10 @@ const nodeLabel = (n: PathNode) => n.type === 'trum' ? 'Ải trùm cuối chươ
       </section>
     </main>
 
+    <Transition name="bubble">
+      <button v-if="away && !open" class="back" type="button" @click.stop="goTo(curId)"><Icon name="back" :size="20" :class="away" />Về bài đang học</button>
+    </Transition>
+
     <InstallPrompt v-if="features.cai" />
     <SusPrompt />
     <Transition name="pop">
@@ -185,6 +202,13 @@ const nodeLabel = (n: PathNode) => n.type === 'trum' ? 'Ải trùm cuối chươ
 
 <style scoped>
 .home { min-height: 100dvh; max-width: 640px; margin: 0 auto; padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+/* nằm trái trên điện thoại vì bên phải là nút Hỏi Ớt */
+.back { position: sticky; z-index: 5; bottom: calc(108px + env(safe-area-inset-bottom)); margin-left: 12px; display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 20px 0 14px; border: 2px solid var(--edge); border-radius: 20px; background: var(--card); color: var(--heading); font: inherit; font-weight: 800; font-size: calc(19px * var(--k)); cursor: pointer; box-shadow: 0 5px 0 var(--edge); transition: transform 90ms var(--ease), box-shadow 90ms var(--ease), opacity 160ms; }
+.back:active { transform: translateY(5px); box-shadow: 0 0 0 var(--edge); }
+.back .icon { rotate: 90deg; }
+.back .down { rotate: -90deg; }
+@media (min-width: 700px) { .back { margin-inline: auto; } }
+@media (min-width: 1024px) { .back { bottom: 32px; } }
 /* thanh đầu và banner dính cùng màu với đỉnh trời, mép mờ dần để đảo trôi vào dưới */
 .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; height: var(--top-h); padding: env(safe-area-inset-top) 14px 0; background: var(--sa); }
 .brand { text-decoration: none; display: flex; align-items: center; min-width: 44px; min-height: 44px; gap: 8px; margin-right: auto; color: var(--brand-ink); font-size: calc(22px * var(--k)); font-weight: 900; }

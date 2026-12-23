@@ -1898,5 +1898,21 @@
   "Biển": "Sea",
   "Ngọc bích": "Jade",
   "Rừng": "Forest",
-  "San hô": "Coral"
+  "San hô": "Coral",
+  "Về bài đang học": "Back to current lesson",
+  "Tới bài đó": "Go to that lesson",
+  "Cần làm xong {#} trước.": "Finish {#} first.",
+  "Cần làm xong {#} ở Phần {#} trước.": "Finish {#} in Part {#} first.",
+  "Tên": "Name",
+  "Còn": "Left",
+  "Quay lại": "Back",
+  "Lên level": "Level up",
+  "Danh hiệu": "Title",
+  "Thoát bài": "Leave lesson",
+  "Cần làm xong Bài {#} trước.": "Finish Lesson {#} first.",
+  "Cần làm xong Bài {#} ở Phần {#} trước.": "Finish Lesson {#} in Part {#} first.",
+  "Cần làm xong Rương giải lao trước.": "Finish the break chest first.",
+  "Cần làm xong Rương giải lao ở Phần {#} trước.": "Finish the break chest in Part {#} first.",
+  "Cần làm xong Ải trùm cuối chương trước.": "Finish the final boss level first.",
+  "Cần làm xong Ải trùm cuối chương ở Phần {#} trước.": "Finish the final boss level in Part {#} first."
 }

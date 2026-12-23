@@ -29,6 +29,8 @@ useRouter().beforeEach((to, from) => {
 </template>
 
 <style>
+/* chừa chỗ cho thanh tab và nút Hỏi Ớt nổi ở góc, để dòng cuối cuộn lên khỏi chúng */
+@media (max-width: 1023px) { .shell.tab .page { padding-bottom: calc(192px + env(safe-area-inset-bottom)); } }
 @media (min-width: 1024px) { .shell.tab { padding-left: 264px; } }
 @media (min-width: 1200px) { .shell.tab { padding-right: 372px; } }
 .left-enter-active, .right-enter-active, .up-enter-active, .down-enter-active, .fade-enter-active { transition: transform 280ms var(--ease), opacity 220ms var(--ease); }
