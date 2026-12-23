@@ -35,10 +35,12 @@ watch(state, ({ events, ...rest }) => save(KEY, rest), { deep: true })
 let evTimer: ReturnType<typeof setTimeout> | undefined
 const writeEvents = () => { clearTimeout(evTimer); save(EKEY, state.value.events) }
 addEventListener('pagehide', writeEvents)
+// trang pre-test là công cụ đo, luôn nền sáng để mọi lần đo giống nhau
+export const forceLight = ref(false)
 watchEffect(() => {
   document.documentElement.dataset.size = state.value.settings.size
   document.documentElement.dataset.theme = state.value.settings.theme ?? 'bien'
-  document.documentElement.dataset.mode = state.value.settings.mode ?? 'light'
+  document.documentElement.dataset.mode = forceLight.value ? 'light' : state.value.settings.mode ?? 'light'
 })
 
 let flushing = false
