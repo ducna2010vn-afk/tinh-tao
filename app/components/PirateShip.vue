@@ -16,7 +16,7 @@ function paint() {
   const c = canvas.value, g = c?.getContext('2d')
   if (!c || !g || !img) return
   const px = Math.min(1520, Math.round(c.clientWidth * 2)) || W
-  if (c.width !== px) { c.width = px; c.height = Math.round(px * H / W) }
+  if (c.width !== px || c.height !== Math.round(px * H / W)) { c.width = px; c.height = Math.round(px * H / W) }
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high'; g.scale(px / W, px / W)
   haiTacDraw(g, img, atlas, calm.value ? haiTacState(props.mood, 1) : state)
   ready.value = true

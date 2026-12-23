@@ -33,19 +33,19 @@ const fmt = (n: number) => n.toLocaleString('vi-VN')
 </script>
 
 <template>
-  <section ref="el" class="stats wrap" aria-labelledby="stats-h">
+  <section ref="el" class="stats" aria-labelledby="stats-h">
     <div class="head">
       <h2 id="stats-h">Cộng đồng CyberSafe</h2>
       <span class="live" :class="{ on: ok }"><i />Cập nhật trực tiếp</span>
     </div>
     <div class="tiles">
-      <div class="tile blue">
-        <span class="ic"><Icon name="user" :size="28" /></span>
+      <div class="tile noi">
+        <img src="/art/icon/nguoichoi.webp" alt="" width="192" height="192" loading="lazy">
         <b :key="bump.players" class="num">{{ fmt(shown.players) }}</b>
         <span class="lbl">người chơi đã tạo tài khoản</span>
       </div>
-      <div class="tile gold">
-        <span class="ic"><Icon name="eye" :size="28" /></span>
+      <div class="tile noi">
+        <img src="/art/icon/mat.webp" alt="" width="192" height="192" loading="lazy">
         <b :key="bump.visitors" class="num">{{ fmt(shown.visitors) }}</b>
         <span class="lbl">lượt truy cập từ trước tới nay</span>
       </div>
@@ -54,27 +54,21 @@ const fmt = (n: number) => n.toLocaleString('vi-VN')
 </template>
 
 <style scoped>
-.stats { padding-block: 72px 48px; }
-.head { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin-bottom: 26px; }
-.head h2 { margin: 0; font-size: 42px; line-height: 1.1; color: var(--brand-ink); letter-spacing: -0.5px; }
-.live { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: var(--surface); border: 2px solid var(--border); color: var(--muted); font-weight: 800; font-size: 14px; }
-.live i { width: 10px; height: 10px; border-radius: 50%; background: var(--faint); }
-.live.on i { background: var(--green); box-shadow: 0 0 0 0 color-mix(in srgb, var(--green) 60%, transparent); animation: ping 1.8s ease-out infinite; }
-@keyframes ping { to { box-shadow: 0 0 0 10px transparent; } }
-.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-.tile { --c: var(--brand); position: relative; overflow: hidden; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 18px; align-items: center; padding: 26px 28px; border-radius: 24px; background: color-mix(in srgb, var(--c) 9%, var(--card)); border: 2px solid color-mix(in srgb, var(--c) 45%, var(--border)); box-shadow: 0 6px 0 color-mix(in srgb, var(--c) 45%, var(--border)); }
-.tile.gold { --c: var(--gold); }
-.tile::after { content: ''; position: absolute; right: -40px; top: -40px; width: 140px; height: 140px; border-radius: 50%; background: color-mix(in srgb, var(--c) 14%, transparent); pointer-events: none; }
-.ic { grid-row: span 2; width: 60px; height: 60px; border-radius: 18px; display: grid; place-items: center; background: var(--c); color: #fff; box-shadow: 0 4px 0 color-mix(in srgb, var(--c) 70%, #000); }
-.num { font-size: 46px; line-height: 1; font-weight: 900; color: var(--heading); font-variant-numeric: tabular-nums; letter-spacing: -1px; animation: pop 420ms var(--spring); }
-.lbl { color: var(--muted); font-weight: 700; font-size: 15px; margin-top: 6px; }
-@keyframes pop { 40% { transform: scale(1.12); color: var(--c); } }
-@media (max-width: 760px) {
-  .stats { padding-block: 40px 0; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin-bottom: 30px; }
+.phim .head h2 { margin: 0; }
+.live { display: inline-flex; align-items: center; gap: 10px; color: var(--chu); font-weight: 800; font-size: calc(18px * var(--k)); }
+.live i { width: 14px; height: 14px; border-radius: 50%; background: var(--faint); }
+.live.on i { background: var(--green); animation: nhay 1.8s ease-in-out infinite; }
+@keyframes nhay { 50% { transform: scale(1.35); } }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.tile { display: grid; grid-template-columns: auto 1fr; column-gap: 22px; align-items: end; padding: 30px 32px; border-radius: 32px; }
+.tile img { grid-row: span 2; width: clamp(84px, 9vw, 128px); height: auto; align-self: center; }
+.num { font-size: clamp(48px, 5.6vw, 80px); line-height: 1; font-weight: 900; color: var(--heading); font-variant-numeric: tabular-nums; letter-spacing: -0.03em; animation: pop 420ms var(--spring); }
+.lbl { align-self: start; color: var(--muted); font-weight: 700; font-size: calc(18px * var(--k)); line-height: 1.35; margin-top: 8px; }
+@keyframes pop { 40% { transform: scale(1.08); } }
+@media (max-width: 860px) {
   .head { justify-content: center; text-align: center; }
   .tiles { grid-template-columns: 1fr; gap: 14px; }
-  .tile { padding: 20px; }
-  .num { font-size: 38px; }
-  .head h2 { font-size: 32px; }
+  .tile { padding: 22px; column-gap: 16px; }
 }
 </style>
