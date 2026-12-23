@@ -1,8 +1,23 @@
-## Chưa phát hành (nhánh `fix/dark-mode`): giữ chế độ tối sau khi tải lại
+## Bản v1.1.2 (2026-12-23): giữ chế độ tối sau khi tải lại
 - `htmlAttrs` trong `nuxt.config.ts` đặt cứng `data-mode="light"` nên đè lựa chọn đã lưu. Đã bỏ; `useStore.ts` tự đặt theo cài đặt (chưa chọn thì sáng).
 - Hết nháy sai màu lúc tải: script nhỏ trong `nuxt.config.ts` đặt `data-mode` trước khi vẽ.
 - Chữ màu thương hiệu dùng `--brand-ink` (nền tối thì sáng lên, theo `--ink-mix`); `--brand` chỉ cho nền và viền. `test/dark-mode.test.ts` giữ cả ba điều này.
 - Bỏ ghi chú soạn thảo lộ ra trong lời giải `vneid_apk` (nội dung "bỏ Công an cấp huyện" đúng: Nghị định 02/2025/NĐ-CP, từ 01/3/2025). `test/ghi-chu-noi-bo.test.ts` chặn tái diễn; bản vàng đã ghi lại, chỉ khác đúng câu này.
+- Trang pre-test luôn nền sáng như v1.1.1 (`forceLight` trong `useStore.ts`), vì đây là công cụ đo.
+
+## Bản v1.1.2 (2026-12-23): trò Lướt thông báo chấm ngược
+- **Mốc:** thời điểm lên máy chủ ghi ở <https://cybersafe.ai4education.tech/trien-khai.txt> và ở trang phát hành v1.1.2 trên GitHub.
+- **Lỗi:** từ 4ec2671 (11/11/2026) tới v1.1.1, chạm chặn tin lừa thì mất tim, chạm nhầm tin thật thì được điểm. Đã sửa ở `tap()` trong `GameNotify.vue`, có `test/giai-lao.test.ts`. Mốc bản sửa lên máy chủ: xem dòng đầu mục này.
+- **Dữ liệu cũ** (`mode: mini-thongbao`, `kind: notify`): `correct` luôn bằng `!scam`, nên không cho biết người chơi làm gì. Giá trị này sai ở mọi lần **chạm** và đúng ở mọi lần **để trôi**. Đừng dùng thẳng. Trang admin và file xuất (tỉ lệ đúng, d′, thống kê câu) đang tính cả số sai này; chưa sửa phần phân tích.
+- **Khôi phục từng sự kiện:** `D(i) = max(4000, 6500 − 250·i)` ms, `chạm = rtMs < D(i)`, `correct = chạm ? scam : !scam`. Áp lên dữ liệu của bản đã sửa thì `correct` giữ nguyên, nên dùng cho mọi dòng được, không cần biết phiên bản.
+- **Tìm `i`** (không được ghi lại): xếp sự kiện của từng `player` theo `t`. Nếu `(t − rtMs)` cách `t` của sự kiện trước khoảng 1600 ms (đo được 1600 đến 1605) thì cùng lượt, `i` tăng 1; khác thì là lượt mới, `i = 0`. Không tìm được `i` thì `rtMs` dưới 4000 là chạm, từ 6500 là trôi, ở giữa thì bỏ.
+- **Đã thử:** chơi tự động bản 9267ff6 trên Chromium, WebKit và Chromium chậm 6 lần: 218 sự kiện, 32 lần chạm trong 200 ms cuối, đoán đúng cả 218. Chạy thêm 218 sự kiện ở bản G6 chưa sửa cách chấm: sai 2, đều là chạm sau `D(i)` 3 và 19 ms. Chưa thử với dữ liệu thật trên máy chủ.
+- **Giới hạn:**
+  - Máy bật "giảm chuyển động" ở bản cũ: tin trôi hết ngay, `rtMs` chỉ khoảng 50 ms trở xuống (28/28 lần trôi bị đoán nhầm là chạm). Bỏ mọi dòng `rtMs` dưới 150 ms; người thật không chạm nhanh vậy.
+  - Tin trôi thường kết thúc trễ hơn `D(i)` 2 đến 52 ms, máy chậm tới 248 ms. Dòng vượt `D(i)` quá 300 ms (ví dụ chuyển sang tab khác) thì không chắc, nên bỏ.
+  - Mất sự kiện ở đầu hoặc giữa lượt làm `i` lệch. Kiểm bằng cách đếm: lượt cũ chơi hết luôn có đúng 3 tin lừa, tin thứ ba là tin cuối.
+  - Sự kiện `session` của trò này không khôi phục được. Tin lừa nào cũng làm mất tim dù chạm hay không, nên lượt nào cũng thua ở tin lừa thứ ba (62/62 lượt thử); chưa ai thắng được trò này.
+  - Người chơi cũ bị báo đúng sai ngược khi chạm, nên có thể đã đổi cách chơi. Không so thẳng số trước và sau khi sửa.
 
 ## Bản v1.1.1 (2026-12-22): sửa kẹt "Đang ngoại tuyến"
 - `/api/session` lỗi khi máy vẫn báo có mạng (máy chủ chập chờn, lúc chuyển bản) làm thanh ngoại tuyến kẹt và chặn vào bài tới khi tải lại trang. `init()` ở `app/composables/useAccount.ts` giờ tự thử lại sau 10 giây và tắt thanh khi gọi được. Đã thử trên bản build: tắt máy chủ, tải lại, bật lại thì sau ≤ 10 giây vào bài được.
