@@ -1,3 +1,16 @@
+## Chưa phát hành (nhánh `redesign/duo-g56`): trò Lướt thông báo chấm ngược, sửa ngày 2026-12-23
+- **Lỗi:** từ 4ec2671 (11/11/2026) tới v1.1.1, chạm chặn tin lừa thì mất tim, chạm nhầm tin thật thì được điểm. Đã sửa ở `tap()` trong `GameNotify.vue`, có `test/giai-lao.test.ts`. Bản đang chạy trên máy chủ vẫn còn lỗi cho tới khi phát hành.
+- **Dữ liệu cũ** (`mode: mini-thongbao`, `kind: notify`): `correct` luôn bằng `!scam`, nên không cho biết người chơi làm gì. Giá trị này sai ở mọi lần **chạm** và đúng ở mọi lần **để trôi**. Đừng dùng thẳng. Trang admin và file xuất (tỉ lệ đúng, d′, thống kê câu) đang tính cả số sai này; chưa sửa phần phân tích.
+- **Khôi phục từng sự kiện:** `D(i) = max(4000, 6500 − 250·i)` ms, `chạm = rtMs < D(i)`, `correct = chạm ? scam : !scam`. Áp lên dữ liệu của bản đã sửa thì `correct` giữ nguyên, nên dùng cho mọi dòng được, không cần biết phiên bản.
+- **Tìm `i`** (không được ghi lại): xếp sự kiện của từng `player` theo `t`. Nếu `(t − rtMs)` cách `t` của sự kiện trước khoảng 1600 ms (đo được 1600 đến 1605) thì cùng lượt, `i` tăng 1; khác thì là lượt mới, `i = 0`. Không tìm được `i` thì `rtMs` dưới 4000 là chạm, từ 6500 là trôi, ở giữa thì bỏ.
+- **Đã thử:** chơi tự động bản 9267ff6 trên Chromium, WebKit và Chromium chậm 6 lần: 218 sự kiện, 32 lần chạm trong 200 ms cuối, đoán đúng cả 218. Chạy thêm 218 sự kiện ở bản G6 chưa sửa cách chấm: sai 2, đều là chạm sau `D(i)` 3 và 19 ms. Chưa thử với dữ liệu thật trên máy chủ.
+- **Giới hạn:**
+  - Máy bật "giảm chuyển động" ở bản cũ: tin trôi hết ngay, `rtMs` chỉ khoảng 50 ms trở xuống (28/28 lần trôi bị đoán nhầm là chạm). Bỏ mọi dòng `rtMs` dưới 150 ms; người thật không chạm nhanh vậy.
+  - Tin trôi thường kết thúc trễ hơn `D(i)` 2 đến 52 ms, máy chậm tới 248 ms. Dòng vượt `D(i)` quá 300 ms (ví dụ chuyển sang tab khác) thì không chắc, nên bỏ.
+  - Mất sự kiện ở đầu hoặc giữa lượt làm `i` lệch. Kiểm bằng cách đếm: lượt cũ chơi hết luôn có đúng 3 tin lừa, tin thứ ba là tin cuối.
+  - Sự kiện `session` của trò này không khôi phục được. Tin lừa nào cũng làm mất tim dù chạm hay không, nên lượt nào cũng thua ở tin lừa thứ ba (62/62 lượt thử); chưa ai thắng được trò này.
+  - Người chơi cũ bị báo đúng sai ngược khi chạm, nên có thể đã đổi cách chơi. Không so thẳng số trước và sau khi sửa.
+
 ## Chưa phát hành (nhánh `redesign/duo`): giao diện mới, mẫu vòng 2 chờ duyệt (2026-12-23)
 - Vòng 1 người dùng khen đúng hướng, đòi đẹp hơn nữa; sau đó muốn nhân vật phẳng, 2D hơn. Vòng 2: "thế giới trên trời của Ớt", tranh màu bệt một bậc tối cắt nét, trời đổi màu theo phần học, chế độ Tối là ban đêm. Xong màn Học, đủ năm dạng câu, chuỗi ngày, lên cấp, nhân đôi KN, kết quả. Đọc [DESIGN.md](docs/redesign/DESIGN.md).
 - Tranh dựng bằng mã: [scripts/3d/README.md](scripts/3d/README.md), ra `public/art/`.

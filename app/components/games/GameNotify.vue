@@ -7,7 +7,7 @@ type Noti = { id: number; app: string; sender: string; text: string; scam: boole
 const POOL: Noti[] = [
   { id: 1, app: 'ABCBank', sender: 'ABCBank', text: 'Cảnh báo: tài khoản của bạn cần cập nhật vân tay. Mở ngay để giữ tiền an toàn:', scam: true, why: 'Ngân hàng không bao giờ gửi link yêu cầu cập nhật vân tay' },
   { id: 2, app: 'SaoVietBank', sender: 'SaoVietBank', text: 'Giao dịch 450.000đ tại ATM Q.1 lúc 09:12. Nếu không phải bạn, gọi tổng đài 1900 ngay.', scam: false, why: 'Thông báo giao dịch thật không có link bấm vào' },
-  { id: 3, app: 'Tin nhắn', sender: 'Số lạ', text: 'Chào bạn, con là Lan ở Đà Lạt. Con cần 2 triệugấp, chuyển ngay, bấm link nhận tiền sau:', scam: true, why: 'Người thân nhờ chuyển tiền qua số lạ + link = lừa đảo' },
+  { id: 3, app: 'Tin nhắn', sender: 'Số lạ', text: 'Chào bạn, con là Lan ở Đà Lạt. Con cần 2 triệu gấp, chuyển ngay, bấm link nhận tiền sau:', scam: true, why: 'Người thân nhờ chuyển tiền qua số lạ + link = lừa đảo' },
   { id: 4, app: 'GiaoNhanh', sender: 'GiaoNhanh', text: 'Đơn 8842 đã đến kho quận 7, sẽ giao chiều nay. Không cần làm gì thêm.', scam: false, why: 'Cập nhật đơn hàng thật không đòi bấm link trả phí' },
   { id: 5, app: 'Zalo', sender: 'Đào Tin Đắng', text: 'Em ơi anh vừa trúng xổ số 2 tỷ, nhờ em giữ hộ 500 triệu qua link này giúp anh:', scam: true, why: 'Tin "trúng thưởng" nhờ giữ tiền qua link là lừa đảo' },
   { id: 6, app: 'HongHaBank', sender: 'HongHaBank', text: 'OTP của bạn là 482913. Đây là mã xác nhận bạn vừa yêu cầu. Không chia sẻ cho ai.', scam: false, why: 'OTP thật luôn kèm lời cảnh báo không chia sẻ' },
@@ -67,7 +67,7 @@ function tap(e: Event) {
   if (locked || state.value !== 'drift') return
   const n = cur.value
   hold(e)
-  resolve(!n.scam, n.scam ? 'block' : 'tap-real')
+  resolve(n.scam, n.scam ? 'block' : 'tap-real')
 }
 
 function resolve(ok: boolean, s: typeof state.value) {

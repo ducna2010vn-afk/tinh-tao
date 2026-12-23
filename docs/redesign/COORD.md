@@ -187,8 +187,8 @@ Cuộc gọi video ở `CallScreen.vue`: không cần ảnh mới, dùng luôn `
 - Phim diễn trong trời của phần học, ngày và đêm; phụ đề từ 20 px trên tấm đặc; nút Dừng, Nghe lại có chữ và luôn hiện. `FilmPlayer.vue` tự dựng `SkyBg`, `app.vue` không phải sửa.
 - Hai trò giải lao có màn đầu (`RewardStage`), chơi lại thì vào thẳng. Biển số và nút dính đáy.
 - Ba lỗi cũ đã sửa: đang dừng mà nhảy đoạn thì phim trống hình; tin bị chạm nhầm ở chế độ Tối không đọc được; bật "giảm chuyển động" thì thông báo trôi hết trong 1 ms nên thua ngay.
-- **Chưa sửa vì đổi cách chấm (luật 3 của PLAN):** `GameNotify.vue`, hàm `tap()`, gọi `resolve(!n.scam, …)` nên chấm ngược khi chạm: chặn đúng tin lừa thì mất tim, chặn nhầm tin thật thì được tính đúng. Lỗi có từ 4ec2671 (11/11/2026), ghi luôn vào sự kiện `mini-thongbao`. Sửa bằng `resolve(n.scam, …)`.
-- Lỗi gõ trong nội dung, chưa sửa: `GameNotify.vue` tin số 3 "2 triệugấp".
+- **Đã sửa ngày 23/12/2026:** `tap()` trong `GameNotify.vue` chấm ngược khi chạm (chặn tin lừa thì mất tim, chặn nhầm tin thật thì được điểm). Lỗi có từ 4ec2671 (11/11/2026) và nằm trong mọi bản đã phát hành. `correct` của các lần chạm trong dữ liệu `mini-thongbao` cũ đều sai; các lần để trôi thì đúng. Cách khôi phục và giới hạn: [HANDOVER.md](../../HANDOVER.md), mục đầu. `test/giai-lao.test.ts` giữ cách chấm này. Các trò và dạng câu khác không bị ngược.
+- Đã sửa lỗi gõ "2 triệugấp" ở tin số 3, đổi cả khóa trong `app/locales/en.json` và `en.tay.json`. Ai gộp hai file này nhớ giữ khóa mới `{#} triệu gấp`.
 - Không có chuỗi tiếng Việt mới cần dịch.
 
 | | Ảnh trước và sau |
