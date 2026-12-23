@@ -37,7 +37,7 @@ const NG = [['teen', 'idle', 'point', 13], ['ba', 'idle', 'relieved', 30], ['', 
 .doi { width: var(--dw); left: 50%; margin-left: calc(var(--dw) / -2); bottom: -8vh; z-index: 2; }
 .ng { bottom: calc(var(--dw) * 0.258 * 0.36 - 8vh); z-index: 3; width: min(17vw, 27vh); margin-left: calc(min(17vw, 27vh) / -2); } .ng :deep(.actor) { width: 100%; }
 .ng.vet { width: 250px; margin-left: -125px; z-index: 4; bottom: calc(var(--dw) * 0.258 * 0.3 - 8vh); }
-@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+@media (max-width: 760px) and (min-height: 501px), (max-aspect-ratio: 1/1) {
   .phim .kl { left: 20px; right: 20px; width: auto; margin: 0 auto; top: calc(96px + env(safe-area-inset-top)); }
   .ng { width: min(34vw, 23vh); margin-left: calc(min(34vw, 23vh) / -2); } .ng.vet { width: 150px; margin-left: -75px; } .xa-l { width: 92vw; left: 50%; margin-left: -46vw; bottom: 24vh; } .dao-p { display: none; }
   .ng:nth-of-type(n + 1).phu { bottom: calc(var(--dw) * 0.258 * 0.56 - 8vh); z-index: 2; }

@@ -56,15 +56,16 @@ const ot = computed(() => (['happy', 'happy', 'happy', 'happy', 'think', 'think'
 @keyframes nhun { 50% { transform: translateY(-6px); opacity: 0.5; } }
 .phim[data-chay] :is(.t0, .t1, .t2) .hoi, .phim[data-chay] :is(.t0, .t1, .t2, .t3, .t4, .t5) .dap, .phim[data-chay] .khung:not(.t5) .nghi { opacity: 0; transform: translateY(24px) scale(0.86); }
 .phim:not([data-chay]) .nghi, .phim:not([data-chay]) .vo, .phim:not([data-chay]) .reo { display: none; }
-@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+@media (max-width: 760px) and (min-height: 501px), (max-aspect-ratio: 1/1) {
   .dem-c { --s: min(118vw, 66vh); --v: 78px; } .dem-c .loi { width: auto; }
   .nha { left: 50%; top: 60%; } .xom.a { display: none; } .xom.b { width: 24vw; left: -6vw; bottom: 3vh; }
   .bb { padding: 13px 16px; border-radius: 20px; line-height: 1.35; } .hoi { right: 16px; left: 22vw; width: auto; top: 29vh; } .dap { left: 14px; right: 14px; width: auto; bottom: max(3vh, 90px); } .nghi { left: 14px; bottom: max(3vh, 90px); }
 }
 @media (max-aspect-ratio: 1/1) and (max-height: 700px) { .nha { top: 66%; --s: min(112vw, 58vh); } :is(.t3, .t4, .t5, .t6) .loi p { opacity: 0; } .loi p { transition: opacity 240ms; } .hoi { top: 146px; left: 12vw; } .dap, .nghi { bottom: 14px; } }
 @media (max-height: 500px) and (orientation: landscape) {
-  .dem-c { --s: 78vh; } .nha { left: 55%; top: 60%; } .ot-y { scale: 0.52; transform-origin: 50% 100%; }
-  .hoi, .dap, .nghi { right: 14px; left: auto; } .hoi, .dap { width: 31vw; padding: 10px 14px; } .hoi { top: 82px; } .dap, .nghi { bottom: 10px; } .dap img { width: 32px; height: 32px; }
+  .dem-c { --s: 78vh; } .nha { left: 53%; top: 60%; } .ot-y { scale: 0.52; transform-origin: 50% 100%; }
+  .hoi, .dap, .nghi { right: 14px; left: auto; } .hoi, .dap { width: 37vw; padding: 10px 14px; line-height: 1.34; } .hoi { top: 82px; } .dap, .nghi { bottom: 10px; } .dap img { display: none; }
 }
+@media (max-height: 340px) and (orientation: landscape) { .phim[data-chay] .t6 .hoi { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .khung { height: 100vh !important; } }
 </style>

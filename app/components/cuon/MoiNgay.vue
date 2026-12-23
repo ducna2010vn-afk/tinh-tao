@@ -60,11 +60,12 @@ const ngay = computed(() => Math.max(1, buoc.value))
 .ot-x { position: absolute; left: calc(var(--d) * -0.27 - var(--v) / 2); top: calc(var(--d) * 0.3 - var(--v)); z-index: 5; }
 .xu { width: 54px; }
 .phim:not([data-chay]) .xu { display: none; }
-@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+@media (max-width: 760px) and (min-height: 501px), (max-aspect-ratio: 1/1) {
   .ngay-c { --b: 74vw; --d: min(68vw, 38vh); --v: 104px; } .ngay-c .loi { width: auto; top: calc(92px + env(safe-area-inset-top)); } .chuoi { position: static; margin-top: 2vh; justify-content: center; height: 10vh; }
   .duong { top: 66vh; } .cham { width: 13px; height: 9px; }
 }
 @media (max-aspect-ratio: 1/1) and (max-height: 700px) { .ngay-c .loi { top: 82px; } .chuoi { height: 52px; margin-top: 4px; } .duong { top: 70vh; } .ngay-c { --d: min(60vw, 34vh); --v: 84px; } .ot-y { scale: 0.8; transform-origin: 50% 100%; } }
 @media (max-height: 500px) and (orientation: landscape) { .duong { top: 70vh; } .chuoi { height: 40px; margin: 0; } .ngay-c .loi { top: 80px; } .ot-x { scale: 0.62; } }
+@media (max-height: 340px) and (orientation: landscape) { .ngay-c { --d: 36vh; } .ngay-c .loi { top: 74px; } .ngay-c .loi p { max-width: 56vw; } .duong { top: 79vh; } .ot-x { scale: 0.5; } }
 @media (prefers-reduced-motion: reduce) { .khung { height: 100vh !important; } .duong { transform: translateX(40vw); } }
 </style>
