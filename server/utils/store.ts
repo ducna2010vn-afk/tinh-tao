@@ -2,6 +2,7 @@ import { allItems } from '../../app/utils/lessons.ts'
 import { tacticOf, channelOf } from '../../app/utils/bkt.js'
 import { today } from '../../app/utils/reward.ts'
 import { kv } from './guard.ts'
+import { fixNotify } from './notify-fix.ts'
 export async function appendEvents(rows: object[]) {
   if (kv) return void (await kv.rpush(`ev:${today(Date.now())}`, ...rows))
   await useStorage('data').setItem(`events:${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, rows)
@@ -16,7 +17,7 @@ export async function readEvents(): Promise<any[]> {
     fresh.push(...part)
     if (part.length < 1000) break
   }
-  return [...old, ...fresh]
+  return fixNotify([...old, ...fresh])
     .map(r => (r.kind === 'hotspot' && r.scam == null ? { ...r, scam: true } : r))
     .map(enrich)
 }
