@@ -41,15 +41,16 @@ watch(buoc, b => chay.value && emit('nut', b === 0))
       <img class="lop g g1" :src="`/art/canh/may-1${dem}.webp`" :srcset="`/art/canh/may-1${dem}${dem ? '' : '-nho'}.webp 585w, /art/canh/may-1${dem}.webp 1300w`" sizes="60vw" alt="">
       <img class="lop g g2" :src="`/art/canh/may-2${dem}.webp`" alt="">
       <img class="lop g g3" :src="`/art/canh/may-1${dem}.webp`" alt="">
-      <div class="lop phu" /><div class="lop mep-may" />
+      <div class="lop phu"><img v-for="i in 8" :key="i" :class="['pm', 'pm' + i, { 'troi-noi': i % 2 }]" :src="`/art/canh/may-${2 - i % 2}${dem}.webp`" alt="" loading="lazy"></div>
+      <div class="lop mep-may" />
     </div>
   </section>
 </template>
 
 <style scoped>
-.mo { --dai: 230; --trang: #fff; z-index: 3; }
+.mo { --dai: 230; --trang: #fff; --sau: #a9d3fb; z-index: 3; }
 .phim[data-chay] .mo { margin-bottom: -100vh; }
-.toi .mo { --trang: #40558a; }
+.toi .mo { --trang: #40558a; --sau: #1d2c5c; }
 .phim[data-chay] .khung { overflow: visible; }
 .phim .loi-mo { width: min(43vw, 660px); bottom: 7vh; }
 h1 { font-size: clamp(40px, 5.3vw, 86px); line-height: 1.06; letter-spacing: -0.03em !important; animation: len 700ms var(--ease) both; }
@@ -69,7 +70,10 @@ h1 { font-size: clamp(40px, 5.3vw, 86px); line-height: 1.06; letter-spacing: -0.
 @keyframes noi { from { transform: translateY(-9px); } to { transform: translateY(9px); } }
 .g { z-index: 6; }
 .g1 { width: 46vw; left: -14vw; bottom: -9vh; } .g2 { width: 50vw; right: -16vw; bottom: -13vh; } .g3 { width: 52vw; left: 22vw; bottom: -26vh; }
-.phu { z-index: 7; inset: 0; background: var(--trang); opacity: 0; visibility: hidden; }
+.phu { z-index: 7; inset: 0; overflow: hidden; background: linear-gradient(var(--sau) 45%, var(--trang) 90%); opacity: 0; visibility: hidden; }
+.phim .phu > .pm { position: absolute; width: max(78vw, 84vh); height: auto; }
+.phim .phu > .pm1 { left: -24vw; top: -14vh; } .phim .phu > .pm2 { right: -26vw; top: -4vh; } .phim .phu > .pm3 { left: -6vw; top: 14vh; } .phim .phu > .pm4 { right: -34vw; top: 30vh; } .phim .phu > .pm5 { left: -34vw; top: 36vh; } .phim .phu > .pm6 { right: -14vw; top: 52vh; } .phim .phu > .pm7 { left: -22vw; top: 66vh; } .phim .phu > .pm8 { right: -30vw; top: 76vh; }
+.phu::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 34vh; background: linear-gradient(transparent, var(--trang) 85%); }
 .mep-may { display: none; z-index: 7; left: 0; right: 0; top: calc(100% - 2px); height: 22vh; background: var(--trang); -webkit-mask: url(/art/thuong/may-nen.webp) 50% 0 / auto 100% repeat-x; mask: url(/art/thuong/may-nen.webp) 50% 0 / auto 100% repeat-x; transform: scaleY(-1); }
 .phim[data-chay] .mep-may { display: block; }
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {

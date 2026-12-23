@@ -8,7 +8,7 @@ const N = 30
 const ngau = (i: number, k: number) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5; return x - Math.floor(x) } // ngẫu nhiên cố định, tải lại vẫn như cũ
 const { buoc, gan } = useCuon(el, ({ tl, nho }) => {
   tl.fromTo('.toa', { scale: 1.14, y: '4vh' }, { scale: 1, y: 0, duration: 26, ease: 'power1.out' }, 0)
-  tl.fromTo('.hs-in', { yPercent: 101 }, { yPercent: 0, duration: 66, ease: 'sine.inOut' }, 12).fromTo('.the', { yPercent: 0, y: () => 0.88 * cao(), autoAlpha: 0 }, { y: 0, duration: 66, ease: 'sine.inOut' }, 12).to('.the', { autoAlpha: 1, duration: 3 }, 13)
+  tl.fromTo('.hs-in', { yPercent: 101 }, { yPercent: 0, duration: 66, ease: 'sine.inOut' }, 12).fromTo('.the', { yPercent: 0, y: () => (nho ? 0.62 : 0.88) * cao(), autoAlpha: 0 }, { y: 0, duration: 66, ease: 'sine.inOut' }, 12).to('.the', { autoAlpha: 1, duration: 3 }, 13)
   const dem = { n: 0 }
   tl.to(dem, { n: 980, duration: 66, ease: 'sine.inOut', onUpdate: () => { so.value = Math.round(dem.n) * 10 } }, 12)
   const to = [...el.value!.querySelectorAll<HTMLElement>('.to')]
