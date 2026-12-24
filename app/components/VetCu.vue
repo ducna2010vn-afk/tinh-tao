@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Ớt của bản v1.1, chỉ dùng ở pre-test và admin. Ảnh động ghi lại từ vet.riv bản cũ, chưa ghi động tác khi chạm.
+// Ớt của bản v1.1, chỉ dùng ở admin. Ảnh động ghi lại từ vet.riv bản cũ, chưa ghi động tác khi chạm.
 import type { Mood } from '~/components/Vet.vue'
 withDefaults(defineProps<{ mood?: Mood; size?: number; noTap?: boolean }>(), { mood: 'idle', size: 96 })
 const { play } = useSound()

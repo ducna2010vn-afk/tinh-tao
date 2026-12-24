@@ -16,9 +16,10 @@ test('chế độ màu: script đầu trang đặt data-mode theo lựa chọn �
   }
   for (const m of ['dark', 'light', 'auto']) assert.equal(run(JSON.stringify({ settings: { mode: m } })), m)
   for (const s of [null, '{}', '{"settings":{}}', 'hỏng']) assert.equal(run(s), 'light')
-  assert.deepEqual(run('{"settings":{"mode":"dark"}}', '/pre-test'), ['light', 'cu'], 'trang pre-test luôn sáng, giao diện cũ')
+  assert.deepEqual(run('{"settings":{"mode":"dark"}}', '/pre-test'), ['light', undefined], 'trang pre-test luôn sáng, giao diện mới')
   assert.deepEqual(run('{"settings":{"mode":"dark"}}', '/admin'), ['dark', 'cu'], 'admin giữ giao diện cũ')
-  for (const p of ['app/pages/pre-test.vue', 'app/pages/admin/index.vue']) assert.match(read(p), /^useOldLook\(\)$/m)
+  assert.match(read('app/pages/admin/index.vue'), /^useOldLook\(\)$/m)
+  assert.match(read('app/composables/useNight.ts'), /if \(forceLight\.value\) return false/, 'pre-test không được lấy tranh ban đêm')
   assert.match(read('app/pages/pre-test.vue'), /forceLight\.value = true/)
 })
 

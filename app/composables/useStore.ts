@@ -37,7 +37,7 @@ const writeEvents = () => { clearTimeout(evTimer); save(EKEY, state.value.events
 addEventListener('pagehide', writeEvents)
 // trang pre-test là công cụ đo, luôn nền sáng để mọi lần đo giống nhau
 export const forceLight = ref(false)
-// pre-test và admin giữ giao diện v1.1 (assets/cu.css); gọi trong setup của trang
+// admin giữ giao diện v1.1 (assets/cu.css); gọi trong setup của trang
 const oldLook = ref(false)
 export const useOldLook = () => {
   oldLook.value = true

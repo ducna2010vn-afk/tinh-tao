@@ -21,7 +21,9 @@ const screens = computed<Screen[]>(() => [
 ])
 const idx = ref(0), dir = ref<1 | -1>(1)
 const cur = computed(() => screens.value[idx.value]!)
-const ICON: Record<string, string> = { TT: 'user', TX: 'phone', NT: 'eye', AWA: 'book', DET: 'target', RES: 'shield', PRE: 'lock', 'KT-A': 'star', 'KT-B': 'check', 'KT-C': 'trophy' }
+// [icon, đảo] của từng phần
+const ART: Record<string, [string, string]> = { TT: ['user', 'profile'], TX: ['dienthoai', 'chat'], NT: ['mat', 'tv'], AWA: ['book', 'laptop'], DET: ['kinhlup', 'mailbox'], RES: ['khien', 'videocall'], PRE: ['khoa', 'padlock'], 'KT-A': ['nv-bai3', 'school'], 'KT-B': ['nv-dung20', 'briefcase'], 'KT-C': ['dich', 'house'] }
+const art = (s: Section) => ART[s.id] ?? ['sao', 'school']
 const sectionName = (s: Section) => s.title.replace(/^[A-Z]\.\s*/, '')
 
 const draftKey = () => `tinhtao:pt:${user.value?.uid}:${phase.value}${phase.value === 'post' ? '-2' : ''}`
@@ -36,8 +38,10 @@ onMounted(async () => {
   addEventListener('keydown', onKey)
 })
 forceLight.value = true
-useOldLook()
-onBeforeUnmount(() => { forceLight.value = false; removeEventListener('keydown', onKey) })
+const sky = useState('sky', () => 1), sky0 = sky.value
+const hue = computed(() => { const s = cur.value; return 'n' in s ? (s.n % 6) + 1 : 1 })
+watch(hue, n => { sky.value = n }, { immediate: true })
+onBeforeUnmount(() => { forceLight.value = false; sky.value = sky0; removeEventListener('keydown', onKey) })
 watch(answers, v => { if (phase.value) localStorage.setItem(draftKey(), JSON.stringify(v)) }, { deep: true })
 
 function go(i: number) {
@@ -111,216 +115,253 @@ async function submit() {
   } finally { sending.value = false }
 }
 const TITLE: Record<Phase, string> = { pre: 'Khảo sát đầu vào', mid: 'Kiểm tra giữa kỳ', post: 'Kiểm tra cuối kỳ' }
+const stage = ref<HTMLElement | null>(null)
+const BITS = ['long-do', 'xoan-vang', 'long-xanh', 'xoan-luc', 'long-vang', 'xoan-do']
+const big = useMedia('(min-width: 1160px) and (min-height: 600px)')
 const secDone = (s: Section) => s.items.filter(q => has(q.code)).length
-const LSIZE = [58, 48, 40, 48, 58]
 </script>
 
 <template>
-  <div v-if="phase" class="pt" data-no-tr>
-    <div class="sea" aria-hidden="true"><i v-for="n in 6" :key="n" :style="{ '--n': n }" /></div>
+  <div v-if="phase" class="pt" :style="{ '--hue': `var(--c${hue})` }" data-no-tr>
+    <SkyBg />
     <header v-if="!done" class="top">
-      <button v-if="idx > 0" class="iconbtn" aria-label="Quay lại" @click="back"><Icon name="back" :size="22" /></button>
-      <span v-else class="iconbtn ghost" />
-      <div class="bar" role="progressbar" :aria-valuenow="answered" :aria-valuemax="all.length" :aria-label="`Đã trả lời ${answered}/${all.length} câu`">
-        <i :style="{ width: Math.max(3, (answered / all.length) * 100) + '%' }"><b /></i>
-        <span v-for="(s, n) in sections" :key="s.id" class="tick" :class="{ on: secDone(s) === s.items.length }" :style="{ left: (sections.slice(0, n + 1).reduce((a, x) => a + x.items.length, 0) / all.length) * 100 + '%' }" />
+      <button v-if="idx > 0" class="x" aria-label="Quay lại" @click="back"><Icon name="back" :size="24" /></button>
+      <div class="track" role="progressbar" :aria-valuenow="answered" :aria-valuemax="all.length" :aria-label="`Đã trả lời ${answered}/${all.length} câu`">
+        <i class="fill" :style="{ width: Math.max(3, (answered / all.length) * 100) + '%' }" />
+        <template v-for="(s, n) in sections" :key="s.id"><span v-if="n < sections.length - 1" class="tick" :class="{ on: secDone(s) === s.items.length }" :style="{ left: (sections.slice(0, n + 1).reduce((a, x) => a + x.items.length, 0) / all.length) * 100 + '%' }" /></template>
       </div>
       <small class="count">{{ answered }}<span>/{{ all.length }}</span></small>
     </header>
 
-    <main class="stage">
-      <Transition :name="dir > 0 ? 'fwd' : 'bwd'" mode="out-in">
-        <section v-if="done" key="done" class="pane center finish">
-          <div class="confetti" aria-hidden="true"><i v-for="k in 30" :key="k" :style="{ '--x': `${(k * 37) % 100}%`, '--d': `${(k % 7) * 90}ms`, '--r': `${k * 47}deg`, '--c': ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--gold)', 'var(--c5)'][k % 5] }" /></div>
-          <VetCu mood="happy" :size="140" />
-          <h1>Đã nộp bài!</h1>
-          <p class="sub">Cảm ơn bạn. Vào chơi thôi.</p>
+    <main v-if="!done" ref="stage" class="stage">
+      <Transition :name="dir > 0 ? 'fwd' : 'bwd'" mode="out-in" @before-enter="stage?.scrollTo(0, 0)">
+        <section v-if="cur.t === 'intro'" key="intro" class="pane cover">
+          <div class="scene" aria-hidden="true">
+            <img class="land" src="/art/san/1.webp" alt=""><img class="board" src="/art/thuong/pop-khao-sat.webp" alt="">
+            <Vet class="host" :mood="vetMood" :size="200" no-tap />
+          </div>
+          <div class="words">
+            <h1>{{ TITLE[phase] }}</h1>
+            <p class="sub">{{ phase === 'pre' ? 'Vài câu ngắn trước khi vào chơi.' : `Đã ${phase === 'mid' ? 'một' : 'hai'} tuần rồi. Làm lại để xem bạn tiến bộ thế nào.` }}</p>
+            <ul class="facts">
+              <li style="--i: 0"><Art name="book" :size="38" /><span><b>{{ all.length }}</b> câu</span></li>
+              <li style="--i: 1"><Art name="dongho" :size="38" /><span><b>~10</b> phút</span></li>
+              <li style="--i: 2"><Art name="dung" :size="38" /><span>Tự lưu</span></li>
+            </ul>
+            <p class="hint">Không có đúng sai ở phần khảo sát, cứ trả lời thật lòng.</p>
+          </div>
+          <div class="foot"><button class="btn" @click="resume">{{ answered ? `Làm tiếp (${answered}/${all.length})` : 'Bắt đầu' }}</button></div>
         </section>
 
-        <section v-else-if="cur.t === 'intro'" key="intro" class="pane center intro">
-          <VetCu :mood="vetMood" :size="132" />
-          <h1>{{ TITLE[phase] }}</h1>
-          <p class="sub">{{ phase === 'pre' ? 'Vài câu ngắn trước khi vào chơi.' : `Đã ${phase === 'mid' ? 'một' : 'hai'} tuần rồi. Làm lại để xem bạn tiến bộ thế nào.` }}</p>
-          <ul class="facts">
-            <li style="--i: 0"><Icon name="book" :size="22" /><b>{{ all.length }}</b> câu</li>
-            <li style="--i: 1"><Icon name="clock" :size="22" /><b>~10</b> phút</li>
-            <li style="--i: 2"><Icon name="check" :size="22" />Tự lưu</li>
-          </ul>
-          <p class="hint">Không có đúng sai ở phần khảo sát, cứ trả lời thật lòng.</p>
-          <button class="btn shine big" @click="resume">{{ answered ? `Làm tiếp (${answered}/${all.length})` : 'Bắt đầu' }}</button>
-        </section>
-
-        <section v-else-if="cur.t === 'sec'" :key="'s' + cur.n" class="pane center secard" @click="next">
-          <div class="medal" :style="{ '--hue': `var(--c${(cur.n % 6) + 1})` }"><Icon :name="ICON[cur.s.id] ?? 'star'" :size="54" /></div>
-          <p class="partno">Phần {{ cur.n + 1 }}<span>/{{ sections.length }}</span></p>
-          <h1>{{ sectionName(cur.s) }}</h1>
-          <p v-if="cur.s.likert" class="sub">Bạn đồng ý tới đâu?</p>
-          <p v-else-if="cur.s.note" class="sub">{{ cur.s.note }}</p>
-          <p class="sub muted">{{ cur.s.items.length }} câu</p>
-          <button class="btn big" @click.stop="next">{{ secDone(cur.s) ? 'Làm tiếp' : 'Vào phần này' }}</button>
+        <section v-else-if="cur.t === 'sec'" :key="'s' + cur.n" class="pane cover sec" @click="next">
+          <div class="scene" aria-hidden="true"><img class="isle" :src="`/art/dao/${art(cur.s)[1]}.webp`" alt=""></div>
+          <div class="words">
+            <p class="partno">Phần {{ cur.n + 1 }}<span>/{{ sections.length }}</span></p>
+            <h1>{{ sectionName(cur.s) }}</h1>
+            <p v-if="cur.s.likert" class="sub">Bạn đồng ý tới đâu?</p>
+            <p v-else-if="cur.s.note" class="sub">{{ cur.s.note }}</p>
+            <p class="hint">{{ cur.s.items.length }} câu</p>
+          </div>
+          <div class="foot"><button class="btn" @click.stop="next">{{ secDone(cur.s) ? 'Làm tiếp' : 'Vào phần này' }}</button></div>
         </section>
 
         <section v-else-if="cur.t === 'q'" :key="cur.q.code" class="pane qcard">
-          <div class="buddy" aria-hidden="true"><VetCu :mood="vetMood" :size="120" no-tap /></div>
-          <p class="crumb"><Icon :name="ICON[cur.s.id] ?? 'star'" :size="16" />{{ sectionName(cur.s) }}<span class="crumb-n">{{ cur.k + 1 }}/{{ cur.s.items.length }}</span></p>
-          <h2 class="qt">{{ cur.q.text }}</h2>
-          <p v-if="cur.q.multi" class="multi">Chọn tất cả ý đúng</p>
+          <div class="ask">
+            <span class="who" aria-hidden="true"><img class="be" :src="`/art/be/${hue}.webp`" alt=""><Vet :mood="vetMood" :size="big ? 148 : 92" no-tap no-shadow /></span>
+            <p class="crumb"><Art :name="art(cur.s)[0]" :size="30" /><span>{{ sectionName(cur.s) }}</span><b>{{ cur.k + 1 }}/{{ cur.s.items.length }}</b></p>
+            <div class="say">
+              <h2 class="qt">{{ cur.q.text }}</h2>
+              <p v-if="cur.q.multi" class="multi">Chọn tất cả ý đúng</p>
+            </div>
+          </div>
 
           <div v-if="cur.s.likert" class="likert" role="radiogroup" :aria-label="cur.q.text">
-            <button v-for="(t, i) in LIKERT" :key="i" type="button" role="radio" class="dot" :aria-checked="answers[cur.q.code] === i + 1" :aria-label="t" :style="{ '--sz': LSIZE[i] + 'px', '--i': i }" :class="{ on: answers[cur.q.code] === i + 1 }" @click="pick(cur.q, i + 1)"><span>{{ i + 1 }}</span></button>
+            <button v-for="(t, i) in LIKERT" :key="i" type="button" role="radio" class="card dot" :aria-checked="answers[cur.q.code] === i + 1" :aria-label="t" :style="{ '--i': i }" :class="{ on: answers[cur.q.code] === i + 1 }" @click="pick(cur.q, i + 1)"><span>{{ i + 1 }}</span></button>
             <div class="ends"><span>Không đồng ý</span><span>Đồng ý</span></div>
             <p class="picked" aria-live="polite">{{ answers[cur.q.code] ? LIKERT[answers[cur.q.code] - 1] : ' ' }}</p>
           </div>
 
           <div v-else class="opts" :class="{ grid: [2, 4].includes(cur.q.options?.length ?? 0) && (cur.q.options ?? []).every(o => o.t.length < 34) }">
             <button
-              v-for="(o, i) in cur.q.options" :key="o.v" type="button" class="opt" :style="{ '--i': i }"
+              v-for="(o, i) in cur.q.options" :key="o.v" type="button" class="card opt" :style="{ '--i': i }"
               :role="cur.q.multi ? 'checkbox' : 'radio'" :aria-checked="cur.q.multi ? (answers[cur.q.code] ?? []).includes(o.v) : answers[cur.q.code] === o.v"
               :class="{ on: cur.q.multi ? (answers[cur.q.code] ?? []).includes(o.v) : answers[cur.q.code] === o.v }"
               @click="cur.q.multi ? toggle(cur.q, o.v) : pick(cur.q, o.v)"
             >
-              <span class="key">{{ cur.q.multi ? '' : o.v }}<Icon v-if="cur.q.multi && (answers[cur.q.code] ?? []).includes(o.v)" name="check" :size="18" /></span><span class="ot">{{ o.t }}</span>
+              <span class="num" :class="{ box: cur.q.multi }">{{ cur.q.multi ? '' : o.v }}<Icon v-if="cur.q.multi && (answers[cur.q.code] ?? []).includes(o.v)" name="check" :size="24" /></span><span class="ot">{{ o.t }}</span>
             </button>
           </div>
-          <p v-if="err" class="err" role="alert"><Icon name="warn" :size="18" />{{ err }}</p>
-          <button v-if="cur.q.multi || has(cur.q.code)" class="btn big nextbtn" :disabled="!has(cur.q.code)" @click="advance">{{ fixing && firstMissing() < 0 ? 'Về trang nộp bài' : 'Tiếp' }}</button>
-          <button v-if="fixing" class="linkbtn" type="button" @click="go(screens.length - 1)"><Icon name="back" :size="16" />Về trang nộp bài (còn {{ all.length - answered }} câu)</button>
+          <p v-if="err" class="err" role="alert"><Icon name="warn" :size="20" />{{ err }}</p>
+          <div class="foot">
+            <button v-if="cur.q.multi || has(cur.q.code)" class="btn" :disabled="!has(cur.q.code)" @click="advance">{{ fixing && firstMissing() < 0 ? 'Về trang nộp bài' : 'Tiếp' }}</button>
+            <button v-if="fixing" class="linkbtn" type="button" @click="go(screens.length - 1)"><Icon name="back" :size="18" />Về trang nộp bài (còn {{ all.length - answered }} câu)</button>
+          </div>
         </section>
 
         <section v-else key="review" class="pane review">
-          <div class="center"><VetCu :mood="vetMood" :size="96" /><h1>{{ answered === all.length ? 'Xong hết rồi!' : 'Gần xong rồi' }}</h1>
-            <p class="sub">{{ answered === all.length ? 'Xem lại nếu muốn, rồi nộp bài.' : `Còn ${all.length - answered} câu chưa trả lời.` }}</p></div>
+          <div class="rhead">
+            <span class="who" aria-hidden="true"><img class="be" src="/art/be/1.webp" alt=""><Vet :mood="vetMood" :size="big ? 148 : 104" no-tap no-shadow /></span>
+            <div class="say"><h1>{{ answered === all.length ? 'Xong hết rồi!' : 'Gần xong rồi' }}</h1>
+              <p class="sub">{{ answered === all.length ? 'Xem lại nếu muốn, rồi nộp bài.' : `Còn ${all.length - answered} câu chưa trả lời.` }}</p></div>
+          </div>
           <div class="map">
-            <div v-for="(s, n) in sections" :key="s.id" class="row" :style="{ '--i': n }">
-              <span class="rlabel"><Icon :name="ICON[s.id] ?? 'star'" :size="16" />{{ n + 1 }}</span>
-              <button v-for="(q, k) in s.items" :key="q.code" type="button" class="cell" :class="{ on: has(q.code) }" :aria-label="`${q.code}${has(q.code) ? ', đã trả lời' : ', chưa trả lời'}`" @click="fix(screens.findIndex(x => x.t === 'q' && x.q.code === q.code))">{{ k + 1 }}</button>
+            <div v-for="(s, n) in sections" :key="s.id" class="row panel-3d" :style="{ '--i': n }">
+              <p class="rlabel"><Art :name="art(s)[0]" :size="32" /><span>{{ n + 1 }}. {{ sectionName(s) }}</span></p>
+              <div class="cells"><button v-for="(q, k) in s.items" :key="q.code" type="button" class="cell" :class="{ on: has(q.code) }" :aria-label="`${q.code}${has(q.code) ? ', đã trả lời' : ', chưa trả lời'}`" @click="fix(screens.findIndex(x => x.t === 'q' && x.q.code === q.code))">{{ k + 1 }}</button></div>
             </div>
           </div>
-          <p v-if="err" class="err" role="alert"><Icon name="warn" :size="18" />{{ err }}</p>
-          <button class="btn shine big" :disabled="sending" @click="ask">Nộp bài</button>
+          <div class="foot">
+            <p v-if="err" class="err" role="alert"><Icon name="warn" :size="20" />{{ err }}</p>
+            <button class="btn" :disabled="sending" @click="ask">Nộp bài</button>
+          </div>
         </section>
       </Transition>
     </main>
 
-    <Transition name="sheet">
-      <div v-if="asking" class="modal" @click.self="asking = false">
-        <div class="sheet" role="dialog" aria-label="Nộp bài">
-          <VetCu mood="determined" :size="84" />
-          <h2>Nộp bài nhé?</h2>
-          <p class="sub">Nộp rồi thì không sửa được nữa.</p>
-          <div class="acts"><button class="btn ghost" @click="asking = false">Xem lại</button><button class="btn shine" :disabled="sending" @click="submit">{{ sending ? 'Đang nộp…' : 'Nộp' }}</button></div>
-        </div>
-      </div>
+    <RewardStage v-if="done" tone="rang" label="Đã nộp bài" :fit="0.92">
+      <template #hero>
+        <img class="d-land" src="/art/san/1.webp" alt=""><img class="d-board" src="/art/thuong/pop-khao-sat.webp" alt="">
+        <Vet class="d-vet" mood="cheer" :size="220" no-tap no-shadow />
+      </template>
+      <template #front><img v-for="k in 18" :key="k" class="bit" :src="`/art/giay/${BITS[k % BITS.length]}.webp`" alt="" :style="{ '--x': `${(k * 37) % 100}%`, '--d': `${600 + (k % 7) * 110}ms`, '--r': `${k * 47}deg` }"></template>
+      <h1>Đã nộp bài!</h1>
+      <p>Cảm ơn bạn. Vào chơi thôi.</p>
+    </RewardStage>
+
+    <Transition name="pop">
+      <Pop v-if="asking" label="Nộp bài" art="thuong/pop-khao-sat" mood="determined" @close="asking = false">
+        <h2>Nộp bài nhé?</h2>
+        <p>Nộp rồi thì không sửa được nữa.</p>
+        <div class="acts"><button class="btn ghost" @click="asking = false">Xem lại</button><button class="btn" :disabled="sending" @click="submit">{{ sending ? 'Đang nộp…' : 'Nộp' }}</button></div>
+      </Pop>
     </Transition>
   </div>
 </template>
 
 <style scoped>
-.pt { --e: var(--ease); --spr: cubic-bezier(0.34, 1.5, 0.64, 1); position: relative; height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
-  background: radial-gradient(120% 60% at 50% 0%, var(--brand-soft), var(--bg) 60%); }
-.sea { position: fixed; inset: auto 0 0; height: 30vh; pointer-events: none; z-index: 0; }
-.sea i { position: absolute; left: -10%; right: -10%; bottom: calc(var(--n) * -18px); height: 120px; border-radius: 50% 50% 0 0 / 60% 60% 0 0;
-  background: color-mix(in srgb, var(--brand) calc(4% + var(--n) * 1.5%), transparent); animation: drift calc(9s + var(--n) * 2s) ease-in-out infinite alternate; }
-@keyframes drift { from { transform: translateX(-4%) scaleY(0.9); } to { transform: translateX(4%) scaleY(1.1); } }
-.top { flex: none; position: relative; z-index: 5; display: flex; align-items: center; gap: 14px; width: min(880px, 100%); margin: 0 auto; padding: max(14px, env(safe-area-inset-top)) 18px 10px; }
-.iconbtn { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 14px; background: none; color: var(--muted); cursor: pointer; transition: background-color 140ms, transform 140ms var(--e); }
-.iconbtn:hover { background: var(--surface); } .iconbtn:active { transform: scale(0.92); }
-.iconbtn.ghost { pointer-events: none; }
-.bar { position: relative; flex: 1; height: 16px; border-radius: 8px; background: var(--locked); }
-.bar i { position: relative; display: block; height: 100%; border-radius: 8px; background: var(--green); box-shadow: inset 0 -4px 0 var(--green-lip); transition: width 520ms var(--spr); }
-.bar i b { position: absolute; left: 8px; right: 8px; top: 4px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.35); }
-.tick { position: absolute; top: 50%; width: 4px; height: 4px; margin-left: -2px; translate: 0 -50%; border-radius: 50%; background: color-mix(in srgb, var(--muted) 50%, transparent); }
-.tick.on { background: #fff; }
-.count { flex: none; min-width: 56px; text-align: right; font-weight: 900; font-size: calc(17px * var(--k)); color: var(--green-ink); font-variant-numeric: tabular-nums; }
-.count span { color: var(--faint); font-size: 0.8em; }
+.pt { position: relative; isolation: isolate; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+.top { flex: none; position: relative; z-index: 5; display: flex; align-items: center; gap: 14px; width: min(1000px, 100%); min-height: 76px; margin: 0 auto; padding: max(12px, env(safe-area-inset-top)) 16px 8px; }
+.x { flex: none; width: 50px; height: 50px; display: grid; place-items: center; margin-bottom: 5px; padding: 0; border: 0; border-radius: 18px; background: var(--card); color: var(--muted); cursor: pointer; box-shadow: inset 0 1.5px 0 var(--lit), 0 5px 0 var(--edge), 0 12px 16px -10px var(--sh); transition: background-color 120ms, transform 90ms var(--ease), box-shadow 90ms var(--ease); }
+.x:hover { background: var(--surface); } .x:active { transform: translateY(5px); box-shadow: 0 0 0 var(--edge); }
+.track { position: relative; flex: 1; height: 26px; border-radius: 13px; background: color-mix(in srgb, var(--card) 72%, var(--edge)); box-shadow: inset 0 3px 5px var(--sh), 0 1.5px 0 var(--lit); overflow: hidden; }
+.fill { position: absolute; inset: 4px auto 4px 4px; min-width: 18px; max-width: calc(100% - 8px); border-radius: 9px; background: var(--hue); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.13); transition: width 700ms var(--spring), background-color 600ms; }
+.fill::before { content: ''; position: absolute; left: 7px; right: 7px; top: 3px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.5); }
+.tick { position: absolute; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--faint); opacity: 0.6; }
+.tick.on { background: #fff; opacity: 1; }
+.count { flex: none; min-width: 58px; text-align: right; font-weight: 900; font-size: calc(20px * var(--k)); color: var(--heading); font-variant-numeric: tabular-nums; }
+.count span { color: var(--muted); font-size: 0.82em; }
 
-.stage { position: relative; z-index: 1; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; align-items: center; width: min(880px, 100%); margin: 0 auto; padding: 8px 18px var(--pad-b); }
-.stage > .pane { margin-block: auto; }
-.pane { width: 100%; display: flex; flex-direction: column; gap: 14px; }
-.center { align-items: center; text-align: center; }
-h1 { margin: 6px 0 0; font-size: clamp(26px, 4vw, 38px); letter-spacing: -0.02em; }
-.sub { margin: 0; font-size: calc(18px * var(--k)); color: var(--text); max-width: 46ch; }
-.muted { color: var(--muted); font-size: calc(15px * var(--k)); }
-.big { max-width: 420px; margin-top: 8px; }
-.facts { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 8px 0 0; padding: 0; }
-.facts li { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 16px; background: var(--card); border: 2px solid var(--border); box-shadow: 0 3px 0 var(--border); font-size: calc(16px * var(--k)); color: var(--brand-ink); animation: pop 460ms var(--spr) calc(300ms + var(--i) * 110ms) both; }
-.facts b { color: var(--heading); }
-.hint { margin: 4px 0 0; color: var(--muted); font-size: calc(15px * var(--k)); }
-@keyframes pop { from { opacity: 0; transform: translateY(10px) scale(0.95); } }
-.secard { cursor: pointer; }
-.medal { width: 120px; height: 120px; border-radius: 34px; display: grid; place-items: center; color: #fff; background: var(--hue); box-shadow: 0 8px 0 color-mix(in srgb, var(--hue) 65%, #000), 0 18px 36px -12px color-mix(in srgb, var(--hue) 70%, transparent);
-  animation: medal 640ms var(--spr) 80ms both; }
-@keyframes medal { from { transform: translateY(-30px) rotate(-14deg) scale(0.95); opacity: 0; } 60% { opacity: 1; } }
-.partno { margin: 10px 0 0; font-weight: 900; color: var(--brand-ink); font-size: calc(18px * var(--k)); animation: pop 420ms var(--spr) 260ms both; }
-.partno span { color: var(--faint); }
-.secard h1 { animation: pop 440ms var(--e) 340ms both; }
-.secard .sub { animation: pop 440ms var(--e) 420ms both; }
-.secard .btn { animation: pop 440ms var(--e) 520ms both; }
-.qcard { max-width: 760px; position: relative; }
-.buddy { display: none; }
-@media (min-width: 1100px) { .buddy { display: block; position: absolute; right: calc(100% + 28px); top: 0; animation: pop 500ms var(--spr) both; } }
-.crumb-n { margin-left: 6px; opacity: 0.7; font-variant-numeric: tabular-nums; }
-.crumb { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--brand-ink); font-weight: 900; font-size: calc(14px * var(--k)); }
-.qt { margin: 0; font-size: clamp(21px, 2.6vw, 28px); line-height: 1.35; white-space: pre-line; text-wrap: pretty; }
-.multi { align-self: flex-start; margin: -4px 0 0; padding: 4px 12px; border-radius: 999px; background: color-mix(in srgb, var(--gold) 22%, var(--card)); color: var(--gold-ink); font-weight: 800; font-size: calc(14px * var(--k)); }
-.opts { display: flex; flex-direction: column; gap: 12px; margin-top: 6px; }
-.opts.grid { display: grid; grid-template-columns: 1fr 1fr; }
-.opt { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 14px 16px; border: 2px solid var(--border); border-radius: 18px; background: var(--card); box-shadow: 0 4px 0 var(--border); color: var(--text); font: inherit; font-size: calc(17px * var(--k)); text-align: left; cursor: pointer;
-  transition: transform 140ms var(--e), border-color 140ms, background-color 140ms, box-shadow 140ms; animation: pop 420ms var(--e) calc(80ms + var(--i) * 60ms) both; }
-.opt:hover { border-color: color-mix(in srgb, var(--brand) 40%, var(--border)); }
-.opt:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--border); }
-.opt.on { border-color: var(--brand); background: var(--brand-soft); box-shadow: 0 4px 0 var(--brand); animation: chosen 360ms var(--spr); }
-@keyframes chosen { 40% { transform: scale(1.03); } }
-.key { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border: 2px solid var(--border); border-radius: 10px; color: var(--muted); font-weight: 900; font-size: calc(15px * var(--k)); }
-.opt.on .key { border-color: var(--brand); background: var(--brand); color: #fff; }
-.ot { flex: 1; line-height: 1.35; }
+.stage { position: relative; z-index: 1; flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; display: flex; flex-direction: column; align-items: center; padding: 4px 16px 0; }
+.pane { flex: 1 0 auto; width: 100%; display: flex; flex-direction: column; gap: 16px; }
+h1 { font-size: calc(33px * var(--k)); line-height: 1.12; letter-spacing: -0.02em; }
+.sub { margin: 0; font-size: calc(20px * var(--k)); line-height: 1.4; font-weight: 700; color: var(--text); text-wrap: balance; }
+.hint { margin: 0; color: var(--muted); font-size: calc(17px * var(--k)); line-height: 1.4; text-wrap: balance; }
+/* nút chính dính mép dưới; phần trống trên nút giữ chỗ sẵn nên chọn đáp án không làm trang nhảy */
+.foot { position: sticky; bottom: 0; z-index: 3; margin: auto -16px 0; padding: 14px 16px max(20px, env(safe-area-inset-bottom)); min-height: 98px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.foot::before { content: ''; position: absolute; z-index: -1; inset: 0 -50vw; background: linear-gradient(transparent, var(--sb) 16px); }
+.foot .btn { max-width: 460px; }
+.foot:empty { position: static; } .foot:empty::before { display: none; }
 
-.likert { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; justify-items: center; gap: 6px; margin-top: 18px; }
-.dot { width: var(--sz); height: var(--sz); display: grid; place-items: center; border-radius: 50%; border: 3px solid color-mix(in srgb, var(--brand) 45%, var(--border)); background: var(--card); color: var(--muted); font: inherit; font-weight: 900; cursor: pointer;
-  transition: transform 160ms var(--spr), background-color 160ms, border-color 160ms, color 160ms; animation: pop 420ms var(--spr) calc(80ms + var(--i) * 60ms) both; }
-.dot:hover { transform: scale(1.08); }
-.dot.on { background: var(--brand); border-color: var(--brand); color: #fff; transform: scale(1.12); box-shadow: 0 0 0 6px color-mix(in srgb, var(--brand) 18%, transparent); }
-.ends { grid-column: 1 / -1; width: 100%; display: flex; justify-content: space-between; color: var(--muted); font-weight: 800; font-size: calc(14px * var(--k)); }
-.picked { grid-column: 1 / -1; min-height: 1.5em; margin: 4px 0 0; color: var(--brand-ink); font-weight: 900; font-size: calc(18px * var(--k)); }
-.nextbtn { align-self: center; }
-.linkbtn { align-self: center; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border: 0; border-radius: 12px; background: none; color: var(--brand-ink); font: inherit; font-weight: 800; font-size: calc(15px * var(--k)); cursor: pointer; }
-.linkbtn:hover { background: var(--surface); }
-.err { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--red-soft); color: var(--red-ink); font-weight: 800; }
-.review { max-width: 760px; align-items: stretch; }
-.review > .center { display: flex; flex-direction: column; gap: 6px; }
-.map { display: grid; gap: 8px 28px; margin-top: 4px; }
-@media (min-width: 760px) { .map { grid-template-columns: 1fr 1fr; } }
-.row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; animation: pop 360ms var(--e) calc(var(--i) * 50ms) both; }
-.rlabel { display: inline-flex; align-items: center; gap: 4px; width: 52px; color: var(--muted); font-weight: 900; }
-.cell { width: 38px; height: 38px; border-radius: 12px; border: 2px dashed var(--border); background: none; color: var(--faint); font: inherit; font-weight: 900; cursor: pointer; transition: transform 140ms var(--e); }
-.cell.on { border: 2px solid var(--green); background: var(--green-soft); color: var(--green-ink); }
-.cell:hover { transform: translateY(-2px); }
-.review > .btn { align-self: center; }
-.finish { position: relative; }
-.finish h1 { color: var(--green-ink); }
-.confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
-.confetti i { position: absolute; top: -20px; left: var(--x); width: 10px; height: 16px; border-radius: 3px; background: var(--c); animation: fall 2.4s cubic-bezier(0.3, 0.6, 0.6, 1) var(--d) both; }
-@keyframes fall { to { transform: translateY(105vh) rotate(var(--r)); } }
-.fwd-enter-active, .fwd-leave-active, .bwd-enter-active, .bwd-leave-active { transition: transform 300ms var(--e), opacity 220ms; }
-.fwd-enter-from, .bwd-leave-to { transform: translateX(40px); opacity: 0; }
-.fwd-leave-to, .bwd-enter-from { transform: translateX(-40px); opacity: 0; }
+/* bìa và đầu phần: điện thoại cảnh trên, lời dưới; máy tính lời trái, cảnh phải */
+.cover { gap: 0; text-align: center; }
+.cover .words { display: flex; flex-direction: column; align-items: center; gap: 12px; padding-bottom: 14px; }
+.scene { --s: min(92vw, 44dvh, 420px); position: relative; flex: none; width: var(--s); height: calc(var(--s) * 0.86); margin: auto; }
+.land { position: absolute; left: -9%; bottom: -3%; width: 118%; animation: bob 7s ease-in-out infinite alternate; }
+.board { position: absolute; left: 4%; bottom: 35%; width: 42%; animation: drop 620ms var(--spring) 160ms both; }
+.host { position: absolute; right: 2%; bottom: 34%; width: 52% !important; height: auto !important; aspect-ratio: 1; animation: drop 620ms var(--spring) 260ms both; }
+.isle { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; animation: drop 640ms var(--spring) both, bob 7s ease-in-out 640ms infinite alternate; }
+@keyframes bob { from { translate: 0 -4px; } to { translate: 0 6px; } }
+@keyframes drop { from { transform: translateY(-40px) scale(0.94); opacity: 0; } }
+.facts { list-style: none; display: grid; grid-template-columns: repeat(3, auto); justify-content: center; gap: 10px; margin: 6px 0 2px; padding: 0; }
+.facts li { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 100px; padding: 12px 10px; border-radius: 22px; background: var(--card); box-shadow: var(--float); font-size: calc(17px * var(--k)); font-weight: 700; line-height: 1.2; animation: rise 420ms var(--ease) calc(200ms + var(--i) * 80ms) both; }
+.facts b { color: var(--heading); font-weight: 900; }
+.sec { cursor: pointer; }
+.partno { margin: 0; padding: 5px 18px; border-radius: 999px; background: var(--hue); color: #fff; font-weight: 900; font-size: calc(19px * var(--k)); line-height: 1.4; }
+.words > * { animation: rise 420ms var(--ease) both; } .words > :nth-child(2) { animation-delay: 60ms; } .words > :nth-child(3) { animation-delay: 110ms; } .words > :nth-child(4) { animation-delay: 160ms; }
 
-.modal { position: fixed; inset: 0; z-index: 30; display: flex; align-items: flex-end; justify-content: center; background: rgba(1, 30, 45, 0.45); }
-.sheet { width: min(480px, 100%); display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 22px 20px max(20px, env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; background: var(--card); text-align: center; }
-.sheet h2 { margin: 0; font-size: calc(24px * var(--k)); }
-.acts { display: flex; gap: 10px; width: 100%; margin-top: 8px; }
-.acts .btn { flex: 1; }
-.sheet-enter-active, .sheet-leave-active { transition: opacity 240ms; }
-.sheet-enter-active .sheet, .sheet-leave-active .sheet { transition: transform 320ms var(--e); }
-.sheet-enter-from, .sheet-leave-to { opacity: 0; }
-.sheet-enter-from .sheet, .sheet-leave-to .sheet { transform: translateY(100%); }
-@media (min-width: 700px) { .modal { align-items: center; } .sheet { border-radius: 26px; } }
+/* câu hỏi: Ớt đứng sau tấm chữ (điện thoại), đứng cạnh trên mỏm đất (máy tính) */
+.qcard, .review { max-width: 760px; }
+.ask { position: relative; padding-top: 6px; }
+.who { position: relative; display: grid; justify-items: center; } .who > * { grid-area: 1 / 1; }
+.be { display: none; }
+.ask .who { position: absolute; right: 10px; top: -8px; }
+.crumb { display: flex; align-items: center; gap: 8px; min-height: 56px; margin: 0; padding-right: 100px; color: var(--heading); font-weight: 800; font-size: calc(16px * var(--k)); line-height: 1.2; }
+.crumb b { flex: none; padding: 2px 10px; border-radius: 999px; background: var(--hue); color: #fff; font-weight: 900; font-size: calc(19px * var(--k)); font-variant-numeric: tabular-nums; }
+.say { position: relative; padding: 18px 20px; border-radius: 24px; background: var(--card); box-shadow: var(--float); }
+.qt { font-size: calc(21px * var(--k)); font-weight: 800; line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere; text-wrap: pretty; }
+.multi { display: inline-block; margin: 12px 0 0; padding: 4px 14px; border-radius: 999px; background: var(--gold-soft); color: var(--gold-ink); font-weight: 800; font-size: calc(17px * var(--k)); }
+.opts { display: flex; flex-direction: column; gap: 10px; }
+.opt { min-height: 62px; padding: 10px 14px; font: inherit; font-weight: 700; font-size: calc(18px * var(--k)); line-height: 1.35; animation: rise 380ms var(--ease) calc(60ms + var(--i) * 50ms) backwards; }
+.num { flex: none; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 14px; background: var(--surface); color: var(--muted); font-weight: 900; font-size: calc(18px * var(--k)); transition: background-color 140ms, color 140ms; }
+.num.box { border: 2.5px solid var(--faint); background: var(--card); }
+.on .num { border-color: var(--brand); background: var(--brand); color: #fff; animation: pop 320ms var(--spring); }
+.ot { flex: 1; }
+.likert { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 6px; }
+.dot { justify-content: center; min-height: 64px; padding: 0; color: var(--heading); font: inherit; font-weight: 900; font-size: calc(24px * var(--k)); animation: rise 380ms var(--ease) calc(60ms + var(--i) * 50ms) backwards; }
+.dot.on { background: var(--brand); color: #fff; }
+.ends { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 16px; color: var(--text); font-weight: 800; font-size: calc(17px * var(--k)); }
+.picked { grid-column: 1 / -1; min-height: 1.5em; margin: 6px 0 0; text-align: center; color: var(--brand-ink); font-weight: 900; font-size: calc(21px * var(--k)); }
+.linkbtn { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 4px 16px; border: 0; border-radius: 16px; background: none; color: var(--brand-ink); font: inherit; font-weight: 800; font-size: calc(17px * var(--k)); cursor: pointer; }
+.linkbtn:hover { background: var(--card); }
+.err { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; padding: 12px 18px; border-radius: 18px; background: var(--red-soft); color: var(--red-ink); font-weight: 800; }
+.foot .err { width: 100%; max-width: 460px; margin-bottom: 8px; }
 
-@media (max-width: 560px) {
-  .opts.grid { grid-template-columns: 1fr; }
-  .opt { min-height: 56px; padding: 12px 14px; }
-  .likert { gap: 2px; }
-  .dot { width: calc(var(--sz) * 0.85); height: calc(var(--sz) * 0.85); }
+.rhead { display: flex; align-items: center; gap: 12px; padding-top: 10px; }
+.rhead .who { flex: none; } .rhead .say { flex: 1; min-width: 0; }
+.rhead h1 { font-size: calc(26px * var(--k)); } .rhead .sub { margin-top: 4px; font-size: calc(18px * var(--k)); font-weight: 500; color: var(--muted); }
+.map { display: grid; gap: 12px; }
+.row { padding: 14px 14px 16px; border-radius: 22px; animation: rise 360ms var(--ease) calc(var(--i) * 40ms) both; }
+.rlabel { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; color: var(--heading); font-weight: 800; font-size: calc(18px * var(--k)); line-height: 1.25; }
+.cells { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 9px 6px; }
+.cell { height: 44px; margin-bottom: 4px; padding: 0; border: 2px dashed var(--faint); border-radius: 14px; background: var(--card); color: var(--muted); font: inherit; font-weight: 900; font-size: calc(18px * var(--k)); cursor: pointer; box-shadow: 0 4px 0 var(--edge); transition: transform 90ms var(--ease), box-shadow 90ms var(--ease); }
+.cell.on { border: 2px solid var(--green); background: var(--green-soft); color: var(--green-ink); box-shadow: 0 4px 0 var(--green-lip); }
+.cell:active { transform: translateY(4px); box-shadow: 0 0 0 var(--edge); }
+
+.acts { display: flex; gap: 12px; width: 100%; margin-top: 8px; } .acts .btn { flex: 1; }
+.d-land { position: absolute; left: -4%; bottom: 2%; width: 108%; animation: bob 7s ease-in-out infinite alternate; }
+.d-board { position: absolute; left: 8%; bottom: 37%; width: 40%; animation: drop 620ms var(--spring) 380ms both; }
+.d-vet { position: absolute; right: 6%; bottom: 35%; width: 50% !important; height: auto !important; aspect-ratio: 1; animation: drop 620ms var(--spring) 500ms both; }
+.bit { position: absolute; top: -40px; left: var(--x); width: 26px; animation: fall 2.6s cubic-bezier(0.3, 0.6, 0.6, 1) var(--d) both; }
+@keyframes fall { to { transform: translateY(110vh) rotate(var(--r)); } }
+
+/* nhịp chuyển câu giữ đúng như v1.1 để thời gian làm bài so được giữa các lần đo */
+.fwd-enter-active, .fwd-leave-active, .bwd-enter-active, .bwd-leave-active { transition: transform 300ms var(--ease), opacity 220ms; }
+.fwd-enter-from, .bwd-leave-to { transform: translateX(32px); opacity: 0; }
+.fwd-leave-to, .bwd-enter-from { transform: translateX(-32px); opacity: 0; }
+
+@media (min-width: 700px) {
+  .opts.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
+  .opts { gap: 12px; } .map { grid-template-columns: 1fr 1fr; gap: 14px; }
+  .qt { font-size: calc(25px * var(--k)); } .say { padding: 22px 26px; }
+  .likert { gap: 14px; } .dot { min-height: 76px; }
 }
-@media (prefers-reduced-motion: reduce) { .confetti { display: none; } }
+@media (min-width: 900px), (orientation: landscape) and (max-height: 500px) and (min-width: 640px) {
+  .cover { display: grid; grid-template: '. scene' 1fr 'words scene' auto 'foot scene' auto '. scene' 1.2fr / minmax(0, 1fr) minmax(0, 1.1fr); column-gap: 48px; max-width: 1120px; text-align: left; }
+  .cover .scene { grid-area: scene; --s: min(46vw, 74dvh, 600px); } .cover .words { grid-area: words; align-items: flex-start; }
+  .cover .foot { grid-area: foot; position: static; margin: 0; padding: 14px 0; align-items: flex-start; } .cover .foot::before { display: none; } .cover .foot .btn { max-width: 360px; }
+  .cover h1 { font-size: calc(min(56px, 13dvh) * var(--k)); } .cover .sub { font-size: calc(22px * var(--k)); }
+}
+@media (min-width: 900px) and (min-height: 600px) {
+  .qcard, .review { max-width: 820px; } .qcard > .ask { margin-top: auto; }
+  .foot { padding-bottom: 28px; } .qcard .foot { position: static; margin-top: 0; margin-bottom: auto; } .qcard .foot::before { display: none; }
+}
+/* đủ chỗ hai bên thì Ớt ra đứng cạnh tấm câu hỏi */
+@media (min-width: 1160px) and (min-height: 600px) {
+  .qcard { max-width: 1000px; padding-left: 190px; } .qcard .foot { margin-left: 0; }
+  .ask .who { right: calc(100% + 26px); top: 30px; } .crumb { padding-right: 0; }
+  .be { display: block; width: 178px; align-self: end; margin: 0 -14px -66px; } .who :deep(.vet) { z-index: 1; align-self: end; }
+  .ask .say::before { content: ''; position: absolute; left: -11px; top: 50%; width: 14px; height: 24px; background: var(--card); clip-path: polygon(100% 0, 100% 100%, 0 50%); translate: 0 -50%; }
+  .rhead { gap: 30px; margin-bottom: 50px; }
+}
+@media (min-width: 900px) and (max-width: 1159px) { .cover { padding-inline: 20px; } .cover .scene { --s: 42vw; } }
+@media (orientation: landscape) and (max-height: 500px) {
+  .cover .words { gap: 8px; padding-bottom: 4px; } .cover h1 { font-size: calc(28px * var(--k)); } .cover .sub { font-size: calc(18px * var(--k)); }
+  .facts { margin: 0; } .facts li { flex-direction: row; min-width: 0; padding: 4px 14px 4px 8px; white-space: nowrap; } .foot { padding-bottom: max(8px, env(safe-area-inset-bottom)); } .cover .foot { padding: 4px 0; min-height: 0; }
+  .pane { gap: 10px; } .cover { gap: 0 32px; } .say { padding: 12px 18px; } .qt { font-size: calc(19px * var(--k)); } .dot { min-height: 54px; }
+  .qcard .foot { position: static; } .qcard .foot::before { display: none; }
+}
+/* màn thấp: nhường chỗ cho câu hỏi */
+@media (max-height: 600px) { .ask .who { display: none; } .crumb { min-height: 40px; padding-right: 0; } .foot { min-height: 84px; padding-top: 8px; } }
+@media (max-width: 359px) { .facts { gap: 6px; } .facts li { min-width: 88px; padding-inline: 6px; } .likert { gap: 6px; } .say { padding: 14px 16px; } }
+@media (prefers-reduced-motion: reduce) { .bit { display: none; } }
 </style>
