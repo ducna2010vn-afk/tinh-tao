@@ -33,7 +33,8 @@ useHead({ title: () => (lost.value ? 'Không tìm thấy trang này' : 'Có tr�
 .isle img { position: absolute; left: 0; bottom: 0; width: 100%; }
 .isle .vet { position: absolute; left: 50%; bottom: calc(var(--v) * 0.34); translate: -50% 0; }
 .n { flex: none; animation: bob 5s ease-in-out -2s infinite alternate; }
-img.n { width: calc(var(--v) * 0.52); } .may { position: absolute; z-index: 1; right: -9%; top: 0; }
+img.n { width: calc(var(--v) * 0.52); }
+.isle .may { left: auto; bottom: auto; right: -30%; top: -8%; z-index: 1; width: 58%; height: auto; }
 .l { rotate: -8deg; } .r { rotate: 8deg; animation-delay: -4s; }
 @keyframes bob { from { transform: translateY(-5px); } to { transform: translateY(6px); } }
 main { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; max-width: 420px; text-align: center; }
@@ -41,5 +42,5 @@ h1 { font-size: calc(30px * var(--k)); }
 p { margin: 0 0 12px; font-weight: 600; font-size: calc(19px * var(--k)); }
 @media (max-width: 359px) { .scene { zoom: 0.84; } }
 @media (min-width: 900px) and (min-height: 620px) { .scene { --v: 260px; } h1 { font-size: calc(42px * var(--k)); } p { font-size: calc(21px * var(--k)); } }
-@media (max-height: 500px) and (orientation: landscape) { .err { flex-direction: row; } .scene { width: auto; zoom: 0.8; } main { max-width: 360px; } }
+@media (max-height: 500px) and (orientation: landscape) { .err { flex-direction: row; gap: 64px; } .scene { width: auto; zoom: 0.8; } main { max-width: 360px; } }
 </style>
