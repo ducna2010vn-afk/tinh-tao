@@ -1,3 +1,10 @@
+## Chưa phát hành (nhánh `redesign/leftovers`, 2026-12-24): dựng lại các màn v1.2.0 còn sót
+- Đã sang giao diện mới: hỏi tuổi và đồng ý nghiên cứu (`/chao`), khảo sát SUS (`/khao-sat`), màn cho người thân xem giúp (`/hoi`), báo mất mạng khi chưa tải được bài (`choi.vue`), thư gửi mã (`server/utils/mail.ts`, chỉ đổi màu và cỡ chữ). Trang lỗi 404 và 500 trước là trang tiếng Anh mặc định của Nuxt, giờ là [error.vue](app/error.vue).
+- Câu hỏi SUS, câu đồng ý nghiên cứu, dữ liệu gửi đi và API giữ nguyên. Pre/Mid/Post-test làm ở nhánh khác (`redesign/test-pages`), nhánh này không đụng.
+- Mặt người ở màn hỏi tuổi (`public/art/tuoi/`) cắt từ nhân vật phim trong `app/assets/nguoi/`.
+- Khi chạy `nuxt dev`, sửa CSS nóng có thể làm `cu.css` tràn ra mọi trang (nút viết hoa). Bản build không bị; soi giao diện thì dùng bản build.
+- Nhãn hộp đăng nhập đo lại trên bản build: nhỏ nhất 16 px, không còn 14 px.
+
 ## Bản v1.2.1 (2026-12-24): chatbot báo lý do khi hỏng
 - Trên v1.2.0, `/api/chat` trả 502. Mã cũ nuốt lỗi Gemini nên chưa biết nguyên nhân.
 - Giờ lỗi trả kèm `data.reason` (model, mã, ms) đọc được từ ngoài, nhật ký có dòng `[gemini]`; quá giờ hay 5xx thì sang model dự phòng trước, mỗi lần thử 12 giây. Thử trong container: `trien-khai/thu-gemini.mjs`.
@@ -16,7 +23,6 @@
 - Màn Học: nút "Về bài đang học" khi cuộn xa, bài khóa nêu bài cần làm trước. Ngoài màn Học, nút Hỏi Ớt nằm ở 192 px trống cuối trang nên không che chữ (`test/che-noi-dung.test.ts`).
 - Trang chủ và Giới thiệu là phim cuộn (GSAP): [LANDING.md](docs/redesign/LANDING.md).
 - Chưa thử: ứng dụng Safari và điện thoại thật (mới thử nhân WebKit của Playwright), máy yếu thật.
-- Để lại cho v1.2.1: nhãn 14 px trong hộp đăng nhập (`AccountCard.vue`).
 - Nút trả lời ở cỡ "Rất to": thử 2.600 bước trên bản build, WebKit và Chromium, năm cỡ màn, không lần nào bấm hỏng. Nút "Nghe lại" của cuộc gọi trên máy tính bị đảo che, đã sửa.
 - Chạy thử: `NUXT_SESSION_PASSWORD=<chuỗi bất kỳ từ 32 ký tự> npx nuxt dev --port 3021`. Thiếu biến này thì `/api/session` báo 500.
 - Màn thưởng đã chụp bằng nhân WebKit (Playwright), giống Chrome. Chưa thử: ứng dụng Safari, điện thoại thật.

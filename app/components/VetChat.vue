@@ -122,7 +122,7 @@ function render(t: string) {
 .head { display: flex; align-items: center; gap: 2px; min-height: 72px; padding: 10px 8px 10px 90px; border-bottom: 2px solid var(--border); }
 .head div { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .head b { color: var(--heading); font-weight: 900; font-size: calc(20px * var(--k)); }
-.head small { color: var(--muted); font-weight: 500; font-size: calc(15px * var(--k)); line-height: 1.3; }
+.head small { color: var(--muted); font-weight: 500; font-size: calc(16px * var(--k)); line-height: 1.3; }
 .icon-btn { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border: 0; border-radius: 12px; background: none; color: var(--muted); cursor: pointer; transition: background-color 140ms var(--e), color 140ms; }
 .icon-btn:hover { background: var(--surface); color: var(--heading); }
 .msgs { flex: 1; overflow-y: auto; padding: 14px 14px 6px; display: flex; flex-direction: column; gap: 8px; overscroll-behavior: contain; }
@@ -145,7 +145,7 @@ function render(t: string) {
 .send { width: 52px; height: 48px; margin-bottom: 4px; flex: none; border: 0; border-radius: 14px; background: var(--brand); color: #fff; display: grid; place-items: center; cursor: pointer; box-shadow: 0 4px 0 var(--brand-lip); transition: transform 90ms var(--e), box-shadow 90ms var(--e); }
 .send:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 0 0 var(--brand-lip); }
 .send:disabled { background: var(--locked); color: var(--locked-ink); box-shadow: 0 4px 0 var(--locked-lip); cursor: default; }
-.fine { margin: 0; padding: 4px 16px 12px; color: var(--muted); font-size: calc(14px * var(--k)); line-height: 1.35; }
+.fine { margin: 0; padding: 4px 16px 12px; color: var(--muted); font-size: calc(16px * var(--k)); line-height: 1.35; }
 .vc-enter-active { transition: transform 540ms var(--e) 60ms, opacity 260ms var(--e) 60ms; }
 .vc-enter-active .perch { transition: transform 480ms var(--e); }
 .vc-enter-active .head, .vc-enter-active .msgs, .vc-enter-active .compose { transition: opacity 300ms var(--e) 320ms, transform 360ms var(--e) 320ms; }

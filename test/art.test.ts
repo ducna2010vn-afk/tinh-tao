@@ -10,4 +10,5 @@ test('thêm nhiệm vụ, thử thách, huy hiệu, danh hiệu thì phải có 
   co(...QUESTS.map(q => `icon/nv-${q.id}`), ...['thich-ung', ...CHALLENGES].map(c => `icon/tt-${c}`), ...[2, 3, 4, 5, 6].map(t => `icon/td-${t}`))
   co(...computeBadges({ ...freshProgress(), bank: [] }).map(b => `hieu/${b.id}`), ...MILESTONES.map(m => `hieu/lv${m}`))
   co(...TITLES.flatMap((_, i) => [`thuong/huy-${i + 1}`, `thuong/bang-${i + 1}`]), ...Array.from({ length: 10 }, (_, i) => `so/${i}`))
+  co(...['be', 'teen', 'nguoi-lon', 'ba'].map(w => `tuoi/${w}`))
 })

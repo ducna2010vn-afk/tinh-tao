@@ -478,8 +478,9 @@ function gotAdvice(a: string) {
     </template>
 
     <StreakFire :streak="over ? 0 : combo" :style="footH ? { bottom: `${footH}px` } : undefined" />
-    <div v-if="netErr" class="net" role="alert" :style="footH ? { bottom: `${footH + 10}px` } : undefined">
-      <p><Icon name="warn" :size="26" />{{ netErr }}</p>
+    <div v-if="netErr" class="net" :class="{ mid: !footH }" role="alert" :style="footH ? { bottom: `${footH + 10}px` } : undefined">
+      <span v-if="!footH" class="net-art" aria-hidden="true"><img :src="`/art/be/${sky}${night ? '-dem' : ''}.webp`" alt=""><Art name="matmang" :size="104" /><Vet mood="sad" :size="128" no-tap no-shadow /></span>
+      <p><Art v-if="footH" name="matmang" :size="46" />{{ netErr }}</p>
       <div><button v-if="retryFn" class="btn" @click="netErr = ''; retryFn!()">Thử lại</button><button class="btn ghost" @click="leave">Thoát</button></div>
     </div>
     <PirateAttack v-if="raid" :run-id="runId" :load="raid.load" @done="endRaid" />
@@ -667,7 +668,15 @@ function gotAdvice(a: string) {
 .saving p { margin: 0; font-size: calc(20px * var(--k)); color: var(--heading); animation: e-up 420ms var(--ease) 300ms both; }
 .net { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); translate: -50% 0; z-index: 40; width: min(480px, calc(100vw - 24px)); padding: 18px 16px 14px; border-radius: 26px; background: var(--card); box-shadow: inset 0 0 0 2.5px var(--red), var(--float); }
 .net p { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; color: var(--red-ink); font-weight: 800; font-size: calc(18px * var(--k)); line-height: 1.35; }
-.net p .icon { flex: none; }
+.net p .art { flex: none; }
+/* chưa tải được câu nào thì báo giữa màn, không để trời trống */
+.net.mid { bottom: auto; top: 50%; translate: -50% -50%; padding: 0 22px 22px; box-shadow: var(--float); }
+.net.mid p { justify-content: center; margin: 14px 0 20px; color: var(--heading); font-size: calc(20px * var(--k)); text-align: center; text-wrap: balance; }
+.net-art { position: relative; display: block; width: 180px; height: 190px; margin: -86px auto 0; }
+.net-art > img:first-child { position: absolute; left: 0; bottom: 0; width: 100%; }
+.net-art .vet { position: absolute; left: 50%; bottom: 46px; translate: -50% 0; }
+@media (max-height: 500px) { .net.mid { top: calc(50% + 52px); } .net-art { zoom: 0.72; } .net.mid p { margin: 6px 0 12px; } }
+.net-art .art { position: absolute; z-index: 1; right: -58px; top: 4px; }
 .net div { display: flex; gap: 8px; }
 .net .btn { flex: 1; }
 .save-err { width: 100%; display: grid; grid-template-columns: auto 1fr; align-items: start; gap: 12px 10px; padding: 16px; border-radius: 24px; text-align: left; background: var(--red-soft); color: var(--red-ink); font-weight: 600; font-size: calc(17px * var(--k)); line-height: 1.4; }
