@@ -1,3 +1,8 @@
+## Bản v1.2.2 (2026-12-24): giao diện mới cho pre/mid/post test và các màn còn sót
+- Gộp hai nhánh ghi bên dưới (`redesign/test-pages`, `redesign/leftovers`); hai mục đó giờ đã phát hành trong bản này.
+- **Giờ lên web: CHƯA BIẾT.** Gắn tag chiều 24/12 nhưng máy chủ còn chạy v1.2.0 (bộ cập nhật đứng). Khi `/trien-khai.txt` báo THÀNH CÔNG v1.2.2, ghi giờ đó vào đây (ISO, +07:00) và vào phần hạn chế của đề tài: giao diện đổi giữa pre-test và post-test.
+- Đã kiểm trên bản build với kho giả: 121 test, `npm run check`, đi hết pre/mid/post (390 và 1280 px, nộp giả), `/chao`, `/khao-sat`, trang 404.
+
 ## Chưa phát hành (nhánh `redesign/leftovers`, 2026-12-24): dựng lại các màn v1.2.0 còn sót
 - Đã sang giao diện mới: hỏi tuổi và đồng ý nghiên cứu (`/chao`), khảo sát SUS (`/khao-sat`), màn cho người thân xem giúp (`/hoi`), báo mất mạng khi chưa tải được bài (`choi.vue`), thư gửi mã (`server/utils/mail.ts`, chỉ đổi màu và cỡ chữ). Trang lỗi 404 và 500 trước là trang tiếng Anh mặc định của Nuxt, giờ là [error.vue](app/error.vue).
 - Câu hỏi SUS, câu đồng ý nghiên cứu, dữ liệu gửi đi và API giữ nguyên. Pre/Mid/Post-test làm ở nhánh khác (`redesign/test-pages`), nhánh này không đụng.
