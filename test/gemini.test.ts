@@ -83,3 +83,26 @@ test('mọi đường hỏng thì ghi nhật ký mã lỗi, không lộ khoá', 
   assert.match(lines.join('\n'), /KHÔNG có đường nào/)
   assert.doesNotMatch(lines.join('\n'), /bi-mat/)
 })
+
+test('quá giờ hay 5xx thì sang model dự phòng trước, lý do trả ra không có khoá', async t => {
+  t.mock.method(console, 'warn', () => {})
+  plan = m => (m === 'chinh' ? 503 : 200)
+  const r = await G.gemini(['chinh', 'du-phong'], 'generateContent', {}, opt)
+  assert.deepEqual(calls, ['chinh|k1', 'du-phong|k1'])
+  assert.deepEqual(r.fails.map(f => [f.model, f.code]), [['chinh', '503']])
+  assert.deepEqual(Object.keys(r.fails[0]!), ['model', 'code', 'ms'])
+
+  G.resetGeminiRoutes()
+  const real = globalThis.fetch, seen: string[] = []
+  globalThis.fetch = ((url: string, init: any) => {
+    seen.push(url.includes('/chinh:') ? 'chinh' : 'du-phong')
+    return new Promise((ok, no) => {
+      if (url.includes('/chinh:')) init.signal.addEventListener('abort', () => no(new Error('aborted')))
+      else ok(new Response('{}'))
+    })
+  }) as any
+  const s = await G.gemini(['chinh', 'du-phong'], 'generateContent', {}, { deadlineMs: 10_000, tryMs: 30 })
+  globalThis.fetch = real
+  assert.deepEqual(seen, ['chinh', 'du-phong'])
+  assert.equal(s.fails[0]!.code, 'timeout')
+})

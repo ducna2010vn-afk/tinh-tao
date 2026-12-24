@@ -59,7 +59,7 @@ Các biến nằm trong `/srv/cybersafe/.env`, chỉ quản trị máy chủ s�
 
 Thêm biến mới (ví dụ `NUXT_GEMINI_MODEL`): báo quản trị máy chủ thêm vào `.env` **trước** khi gắn tag cho bản mã cần biến đó.
 
-**Chatbot báo "Ớt chưa kết nối được":** máy chủ ghi mã lỗi của Gemini vào nhật ký, không ghi khoá.
+**Chatbot báo "Ớt chưa kết nối được":** `/api/chat` trả kèm `data.reason` (model, mã lỗi, số ms) đọc được từ ngoài; nhật ký máy chủ ghi chi tiết hơn, không ghi khoá.
 
 ```sh
 cd /srv/cybersafe

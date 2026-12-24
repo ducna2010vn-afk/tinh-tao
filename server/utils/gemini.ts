@@ -21,10 +21,18 @@ export function restRoute(model: string, key: string, status: number | null, ret
   if (ms) cool.set(model + '|' + key, now + ms)
 }
 
-export async function gemini(models: string[], op: 'generateContent' | 'streamGenerateContent', body: object, opt: { deadlineMs: number; tryMs: number }): Promise<{ res: Response | null; model?: string; tries: number }> {
+// Lý do hỏng được phép trả ra ngoài: chỉ model, mã và thời gian; không khoá, số khoá, nội dung Google hay URL.
+export type GeminiFail = { model: string; code: string; ms: number }
+
+export async function gemini(models: string[], op: 'generateContent' | 'streamGenerateContent', body: object, opt: { deadlineMs: number; tryMs: number }): Promise<{ res: Response | null; model?: string; tries: number; fails: GeminiFail[] }> {
   const end = Date.now() + opt.deadlineMs, payload = JSON.stringify(body)
   let last: Response | null = null, tries = 0
-  for (const { model, key } of geminiRoutes(models, geminiKeys())) {
+  const fails: GeminiFail[] = []
+  const queue = geminiRoutes(models, geminiKeys())
+  // Quá giờ, lỗi mạng hay 5xx thì đổi khoá cũng vô ích: thử model khác trước.
+  const otherModelFirst = (model: string) => queue.sort((a, b) => Number(a.model === model) - Number(b.model === model))
+  while (queue.length) {
+    const { model, key } = queue.shift()!
     const left = end - Date.now()
     if (left < 1500) break
     tries++
@@ -40,23 +48,30 @@ export async function gemini(models: string[], op: 'generateContent' | 'streamGe
         cool.delete(model + '|' + key)
         const rest = setTimeout(() => ctl.abort(), Math.max(1000, end - Date.now()))
         ;(rest as any).unref?.()
-        return { res, model, tries }
+        return { res, model, tries, fails }
       }
       restRoute(model, key, res.status, res.headers.get('retry-after'))
-      const why = await res.clone().json().then(j => `${j.error.status} ${j.error.message}`).catch(() => '')
+      const err = await res.clone().json().then(j => j.error).catch(() => null)
+      const why = err ? `${err.status} ${err.message}` : ''
+      const tag = /^[A-Z_]{1,40}$/.test(err?.status) ? ` ${err.status}` : ''
+      fails.push({ model, code: `${res.status}${tag}`, ms: Date.now() - started })
       clearTimeout(t)
       warn(model, key, `HTTP ${res.status} ${why}`, started)
-      if (res.status === 400) return { res, model, tries }
+      if (res.status === 400) return { res, model, tries, fails }
+      if (res.status >= 500) otherModelFirst(model)
       last = res
       res.body?.cancel().catch(() => {})
     } catch (e: any) {
       clearTimeout(t)
       restRoute(model, key, null)
+      const net = /^[A-Z_0-9]{1,40}$/.test(e?.cause?.code) ? ` ${e.cause.code}` : ''
+      fails.push({ model, code: ctl.signal.aborted ? 'timeout' : `network${net}`, ms: Date.now() - started })
       warn(model, key, ctl.signal.aborted ? 'quá thời gian chờ' : `lỗi mạng ${e?.cause?.code ?? e?.message}`, started)
+      otherModelFirst(model)
     }
   }
   console.error(`[gemini] KHÔNG có đường nào trả lời (${tries} lần thử)`)
-  return { res: last, tries }
+  return { res: last, tries, fails }
 }
 
 // Google có khi nhắc lại nguyên khoá trong thông báo lỗi, phải che trước khi ghi nhật ký.

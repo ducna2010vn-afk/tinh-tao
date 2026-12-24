@@ -17,7 +17,7 @@ const MINUTE = 60_000, DAY = 24 * 60 * MINUTE
 
 export default defineEventHandler(async event => {
   const { geminiModel, geminiChatModel, geminiFallbackModel } = useRuntimeConfig()
-  if (!geminiKeys().length) throw createError({ statusCode: 503, message: 'Chatbot chưa được cấu hình' })
+  if (!geminiKeys().length) throw createError({ statusCode: 503, message: 'Chatbot chưa được cấu hình', data: { reason: 'no_key' } })
 
   localLimit(event, 'chat-min', 40, MINUTE, 'Bạn hỏi nhanh quá, đợi một chút nhé')
   await rateLimit(event, 'chat-day', 300, DAY, 'Hôm nay bạn đã hỏi nhiều rồi, mai hỏi tiếp nhé')
@@ -31,12 +31,12 @@ export default defineEventHandler(async event => {
   while (contents[0]?.role === 'model') contents.shift()
   if (!contents.length || contents.at(-1).role !== 'user') throw createError({ statusCode: 400, message: 'Thiếu câu hỏi' })
 
-  const { res } = await gemini([geminiChatModel || geminiModel, geminiFallbackModel], 'streamGenerateContent',
+  const { res, fails } = await gemini([geminiChatModel || geminiModel, geminiFallbackModel], 'streamGenerateContent',
     { systemInstruction: { parts: [{ text: body?.lang === 'en' ? `${SYSTEM}\n\nThe user reads English: always reply in clear, simple English (call yourself Chili), whatever language the question is in.` : SYSTEM }] }, contents, generationConfig: { temperature: 0.6, maxOutputTokens: 600, thinkingConfig: { thinkingLevel: 'low' } } },
-    { deadlineMs: 25_000, tryMs: 8000 })
+    { deadlineMs: 25_000, tryMs: 12_000 })
   if (!res || !res.ok || !res.body) {
     const code = res?.status === 429 ? 429 : 502
-    throw createError({ statusCode: code, message: code === 429 ? 'Ớt đang bận trả lời nhiều người, thử lại sau ít phút nhé' : 'Ớt chưa kết nối được, thử lại sau nhé' })
+    throw createError({ statusCode: code, message: code === 429 ? 'Ớt đang bận trả lời nhiều người, thử lại sau ít phút nhé' : 'Ớt chưa kết nối được, thử lại sau nhé', data: { reason: fails } })
   }
 
   const reader = res.body.getReader(), dec = new TextDecoder(), enc = new TextEncoder()
