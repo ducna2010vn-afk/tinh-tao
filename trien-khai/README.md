@@ -59,6 +59,16 @@ Các biến nằm trong `/srv/cybersafe/.env`, chỉ quản trị máy chủ s�
 
 Thêm biến mới (ví dụ `NUXT_GEMINI_MODEL`): báo quản trị máy chủ thêm vào `.env` **trước** khi gắn tag cho bản mã cần biến đó.
 
+**Chatbot báo "Ớt chưa kết nối được":** máy chủ ghi mã lỗi của Gemini vào nhật ký, không ghi khoá.
+
+```sh
+cd /srv/cybersafe
+sudo docker compose -p cybersafe logs --since 24h app | grep '\[gemini\]'
+sudo docker compose -p cybersafe exec -T app node --input-type=module - < src/trien-khai/thu-gemini.mjs
+```
+
+Lệnh cuối thử từng khoá với từng model: `400`/`403` là khoá hoặc dự án Google hỏng, `429` là hết hạn mức, `lỗi mạng` hay `TimeoutError` là container không ra được `generativelanguage.googleapis.com`.
+
 ## Những việc không còn dùng
 
 - Vercel (project `tinh-tao`, team ducanh14) không còn nhận người chơi. Tên miền đã trỏ về máy chủ QCV.

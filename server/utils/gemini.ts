@@ -28,29 +28,41 @@ export async function gemini(models: string[], op: 'generateContent' | 'streamGe
     const left = end - Date.now()
     if (left < 1500) break
     tries++
+    const started = Date.now()
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), Math.min(opt.tryMs, left))
     try {
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:${op}${op === 'streamGenerateContent' ? '?alt=sse' : ''}`, {
         method: 'POST', signal: ctl.signal, body: payload,
         headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
       })
-      clearTimeout(t)
       if (res.ok) {
+        clearTimeout(t)
         cool.delete(model + '|' + key)
         const rest = setTimeout(() => ctl.abort(), Math.max(1000, end - Date.now()))
         ;(rest as any).unref?.()
         return { res, model, tries }
       }
       restRoute(model, key, res.status, res.headers.get('retry-after'))
+      const why = await res.clone().json().then(j => `${j.error.status} ${j.error.message}`).catch(() => '')
+      clearTimeout(t)
+      warn(model, key, `HTTP ${res.status} ${why}`, started)
       if (res.status === 400) return { res, model, tries }
       last = res
       res.body?.cancel().catch(() => {})
-    } catch {
+    } catch (e: any) {
       clearTimeout(t)
       restRoute(model, key, null)
+      warn(model, key, ctl.signal.aborted ? 'quá thời gian chờ' : `lỗi mạng ${e?.cause?.code ?? e?.message}`, started)
     }
   }
+  console.error(`[gemini] KHÔNG có đường nào trả lời (${tries} lần thử)`)
   return { res: last, tries }
+}
+
+// Google có khi nhắc lại nguyên khoá trong thông báo lỗi, phải che trước khi ghi nhật ký.
+function warn(model: string, key: string, why: string, started: number) {
+  const safe = why.replaceAll(key, '***').replace(/AIza[\w-]+/g, '***').slice(0, 200)
+  console.warn(`[gemini] ${model} khoá#${geminiKeys().indexOf(key) + 1}: ${safe} (${Date.now() - started} ms)`)
 }
 
 export const resetGeminiRoutes = () => { cool.clear(); turn = 0 }

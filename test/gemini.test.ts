@@ -69,3 +69,17 @@ test('tôn trọng retry-after và khoá viết cách nhau bằng dấu phẩy h
   assert.deepEqual(G.geminiRoutes(['m'], ['a', 'b'], 1000, 0).map(r => r.key), ['b', 'a'])
   assert.deepEqual(G.geminiRoutes(['m'], ['a', 'b'], 2500, 0).map(r => r.key), ['a', 'b'])
 })
+
+test('mọi đường hỏng thì ghi nhật ký mã lỗi, không lộ khoá', async t => {
+  const lines: string[] = []
+  t.mock.method(console, 'warn', (s: string) => lines.push(s))
+  t.mock.method(console, 'error', (s: string) => lines.push(s))
+  key = 'bi-mat'
+  const real = globalThis.fetch
+  globalThis.fetch = (async () => new Response('{"error":{"status":"PERMISSION_DENIED","message":"key bi-mat suspended"}}', { status: 403 })) as any
+  await G.gemini(['m'], 'generateContent', {}, opt)
+  globalThis.fetch = real
+  assert.match(lines.join('\n'), /m khoá#1: HTTP 403 PERMISSION_DENIED key \*\*\* suspended/)
+  assert.match(lines.join('\n'), /KHÔNG có đường nào/)
+  assert.doesNotMatch(lines.join('\n'), /bi-mat/)
+})
