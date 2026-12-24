@@ -86,7 +86,7 @@ const empty = computed(() => !pending.value && !data.value?.top.length)
 .row.gapped { margin-top: 8px; }
 .rank { font-weight: 900; color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; }
 .name { font-weight: 800; color: var(--heading); min-width: 0; overflow-wrap: anywhere; }
-.name small { margin-left: 8px; padding: 2px 10px; border-radius: 99px; background: var(--brand); color: #fff; font-size: calc(14px * var(--k)); font-weight: 800; }
+.name small { margin-left: 8px; padding: 2px 10px; border-radius: 99px; background: var(--brand); color: #fff; font-size: calc(16px * var(--k)); font-weight: 800; }
 .xp { display: inline-flex; align-items: center; gap: 2px; font-weight: 900; color: var(--gold-ink); font-variant-numeric: tabular-nums; }
 .count { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 24px; }
 .count div { display: flex; flex-direction: column; }

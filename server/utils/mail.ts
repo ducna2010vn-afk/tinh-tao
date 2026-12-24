@@ -1,4 +1,4 @@
-const INK = '#013c58', MUTED = '#3f6a80', BRAND = '#00537a', BG = '#f3fbfe', LINE = '#cbe8f2'
+const INK = '#17242f', MUTED = '#566573', BRAND = '#1a6bee', BG = '#e3f2ff', LINE = '#dbe5f0'
 
 export function codeMail(code: string, reset: boolean, site: string) {
   const spaced = `${code.slice(0, 3)} ${code.slice(3)}`
@@ -11,7 +11,7 @@ export function codeMail(code: string, reset: boolean, site: string) {
         foot: 'Không phải bạn yêu cầu? Cứ bỏ qua thư này, sẽ không có tài khoản nào được tạo.' }
   const warn = 'CyberSafe không bao giờ hỏi mã này qua tin nhắn hay cuộc gọi. Ai xin mã, người đó đang lừa bạn.'
   const host = site.replace(/^https?:\/\//, '')
-  const font = `font-family:Nunito,'Segoe UI',Roboto,Helvetica,Arial,sans-serif`
+  const font = `font-family:'M PLUS Rounded 1c',Nunito,'Segoe UI',Roboto,Helvetica,Arial,sans-serif`
   const html = `<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${t.subject}</title></head>
 <body style="margin:0;padding:0;background:${BG};${font}">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${t.pre}</div>
@@ -22,12 +22,12 @@ export function codeMail(code: string, reset: boolean, site: string) {
 <img src="${site}/email/${t.img}.png" width="150" height="150" alt="Vẹt Ớt" style="display:block;margin:0 auto 4px;border:0">
 <h1 style="margin:0 0 10px;color:${INK};font-size:24px;line-height:1.3;font-weight:900">${t.title}</h1>
 <p style="margin:0 0 22px;color:${MUTED};font-size:16px;line-height:1.55">${t.lead}</p>
-<div style="display:inline-block;padding:14px 26px;border-radius:16px;background:#d7f2fb;border-bottom:4px solid #a8dcee;color:${BRAND};font-size:36px;font-weight:900;letter-spacing:6px;font-family:'SF Mono',Menlo,Consolas,monospace">${spaced}</div>
-<p style="margin:12px 0 22px;color:${MUTED};font-size:14px">Mã dùng được trong 10 phút.</p>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="background:#fff6dd;border-radius:14px;padding:12px 14px;color:#7a5200;font-size:14px;line-height:1.5;text-align:left"><b>Lưu ý:</b> ${warn}</td></tr></table>
-<p style="margin:20px 0 0;color:${MUTED};font-size:13px;line-height:1.5">${t.foot}</p>
+<div style="display:inline-block;padding:14px 26px;border-radius:16px;background:#e8f0fd;color:#1556be;font-size:36px;font-weight:900;letter-spacing:6px;font-family:'SF Mono',Menlo,Consolas,monospace">${spaced}</div>
+<p style="margin:12px 0 22px;color:${MUTED};font-size:16px">Mã dùng được trong 10 phút.</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="background:#fff3cc;border-radius:16px;padding:14px 16px;color:#805200;font-size:16px;line-height:1.5;text-align:left"><b>Lưu ý:</b> ${warn}</td></tr></table>
+<p style="margin:20px 0 0;color:${MUTED};font-size:15px;line-height:1.5">${t.foot}</p>
 </td></tr>
-<tr><td style="padding:18px 8px 0;text-align:center;color:#8eb0c0;font-size:12px;line-height:1.6">CyberSafe, trò chơi luyện nhận diện lừa đảo trực tuyến<br>Đề tài KHKT 2026<br><a href="${site}" style="color:#8eb0c0">${host}</a></td></tr>
+<tr><td style="padding:18px 8px 0;text-align:center;color:#566573;font-size:14px;line-height:1.6">CyberSafe, trò chơi luyện nhận diện lừa đảo trực tuyến<br>Đề tài KHKT 2026<br><a href="${site}" style="color:#566573">${host}</a></td></tr>
 </table></td></tr></table></body></html>`
   const text = `${t.title}\n\n${t.lead}\n\nMã: ${code}\nMã dùng được trong 10 phút.\n\nLưu ý: ${warn}\n\n${t.foot}\n\nCyberSafe\n${host}`
   return { subject: t.subject, html, text }

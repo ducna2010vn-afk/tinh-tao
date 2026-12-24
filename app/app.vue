@@ -3,7 +3,7 @@ const TABS = NAV.map(i => i.to)
 const route = useRoute()
 const { state } = useStore()
 const tab = computed(() => TABS.includes(route.path) && !!state.value.profile)
-const skyOn = computed(() => tab.value || ['/choi', '/giai-lao'].includes(route.path))
+const skyOn = computed(() => tab.value || ['/choi', '/giai-lao', '/chao', '/khao-sat', '/hoi'].includes(route.path))
 const name = ref('fade')
 const { play } = useSound()
 onMounted(() => document.addEventListener('pointerdown', e => {

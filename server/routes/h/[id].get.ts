@@ -21,7 +21,7 @@ export default defineEventHandler(async event => {
 <meta property="og:image" content="${esc(origin)}/og-hoi.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Vẹt Ớt cầm kính lúp: Người thân nhờ bạn xem giúp">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#00537a">
+<meta name="theme-color" content="#1a6bee">
 <meta http-equiv="refresh" content="0; url=${esc(to)}">
 </head><body><a href="${esc(to)}">Mở tình huống</a><script>location.replace(${JSON.stringify(to)})</script></body></html>`
 })
