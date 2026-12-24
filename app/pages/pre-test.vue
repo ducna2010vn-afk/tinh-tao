@@ -287,7 +287,7 @@ h1 { font-size: calc(33px * var(--k)); line-height: 1.12; letter-spacing: -0.02e
 .ask .who { position: absolute; right: 10px; top: -8px; }
 .crumb { display: flex; align-items: center; gap: 8px; min-height: 56px; margin: 0; padding-right: 100px; color: var(--heading); font-weight: 800; font-size: calc(16px * var(--k)); line-height: 1.2; }
 .crumb b { flex: none; padding: 2px 10px; border-radius: 999px; background: var(--hue); color: #fff; font-weight: 900; font-size: calc(19px * var(--k)); font-variant-numeric: tabular-nums; }
-.say { position: relative; padding: 18px 20px; border-radius: 24px; background: var(--card); box-shadow: var(--float); }
+.say { position: relative; padding: 18px 16px; border-radius: 24px; background: var(--card); box-shadow: var(--float); }
 .qt { font-size: calc(21px * var(--k)); font-weight: 800; line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere; text-wrap: pretty; }
 .multi { display: inline-block; margin: 12px 0 0; padding: 4px 14px; border-radius: 999px; background: var(--gold-soft); color: var(--gold-ink); font-weight: 800; font-size: calc(17px * var(--k)); }
 .opts { display: flex; flex-direction: column; gap: 10px; }
@@ -356,7 +356,7 @@ h1 { font-size: calc(33px * var(--k)); line-height: 1.12; letter-spacing: -0.02e
 @media (min-width: 900px) and (max-width: 1159px) { .cover { padding-inline: 20px; } .cover .scene { --s: 42vw; } }
 @media (orientation: landscape) and (max-height: 500px) {
   .cover .words { gap: 8px; padding-bottom: 4px; } .cover h1 { font-size: calc(28px * var(--k)); } .cover .sub { font-size: calc(18px * var(--k)); }
-  .facts { margin: 0; } .facts li { flex-direction: row; min-width: 0; padding: 4px 14px 4px 8px; white-space: nowrap; } .foot { padding-bottom: max(8px, env(safe-area-inset-bottom)); } .cover .foot { padding: 4px 0; min-height: 0; }
+  .facts { grid-template-columns: repeat(3, max-content); margin: 0; } .facts li { flex-direction: row; min-width: 0; padding: 4px 14px 4px 8px; white-space: nowrap; } .foot { padding-bottom: max(8px, env(safe-area-inset-bottom)); } .cover .foot { padding: 4px 0; min-height: 0; }
   .pane { gap: 10px; } .cover { gap: 0 32px; } .say { padding: 12px 18px; } .qt { font-size: calc(19px * var(--k)); } .dot { min-height: 54px; }
   .qcard .foot { position: static; } .qcard .foot::before { display: none; }
 }
