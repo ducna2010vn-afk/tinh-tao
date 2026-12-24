@@ -32,5 +32,5 @@ Không đổi `--ku`/`--k` (cỡ chữ người dùng chọn). Không viết l�
 ## Hai bộ giao diện
 
 - `app/assets/main.css`: mọi trang cho người chơi. Màu, bóng, nút, thẻ lấy từ biến và lớp ở đây; luật thiết kế ở [DESIGN.md](../redesign/DESIGN.md).
-- `app/assets/cu.css`: chỉ `pre-test.vue` và `pages/admin/`, đóng băng ở v1.1. Không sửa trước khi xong Post-test. Trong hai trang đó dùng `VetCu`, không dùng `Vet`, `Art`, `Pop`.
+- `app/assets/cu.css`: chỉ `pages/admin/`, đóng băng ở v1.1; trong đó dùng `VetCu`, không dùng `Vet`, `Art`, `Pop`. `pre-test.vue` dùng giao diện mới từ 24/12/2026, luôn nền sáng (`forceLight`).
 - Trang có thanh tab dùng lớp `.page`; đừng tự đặt `padding-bottom` nhỏ hơn, nút Hỏi Ớt sẽ che dòng cuối.

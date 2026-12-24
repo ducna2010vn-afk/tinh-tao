@@ -74,6 +74,6 @@ Không đổi câu chữ và thứ tự câu trong bảng khảo sát SUS (`khao
 
 ## Không làm trong đợt này
 
-- `pre-test.vue` và `pages/admin/`. Trang pre-test là công cụ đo; đổi mặt trang giữa các lần đo làm lệch dữ liệu.
+- `pages/admin/`. (`pre-test.vue` từng nằm ở đây; người dùng đổi ý ngày 24/12/2026 và trang đã làm lại.)
 - **Chưa phát hành trước khi Post-test xong (mặc định: sau 05/01/2027).** `main.css` dùng chung, nên phát hành giao diện mới là đổi luôn font và màu của trang pre-test.
 - Nội dung câu hỏi. Có một chỗ cần người viết nội dung xem: `app/utils/templates.js` dòng 84 đang hiện cho người chơi câu ghi chú nội bộ "(Kiểm tra lại quy định khi phát hành.)".

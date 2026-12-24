@@ -1,6 +1,11 @@
 ## Bản v1.2.1 (2026-12-24): chatbot báo lý do khi hỏng
 - Trên v1.2.0, `/api/chat` trả 502. Mã cũ nuốt lỗi Gemini nên chưa biết nguyên nhân.
 - Giờ lỗi trả kèm `data.reason` (model, mã, ms) đọc được từ ngoài, nhật ký có dòng `[gemini]`; quá giờ hay 5xx thì sang model dự phòng trước, mỗi lần thử 12 giây. Thử trong container: `trien-khai/thu-gemini.mjs`.
+## Chưa phát hành (nhánh `redesign/test-pages`, 2026-12-24): giao diện mới cho pre/mid/post test
+- Người dùng yêu cầu ngày 24/12, thay quyết định giữ `pre-test.vue` ở giao diện v1.1. Admin vẫn giữ giao diện cũ. Mọi màn nằm trong [pre-test.vue](app/pages/pre-test.vue), dùng lại `SkyBg`, `Vet`, `Art`, `Pop`, `RewardStage`.
+- Chỉ đổi giao diện: chữ câu hỏi, thứ tự, đáp án, API, bản nháp, phím tắt, nhịp chuyển câu (420 ms chờ, 300 ms trượt) giữ như cũ.
+- **Khi phân tích số liệu**: ai làm pre-test trước bản này đã thấy giao diện khác với mid/post. Ghi điều này vào phần hạn chế của đề tài, kèm giờ phát hành.
+- `useNight()` trả về ban ngày khi `forceLight` bật, để trang kiểm tra không lấy tranh đêm.
 
 ## Bản v1.2.0 (2026-12-23): giao diện mới
 - Vòng 1 người dùng khen đúng hướng, đòi đẹp hơn nữa; sau đó muốn nhân vật phẳng, 2D hơn. Vòng 2: "thế giới trên trời của Ớt", tranh màu bệt một bậc tối cắt nét, trời đổi màu theo phần học, chế độ Tối là ban đêm. Xong màn Học, đủ năm dạng câu, chuỗi ngày, lên cấp, nhân đôi KN, kết quả. Đọc [DESIGN.md](docs/redesign/DESIGN.md).

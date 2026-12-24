@@ -119,7 +119,7 @@ Người dùng chê bản đầu (22/12): "rất phèn, ai slop, asset đơn gi�
 5. Nhịp chung: mây trôi xuống như máy quay đi lên (0 đến 1,1 giây), vật chính rơi vào chỗ (từ 0,3 giây), văng lông vẹt và ruy băng lúc chạm, lời hiện (1 giây), nút hiện (1,5 giây).
 6. Con số và danh hiệu ghép từ ảnh chữ số nổi `art/so/` và dải băng `art/thuong/bang-*`.
 
-Màn kết quả của bài học dùng cảnh của phần đang học và một tấm phiếu có răng cưa ghi KN, độ chính xác, thời gian. Popup dùng chung [Pop.vue](../../app/components/Pop.vue): tấm giấy có cảnh ở đầu, vật và Ớt nhô khỏi mép trên; bong bóng chuỗi ngày và KN trên đầu trang có dải minh họa cùng họ. Popup "Nộp bài" của trang pre-test không đổi, vì trang đó đang dùng cho thực nghiệm.
+Màn kết quả của bài học dùng cảnh của phần đang học và một tấm phiếu có răng cưa ghi KN, độ chính xác, thời gian. Popup dùng chung [Pop.vue](../../app/components/Pop.vue): tấm giấy có cảnh ở đầu, vật và Ớt nhô khỏi mép trên; bong bóng chuỗi ngày và KN trên đầu trang có dải minh họa cùng họ. Ba bài kiểm tra (`pre-test.vue`) dùng cùng trời, đảo, tấm chữ, popup và cảnh thưởng này, nhưng luôn là ban ngày.
 
 ## 6. Chuyển động
 
