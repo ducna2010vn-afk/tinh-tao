@@ -130,14 +130,16 @@ const nodeLabel = (n: PathNode) => n.type === 'trum' ? 'Ải trùm cuối chươ
     <div class="unit-wrap">
       <Transition name="unit" mode="out-in">
         <div :key="ch.n" class="unit" :style="{ '--c': ch.color, '--lip': ch.lip }">
-          <img class="unit-art" :src="`/art/vat/${HERO[ch.n - 1]}.webp`" alt="" decoding="async">
           <div class="unit-text">
             <small>Phần {{ ch.n }}<span class="unit-n">{{ chDone }}/{{ NODES.length }}</span></small>
             <h2>{{ ch.title }}</h2>
             <span class="pips" role="img" :aria-label="`Đã xong ${chDone} trên ${NODES.length} nút`"><i v-for="k in NODES.length" :key="k" :class="{ on: k <= chDone }" /></span>
           </div>
-          <button v-if="features.phim && ch.n <= 6" class="guide" aria-label="Xem phim bài học" @click.stop="router.push({ path: '/phim', query: { c: ch.n } })"><Icon name="video" :size="26" /></button>
-          <button class="guide" aria-label="Mẹo của chương" @click.stop="tipsFor = ch.n"><Art name="book" :size="36" /><span>Mẹo</span></button>
+          <img class="unit-art" :src="`/art/vat/${HERO[ch.n - 1]}.webp`" alt="" decoding="async">
+          <div class="unit-acts">
+            <button v-if="features.phim && ch.n <= 6" class="guide" aria-label="Xem phim bài học" @click.stop="router.push({ path: '/phim', query: { c: ch.n } })"><Icon name="video" :size="32" /></button>
+            <button class="guide" aria-label="Mẹo của chương" @click.stop="tipsFor = ch.n"><Art name="book" :size="36" /><span>Mẹo</span></button>
+          </div>
         </div>
       </Transition>
     </div>
@@ -223,12 +225,14 @@ const nodeLabel = (n: PathNode) => n.type === 'trum' ? 'Ải trùm cuối chươ
 .unit small { display: block; font-size: calc(19px * var(--k)); line-height: 1.25; font-weight: 800; }
 .unit-n { margin-left: 12px; font-variant-numeric: tabular-nums; }
 .unit h2 { color: #fff; font-size: calc(28px * var(--k)); line-height: 1.2; }
-.unit-art { position: absolute; right: 104px; bottom: 12px; width: 118px; height: 118px; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 10px 10px rgba(0, 0, 0, 0.18)); animation: hop 560ms var(--spring) 120ms both; }
+/* hình là một ô trong hàng, không nổi tự do: thêm bớt nút hay chữ dài thì hình tự lùi, không đè lên nhau */
+.unit-art { flex: none; align-self: flex-end; width: 118px; height: 118px; margin: -30px 0 -6px; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 10px 10px rgba(0, 0, 0, 0.18)); animation: hop 560ms var(--spring) 120ms both; }
 @keyframes hop { from { opacity: 0; transform: translateY(26px) scale(0.8, 0.7); transform-origin: 50% 100%; } }
 .pips { display: flex; gap: 5px; margin-top: 11px; max-width: 330px; }
 .pips i { flex: 1; height: 11px; border-radius: 6px; background: rgba(0, 0, 0, 0.22); box-shadow: inset 0 2px 2px rgba(0, 0, 0, 0.14); transition: background-color 300ms var(--ease); }
 .pips i.on { background: #fff; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.14); }
-.guide { position: relative; z-index: 1; flex: none; border: 0; background: var(--lip); color: #fff; border-radius: 18px; min-width: 72px; min-height: 72px; padding: 6px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; cursor: pointer; font-size: calc(19px * var(--k)); line-height: 1.2; font-weight: 800; box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.22), 0 5px 0 color-mix(in srgb, var(--lip) 70%, #000); margin-bottom: 5px; transition: transform 90ms var(--ease), box-shadow 90ms var(--ease); }
+.unit-acts { flex: none; display: flex; gap: 10px; }
+.guide { position: relative; flex: none; border: 0; background: var(--lip); color: #fff; border-radius: 18px; min-width: 72px; min-height: 72px; padding: 6px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; cursor: pointer; font-size: calc(19px * var(--k)); line-height: 1.2; font-weight: 800; box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.22), 0 5px 0 color-mix(in srgb, var(--lip) 70%, #000); margin-bottom: 5px; transition: transform 90ms var(--ease), box-shadow 90ms var(--ease); }
 .guide .art { margin-top: -8px; transition: transform 260ms var(--spring); }
 .guide:hover .art { transform: translateY(-3px) rotate(-6deg) scale(1.08); }
 .guide:active { transform: translateY(5px); box-shadow: 0 0 0 transparent; }
@@ -318,7 +322,16 @@ const nodeLabel = (n: PathNode) => n.type === 'trum' ? 'Ải trùm cuối chươ
 .tips { list-style: none; padding: 0; margin: 10px 0 18px; display: flex; flex-direction: column; gap: 14px; align-self: stretch; text-align: left; }
 .tips li { display: flex; gap: 12px; align-items: flex-start; font-weight: 500; }
 .tips .icon { box-sizing: border-box; width: 28px; height: 28px; padding: 4px; border-radius: 50%; background: var(--green); color: #fff; stroke: currentColor; stroke-width: 2; }
-@media (max-width: 479px) { .unit-art { right: 92px; bottom: 34px; width: 74px; height: 74px; } .pips { gap: 3px; margin-right: 4px; } .unit h2 { font-size: calc(25px * var(--k)); } }
+@media (max-width: 519px) {
+  .unit { padding: 14px 12px 15px 18px; gap: 10px; }
+  .unit-art { width: 84px; height: 84px; align-self: center; margin: -10px 0; }
+  .unit-acts { flex-direction: column; align-items: stretch; gap: 9px; }
+  .guide { flex-direction: row; gap: 4px; min-width: 52px; min-height: 48px; padding: 3px 9px 3px 6px; border-radius: 16px; font-size: calc(17px * var(--k)); }
+  .guide .art { width: 28px !important; height: 28px !important; margin: 0; }
+}
+@media (max-width: 379px) { .unit-art { width: 62px; height: 62px; } .unit { gap: 8px; padding-left: 15px; } }
+@media (max-width: 339px) { .unit-art { display: none; } }
+@media (max-width: 479px) { .pips { gap: 3px; margin-right: 4px; } .unit h2 { font-size: calc(25px * var(--k)); } }
 :root[data-size='xl'] .unit-art { display: none; }
 @media (max-width: 480px) { :root[data-size='xl'] .brand b, :root[data-size='lg'] .brand b { display: none; } }
 @media (max-width: 519px) { .top:has(.lang) .brand b { display: none; } }

@@ -9,6 +9,7 @@ const GUEST_KEY = 'tinhtao:guest'
 const VISIT_KEY = 'cs-visit'
 let pushTimer: ReturnType<typeof setTimeout> | undefined
 let watching = false
+let starting: Promise<void> | null = null
 
 export function useAccount() {
   const { state } = useStore()
@@ -47,7 +48,8 @@ export function useAccount() {
       clearTimeout(pushTimer); pushTimer = setTimeout(push, 1500)
     })
   }
-  async function init() {
+  const init = () => (starting ??= run().finally(() => { starting = null }))
+  async function run() {
     if (ready.value) return
     let first = true
     try { first = !sessionStorage.getItem(VISIT_KEY); sessionStorage.setItem(VISIT_KEY, '1') } catch {}

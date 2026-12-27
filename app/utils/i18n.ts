@@ -13,7 +13,16 @@ const enNum = (n: string) => (/^[1-9]\d{0,2}(\.\d{3})+$/.test(n) ? n.replace(/\.
 export const enNumText = (s: string) => s.replace(NUM, enNum)
 // {#} lấy lần lượt, {#2} lấy đúng ô thứ 2 khi tiếng Anh đổi trật tự
 const ONE = /(?<![\d.,:/])1 ((?:\w+ )?)(day|hour|minute|second|round|lesson|question|heart|level|mistake|quest|flag|point|badge|week|month|time|player)s\b/g
-const put = (v: string, vals: string[]) => { let i = 0; return v.replace(/\{#(\d*)\}/g, (_, n) => (n ? vals[+n - 1] : vals[i++]) ?? '').replace(ONE, '1 $1$2') }
+const THU = ['', '', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+const THANG = 'January February March April May June July August September October November December'.split(' ')
+// giá trị vừa điền làm sai ngữ pháp Anh: số ít, "in 2:00", "day 5 of the week", "box(es)"
+const gon = (s: string) => s.replace(ONE, '1 $1$2')
+  .replace(/\b(\d+) ([^\d().]*?)\((e?s)\)/g, (_, n, w, e) => `${n} ${w}${+n === 1 ? '' : e}`)
+  .replace(/\bin (\d+:\d\d (?:today|tomorrow))/g, 'at $1')
+  .replace(/\b(in|for|within|after) (\d+)(?::00|h)(?! ?(?:today|tomorrow|[ap]m)\b|\w)/g, (_, w, n) => `${w} ${n} hour${+n === 1 ? '' : 's'}`)
+  .replace(/\bday ([2-7]) of the week/g, (_, n) => THU[+n]!)
+  .replace(/\bin month (1[0-2]|[1-9])\b/g, (_, n) => `in ${THANG[+n - 1]}`)
+const put = (v: string, vals: string[]) => { let i = 0; return gon(v.replace(/\{#(\d*)\}/g, (_, n) => (n ? vals[+n - 1] : vals[i++]) ?? '')) }
 
 type Pat = { re: RegExp; lit: string; v: string }
 const pats = new WeakMap<Dict, Pat[]>()
@@ -51,6 +60,11 @@ export function lookup(s: string, dict: Dict, depth = 0): string | null {
     if (!m) continue
     const vals = m.slice(1).map(x => slot(x, dict, depth))
     if (vals.every(x => x != null)) return edge(put(p.v, vals as string[]))
+  }
+  // "Tên dạng bài: tên chương": câu ghép lúc chạy từ hai chuỗi đã có
+  for (let cat = flat.indexOf(': '); cat > 0; cat = flat.indexOf(': ', cat + 1)) {
+    const [x, y] = [lookup(flat.slice(0, cat), dict, 3), lookup(flat.slice(cat + 2), dict, 3)]
+    if (x != null && y != null) return edge(`${x}: ${y}`)
   }
   // "1. Tên phần", "×2 ngày": dịch phần chữ, giữ số và dấu ở hai đầu
   const [, a, core, z] = flat.match(/^([^\p{L}{]*)(.*?)([^\p{L}}]*)$/su)!

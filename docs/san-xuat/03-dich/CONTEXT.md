@@ -21,8 +21,10 @@ Quy ước khóa:
 - Số và phần thay đổi viết `{#}`. Tiếng Anh đổi trật tự thì dùng `{#1}`, `{#2}`.
 - Tin có vùng chạm ngăn bằng `‖`, số vùng phải bằng bản Việt, dấu hiệu lừa đảo nằm đúng vùng.
 - Tiền viết `5,500,000 VND`; máy tự đổi dấu chấm, dấu phẩy của số. Tên người không dấu.
+- Tên cơ quan theo trật tự Anh: `Tan Lap District Police`, `Region 9 People's Court`.
+- Số nhiều viết `parcel(s)`, giờ viết `in {#}`: `i18n.ts` tự sửa thành `1 parcel`, `in 2 hours`, `at 17:00 today`.
 - Đáp án đúng không được dài hơn hẳn các lựa chọn khác.
 
 ## Soi trên trình duyệt
 
-`node scripts/soi-en.mjs --url http://localhost:3123 --admin <mật khẩu dev>` mở web ẩn ở chế độ EN, bấm thử mọi trang, báo chữ Việt còn hiện. Cần Playwright trong `.tools` (xem đầu `scripts/chup-man.mjs`).
+`node scripts/soi-en.mjs --url http://localhost:3123 --admin <mật khẩu dev>` mở web ẩn ở chế độ EN, bấm từng nút trên các trang chính để mở hộp bài, mẹo, menu, rồi báo ba số: chữ Việt còn hiện, chữ Việt nháy qua ở bất kỳ khung hình nào, chuỗi phải dịch máy. Cả ba phải bằng 0. Cần Playwright trong `.tools` (xem đầu `scripts/chup-man.mjs`).

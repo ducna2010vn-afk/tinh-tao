@@ -1,8 +1,10 @@
 ## Chưa phát hành (nhánh `feat/en-day-du`, 2026-12-27): bản tiếng Anh đầy đủ
 - Gốc lỗi: 5.363 trên 7.301 mục trong `en.json` là Google Dịch; chữ Việt không dấu, tên người, câu chen số và câu sinh từ mẫu không khớp từ điển nên phải dịch máy lúc chạy; admin và khảo sát bị bỏ qua.
-- Đã dịch lại bằng agent Haiku, soát hai lượt. `node scripts/i18n.mjs --kiem` báo 10.477 chuỗi, sót 0. `test/en-du.test.ts` chặn sót về sau. Cách làm: [03-dich](docs/san-xuat/03-dich/CONTEXT.md).
+- Đã dịch lại bằng agent Haiku, soát hai lượt, rồi Opus soát trọn kho lần nữa và sửa 2.724 chuỗi còn trật tự từ kiểu Việt. `TAND khu vuc {#}` dịch là Region, không phải District: cấp quận đã bỏ từ 2025 và game coi việc xưng cấp quận là dấu hiệu giả. `node scripts/i18n.mjs --kiem` báo 10.479 chuỗi, sót 0. `test/en-du.test.ts` chặn sót về sau. Cách làm: [03-dich](docs/san-xuat/03-dich/CONTEXT.md).
 - Hải tặc AI, thư mã đặt lại mật khẩu và mức cảnh báo của chatbot có bản tiếng Anh.
 - Người đang trong thực nghiệm vẫn bị khóa ở tiếng Việt (`featuresFor`), nên bản Anh của pre/mid/post chưa ai thấy. Muốn mở phải có người thẩm định bản dịch thang đo.
+- Hết nháy tiếng Việt lúc tải: `lang.client.ts` chờ đủ cờ và từ điển rồi mới cho Nuxt dựng trang; `server/plugins/lang.ts` đọc cookie `cs-lang` để trả `<html lang>`, tiêu đề, mô tả đúng ngôn ngữ. Trang vẫn là SPA, chưa chuyển sang SSR.
+- Banner đầu phần: hình là một ô trong hàng, trước đó đặt `absolute` chỉ chừa chỗ một nút nên bị nút video đè.
 - Trang chia sẻ `/h/<mã>` và ảnh `og-hoi.png` vẫn tiếng Việt vì không biết người nhận dùng tiếng gì.
 
 ## Bản v1.2.2 (2026-12-24): giao diện mới cho pre/mid/post test và các màn còn sót

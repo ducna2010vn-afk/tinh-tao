@@ -1,5 +1,5 @@
 import { enNumText } from '~/utils/i18n'
-import { curLang, hasVi, loadLang, trAsync, trNow, useT } from '~/composables/useT'
+import { curLang, hasDict, hasVi, loadLang, trAsync, trNow, useT } from '~/composables/useT'
 
 const SKIP = 'script,style,textarea,input,code,[data-no-tr],[contenteditable="true"]'
 // trang có dữ liệu người chơi: chỉ tra từ điển, không gửi chữ đi dịch máy
@@ -42,17 +42,21 @@ function tree(root: Node) {
   for (const a of ATTRS) { if (el.hasAttribute(a)) attr(el, a); el.querySelectorAll(`[${a}]`).forEach(x => attr(x, a)) }
 }
 
-export default defineNuxtPlugin(() => {
+// Nuxt chờ plugin này rồi mới dựng trang: bản Anh có đủ cờ và từ điển trước khung hình đầu, không vẽ tiếng Việt rồi mới đổi
+export default defineNuxtPlugin(async () => {
   const { lang } = useT()
+  if (useStore().state.value.settings.lang === 'en') {
+    const hen = new Promise(r => setTimeout(r, 6000)) // mạng treo thì vẫn phải mở được trang
+    if (!useFeatures().value.en) await Promise.race([useAccount().init(), hen])
+    if (lang.value === 'en') await Promise.race([loadLang('en').catch(() => {}), hen])
+  }
   let obs: MutationObserver | null = null
   const title = () => { const s = document.title; const hit = trNow(s); if (hit) document.title = hit; else if (hasVi(s)) trAsync(s).then(o => { if (document.title === s) document.title = o }) }
   watch(lang, async (l, old) => {
     curLang.value = l
     document.documentElement.lang = l
+    document.cookie = `cs-lang=${l};path=/;max-age=31536000;samesite=lax` // server/plugins/lang.ts đọc để trả đúng <html lang> và tiêu đề
     if (l === 'en') {
-      await loadLang('en')
-      tree(document.body)
-      title()
       obs ??= new MutationObserver(list => {
         for (const m of list) {
           if (m.type === 'characterData') text(m.target as Text)
@@ -60,6 +64,9 @@ export default defineNuxtPlugin(() => {
           else m.addedNodes.forEach(tree)
         }
       })
+      if (!hasDict()) await loadLang('en').catch(() => {})
+      tree(document.body)
+      title()
       obs.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS })
       new MutationObserver(title).observe(document.head, { subtree: true, childList: true, characterData: true })
     } else if (old === 'en') {

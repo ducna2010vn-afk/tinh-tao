@@ -6,6 +6,7 @@ import { hasVi, lookup } from '../app/utils/i18n.ts'
 import { bodyRegions } from '../app/utils/grade.ts'
 import { MSG, CALL } from '../app/utils/templates.js'
 import { buildPractice, allItems } from '../app/utils/lessons.ts'
+import { CHAPTERS, courseOf } from '../app/utils/course.ts'
 
 const read = (f: string) => JSON.parse(readFileSync(`${ROOT}app/locales/${f}.json`, 'utf8'))
 const own = read('en.tay'), en = read('en')
@@ -45,4 +46,14 @@ test('mọi câu hỏi, kể cả câu sinh từ mẫu, hiện trọn tiếng An
   for (const id of kho) xem(id, 1)
   for (const id of mau) for (let seed = 1; seed <= 150; seed++) xem(id, seed)
   assert.equal(bad.size, 0, few([...bad]))
+})
+
+test('chữ ghép lúc chạy trong hộp bài và trật tự tên cơ quan', () => {
+  const thieu: string[] = []
+  for (const c of CHAPTERS) for (const cv of [undefined, 1, 2]) for (const k of Object.values(courseOf(cv as any).kinds)) { const s = `${k.name}: ${c.sub}`, o = lookup(s, en); if (o == null || hasVi(o)) thieu.push(s) }
+  assert.deepEqual(thieu, [])
+  // "People's Court of 9 district", "District Tan Lap Police", "Mr./Ms. is": trật tự và cách xưng kiểu Việt
+  const NGUOC = /\b(of|at|in) (\{#\d?\}|\d+) (district|ward|region|area|province|city|commune)\b|\b(District|Ward|Province|City|Commune) (\{#\d?\}|\p{Lu}\p{Ll}+ \p{Lu}\p{Ll}+) (Police|Court|People)|\bMr\.\/Ms\.(?! \p{Lu}|\s*\{)/u
+  assert.deepEqual(Object.entries(own as Record<string, string>).filter(([, v]) => NGUOC.test(v)).map(([k, v]) => `${k} => ${v}`), [])
+  assert.equal(lookup('Công an quận Tân Lập', en), 'Tan Lap District Police')
 })

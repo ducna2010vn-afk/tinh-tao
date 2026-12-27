@@ -5,6 +5,7 @@ const dict = shallowRef<Dict>({})
 const ver = ref(0)
 export const curLang = ref<'vi' | 'en'>('vi')
 let loading: Promise<void> | null = null
+export const hasDict = () => ver.value > 0
 
 // mt2: bỏ đệm cũ 'tinhtao:mt' có bản dịch lệch câu (máy chủ từng lọc câu dài làm lệch chỉ số)
 const MT_KEY = 'tinhtao:mt2'
@@ -17,7 +18,7 @@ export function loadLang(l: 'vi' | 'en') {
     dict.value = m.default as Dict
     try { localStorage.removeItem('tinhtao:mt'); for (const [k, v] of JSON.parse(localStorage.getItem(MT_KEY) ?? '[]')) mt.set(k, v) } catch {}
     ver.value++
-  }))
+  }, e => { loading = null; throw e }))
 }
 
 export function trNow(s: string): string | null {
