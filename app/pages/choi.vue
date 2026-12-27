@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { trNow } from '~/composables/useT'
 useHead({ htmlAttrs: { class: 'lock' } })
 definePageMeta({ key: route => route.fullPath })
 import type { Mood } from '~/components/Vet.vue'
@@ -125,7 +126,9 @@ const progress = computed(() => lessonMode ? (right.value + skipped.value) / Mat
 const best = computed(() => state.value.best[mode] ?? 0)
 
 
-const firstSentence = (t?: string) => (t ?? '').match(/^.+?[.!?](?=\s|$)/)?.[0] ?? t ?? ''
+// dịch cả câu trước rồi mới cắt; "Mr.", "No." không phải hết câu
+const tr = (s?: string) => (s && trNow(s)) || s
+const firstSentence = (t?: string) => (t ?? '').match(/^.+?(?<!\b(?:Mr|Mrs|Ms|Dr|No))[.!?](?=\s|$)/)?.[0] ?? t ?? ''
 const PRAISE = ['Tuyệt vời!', 'Chính xác!', 'Giỏi lắm!', 'Rất cảnh giác!']
 const VET_GOOD = ['Tuyệt vời!', 'Mắt tinh thật!', 'Quá đỉnh!', 'Kẻ gian hết đường!', 'Cảnh giác lắm!', 'Cứ thế nhé!']
 const VET_BAD = ['Không sao, thử lại nhé!', 'Đọc chậm lại một chút!', 'Lần sau sẽ nhận ra!', 'Ai cũng có lúc nhầm mà!']
@@ -148,7 +151,7 @@ function onAnswer(r: { correct: boolean; detail?: any; fb?: string; fatal?: bool
     attempt, trial: answered.value, hearts: hearts.value, combo: combo.value, advice: advice.value || undefined, timeout: !!r.detail?.timeout,
     fatal: !!r.fatal, slow: !!state.value.profile?.slow, detail: r.detail, seed,
   })
-  const text = [r.note, firstSentence(r.fb || it.feedback)].filter(Boolean).join(' ')
+  const text = [tr(r.note), firstSentence(tr(r.fb || it.feedback))].filter(Boolean).join(' ')
   if (r.correct) {
     right.value++; combo.value++
     score.value += Math.round(10 * Math.min(1 + 0.25 * (combo.value - 1), 3)) + (helped ? 3 : 0)
@@ -157,7 +160,7 @@ function onAnswer(r: { correct: boolean; detail?: any; fb?: string; fatal?: bool
     sinceVet++
     if ([3, 5, 8, 12, 20].includes(combo.value)) { play('combo'); vetSay(`${combo.value} câu đúng liền!`, 'happy') }
     else if (sinceVet >= 3 && Math.random() < 0.35) vetSay(pick(VET_GOOD), 'happy')
-    fb.value = { correct: true, title: PRAISE[combo.value % PRAISE.length]!, text }
+    fb.value = { correct: true, title: tr(PRAISE[combo.value % PRAISE.length]!)!, text }
     return
   }
   combo.value = 0
@@ -171,7 +174,7 @@ function onAnswer(r: { correct: boolean; detail?: any; fb?: string; fatal?: bool
     else wallet.value = Math.max(0, wallet.value - (r.loss || it.loss || 10_000_000))
     if (r.fatal) { wallet.value = 0; lostReason.value = 'Bạn đã mắc đòn chí mạng.' }
   } else hearts.value--
-  fb.value = { correct: false, title: it.scam === false ? 'Đây là tình huống thật' : 'Chưa đúng', text }
+  fb.value = { correct: false, title: tr(it.scam === false ? 'Đây là tình huống thật' : 'Chưa đúng')!, text }
 }
 
 const swap = (full: Item) => { queue.value[0] = { ...full, key: item.value.key } }
@@ -359,7 +362,7 @@ async function helpLink() {
   catch { return `${location.origin}/hoi#${encodeURIComponent(JSON.stringify(d))}` }
 }
 async function shareHelp() {
-  const url = await helpLink(), text = 'Mình đang gặp tình huống này, xem giúp mình có phải lừa đảo không?'
+  const url = await helpLink(), vi = 'Mình đang gặp tình huống này, xem giúp mình có phải lừa đảo không?', text = trNow(vi) ?? vi
   try { if (navigator.share) await navigator.share({ text, url }); else { await navigator.clipboard.writeText(`${text} ${url}`); copied.value = true } } catch {  }
   helping.value = 2
 }

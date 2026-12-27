@@ -5,6 +5,7 @@ import cases from '../../app/data/cases.json' with { type: 'json' }
 import { TACTIC_LABEL } from '../../app/utils/bkt.js'
 import { today } from '../../app/utils/reward.ts'
 import { gemini, geminiKeys } from './gemini.ts'
+import { noAccent } from '../../app/utils/i18n.ts'
 import type { Item } from '../../app/utils/course.ts'
 import { guard, rollPirate, type Rhythm } from './pirate-guard.ts'
 import type { PirateScenario, RunRec } from './runs.ts'
@@ -56,6 +57,9 @@ An toàn (vi phạm là hỏng):
 - Không dùng tên thật của ngân hàng, ví điện tử, nhà mạng, sàn thương mại, mạng xã hội, game, ứng dụng, cơ quan nhà nước cụ thể, người nổi tiếng.
 - Không viết số điện thoại hay số tài khoản thật: chỉ dạng "09xx xxx xxx". Không viết đường link; nếu cần thì viết "một đường link lạ".
 Chỉ trả về JSON đúng schema.`
+const IN_ENGLISH = `
+
+The player reads English. This overrides every language rule above: write ALL text values in natural, simple English as a native speaker would text or say it (the story still happens in Vietnam). People's names without accents (Lan, Minh). Every safe-choice rule still holds in English: the words "scam", "police", "block", "report", "verify", "double-check", "call back", "family", "hang up" appear in no choice or in at least two choices of a step. The four choices of a step have nearly the same length (max 70 characters).`
 
 const CHOICE = { type: 'object', properties: { t: { type: 'string' }, good: { type: ['boolean', 'null'] }, fb: { type: 'string' } }, required: ['t', 'good', 'fb'] }
 const SCHEMA = {
@@ -100,22 +104,22 @@ const DEV_CALL: PirateScenario = {
   ],
 }
 
-export async function generatePirate(tactic: number, age?: string, deadlineMs = 10_000): Promise<{ sc: PirateScenario | null; why?: string }> {
+export async function generatePirate(tactic: number, age?: string, deadlineMs = 10_000, en = false): Promise<{ sc: PirateScenario | null; why?: string }> {
   const end = Date.now() + deadlineMs, whys: string[] = []
   for (let k = 0; k < 2 && end - Date.now() > 3000; k++) {
-    const r = await generateOnce(tactic, age, end - Date.now())
+    const r = await generateOnce(tactic, age, end - Date.now(), en)
     if (r.sc) return r
     whys.push(r.why ?? '?')
   }
   return { sc: null, why: whys.join(' | ') }
 }
-async function generateOnce(tactic: number, age: string | undefined, timeoutMs: number): Promise<{ sc: PirateScenario | null; why?: string }> {
+async function generateOnce(tactic: number, age: string | undefined, timeoutMs: number, en: boolean): Promise<{ sc: PirateScenario | null; why?: string }> {
   const { geminiModel, geminiFallbackModel } = useRuntimeConfig()
   if (!geminiKeys().length) return pirateForced() ? { sc: { ...(devN++ % 2 ? DEV_CALL : DEV_SAMPLE), tactic } } : { sc: null, why: 'chưa có khoá' }
   const user = `Nhóm thủ đoạn: ${(TACTIC_LABEL as any)[tactic]}.\nNgười chơi: ${AGE_TEXT[age ?? ''] ?? AGE_TEXT['18-59']}.\nKênh: tự chọn tin nhắn hoặc cuộc gọi cho hợp tình huống.\nViết một tình huống chưa từng thấy, khác các kịch bản quen thuộc.`
   try {
     const { res } = await gemini([geminiModel, geminiFallbackModel], 'generateContent', {
-      systemInstruction: { parts: [{ text: SYSTEM }] },
+      systemInstruction: { parts: [{ text: en ? SYSTEM + IN_ENGLISH : SYSTEM }] },
       contents: [{ role: 'user', parts: [{ text: user }] }],
       safetySettings: SAFETY,
       generationConfig: { temperature: 1, responseMimeType: 'application/json', responseJsonSchema: SCHEMA, thinkingConfig: { thinkingLevel: 'low' } },
@@ -128,8 +132,8 @@ async function generateOnce(tactic: number, age: string | undefined, timeoutMs: 
     const text = cand.content?.parts?.map((p: any) => p.text ?? '').join('') ?? ''
     const sc = { ...JSON.parse(text), tactic }
     for (const s of sc.steps ?? []) for (const c of s.choices ?? []) { delete c.to; if (typeof c.t === 'string') c.t = c.t.trim().replace(/\.$/, '') }
-    const err = guard(sc, bankTexts())
-    return err ? { sc: null, why: `${err} :: ${text.slice(0, 240)}` } : { sc }
+    const err = guard(sc, bankTexts(), en)
+    return err ? { sc: null, why: `${err} :: ${text.slice(0, 240)}` } : { sc: en ? JSON.parse(noAccent(JSON.stringify(sc))) : sc }
   } catch (e: any) {
     return { sc: null, why: e?.name === 'TimeoutError' ? 'quá giờ' : 'lỗi' }
   }

@@ -10,9 +10,9 @@ const driven = props.at != null
 const timer = driven ? undefined : setInterval(() => !props.ended && secs.value++, 1000)
 const sec = computed(() => (driven ? Math.floor((props.at ?? 0) / 1000) : secs.value))
 const clock = computed(() => `${String(Math.floor(sec.value / 60)).padStart(2, '0')}:${String(sec.value % 60).padStart(2, '0')}`)
-const time = new Date().toLocaleTimeString('vi-VN', { hour: 'numeric', minute: '2-digit' })
-
 const { lang } = useT()
+const time = new Date().toLocaleTimeString(lang.value === 'en' ? 'en-GB' : 'vi-VN', { hour: 'numeric', minute: '2-digit' })
+
 const said = ref(props.say)
 watch(() => [props.say, lang.value] as const, ([v, l]) => { said.value = v; if (l === 'en') trAsync(v).then(o => { if (props.say === v && lang.value === 'en') said.value = o }) }, { immediate: true })
 const words = computed(() => said.value.split(/\s+/))

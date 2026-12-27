@@ -1,3 +1,4 @@
+import { curLang } from './useT'
 import { useItem as applyItem, PROGRESS_KEYS, type ItemKind, type Progress, type Result } from '~/utils/reward'
 import type { Item } from '~/utils/course'
 
@@ -29,7 +30,7 @@ export function useRun() {
   const step = (id: string, ri: number, st: number, choice: number, k: number, h: boolean, n: number, have: number) =>
     post<{ choice: any; final?: { correct: boolean; item: Item }; next?: Item[] }>('/api/run/step', { id, ri, step: st, choice, k, h, n, have })
   const next = (id: string, tactic: number, have: number) => post<{ item: Item }>('/api/run/next', { id, tactic, have })
-  const pirate = (id: string, tactic?: number) => $fetch<{ item: Item; genMs?: number } | null>('/api/run/pirate', { method: 'POST', body: { id, tactic }, timeout: 14_000 }).catch(() => null)
+  const pirate = (id: string, tactic?: number) => $fetch<{ item: Item; genMs?: number } | null>('/api/run/pirate', { method: 'POST', body: { id, tactic, lang: curLang.value }, timeout: 14_000 }).catch(() => null)
   const pirateStep = (id: string, st: number, choice: number, k: number, timeout = false) => post<{ choice: any; final?: PirateEnd }>('/api/run/pirate-step', { id, step: st, choice, k, timeout })
 
   async function end(id: string, win?: boolean): Promise<Result | null> {

@@ -139,7 +139,7 @@ const EXPORTS = [
 </script>
 
 <template>
-  <div class="admin" data-no-tr>
+  <div class="admin" data-tr-dict>
     <form v-if="!s" class="login" @submit.prevent="login">
       <VetCu :size="90" />
       <h1>Quản trị CyberSafe</h1>

@@ -223,12 +223,12 @@ const BEAT_NAME: Record<string, string> = { mo: 'Mở đầu', toi: 'Tin tới',
 
       <Transition name="phone">
         <div v-if="showPhone" ref="wrap" class="phone-wrap">
-          <div class="base" data-tr-all>
+          <div class="base">
             <PhoneScene v-if="item" ref="phoneRef" :item="item" />
             <CallScreen v-else-if="ph?.type === 'call'" :name="ph.name" :num="ph.num" :say="ph.say" :video="ph.video" :at="callAt" :span="callSpan" quiet />
           </div>
           <FilmLens v-if="id === 'soi' && rects.length" :rects="rects" :active="lensAt" :still="still" :rate="F.rate.value" :paused="!playing" :floor="floor" @pick="pickMark">
-            <div class="mag-copy" data-tr-all><PhoneScene v-if="item" :item="item" /></div>
+            <div class="mag-copy"><PhoneScene v-if="item" :item="item" /></div>
           </FilmLens>
         </div>
       </Transition>

@@ -43,7 +43,7 @@ export async function takeTicket(ticket: unknown) {
   return v && v.exp > Date.now() ? v.email : null
 }
 
-export async function sendCode(email: string, code: string, reset = false) {
+export async function sendCode(email: string, code: string, reset = false, en = false) {
   const { resendKey, mailFrom, siteUrl } = useRuntimeConfig()
   if (!resendKey) {
     if (import.meta.dev) { console.log('[otp]', email, code); return true }
@@ -52,7 +52,7 @@ export async function sendCode(email: string, code: string, reset = false) {
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { authorization: `Bearer ${resendKey}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ from: mailFrom, to: email, ...codeMail(code, reset, siteUrl) }),
+    body: JSON.stringify({ from: mailFrom, to: email, ...codeMail(code, reset, siteUrl, en) }),
   }).catch(() => null)
   return !!r?.ok
 }

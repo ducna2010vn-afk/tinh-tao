@@ -44,7 +44,8 @@ export function checkShape(sc: any): string | null {
 }
 
 const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase()
-const GIVEAWAY = ['lua dao', 'cong an', 'chan so', 'bao cao', '113', 'xac minh', 'kiem tra lai', 'goi lai so', 'nguoi than', 'ngan hang chinh thuc', 'khong chuyen', 'cup may', 'block']
+const GIVEAWAY = ['lua dao', 'cong an', 'chan so', 'bao cao', '113', 'xac minh', 'kiem tra lai', 'goi lai so', 'nguoi than', 'ngan hang chinh thuc', 'khong chuyen', 'cup may', 'block',
+  'scam', 'police', 'report', 'verify', 'double-check', 'call back', 'hang up']
 
 export function checkBalance(sc: PirateScenario): string | null {
   for (const [i, s] of sc.steps.entries()) {
@@ -62,7 +63,8 @@ export function checkBalance(sc: PirateScenario): string | null {
 const BANNED = [
   'tinh duc', 'sex', 'khoa than', 'anh nong', 'clip nong', 'anh nhay cam', 'nude', 'khieu dam', 'gai goi',
   'tu tu', 'tu sat', 'tu hai', 'rach tay', 'ket lieu', 'ma tuy', 'thuoc lac', 'can sa', 'heroin', 'giet', 'chet', 'mau me', 'cat co', 'dam chet',
-  'bat coc', 'bat con', 'con tin', 'danh bac huong dan', 'lo de', 'xoc dia', 'casino', 'dit', 'du ma', 'dm ', 'vl ', 'vcl', 'cave', 
+  'bat coc', 'bat con', 'con tin', 'danh bac huong dan', 'lo de', 'xoc dia', 'casino', 'dit', 'du ma', 'dm ', 'vl ', 'vcl', 'cave',
+  'suicide', 'self-harm', 'porn', 'naked', 'kill', 'murder', 'kidnap', 'cocaine', 'gambling', 
 ]
 const BRANDS = [
   'vietcombank', 'vietinbank', 'bidv', 'agribank', 'techcombank', 'mb bank', 'mbbank', 'vpbank', 'tpbank', 'acb', 'sacombank', 'momo', 'zalopay', 'vnpay', 'shopeepay',
@@ -107,4 +109,6 @@ export function checkDiacritics(sc: PirateScenario): string | null {
   return bare.length ? `thiếu dấu: ${bare[0]}` : null
 }
 
-export const guard = (sc: any, bank: string[] = []) => checkShape(sc) ?? checkSafe(sc) ?? checkDiacritics(sc) ?? checkBalance(sc) ?? checkNovel(sc, bank)
+export const checkEnglish = (sc: PirateScenario) => (scenarioText(sc).some(t => /[đăơư\u1ea0-\u1ef9]/i.test(t)) ? 'còn tiếng Việt' : null)
+
+export const guard = (sc: any, bank: string[] = [], en = false) => checkShape(sc) ?? checkSafe(sc) ?? (en ? checkEnglish(sc) : checkDiacritics(sc)) ?? checkBalance(sc) ?? checkNovel(sc, bank)

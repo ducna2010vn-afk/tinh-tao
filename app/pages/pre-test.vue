@@ -5,6 +5,7 @@ import type { Mood } from '~/components/Vet.vue'
 const { user, ready } = useAccount()
 const { status, refresh } = usePretest()
 const { play } = useSound()
+const { lang } = useT()
 const phase = ref<Phase | null>(null)
 const answers = ref<Record<string, any>>({})
 const sending = ref(false), done = ref(false), err = ref(''), asking = ref(false)
@@ -122,7 +123,7 @@ const secDone = (s: Section) => s.items.filter(q => has(q.code)).length
 </script>
 
 <template>
-  <div v-if="phase" class="pt" :style="{ '--hue': `var(--c${hue})` }" data-no-tr>
+  <div v-if="phase" class="pt" :style="{ '--hue': `var(--c${hue})` }" data-tr-dict>
     <SkyBg />
     <header v-if="!done" class="top">
       <button v-if="idx > 0" class="x" aria-label="Quay lại" @click="back"><Icon name="back" :size="24" /></button>
@@ -188,7 +189,7 @@ const secDone = (s: Section) => s.items.filter(q => has(q.code)).length
               :class="{ on: cur.q.multi ? (answers[cur.q.code] ?? []).includes(o.v) : answers[cur.q.code] === o.v }"
               @click="cur.q.multi ? toggle(cur.q, o.v) : pick(cur.q, o.v)"
             >
-              <span class="num" :class="{ box: cur.q.multi }">{{ cur.q.multi ? '' : o.v }}<Icon v-if="cur.q.multi && (answers[cur.q.code] ?? []).includes(o.v)" name="check" :size="24" /></span><span class="ot">{{ o.t }}</span>
+              <span class="num" :class="{ box: cur.q.multi }">{{ cur.q.multi ? '' : o.v }}<Icon v-if="cur.q.multi && (answers[cur.q.code] ?? []).includes(o.v)" name="check" :size="24" /></span><span class="ot">{{ lang === 'en' && o.t === 'Nam' ? 'Male' : o.t }}</span>
             </button>
           </div>
           <p v-if="err" class="err" role="alert"><Icon name="warn" :size="20" />{{ err }}</p>

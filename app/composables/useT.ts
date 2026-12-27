@@ -1,4 +1,5 @@
-import { fill, lookup, type Dict, type Params } from '~/utils/i18n'
+import { fill, hasVi, lookup, type Dict, type Params } from '~/utils/i18n'
+export { hasVi }
 
 const dict = shallowRef<Dict>({})
 const ver = ref(0)
@@ -10,17 +11,10 @@ const MT_KEY = 'tinhtao:mt2'
 // cùng giới hạn với server/api/dich.post.ts
 const LINE = 1000, LOT = 6000
 const mt = new Map<string, string>()
-const enVals = new Set<string>()
-// chữ đã là bản dịch tiếng Anh (do t() vẽ sẵn): khung [data-tr-all] không gửi đi dịch lại
-export const isEn = (s: string) => enVals.has(s.trim())
-const VI_RE = /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i
-export const hasVi = (s: string) => VI_RE.test(s)
-
 export function loadLang(l: 'vi' | 'en') {
   if (l !== 'en') return Promise.resolve()
   return (loading ??= import('~/locales/en.json').then(m => {
     dict.value = m.default as Dict
-    for (const v of Object.values(dict.value)) enVals.add(v)
     try { localStorage.removeItem('tinhtao:mt'); for (const [k, v] of JSON.parse(localStorage.getItem(MT_KEY) ?? '[]')) mt.set(k, v) } catch {}
     ver.value++
   }))

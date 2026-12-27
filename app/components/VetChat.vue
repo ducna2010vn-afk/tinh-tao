@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { curLang } from '~/composables/useT'
+import { curLang, useT } from '~/composables/useT'
 import type { Mood } from './Vet.vue'
 type Msg = { role: 'user' | 'model'; text: string; err?: boolean }
+const { t } = useT()
 const KEY = 'tinhtao:chat'
 const open = ref(false)
 const msgs = ref<Msg[]>([])
@@ -48,7 +49,7 @@ async function send(text = input.value) {
       reply.text += dec.decode(value, { stream: true })
       scrollEnd()
     }
-    if (!reply.text.trim()) reply.text = 'Ớt chưa nghĩ ra câu trả lời, bạn hỏi lại cách khác nhé.'
+    if (!reply.text.trim()) reply.text = t('Ớt chưa nghĩ ra câu trả lời, bạn hỏi lại cách khác nhé.')
     setMood('happy', 1800)
   } catch (e: any) {
     if (!msgs.value.includes(reply)) msgs.value.push(reply)
@@ -59,9 +60,9 @@ async function send(text = input.value) {
 function onEnter(e: KeyboardEvent) { if (!e.shiftKey && !e.isComposing) { e.preventDefault(); send() } }
 
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!))
-const LEVEL: Record<string, string> = { 'thấp': 'lv1', 'cần kiểm chứng': 'lv2', 'cao': 'lv3', 'khẩn cấp': 'lv4' }
+const LEVEL: Record<string, string> = { 'thấp': 'lv1', 'cần kiểm chứng': 'lv2', 'cao': 'lv3', 'khẩn cấp': 'lv4', low: 'lv1', 'needs checking': 'lv2', high: 'lv3', urgent: 'lv4' }
 function render(t: string) {
-  return esc(t).replace(/^\s*\**Mức cảnh báo:?\**\s*\**(Thấp|Cần kiểm chứng|Cao|Khẩn cấp)\**\.?\s*$/im, (_, l: string) => `<span class="lvl ${LEVEL[l.toLowerCase()]}">Mức cảnh báo: ${l}</span>`).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').split('\n').map(l => /^\s*[-*•]\s+/.test(l) ? `<span class="li">${l.replace(/^\s*[-*•]\s+/, '')}</span>` : l).join('<br>')
+  return esc(t).replace(/^\s*\**(Mức cảnh báo|Alert level):?\**\s*\**(Thấp|Cần kiểm chứng|Cao|Khẩn cấp|Low|Needs checking|High|Urgent)\**\.?\s*$/im, (_, h: string, l: string) => `<span class="lvl ${LEVEL[l.toLowerCase()]}">${h}: ${l}</span>`).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').split('\n').map(l => /^\s*[-*•]\s+/.test(l) ? `<span class="li">${l.replace(/^\s*[-*•]\s+/, '')}</span>` : l).join('<br>')
 }
 </script>
 
@@ -89,7 +90,7 @@ function render(t: string) {
           </TransitionGroup>
           <div v-if="busy && msgs.at(-1)?.role === 'user'" class="m model typing" aria-label="Ớt đang trả lời"><i /><i /><i /></div>
           <div v-if="!msgs.length" class="chips">
-            <button v-for="(q, i) in SUGGEST" :key="q" type="button" class="chip" :style="{ '--i': i }" @click="send(q)">{{ q }}</button>
+            <button v-for="(q, i) in SUGGEST" :key="q" type="button" class="chip" :style="{ '--i': i }" @click="send(t(q))">{{ q }}</button>
           </div>
         </div>
 

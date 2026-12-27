@@ -17,7 +17,7 @@ export default defineEventHandler(async event => {
   }
   const tactic = pickTactic(b?.tactic, acc ? progressOf(acc.u).tac : undefined, run.lesson)
   const t0 = Date.now()
-  const { sc, why } = await generatePirate(tactic, run.age)
+  const { sc, why } = await generatePirate(tactic, run.age, undefined, b?.lang === 'en')
   const fresh = await getRun(run.id)
   if (!fresh?.pirate) { setResponseStatus(event, 204); return null }
   if (!sc) {

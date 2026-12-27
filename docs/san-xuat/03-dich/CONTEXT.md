@@ -1,27 +1,28 @@
 # Dây chuyền 03: dịch tiếng Anh
 
-## Thứ tự
-`ui → questions → scenarios → nhi → phim → cases`. Bảng thuật ngữ: `docs/_shared/thuat-ngu-en.md`.
+Chữ tiếng Anh không nằm trong component. Khi chọn EN, `app/plugins/lang.client.ts` tra từng đoạn chữ trên trang trong `app/locales/en.json`. Thiếu khóa thì trang phải nhờ Google Dịch lúc chạy, đó là chỗ sinh ra câu chắp vá. Trang admin và khảo sát chỉ tra từ điển, không gửi chữ đi đâu.
 
-## Dịch máy
-```bash
-node scripts/dich.mjs --bo questions --toi-da 10   # thử
-node scripts/dich.mjs --bo questions               # chạy hết, dừng giữa chừng thì chạy lại lệnh này
-node scripts/dich.mjs --bo cases --lai             # dịch lại mục hỏng (xem .cache/dich-hong-cases.json)
-```
+## File
 
-## Duyệt
-`node scripts/duyet.mjs --nguoi <tên>` rồi mở `http://localhost:4177`. Phím: `J`/`K` qua lại, `A` duyệt, `E` sửa, `F` đổi lọc.
+| File | Việc |
+|---|---|
+| `app/locales/en.tay.json` | bản dịch nguồn, sửa ở đây |
+| `app/locales/en.json` | dựng từ file trên, không sửa tay |
+| `scripts/i18n-chuoi.mjs` | trích mọi chuỗi từ giao diện, máy chủ, kho câu hỏi, mẫu câu |
+| `docs/_shared/thuat-ngu-en.md` | bảng thuật ngữ |
 
-Năm luật duyệt:
-1. Giữ nghĩa và mức nguy hiểm của câu gốc.
-2. Giữ đủ cụm dấu hiệu, tô màu hai bên phải khớp nhau.
-3. Tiền viết `5,500,000 VND`.
-4. Tên người không dấu.
-5. Câu ngắn như bản Việt.
+## Thêm hoặc sửa chữ
 
-## Ước lượng
-Kho ~950 mục × ~1 phút ≈ 16 giờ; giao diện ~700 chuỗi × ~15 giây ≈ 3 giờ.
+1. Sửa chữ Việt như thường. Chạy `node scripts/i18n.mjs`, lệnh in ra chuỗi thiếu.
+2. Thêm dòng vào `en.tay.json`, chạy lại lệnh trên tới khi `sót hoặc hỏng 0`.
+3. `npm test` (có `test/en-du.test.ts`) phải qua.
 
-## Kiểm
-`npm run check` in `en: đã duyệt X/Y` từng bộ. Chỉ bật cờ `en` khi mọi bộ 100%.
+Quy ước khóa:
+- Số và phần thay đổi viết `{#}`. Tiếng Anh đổi trật tự thì dùng `{#1}`, `{#2}`.
+- Tin có vùng chạm ngăn bằng `‖`, số vùng phải bằng bản Việt, dấu hiệu lừa đảo nằm đúng vùng.
+- Tiền viết `5,500,000 VND`; máy tự đổi dấu chấm, dấu phẩy của số. Tên người không dấu.
+- Đáp án đúng không được dài hơn hẳn các lựa chọn khác.
+
+## Soi trên trình duyệt
+
+`node scripts/soi-en.mjs --url http://localhost:3123 --admin <mật khẩu dev>` mở web ẩn ở chế độ EN, bấm thử mọi trang, báo chữ Việt còn hiện. Cần Playwright trong `.tools` (xem đầu `scripts/chup-man.mjs`).

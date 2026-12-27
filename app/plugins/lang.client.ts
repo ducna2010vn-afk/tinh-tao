@@ -1,6 +1,9 @@
-import { curLang, hasVi, isEn, loadLang, trAsync, trNow, useT } from '~/composables/useT'
+import { enNumText } from '~/utils/i18n'
+import { curLang, hasVi, loadLang, trAsync, trNow, useT } from '~/composables/useT'
 
-const SKIP = 'script,style,textarea,input,select,code,[data-no-tr],[contenteditable="true"]'
+const SKIP = 'script,style,textarea,input,code,[data-no-tr],[contenteditable="true"]'
+// trang có dữ liệu người chơi: chỉ tra từ điển, không gửi chữ đi dịch máy
+const DICT_ONLY = '[data-tr-dict]'
 const ATTRS = ['placeholder', 'aria-label', 'title', 'alt']
 const mine = new WeakMap<Node, string>()
 const mineAttr = new WeakMap<Element, Record<string, string>>()
@@ -12,21 +15,22 @@ function put(node: Text, s: string, out: string) {
 }
 function text(node: Text) {
   const s = node.nodeValue
-  if (!s || mine.get(node) === s || !/\p{L}/u.test(s)) return
+  if (!s || mine.get(node) === s) return
   const el = node.parentElement
   if (!el || el.closest(SKIP)) return
+  if (!/\p{L}/u.test(s)) return put(node, s, enNumText(s))
   const hit = trNow(s)
   if (hit != null) return put(node, s, hit)
-  if (hasVi(s) || /\p{L}{2}/u.test(s) && !isEn(s) && el.closest('[data-tr-all]')) trAsync(s).then(out => put(node, s, out))
+  if (hasVi(s) && !el.closest(DICT_ONLY)) trAsync(s).then(out => put(node, s, out))
 }
 function attr(el: Element, name: string) {
   const s = el.getAttribute(name)
   const done = mineAttr.get(el) ?? {}
-  if (!s || done[name] === s || !hasVi(s) || el.closest('[data-no-tr]')) return
+  if (!s || done[name] === s || el.closest('[data-no-tr]')) return
   const set = (out: string) => { if (el.getAttribute(name) !== s || out === s) return; done[name] = out; mineAttr.set(el, done); el.setAttribute(name, out) }
   const hit = trNow(s)
   if (hit != null) set(hit)
-  else trAsync(s).then(set)
+  else if (hasVi(s) && !el.closest(DICT_ONLY)) trAsync(s).then(set)
 }
 function tree(root: Node) {
   if (root.nodeType === 3) return text(root as Text)
@@ -40,7 +44,6 @@ function tree(root: Node) {
 
 export default defineNuxtPlugin(() => {
   const { lang } = useT()
-  const router = useRouter()
   let obs: MutationObserver | null = null
   const title = () => { const s = document.title; const hit = trNow(s); if (hit) document.title = hit; else if (hasVi(s)) trAsync(s).then(o => { if (document.title === s) document.title = o }) }
   watch(lang, async (l, old) => {
@@ -58,7 +61,7 @@ export default defineNuxtPlugin(() => {
         }
       })
       obs.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS })
-      router.afterEach(() => nextTick(title))
+      new MutationObserver(title).observe(document.head, { subtree: true, childList: true, characterData: true })
     } else if (old === 'en') {
       // chống tải lại lặp: nếu không ghi được cờ mới, lần tải sau vẫn đọc en cũ rồi lại tải lại
       let go = false

@@ -68,7 +68,7 @@ const attr = (r: Region) => ({
 </script>
 
 <template>
-  <div class="phone" :class="[kind, { tappable }]" :style="{ '--zh': head2 }" data-tr-all>
+  <div class="phone" :class="[kind, { tappable }]" :style="{ '--zh': head2 }">
     <div class="status">
       <span>{{ time }}</span>
       <span class="island" />

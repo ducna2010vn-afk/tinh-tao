@@ -2,6 +2,7 @@
 type Case = { k?: string; c?: string; s?: string; m?: string; x?: string }
 const route = useRoute()
 const d = ref<Case>({})
+const { t } = useT()
 const state = ref<'loading' | 'ok' | 'bad'>('loading')
 onMounted(async () => {
   const id = route.query.id as string | undefined
@@ -17,7 +18,7 @@ const night = useNight()
 const out = ref<HTMLElement | null>(null)
 watch(verdict, () => nextTick(() => out.value?.scrollIntoView({ block: 'nearest' })))
 async function send() {
-  try { if (navigator.share) await navigator.share({ text: reply.value }); else await navigator.clipboard.writeText(reply.value) } catch {  }
+  try { if (navigator.share) await navigator.share({ text: t(reply.value) }); else await navigator.clipboard.writeText(t(reply.value)) } catch {  }
   sent.value = true
 }
 </script>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { curLang } from '~/composables/useT'
 const { user, login, register, signedIn, logout } = useAccount()
 const mode = ref<'login' | 'register' | 'reset'>('login')
 const step = ref<'email' | 'code' | 'pass'>('email')
@@ -23,7 +24,7 @@ function countdown(sec: number) {
   timer = setInterval(() => { if (--wait.value <= 0) clearInterval(timer) }, 1000)
 }
 const sendCode = () => run(async () => {
-  const r = await $fetch<{ resendIn: number }>('/api/auth/code', { method: 'POST', body: { ident: form.email } })
+  const r = await $fetch<{ resendIn: number }>('/api/auth/code', { method: 'POST', body: { ident: form.email, lang: curLang.value } })
   form.code = ''; step.value = 'code'; countdown(r.resendIn)
 })
 function onCode(e: Event) {

@@ -33,7 +33,7 @@ const mood = computed(() => (['lookRight', 'surprised', 'think', 'happy'] as con
       <div class="lop toa"><img :src="`/art/canh/toa${dem}.webp`" :srcset="`/art/canh/toa${dem}-nho.webp 585w, /art/canh/toa${dem}.webp 1300w`" sizes="(max-width: 760px) 90vw, 48vw" alt="" width="1300" height="1160" loading="lazy"></div>
       <div class="lop dong">
         <div class="hs"><img class="hs-in" src="/art/canh/ho-so.webp" srcset="/art/canh/ho-so-nho.webp 342w, /art/canh/ho-so.webp 760w" sizes="(max-width: 760px) 40vw, 24vw" alt="" width="760" height="1134" loading="lazy"></div>
-        <div class="the noi" aria-hidden="true" data-no-tr><b>{{ so.toLocaleString('vi-VN') }}</b> <span>bản án</span></div>
+        <div class="the noi" aria-hidden="true"><b>{{ so.toLocaleString('vi-VN') }}</b> <span>bản án</span></div>
         <img v-for="i in N" :key="i" class="to" :src="`/art/canh/giay-${i % 3 + 1}.webp`" alt="" width="150" height="190" loading="lazy">
       </div>
       <div class="lop doi"><img :src="`/art/canh/doi${dem}.webp`" :srcset="`/art/canh/doi${dem}-nho.webp 1080w, /art/canh/doi${dem}.webp 2400w`" sizes="max(100vw, 190vh)" alt="" width="2400" height="620" loading="lazy"></div>
