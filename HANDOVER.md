@@ -1,4 +1,8 @@
-## Chưa phát hành (nhánh `feat/en-day-du`, 2026-12-27): bản tiếng Anh đầy đủ
+## Bản v1.3.0 (2026-12-29): bản tiếng Anh đã lên web
+- Máy chủ báo THÀNH CÔNG lúc 2026-12-29T21:38:23+07:00 (commit 232c4da).
+- Máy chủ để trống `NUXT_FEATURES` nên cờ `en` bật sẵn trong `nuxt.config.ts`. Muốn tắt: đặt `NUXT_FEATURES=` trong `/srv/cybersafe/.env` rồi khởi động lại container.
+- Đã kiểm trên web thật bằng trình duyệt ẩn, chặn mọi lệnh ghi: trang chính và Hồ sơ, tiếng Anh và tiếng Việt. Việc khóa tiếng Việt cho người thực nghiệm chỉ kiểm bằng `test/features.test.ts`.
+- Còn lỗi: server trả `<html lang="en">` nhưng sau khi tải xong trang đổi lại `lang="vi"` (`htmlAttrs` trong `nuxt.config.ts` đè `lang.client.ts`). Chữ vẫn đúng tiếng Anh, trình đọc màn hình có thể đọc sai giọng.
 - Gốc lỗi: 5.363 trên 7.301 mục trong `en.json` là Google Dịch; chữ Việt không dấu, tên người, câu chen số và câu sinh từ mẫu không khớp từ điển nên phải dịch máy lúc chạy; admin và khảo sát bị bỏ qua.
 - Đã dịch lại bằng agent Haiku, soát hai lượt, rồi Opus soát trọn kho lần nữa và sửa 2.724 chuỗi còn trật tự từ kiểu Việt. `TAND khu vuc {#}` dịch là Region, không phải District: cấp quận đã bỏ từ 2025 và game coi việc xưng cấp quận là dấu hiệu giả. `node scripts/i18n.mjs --kiem` báo 10.479 chuỗi, sót 0. `test/en-du.test.ts` chặn sót về sau. Cách làm: [03-dich](docs/san-xuat/03-dich/CONTEXT.md).
 - Hải tặc AI, thư mã đặt lại mật khẩu và mức cảnh báo của chatbot có bản tiếng Anh.
@@ -9,7 +13,7 @@
 
 ## Bản v1.2.2 (2026-12-24): giao diện mới cho pre/mid/post test và các màn còn sót
 - Gộp hai nhánh ghi bên dưới (`redesign/test-pages`, `redesign/leftovers`); hai mục đó giờ đã phát hành trong bản này.
-- **Giờ lên web: CHƯA BIẾT.** Gắn tag chiều 24/12 nhưng máy chủ còn chạy v1.2.0 (bộ cập nhật đứng). Khi `/trien-khai.txt` báo THÀNH CÔNG v1.2.2, ghi giờ đó vào đây (ISO, +07:00) và vào phần hạn chế của đề tài: giao diện đổi giữa pre-test và post-test.
+- Giờ lên web: 2026-12-24T18:03:27+07:00 (theo `/trien-khai.txt`). Ghi giờ này vào phần hạn chế của đề tài: giao diện đổi giữa pre-test và post-test.
 - Đã kiểm trên bản build với kho giả: 121 test, `npm run check`, đi hết pre/mid/post (390 và 1280 px, nộp giả), `/chao`, `/khao-sat`, trang 404.
 
 ## Chưa phát hành (nhánh `redesign/leftovers`, 2026-12-24): dựng lại các màn v1.2.0 còn sót
