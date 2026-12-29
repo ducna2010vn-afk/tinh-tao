@@ -45,6 +45,8 @@ function tree(root: Node) {
 // Nuxt chờ plugin này rồi mới dựng trang: bản Anh có đủ cờ và từ điển trước khung hình đầu, không vẽ tiếng Việt rồi mới đổi
 export default defineNuxtPlugin(async () => {
   const { lang } = useT()
+  // phải qua useHead: unhead đè gán tay vào documentElement.lang bằng htmlAttrs trong nuxt.config
+  useHead({ htmlAttrs: { lang } })
   if (useStore().state.value.settings.lang === 'en') {
     const hen = new Promise(r => setTimeout(r, 6000)) // mạng treo thì vẫn phải mở được trang
     if (!useFeatures().value.en) await Promise.race([useAccount().init(), hen])
@@ -54,7 +56,6 @@ export default defineNuxtPlugin(async () => {
   const title = () => { const s = document.title; const hit = trNow(s); if (hit) document.title = hit; else if (hasVi(s)) trAsync(s).then(o => { if (document.title === s) document.title = o }) }
   watch(lang, async (l, old) => {
     curLang.value = l
-    document.documentElement.lang = l
     document.cookie = `cs-lang=${l};path=/;max-age=31536000;samesite=lax` // server/plugins/lang.ts đọc để trả đúng <html lang> và tiêu đề
     if (l === 'en') {
       obs ??= new MutationObserver(list => {

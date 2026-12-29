@@ -50,3 +50,9 @@ test('tiêu đề và mô tả trong HTML gốc khớp nuxt.config và từ đi�
   for (const [vi, v] of Object.entries(HEAD_EN)) { assert.ok(cfg.includes(vi)); assert.equal(en[vi], v) }
   assert.equal(headEn(' lang="vi"'), ' lang="en"')
 })
+
+test('<html lang> đặt qua useHead để htmlAttrs của nuxt.config không đè lại', () => {
+  const src = readFileSync(new URL('../app/plugins/lang.client.ts', import.meta.url), 'utf8')
+  assert.match(src, /useHead\(\{ htmlAttrs: \{ lang \} \}\)/)
+  assert.doesNotMatch(src, /documentElement\.lang\s*=/)
+})
