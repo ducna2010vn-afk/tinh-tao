@@ -54,7 +54,8 @@ export default defineNuxtConfig({
     '/cu/**': { headers: { 'Cache-Control': 'public, max-age=86400, stale-while-revalidate=604800' } },
   },
   nitro: { vercel: { regions: ['sin1'] }, externals: { inline: [fileURLToPath(new URL('./app/utils', import.meta.url))] } },
-  runtimeConfig: { features: '', aiOff: '', signupClosed: '', benchToken: '', adminPassword: '', sessionPassword: '', geminiApiKey: '', geminiModel: 'gemini-3.5-flash-lite', geminiChatModel: '', geminiFallbackModel: 'gemini-3.1-flash-lite', trustProxy: '', resendKey: '', mailFrom: 'CyberSafe <ma@example.com>', siteUrl: 'https://cybersafe.ai4education.tech' },
+  // 'en' bật sẵn (v1.3.0); NUXT_FEATURES trên máy chủ đè giá trị này, tài khoản đang thực nghiệm luôn tắt
+  runtimeConfig: { features: 'en',aiOff: '', signupClosed: '', benchToken: '', adminPassword: '', sessionPassword: '', geminiApiKey: '', geminiModel: 'gemini-3.5-flash-lite', geminiChatModel: '', geminiFallbackModel: 'gemini-3.1-flash-lite', trustProxy: '', resendKey: '', mailFrom: 'CyberSafe <ma@example.com>', siteUrl: 'https://cybersafe.ai4education.tech' },
   app: {
     head: {
       htmlAttrs: { lang: 'vi' },
