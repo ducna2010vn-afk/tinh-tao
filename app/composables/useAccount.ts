@@ -82,6 +82,8 @@ export function useAccount() {
     await $fetch('/api/auth/logout', { method: 'POST' }).catch(() => {})
     user.value = null
     pretest.clear()
+    // cờ của tài khoản thực nghiệm (ẩn tiếng Anh...) không được dính sang khách
+    setFeatures((await $fetch<Signed>('/api/session').catch(() => null))?.features)
     const s = state.value as any
     let guest: any = null
     try { guest = JSON.parse(localStorage.getItem(GUEST_KEY) || 'null') } catch {  }
